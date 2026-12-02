@@ -1,4 +1,4 @@
 edge-tts>=6.1.10
-numpy>=1.26.0
+numpy>=2.5.5
 scipy>=1.11.0
 miniaudio>=1.59
