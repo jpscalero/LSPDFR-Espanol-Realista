@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CompuLite - Multas y Citaciones Basadas en el Bail Schedule de California (CVC / PC / HS / FGC)
+    Importes alineados con las tarifas totales judiciales reales (base + recargos estatales/condales).
+
+    Atributos soportados por CompuLite en cada etiqueta "Citation":
+      - "name"       : Codigo legal y descripcion de la infraccion
+      - "fine"       : importe en dolares
+      - "arrestable" : true (opcional, cuando admite detencion o comparecencia obligatoria)
+-->
+<CompuLiteCitations>
+	<CitationGroup name="CVC - Exceso de velocidad">
+		<Citation name="VC 22350 - Velocidad insegura para las condiciones" fine="238"/>
+		<Citation name="VC 22349(a) - Exceso de 1 a 15 mph sobre el limite" fine="238"/>
+		<Citation name="VC 22349(a) - Exceso de 16 a 25 mph sobre el limite" fine="367"/>
+		<Citation name="VC 22349(b) - Exceso de 26 mph o mas en carretera" fine="490"/>
+		<Citation name="VC 22356(b) - Exceso sobre limite de 70 mph en autopista" fine="490"/>
+		<Citation name="VC 22348(b) - Velocidad extrema superior a 100 mph" fine="900" arrestable="true"/>
+		<Citation name="VC 22352(b)(2) - Exceso en zona escolar (25 mph)" fine="367"/>
+		<Citation name="VC 22362 - Exceso de velocidad en zona de obras" fine="490"/>
+		<Citation name="VC 22400(a) - Velocidad anormalmente baja / obstruccion" fine="238"/>
+	</CitationGroup>
+
+	<CitationGroup name="CVC - Maniobras y senalizacion">
+		<Citation name="VC 21453(a) - Saltarse semaforo en luz roja fija" fine="490"/>
+		<Citation name="VC 21453(b) - Giro con luz roja sin detencion previa" fine="238"/>
+		<Citation name="VC 21453(c) - Saltarse flecha roja de semaforo" fine="490"/>
+		<Citation name="VC 22450(a) - No detenerse ante senal de PARE / STOP" fine="238"/>
+		<Citation name="VC 21801(a) - No ceder el paso al girar a la izquierda" fine="238"/>
+		<Citation name="VC 21802(a) - Incumplir prioridad en interseccion" fine="238"/>
+		<Citation name="VC 21806(a) - No ceder el paso a vehiculo de emergencias" fine="490"/>
+		<Citation name="VC 21650 - No circular por la derecha de la calzada" fine="238"/>
+		<Citation name="VC 21651(a) - Cruzar mediana o linea doble continua" fine="238"/>
+		<Citation name="VC 21651(b) - Circular en sentido contrario en autopista" fine="896" arrestable="true"/>
+		<Citation name="VC 21658(a) - Cambio de carril indebido o zigzagueo" fine="238"/>
+		<Citation name="VC 21703 - No mantener distancia de seguridad" fine="238"/>
+		<Citation name="VC 21750 - Adelantamiento indebido o peligroso" fine="238"/>
+		<Citation name="VC 21755 - Adelantamiento indebido por el arcen" fine="238"/>
+		<Citation name="VC 22100 - Giro indebido en interseccion" fine="238"/>
+		<Citation name="VC 22102 - Cambio de sentido prohibido en distrito comercial" fine="238"/>
+		<Citation name="VC 22107 - No senalizar giro o cambio de carril" fine="238"/>
+		<Citation name="VC 22106 - Marcha atras insegura" fine="238"/>
+		<Citation name="VC 21950(a) - No ceder el paso a peaton en paso de cebra" fine="238"/>
+		<Citation name="VC 22526(a) - Bloqueo de interseccion (Gridlock)" fine="238"/>
+		<Citation name="VC 23103(a) - Conduccion temeraria (Reckless Driving)" fine="1000" arrestable="true"/>
+		<Citation name="VC 23109(a) - Carreras ilegales en via publica" fine="1000" arrestable="true"/>
+		<Citation name="VC 23109(c) - Exhibicion peligrosa de velocidad / derrapes" fine="750" arrestable="true"/>
+		<Citation name="VC 20002(a) - Causar colision y huir sin identificar" fine="1000" arrestable="true"/>
+		<Citation name="VC 23152(a) - Conducir bajo efectos (Boleta DUI)" fine="2000" arrestable="true"/>
+	</CitationGroup>
+
+	<CitationGroup name="CVC - Distraccion, alcohol y seguridad">
+		<Citation name="VC 23123(a) - Hablar por telefono movil sin manos libres" fine="162"/>
+		<Citation name="VC 23123.5(a) - Manipular o escribir en telefono al conducir" fine="162"/>
+		<Citation name="VC 27315(d) - Circular sin cinturon de seguridad" fine="162"/>
+		<Citation name="VC 27360(a) - Menor sin sistema de retencion infantil" fine="490"/>
+		<Citation name="VC 23222(a) - Recipiente abierto de alcohol al conducir" fine="367"/>
+		<Citation name="VC 23222(b) - Cannabis abierto al conducir" fine="250"/>
+		<Citation name="VC 23223(a) - Recipiente abierto de alcohol en habitaculo" fine="238"/>
+		<Citation name="VC 27803(a) - Conducir motocicleta sin casco homologado" fine="197"/>
+		<Citation name="VC 21212(a) - Menor en bicicleta o patinete sin casco" fine="162"/>
+		<Citation name="VC 21960(a) - Circular en bicicleta por autopista restringida" fine="238"/>
+		<Citation name="VC 27400 - Conducir con auriculares en ambos oidos" fine="197"/>
+	</CitationGroup>
+
+	<CitationGroup name="CVC - Equipamiento y modificaciones">
+		<Citation name="VC 24250 - Circular de noche con luces apagadas" fine="238"/>
+		<Citation name="VC 24400 - Faro delantero fundido o inoperativo" fine="197"/>
+		<Citation name="VC 24600 - Luz trasera o de freno inoperativa" fine="197"/>
+		<Citation name="VC 24601 - Luz de matricula posterior fundida" fine="197"/>
+		<Citation name="VC 25108 / 25250 - Luces neon o estroboscopicas ilegales" fine="367"/>
+		<Citation name="VC 26708(a) - Lunas tintadas delanteras antirreglamentarias" fine="197"/>
+		<Citation name="VC 26710 - Parabrisas roto que impide la visibilidad" fine="238"/>
+		<Citation name="VC 27150 - Sistema de escape defectuoso o ruidoso" fine="238"/>
+		<Citation name="VC 27151(a) - Escape modificado sobre limite legal (95 dB)" fine="367"/>
+		<Citation name="VC 5200(a) - Falta de placas de matricula delantera/trasera" fine="197"/>
+		<Citation name="VC 5201 - Placa de matricula ilegible u oculta" fine="197"/>
+		<Citation name="VC 23114(a) - Carga mal sujeta o derrame en la calzada" fine="238"/>
+		<Citation name="VC 24002(a) - Vehiculo en condiciones mecanicas inseguras" fine="490"/>
+		<Citation name="VC 27465(b) - Neumaticos lisos por debajo del limite" fine="197"/>
+		<Citation name="VC 26453 - Frenos en mal estado o inoperativos" fine="238"/>
+	</CitationGroup>
+
+	<CitationGroup name="CVC - Licencias, registro y seguro">
+		<Citation name="VC 12500(a) - Conducir sin licencia valida" fine="896"/>
+		<Citation name="VC 12951(a) - No portar la licencia fisica al conducir" fine="238"/>
+		<Citation name="VC 12500 / Exp - Licencia de conducir vencida (>30 dias)" fine="300"/>
+		<Citation name="VC 14601.1(a) - Conducir con licencia suspendida" fine="1000" arrestable="true"/>
+		<Citation name="VC 14601.5 - Conducir con licencia revocada" fine="1200" arrestable="true"/>
+		<Citation name="VC 4000(a)(1) - Vehiculo sin registro o registro caducado" fine="285"/>
+		<Citation name="VC 4462(a) - No presentar tarjeta de registro del vehiculo" fine="238"/>
+		<Citation name="VC 4462.5 - Uso fraudulento de calcomania o placa ajena" fine="896" arrestable="true"/>
+		<Citation name="VC 16028(a) - Conducir sin seguro obligatorio vigente" fine="900"/>
+		<Citation name="VC 16028 / Exp - Poliza de seguro del vehiculo vencida" fine="490"/>
+		<Citation name="VC 16020 - No presentar comprobante de seguro vigente" fine="490"/>
+		<Citation name="FGC 7145 - Pesca deportiva sin licencia estatal" fine="250"/>
+		<Citation name="FGC 3007 - Caza sin licencia o permiso estatal" fine="300"/>
+	</CitationGroup>
+
+	<CitationGroup name="CVC - Estacionamiento y via publica">
+		<Citation name="VC 22507.8(a) - Estacionar en plaza de discapacidad sin permiso" fine="495"/>
+		<Citation name="VC 22507.8(c) - Bloquear zona rayada de acceso de discapacidad" fine="495"/>
+		<Citation name="VC 22500(l) - Estacionar bloqueando rampa de acera" fine="495"/>
+		<Citation name="VC 22500(h) - Estacionamiento en doble fila" fine="105"/>
+		<Citation name="VC 22502(a) - Estacionado en sentido contrario a la marcha" fine="105"/>
+		<Citation name="VC 22500(a) - Estacionar dentro de interseccion" fine="150"/>
+		<Citation name="VC 22500(b) - Estacionar sobre paso de peatones" fine="150"/>
+		<Citation name="VC 22500(e) - Estacionar bloqueando entrada de garaje" fine="150"/>
+		<Citation name="VC 22500(f) - Estacionar sobre la acera" fine="150"/>
+		<Citation name="VC 22500(i) - Estacionar en parada de autobus (Zona roja)" fine="290"/>
+		<Citation name="VC 22500.1 - Estacionar en carril reservado de bomberos" fine="250"/>
+		<Citation name="VC 22514 - Estacionar frente a hidrante de incendios" fine="200"/>
+		<Citation name="VC 22500(g) - Estacionar bloqueando obra o excavacion" fine="150"/>
+		<Citation name="VC 21458(a)(4) - Estacionar en zona amarilla de carga/descarga" fine="150"/>
+		<Citation name="VC 22651 - Estacionar en zona prohibida senalizada" fine="250"/>
+	</CitationGroup>
+
+	<CitationGroup name="PC / HS - Orden publico y civicas">
+		<Citation name="PC 415(1)/(2) - Alteracion del orden publico o ruido excesivo" fine="400"/>
+		<Citation name="PC 647(f) - Ebriedad o intoxicacion en via publica" fine="500" arrestable="true"/>
+		<Citation name="PC 314.1 - Exhibicionismo indecente en espacio publico" fine="1000" arrestable="true"/>
+		<Citation name="PC 374.3 / 374.4 - Arrojar basura o escombros en via publica" fine="500"/>
+		<Citation name="PC 374.3 - Orinar o defecar en la via publica" fine="350"/>
+		<Citation name="PC 594.2 - Posesion de rotuladores/aerosol para grafiti" fine="600"/>
+		<Citation name="PC 594 - Vandalismo y danos menores en propiedad" fine="1000" arrestable="true"/>
+		<Citation name="PC 602 - Allanamiento de propiedad privada senalizada" fine="500"/>
+		<Citation name="PC 647(e) - Acampada u ocupacion ilegal de via publica" fine="250"/>
+		<Citation name="PC 647c - Obstruccion maliciosa del paso peatonal" fine="350"/>
+		<Citation name="PC 409 - Negarse a dispersarse de zona acordonada" fine="500" arrestable="true"/>
+		<Citation name="VC 21955 - Cruce peatonal fuera de paso habilitado (Jaywalking)" fine="197"/>
+		<Citation name="HS 11362.3 - Consumo o fumar cannabis en via publica" fine="250"/>
+		<Citation name="HS 11357 - Posesion menor ilicita de cannabis en via publica" fine="250"/>
+		<Citation name="HS 11364(a) - Posesion de parafernalia de consumo" fine="650" arrestable="true"/>
+		<Citation name="BP 25620 - Consumo de alcohol en la via publica" fine="250"/>
+		<Citation name="PC 597 - Maltrato o abandono animal" fine="1000" arrestable="true"/>
+		<Citation name="PC 417 - Exhibicion intimidatoria de arma" fine="1000" arrestable="true"/>
+	</CitationGroup>
+</CompuLiteCitations>

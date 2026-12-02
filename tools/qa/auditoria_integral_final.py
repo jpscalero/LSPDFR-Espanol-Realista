@@ -23,6 +23,39 @@ GTA = os.environ.get("GTAV_DIR", r"C:\Program Files (x86)\Steam\steamapps\common
 LSPDFR = os.path.join(GTA, "plugins", "LSPDFR")
 
 
+def _backup_lspdfr_dirs():
+    if not os.path.isdir(GTA):
+        return []
+    dirs = [
+        os.path.join(GTA, d, "plugins", "LSPDFR")
+        for d in sorted(os.listdir(GTA), reverse=True)
+        if d.startswith("_Backup_Mods_Quitados_") and os.path.isdir(os.path.join(GTA, d, "plugins", "LSPDFR"))
+    ]
+    return dirs
+
+
+def _resolve_lspdfr_file(rel):
+    p = os.path.join(LSPDFR, rel)
+    if os.path.isfile(p):
+        return p
+    for bk in _backup_lspdfr_dirs():
+        bp = os.path.join(bk, rel)
+        if os.path.isfile(bp):
+            return bp
+    return p
+
+
+def _resolve_lspdfr_dir(rel):
+    p = os.path.join(LSPDFR, rel)
+    if os.path.isdir(p):
+        return p
+    for bk in _backup_lspdfr_dirs():
+        bp = os.path.join(bk, rel)
+        if os.path.isdir(bp):
+            return bp
+    return p
+
+
 def check_wav_dir(folder, expected_count):
     bad_fmt = []
     bad_rms = []
@@ -83,18 +116,21 @@ def check_xml_files():
         ):
             rel_xmls.append(os.path.join("LSPDFRPartners", "Radio", sub, fn))
 
-    for folder in (
-        os.path.join(LSPDFR, "686Callouts", "Translations", "es"),
-        os.path.join(LSPDFR, "GrammarPolice", "grammar", "es-ES", "default"),
+    for folder, rel_base in (
+        (_resolve_lspdfr_dir(os.path.join("686Callouts", "Translations", "es")), os.path.dirname(_resolve_lspdfr_dir(os.path.join("686Callouts", "Translations", "es")))),
+        (_resolve_lspdfr_dir(os.path.join("GrammarPolice", "grammar", "es-ES", "default")), os.path.dirname(_resolve_lspdfr_dir(os.path.join("GrammarPolice", "grammar", "es-ES", "default")))),
     ):
+        if not os.path.isdir(folder):
+            continue
+        base_root = os.path.dirname(os.path.dirname(rel_base)) if "686Callouts" in folder else os.path.dirname(os.path.dirname(os.path.dirname(rel_base)))
         for root, _, files in os.walk(folder):
             for fn in sorted(files):
                 if fn.endswith(".xml"):
-                    rel_xmls.append(os.path.relpath(os.path.join(root, fn), LSPDFR))
+                    rel_xmls.append(os.path.relpath(os.path.join(root, fn), base_root))
 
     bad = []
     for rel in rel_xmls:
-        p = os.path.join(LSPDFR, rel)
+        p = _resolve_lspdfr_file(rel)
         try:
             with open(p, "rb") as fh:
                 raw = fh.read().decode("utf-8-sig")
@@ -108,7 +144,7 @@ def check_xml_files():
 
 
 def check_partners_custom_no_dups():
-    custom_dir = os.path.join(LSPDFR, "LSPDFRPartners", "Radio", "Custom")
+    custom_dir = _resolve_lspdfr_dir(os.path.join("LSPDFRPartners", "Radio", "Custom"))
     dups = []
     seen = {}
     for fn in (
@@ -150,7 +186,7 @@ def check_translated_english():
     total_tags = 0
     hits = []
     for rel, tag in targets:
-        with open(os.path.join(LSPDFR, rel), encoding="utf-8-sig") as fh:
+        with open(_resolve_lspdfr_file(rel), encoding="utf-8-sig") as fh:
             txt = fh.read()
         for m in re.finditer(rf"<{tag}\b[^>]*>([^<>]+)</{tag}>", txt):
             total_tags += 1
@@ -166,13 +202,13 @@ def check_translated_english():
 def check_inis_and_dll():
     # Configs críticas sin exponer credenciales
     cp_rs = configparser.ConfigParser()
-    cp_rs.read(os.path.join(LSPDFR, "LSPDFRPartners", "Radio", "Default", "RadioSettings.ini"), encoding="utf-8-sig")
+    cp_rs.read(_resolve_lspdfr_file(os.path.join("LSPDFRPartners", "Radio", "Default", "RadioSettings.ini")), encoding="utf-8-sig")
     cp_pr = configparser.ConfigParser()
-    cp_pr.read(os.path.join(LSPDFR, "LSPDFRPartners", "LSPDFRPartners.ini"), encoding="utf-8-sig")
+    cp_pr.read(_resolve_lspdfr_file(os.path.join("LSPDFRPartners", "LSPDFRPartners.ini")), encoding="utf-8-sig")
     cp_ct = configparser.ConfigParser()
-    cp_ct.read(os.path.join(LSPDFR, "ComunicacionTacticaES.ini"), encoding="utf-8-sig")
+    cp_ct.read(_resolve_lspdfr_file("ComunicacionTacticaES.ini"), encoding="utf-8-sig")
     cp_dd = configparser.ConfigParser()
-    cp_dd.read(os.path.join(LSPDFR, "DynamicDispatch.ini"), encoding="utf-8-sig")
+    cp_dd.read(_resolve_lspdfr_file("DynamicDispatch.ini"), encoding="utf-8-sig")
 
     dll = os.path.join(LSPDFR, "ComunicacionTacticaES.dll")
     dll_ok = os.path.isfile(dll) and os.path.getsize(dll) > 10000

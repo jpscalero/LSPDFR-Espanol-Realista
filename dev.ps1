@@ -82,8 +82,8 @@ rel_files = [
     r"PolicingRedefined\Backup\CustomUnitNames.xml", r"NPCIXML\Responses.xml",
     r"NPCIXML\UserResponses.xml", r"StopThePed\PedAnswers.xml",
     r"StopThePed\TrafficStopQuestions.xml", r"UltimateBackup\SpecialUnits.xml",
-    r"GrammarPolice\interface\es-ES.xml", r"CompuLite\Charges.xml",
-    r"CompuLite\Citations.xml", r"ChillLSCallouts\Languages\DeadBodyFound\DeadBodyFound_es.xml",
+    r"GrammarPolice\interface\es-ES.xml",
+    r"ChillLSCallouts\Languages\DeadBodyFound\DeadBodyFound_es.xml",
     r"ChillLSCallouts\Languages\ChillLS_Callouts_es.xml", r"DynamicDispatch\DD_SpeechHints.txt",
 ]
 for fn in (
@@ -92,18 +92,57 @@ for fn in (
     "PlayerRadioChecks.xml", "PoliceCodes.xml",
 ):
     rel_files.append(os.path.join("LSPDFRPartners", "Radio", "Custom", fn))
-for folder in (os.path.join(LSPDFR, "686Callouts", "Translations", "es"), os.path.join(LSPDFR, "GrammarPolice", "grammar", "es-ES", "default")):
+
+backup_candidates = sorted(
+    [os.path.join(GTA, d, "plugins", "LSPDFR") for d in os.listdir(GTA) if d.startswith("_Backup_Mods_Quitados_") and os.path.isdir(os.path.join(GTA, d, "plugins", "LSPDFR"))],
+    reverse=True,
+) if os.path.isdir(GTA) else []
+
+def resolve_lspdfr_asset(rel):
+    p = os.path.join(LSPDFR, rel)
+    if os.path.isfile(p):
+        return p
+    for bk in backup_candidates:
+        bp = os.path.join(bk, rel)
+        if os.path.isfile(bp):
+            return bp
+    return None
+
+def resolve_lspdfr_dir(rel_dir):
+    p = os.path.join(LSPDFR, rel_dir)
+    if os.path.isdir(p):
+        return p
+    for bk in backup_candidates:
+        bp = os.path.join(bk, rel_dir)
+        if os.path.isdir(bp):
+            return bp
+    return None
+
+for rel_dir in (os.path.join("686Callouts", "Translations", "es"), os.path.join("GrammarPolice", "grammar", "es-ES", "default")):
+    folder = resolve_lspdfr_dir(rel_dir)
+    if not folder:
+        continue
+    base_parent = os.path.dirname(os.path.dirname(os.path.dirname(folder))) if rel_dir.startswith("686") else os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(folder))))
     for root, _, files in os.walk(folder):
         for fn in sorted(files):
             if fn.endswith(".xml"):
-                rel_files.append(os.path.relpath(os.path.join(root, fn), LSPDFR))
+                rel_files.append(os.path.relpath(os.path.join(root, fn), base_parent))
 
 secret_re = re.compile(r"(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}|AQ\.Ab[0-9A-Za-z_-]{15,})")
 user_re = re.compile(r"[A-Za-z]:[/\\]Users[/\\](?!TuUsuario|YourUser|Public|Default|<)[A-Za-z0-9._-]+", re.I)
 
 with zipfile.ZipFile(os.path.join(DIST_DIR, zip2), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+    # Incluir siempre la base juridica EE.UU. de CompuLite directamente desde el repositorio
+    compu_repo = os.path.join(REPO_DIR, "localization", "CompuLite")
+    for fn in ("Charges.xml", "Citations.xml", "Localization.ini"):
+        csrc = os.path.join(compu_repo, fn)
+        txt = open(csrc, encoding="utf-8-sig", errors="ignore").read()
+        assert not secret_re.search(txt) and not user_re.search(txt)
+        zf.write(csrc, f"plugins/LSPDFR/CompuLite/{fn}")
     for rel in sorted(set(rel_files)):
-        src = os.path.join(LSPDFR, rel)
+        src = resolve_lspdfr_asset(rel)
+        if not src:
+            continue
         txt = open(src, encoding="utf-8-sig", errors="ignore").read()
         assert not secret_re.search(txt) and not user_re.search(txt)
         zf.write(src, "plugins/LSPDFR/" + rel.replace("\\", "/"))

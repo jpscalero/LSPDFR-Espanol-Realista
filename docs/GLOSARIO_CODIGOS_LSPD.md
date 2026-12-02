@@ -52,3 +52,15 @@ Referencia oficial de los códigos operativos, indicativos de radio y alfabeto f
 
 - **LAPD (Indicativos de Patrulla):** *Adam, Boy, Charles, David, Edward, Frank, George, Henry, Ida, John, King, Lincoln, Mary, Nora, Ocean, Paul, Queen, Robert, Sam, Tom, Union, Víctor, William, Equis Rai, Young, Zebra* (**`AIR` = `Ángel`**).
 - **OTAN (Matrículas en `phonetic_map_es.py`):** *Alfa, Bravo, Charlie, Delta, Eco, Foxtrot, Golf, Hotel, India, Juliet, Kilo, Lima, Maik, Noviembre, Óscar, Papa, Quebec, Romeo, Sierra, Tango, Uniforme, Víctor, Whiski, Equis Rai, Yanki, Zulú*.
+
+---
+
+## 5. Familias Legales EE. UU. en CompuLite (`localization/CompuLite/`)
+
+| Prefijo | Código Legal Real (EE. UU. / San Andreas) | Uso en CompuLite (`Charges.xml` / `Citations.xml`) |
+| :--- | :--- | :--- |
+| **`VC`** | *California Vehicle Code (CVC)* | Infracciones de tráfico, velocidades (`VC 22349` / `22348(b)`), DUI (`VC 23152` / `23153`), huida policial (`VC 2800.1–2800.3`), robo vehicular (`VC 10851`) y suspensiones DMV (`VC 14601`). |
+| **`PC`** | *California Penal Code (PC)* | Homicidios (`PC 187`), agresiones (`PC 240–245`), robos/carjacking (`PC 211`, `215`, `459`, `487`), violencia doméstica (`PC 273.5`), armas (`PC 25400`, `25850`, `29800`, `30605`) y resistencia (`PC 148`, `69`). |
+| **`HS` / `BP`** | *Health & Safety* / *Business & Professions* | Posesión simple y tráfico de narcóticos/fentanilo/metanfetamina (`HS 11350–11379.6`), cannabis (`HS 11357–11362.3`) y fármacos sin receta (`BP 4060`). |
+| **`FGC` / `HNC`** | *Fish & Game* / *Harbors & Navigation* | Caza y pesca sin licencia o sobre especies protegidas (`FGC 2000`, `3007`, `7145`) y navegación bajo efectos (`HNC 655(b)`). |
+| **`18 / 21 / 8 USC`** | *United States Code* (Federal) | Delitos federales: agresión a agente federal (`18 USC 111`), armas federales (`18 USC 922(g)` / `924(c)`), robo bancario (`18 USC 2113`), secuestro interestatal (`18 USC 1201`), terrorismo (`18 USC 2332b`), narcotráfico federal (`21 USC 841`) y tráfico de indocumentados (`8 USC 1324`). |
