@@ -150,7 +150,8 @@ def check_translated_english():
     total_tags = 0
     hits = []
     for rel, tag in targets:
-        txt = open(os.path.join(LSPDFR, rel), encoding="utf-8-sig").read()
+        with open(os.path.join(LSPDFR, rel), encoding="utf-8-sig") as fh:
+            txt = fh.read()
         for m in re.finditer(rf"<{tag}\b[^>]*>([^<>]+)</{tag}>", txt):
             total_tags += 1
             body = re.sub(r"~[^~]+~", " ", m.group(1)).strip()
@@ -189,7 +190,8 @@ def check_tactica_wav_refs(audio_dir):
     tl_cs = os.path.abspath(
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "ComunicacionTacticaES", "TransmissionLibrary.cs")
     )
-    src = open(tl_cs, encoding="utf-8").read()
+    with open(tl_cs, encoding="utf-8") as fh:
+        src = fh.read()
     refs = sorted(set(re.findall(r'"([A-Z0-9_]+\.wav)"', src)))
     missing = [r for r in refs if not os.path.isfile(os.path.join(audio_dir, r))]
     print(f"[TACTICA C# REFS] wavs_referenciados={len(refs)} faltantes={len(missing)}")
@@ -198,16 +200,32 @@ def check_tactica_wav_refs(audio_dir):
     return len(missing) == 0
 
 
+def _expected_tactica_clip_count(audio_tools):
+    try:
+        import build_tactica_audio_es as BTA
+        return len(BTA.CLIPS)
+    except ImportError:
+        import ast
+        p = os.path.join(audio_tools, "build_tactica_audio_es.py")
+        with open(p, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read(), filename=p)
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                for t in node.targets:
+                    if isinstance(t, ast.Name) and t.id == "CLIPS":
+                        return len(node.value.elts)
+        raise
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     audio_tools = os.path.abspath(os.path.join(here, "..", "audio"))
-    import sys
     for p in (here, audio_tools):
         if p not in sys.path:
             sys.path.insert(0, p)
     audio_dir = os.path.join(LSPDFR, "ComunicacionTacticaES", "Audio")
-    import build_tactica_audio_es as BTA
-    ok_audio = check_wav_dir(audio_dir, len(BTA.CLIPS))
+    expected_count = _expected_tactica_clip_count(audio_tools)
+    ok_audio = check_wav_dir(audio_dir, expected_count)
     ok_refs = check_tactica_wav_refs(audio_dir)
     ok_xml = check_xml_files()
     ok_sync = check_partners_custom_no_dups()

@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(HERE, "cache_translations_es.json")
 
 BAD_MACHINE_PAT = re.compile(
-    r"(estupidiz|Davame|Seúlan|raschea|paradores|aúngenes|§|úpodéis|vosotros|tío\b|cámara de mi cuerpo|corriendo los semáforos|estúpia|monomanía de poder|te equivocado|Hara que|de mierda\b.*\bmierda tiempo|Míame la cara|cuelgues a alguien|salpicadero|estáis|tenéis|podéis|sabéis|vosotros|sois)",
+    r"(estupidiz|Davame|Seúlan|raschea|paradores|aúngenes|§|úpodéis|\bvosotros\b|\btío\b|cámara de mi cuerpo|corriendo los semáforos|estúpia|monomanía de poder|te equivocado|\bHara que\b|de mierda\b.*\bmierda tiempo|Míame la cara|cuelgues a alguien|\bsalpicadero\b|\bestáis\b|\btenéis\b|\bpodéis\b|\bsabéis\b|\bsois\b)",
     re.I,
 )
 ENG_DETECT = re.compile(

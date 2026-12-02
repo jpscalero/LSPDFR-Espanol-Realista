@@ -6,17 +6,31 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ## [Unreleased]
 
-### Añadido (Infraestructura de Repositorio, Wiki y Calidad)
-- **Wiki Oficial en GitHub (10 páginas):** portada (`Home`), barra lateral navegable (`_Sidebar`), pie común (`_Footer`), guías de instalación, documentación profunda de `ComunicacionTacticaES`, motor acústico DSP v3.5, comandos de voz `GrammarPolice es-ES`, compilación/QA, FAQ y Roadmap extendido.
-- **Suite de pruebas automatizadas (`tests/`):** validación offline con `unittest` para mapa fonético (`test_phonetic_map.py`), contratos 1:1 entre C# y clips WAV + compatibilidad C# 5 + plantillas INI (`test_contracts_and_templates.py`), y síntesis DSP sintética sobre todos los perfiles verificando estándar `0/0/0/0` (`test_audio_dsp_synthetic.py`).
-- **Gobernanza y estándares profesionales:** [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), `.editorconfig`, `.gitattributes`, `.github/dependabot.yml` y `.github/ISSUE_TEMPLATE/config.yml`.
-- **CI mejorado (`.github/workflows/ci-audit.yml`):** ejecución automática en GitHub Actions de `unittest` con `numpy` y `scipy` junto a la auditoría de higiene, compilación y validación XML.
-
 ### Planificado (`v0.3.0`)
 - `TypedEventBus` con matriz de enfriamientos y *Token Bucket*.
 - Mezclador continuo `NAudio` (`MixingSampleProvider`) con *Sidechain Ducking* (`-7 dB` en `75 ms`).
 - Caché DSP por hash `SHA-256` para transmisiones dinámicas de IA y métricas JSON asíncronas.
 - Consulta el desglose completo `v0.3.0` → `v5.0.0` en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+---
+
+## [0.2.1] — 2026-12-02
+
+### Corregido (Verificación Integral y Hotfix de Resolución Vial / Herramientas)
+- **`ERR-01` (`LocationResolver.NormalizeKey`):** corregida corrupción por subcadena (`" ST"`, `" AVE"`, `" DR"`) que transformaba `"Power Street"` en `"POWERSTREETREET"` y no expandía abreviaturas con guion bajo (`CENTURY_BLVD`, `POPULAR_ST`), bajando los fallos sobre las `309` calles únicas del scanner de **`167` a `0` (`100 %` coincidencia)** e impidiendo que `'S` se expandiera a `SOUTH`.
+- **`ERR-02` (`LocationResolver.IndexFolder`):** restringida la eliminación de sufijo a tomas numéricas `_0\d`, preservando íntegros `DUTCH_THOMPSON_ST`, `RUNWAY_1` y `ROUTE_68`.
+- **`ERR-03` (`LocationResolver.TranslateZoneES` y `FormatStreetES`):** añadidas `32` zonas faltantes (`GWC and Golfing Society`, `Redwood Lights Track`, `East Vinewood`, `South Los Santos`, `NOOSE HQ`, `Galileo Observatory`, etc.) y prefijos `"Route"` / `"Runway"`.
+- **`ERR-04` (`TransmissionLibrary.cs`):** añadidos guardas `loc != null` antes de formatear subtítulos en `5` constructores y verificación simétrica `OPEN` + `CLOSER` en consultas vehiculares.
+- **`ERR-05..ERR-09` (Herramientas Python):** añadido [`tools/audio/legacy/render_sapi.ps1`](tools/audio/legacy/render_sapi.ps1), corregida exportación de `phonetic_map_es.py` hacia `docs/TABLA_FONETICA_ES.md`, actualizados intervalos anti-`429` en `fix_texts_and_configs.py` (`320–560` / `240–440`), respaldado parseo AST y bloques `with` en `auditoria_integral_final.py`, y corregido `\bHara que\b` en `translate_xml_dialogues.py`.
+
+### Añadido (Batería Completa de Pruebas Automatizadas + Wiki + Gobernanza)
+- **Pruebas nativas C# (`.NET Framework x64`):** [`tests/csharp/RphStubs.cs`](tests/csharp/RphStubs.cs), [`tests/csharp/ComunicacionTacticaES.Tests.cs`](tests/csharp/ComunicacionTacticaES.Tests.cs) (`61` aserciones ejecutadas contra stubs + los `318` WAVs reales de `STREETS\`) y [`tests/csharp/run_csharp_tests.ps1`](tests/csharp/run_csharp_tests.ps1).
+- **Suite Python `unittest` (`26` pruebas):** [`test_phonetic_map.py`](tests/test_phonetic_map.py), [`test_contracts_and_templates.py`](tests/test_contracts_and_templates.py), [`test_audio_dsp_synthetic.py`](tests/test_audio_dsp_synthetic.py), [`test_tools_and_localization.py`](tests/test_tools_and_localization.py), [`test_repo_hygiene.py`](tests/test_repo_hygiene.py) y [`test_gtav_integration.py`](tests/test_gtav_integration.py), más ejecutor unificado [`tools/qa/run_all_checks.ps1`](tools/qa/run_all_checks.ps1).
+- **CI Dual Multi-SO (`.github/workflows/ci-audit.yml`):** ejecución automática en `ubuntu-latest` (Python + DSP sintético + higiene + XML) y `windows-latest` (compilación C# 5 x64 + pruebas C#).
+- **Informe detallado y Wiki oficial (11 páginas):** [`docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md`](docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md), gobernanza ([`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), `.editorconfig`, `.gitattributes`, `dependabot.yml`) y Wiki publicada en GitHub.
+
+### Cambiado
+- Compilado `ComunicacionTacticaES.dll` actualizado a `83,968 B` y sincronizado en paquete Release `v0.2.1`.
 
 ---
 

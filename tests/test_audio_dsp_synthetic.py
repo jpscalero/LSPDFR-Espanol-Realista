@@ -78,5 +78,39 @@ class TestAudioDspSynthetic(unittest.TestCase):
                     self.assertLessEqual(tail_ms, 25.0)
 
 
+    def test_piece_profiles_exclude_ptt_and_squelch_overhead(self):
+        raw = self._synthetic_voice(rate=24000, seconds=0.8)
+        with tempfile.TemporaryDirectory() as tmp:
+            p_piece = os.path.join(tmp, "piece.wav")
+            p_full = os.path.join(tmp, "full.wav")
+            self.assertTrue(DSP.procesar_y_escribir(raw, 24000, 24000, 1, p_piece, "DISPATCH_PIECE", "p", 0.008, 0.009, False))
+            self.assertTrue(DSP.procesar_y_escribir(raw, 24000, 24000, 1, p_full, "DISPATCH_FULL", "f", 0.015, 0.022, False))
+            with wave.open(p_piece, "rb") as wp, wave.open(p_full, "rb") as wf:
+                dur_piece_ms = 1000.0 * wp.getnframes() / wp.getframerate()
+                dur_full_ms = 1000.0 * wf.getnframes() / wf.getframerate()
+            # DISPATCH_FULL agrega tono (~112 ms) + PTT (~28 ms) + squelch (~44-62 ms) sobre la pieza base
+            self.assertGreater(dur_full_ms - dur_piece_ms, 140.0)
+
+    def test_preserves_target_sample_rate_and_stereo_channels(self):
+        raw = self._synthetic_voice(rate=24000, seconds=1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            p_stereo = os.path.join(tmp, "stereo_22050.wav")
+            self.assertTrue(DSP.procesar_y_escribir(raw, 24000, 22050, 2, p_stereo, "UNIT_GROUND", "s.wav", 0.015, 0.022, True))
+            with wave.open(p_stereo, "rb") as ws:
+                self.assertEqual(ws.getframerate(), 22050)
+                self.assertEqual(ws.getnchannels(), 2)
+                self.assertEqual(ws.getsampwidth(), 2)
+
+    def test_deterministic_mic_variation_and_tones_valid(self):
+        raw = self._synthetic_voice(rate=24000, seconds=1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            a1 = os.path.join(tmp, "a1.wav")
+            a2 = os.path.join(tmp, "a2.wav")
+            DSP.procesar_y_escribir(raw, 24000, 24000, 1, a1, "UNIT_GROUND", "unit_x.wav", 0.015, 0.022, False)
+            DSP.procesar_y_escribir(raw, 24000, 24000, 1, a2, "UNIT_GROUND", "unit_x.wav", 0.015, 0.022, False)
+            with open(a1, "rb") as f1, open(a2, "rb") as f2:
+                self.assertEqual(f1.read(), f2.read(), "Salida DSP debe ser determinista para la misma clave")
+
+
 if __name__ == "__main__":
     unittest.main()

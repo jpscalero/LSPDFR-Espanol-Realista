@@ -421,11 +421,11 @@ def fix_partners(dry_run=False):
         "Partner4GeminiVoice": "Aoede",
         "Partner5GeminiVoice": "Fenrir",
         "Partner6GeminiVoice": "Zephyr",
-        # Intervalos equilibrados para no saturar ni pisarse
-        "RadioChatterMinSeconds": "210",
-        "RadioChatterMaxSeconds": "420",
-        "RadioConversationMinSeconds": "110",
-        "RadioConversationMaxSeconds": "240",
+        # Intervalos equilibrados para no saturar cuota gratuita Gemini (HTTP 429) ni pisarse
+        "RadioChatterMinSeconds": "320",
+        "RadioChatterMaxSeconds": "560",
+        "RadioConversationMinSeconds": "240",
+        "RadioConversationMaxSeconds": "440",
     }
     if gemini_key:
         rs_updates["GeminiApiKey"] = gemini_key

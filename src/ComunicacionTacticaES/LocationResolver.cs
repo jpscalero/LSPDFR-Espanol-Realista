@@ -118,7 +118,45 @@ namespace ComunicacionTacticaES
             { "Fort Zancudo", "Fuerte Zancudo" },
             { "Textile City", "Distrito Textil" },
             { "Elysian Island", "Isla Elysian" },
-            { "Humane Labs and Research", "Laboratorios Humane" }
+            { "Humane Labs and Research", "Laboratorios Humane" },
+            { "Humane Labs", "Laboratorios Humane" },
+            { "East Los Santos", "Este de Los Santos" },
+            { "South Los Santos", "Sur de Los Santos" },
+            { "East Vinewood", "Este de Vinewood" },
+            { "West Vinewood", "Oeste de Vinewood" },
+            { "Downtown Vinewood", "Centro de Vinewood" },
+            { "Vinewood Racetrack", "Hipódromo de Vinewood" },
+            { "North Chumash", "Norte de Chumash" },
+            { "Galileo Observatory", "Observatorio Galileo" },
+            { "Galileo Park", "Parque Galileo" },
+            { "Pacific Ocean", "Océano Pacífico" },
+            { "Maze Bank Arena", "Estadio Maze Bank" },
+            { "Backlot City", "Estudios Backlot" },
+            { "Davis Quartz", "Cantera de Davis" },
+            { "Land Act Dam", "Presa Land Act" },
+            { "Land Act Reservoir", "Embalse Land Act" },
+            { "Palmer-Taylor Power Station", "Central Eléctrica Palmer-Taylor" },
+            { "RON Alternates Wind Farm", "Parque Eólico RON Alternates" },
+            { "Senora Way Wind Farm", "Parque Eólico de Señora" },
+            { "Braddock Tunnel", "Túnel de Braddock" },
+            { "Calafia Bridge", "Puente Calafia" },
+            { "Redwood Lights Track", "Circuito Redwood" },
+            { "NOOSE HQ", "Cuartel General de NOOSE" },
+            { "Richman Glen", "Cañada de Richman" },
+            { "Zancudo River", "Río Zancudo" },
+            { "Lago Zancudo", "Lago Zancudo" },
+            { "Baytree Canyon", "Cañón Baytree" },
+            { "Cassidy Creek", "Arroyo Cassidy" },
+            { "Cape Catfish", "Cabo Catfish" },
+            { "Procopio Beach", "Playa Procopio" },
+            { "Del Perro Beach", "Playa de Del Perro" },
+            { "GWC and Golfing Society", "Club de Golf de Los Santos" },
+            { "GWC Golf Club", "Club de Golf de Los Santos" },
+            { "San Chianski Mountain Range", "Sierra de San Chianski" },
+            { "Utopia Gardens", "Jardines Utopía" },
+            { "Los Santos Freeway", "Autopista de Los Santos" },
+            { "La Puerta Freeway", "Autopista La Puerta" },
+            { "Chilliad Mountain State Wilderness", "Reserva Natural del Monte Chiliad" }
         };
 
         public LocationResolver(string scannerRoot)
@@ -167,7 +205,8 @@ namespace ComunicacionTacticaES
                     target[norm] = full;
                 }
                 int uIdx = stem.LastIndexOf('_');
-                if (uIdx > 2 && stem.Length - uIdx <= 3)
+                // Solo retirar sufijos de toma numerica tipo _01, _02 (preserva _ST, _1, _68)
+                if (uIdx > 2 && stem.Length - uIdx == 3 && stem[uIdx + 1] == '0' && char.IsDigit(stem[uIdx + 2]))
                 {
                     string stripped = NormalizeKey(stem.Substring(0, uIdx));
                     if (!string.IsNullOrEmpty(stripped) && !target.ContainsKey(stripped))
@@ -178,31 +217,62 @@ namespace ComunicacionTacticaES
             }
         }
 
-        private static string NormalizeKey(string text)
+        private static string ExpandToken(string token)
+        {
+            switch (token)
+            {
+                case "BLVD": return "BOULEVARD";
+                case "AVE": return "AVENUE";
+                case "ST": return "STREET";
+                case "DR": return "DRIVE";
+                case "RD": return "ROAD";
+                case "FWY": return "FREEWAY";
+                case "HWY": return "HIGHWAY";
+                case "PKWY": return "PARKWAY";
+                case "LN": return "LANE";
+                case "PL": return "PLACE";
+                case "CT": return "COURT";
+                case "MT": return "MOUNT";
+                case "N": return "NORTH";
+                case "S": return "SOUTH";
+                case "E": return "EAST";
+                case "W": return "WEST";
+                case "BOLLINGBROKE": return "BOLINGBROKE";
+                case "CHILLIAD": return "CHILIAD";
+                case "GRANDE": return "GRAND";
+                case "PORCOPIO": return "PROCOPIO";
+                default: return token;
+            }
+        }
+
+        public static string NormalizeKey(string text)
         {
             if (string.IsNullOrEmpty(text))
             {
                 return string.Empty;
             }
-            string s = text.Trim().ToUpperInvariant();
-            s = s.Replace("BLVD.", "BOULEVARD").Replace(" BLVD", " BOULEVARD");
-            s = s.Replace("AVE.", "AVENUE").Replace(" AVE", " AVENUE");
-            s = s.Replace("ST.", "STREET").Replace(" ST", " STREET");
-            s = s.Replace("DR.", "DRIVE").Replace(" DR", " DRIVE");
-            s = s.Replace("RD.", "ROAD").Replace(" RD", " ROAD");
-            s = s.Replace("FWY", "FREEWAY").Replace("HWY", "HIGHWAY");
-            s = s.Replace("PKWY", "PARKWAY").Replace("LN", "LANE");
-            s = s.Replace("PL.", "PLACE");
-            StringBuilder sb = new StringBuilder(s.Length);
-            for (int i = 0; i < s.Length; i++)
+            // Eliminar apostrofes antes de dividir para evitar separar "'S" -> "SOUTH"
+            string upper = text.Trim().ToUpperInvariant().Replace("'", string.Empty);
+            StringBuilder clean = new StringBuilder(upper.Length);
+            for (int i = 0; i < upper.Length; i++)
             {
-                char c = s[i];
+                char c = upper[i];
                 if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
                 {
-                    sb.Append(c);
+                    clean.Append(c);
+                }
+                else
+                {
+                    clean.Append(' ');
                 }
             }
-            return sb.ToString();
+            string[] tokens = clean.ToString().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            StringBuilder result = new StringBuilder(upper.Length);
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                result.Append(ExpandToken(tokens[i]));
+            }
+            return result.ToString();
         }
 
         public ResolvedLocation Resolve(Vector3 pos)
@@ -354,7 +424,18 @@ namespace ComunicacionTacticaES
                 { " way", "Camino " },
                 { " lane", "Carril " },
                 { " place", "Plaza " },
+                { " pl.", "Plaza " },
                 { " court", "Pasaje " },
+                { " passage", "Pasaje " },
+                { " approach", "Acceso a " },
+                { " access road", "Camino de acceso a " },
+                { " street promenade", "Paseo marítimo " },
+                { " promenade", "Paseo marítimo " },
+                { " ridge", "Loma " },
+                { " incline", "Cuesta " },
+                { " circus", "Glorieta " },
+                { " gardens", "Jardines " },
+                { " estate", "Finca " },
                 { " vista", "Mirador " },
                 { " bridge", "Puente " },
                 { " tunnel", "Túnel " }
@@ -371,6 +452,14 @@ namespace ComunicacionTacticaES
             if (lower.StartsWith("boulevard ", StringComparison.Ordinal))
             {
                 return "Bulevar " + s.Substring(10);
+            }
+            if (lower.StartsWith("route ", StringComparison.Ordinal))
+            {
+                return "Ruta " + s.Substring(6);
+            }
+            if (lower.StartsWith("runway ", StringComparison.Ordinal))
+            {
+                return "Pista " + s.Substring(7);
             }
             return s;
         }

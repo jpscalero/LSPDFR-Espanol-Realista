@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 jobs:
-  audit:
+  python-unit-and-hygiene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,38 +27,9 @@ jobs:
         run: |
           python -m compileall -q tools tests
 
-      - name: Run automated unit & DSP test suite
+      - name: Run automated unit, DSP, contract & hygiene tests
         run: |
           python -m unittest discover -s tests -v
-
-      - name: Check repository hygiene (no secrets or user paths)
-        run: |
-          python - << 'PY'
-          import os, re, sys
-          secret_re = re.compile(r'(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}|AQ\.Ab[0-9A-Za-z_-]{15,})')
-          user_re = re.compile(r'[A-Za-z]:[/\\]Users[/\\](?!TuUsuario|YourUser|Public|Default|<)[A-Za-z0-9._-]+', re.I)
-          local_ref_re = re.compile('(' + '|'.join(['LSPDFR_Radio_' + 'ES_2026', 'file:/' + '//', 'freebuff' + '-desktop']) + ')', re.I)
-          errors = []
-          for root, dirs, files in os.walk('.'):
-              parts = root.split(os.sep)
-              if '.git' in parts or 'dist' in parts or '__pycache__' in parts:
-                  continue
-              for fn in files:
-                  if not fn.endswith(('.py', '.cs', '.md', '.ini', '.ps1', '.yml', '.yaml', '.csproj', '.txt')):
-                      continue
-                  p = os.path.join(root, fn)
-                  txt = open(p, encoding='utf-8', errors='ignore').read()
-                  if secret_re.search(txt):
-                      errors.append(f'SECRET MATCH en {p}')
-                  if user_re.search(txt):
-                      errors.append(f'PERSONAL PATH MATCH en {p}')
-                  if local_ref_re.search(txt):
-                      errors.append(f'LOCAL REF MATCH en {p}')
-          if errors:
-              print('\n'.join(errors))
-              sys.exit(1)
-          print('Hygiene check OK: 0 secrets, 0 hardcoded user paths, 0 local refs.')
-          PY
 
       - name: Validate XML & csproj files
         run: |
@@ -72,3 +43,13 @@ jobs:
                       cnt += 1
           print(f'XML validation OK: {cnt} files parsed.')
           PY
+
+  csharp-compile-and-unit-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile ComunicacionTacticaES C# 5 sources and execute unit tests
+        shell: pwsh
+        run: |
+          .\tests\csharp\run_csharp_tests.ps1

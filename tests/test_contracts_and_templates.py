@@ -77,6 +77,38 @@ class TestContractsAndTemplates(unittest.TestCase):
         self.assertEqual(dd_cp.get("AI", "GroqApiKey"), "TU_CLAVE_GROQ_AQUI")
         self.assertEqual(dd_cp.get("SpeechRecognition", "Language"), "es-ES")
 
+        rs_cp = configparser.ConfigParser(interpolation=None)
+        rs_cp.read(os.path.join(tmpl_dir, "RadioSettings.example.ini"), encoding="utf-8")
+        self.assertEqual(rs_cp.get("Gemini", "GeminiApiKey"), "TU_CLAVE_GEMINI_AQUI")
+        self.assertEqual(rs_cp.get("Radio", "RadioChatterMinSeconds"), "320")
+        self.assertEqual(rs_cp.get("Radio", "RadioChatterMaxSeconds"), "560")
+
+    def test_csproj_build_ps1_and_ini_keys_stay_in_sync(self):
+        cs_dir = os.path.join(ROOT, "src", "ComunicacionTacticaES")
+        disk_cs = sorted(fn for fn in os.listdir(cs_dir) if fn.endswith(".cs"))
+
+        with open(os.path.join(cs_dir, "ComunicacionTacticaES.csproj"), encoding="utf-8") as fh:
+            csproj_txt = fh.read()
+        csproj_cs = sorted(re.findall(r'<Compile Include="([^"]+\.cs)"', csproj_txt))
+        self.assertEqual(csproj_cs, disk_cs, "ComunicacionTacticaES.csproj desincronizado de los .cs en disco")
+
+        with open(os.path.join(cs_dir, "build.ps1"), encoding="utf-8") as fh:
+            build_txt = fh.read()
+        for cs_file in disk_cs:
+            self.assertIn(cs_file, build_txt, f"Falta {cs_file} en build.ps1")
+
+        ini_cp = configparser.ConfigParser(interpolation=None)
+        ini_cp.read(os.path.join(cs_dir, "ComunicacionTacticaES.ini"), encoding="utf-8-sig")
+        with open(os.path.join(cs_dir, "Config.cs"), encoding="utf-8") as fh:
+            cfg_cs = fh.read()
+        for sec in ini_cp.sections():
+            for key in ini_cp.options(sec):
+                self.assertRegex(
+                    cfg_cs,
+                    re.compile(rf'"{re.escape(sec)}"\s*,\s*"{re.escape(key)}"', re.I),
+                    f"Clave INI [{sec}] {key} no leida en Config.cs",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

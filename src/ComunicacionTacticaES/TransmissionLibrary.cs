@@ -163,7 +163,9 @@ namespace ComunicacionTacticaES
             });
             tx.Add(ClipPath(unit.FileName), FormatCallsign(unit.Subtitle, cfg), 650, 0.95f);
 
-            string locSub = "~y~[Central]~s~ Recibido " + cfg.PlayerCallsign + ", registrado control de tráfico en " + loc.StreetDisplayES + ", " + loc.ZoneDisplayES + ".";
+            string streetEs = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
+            string zoneEs = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
+            string locSub = "~y~[Central]~s~ Recibido " + cfg.PlayerCallsign + ", registrado control de tráfico en " + streetEs + ", " + zoneEs + ".";
             if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath) && File.Exists(loc.StreetWavPath))
             {
                 AppendStitchedLocation(tx, ClipPath("TS_DISP_OPEN_LOC.wav"), ClipPath("TS_DISP_CLOSER.wav"), null, loc, locSub, 0, 1.0f);
@@ -230,7 +232,7 @@ namespace ComunicacionTacticaES
                     tx.Add(ClipPath("TS_PLATE_STOLEN_FULL.wav"), sub, 0, 1.0f);
                 }
             }
-            else if (hasVehWav && _rng.Next(100) < 70 && File.Exists(ClipPath("TS_PLATE_CLEAN_OPEN.wav")))
+            else if (hasVehWav && _rng.Next(100) < 70 && File.Exists(ClipPath("TS_PLATE_CLEAN_OPEN.wav")) && File.Exists(ClipPath("TS_PLATE_CLEAN_CLOSER.wav")))
             {
                 string sub = "~y~[Central]~s~ Verificación limpia para unidad vehicular " + (vehAudio != null ? vehAudio.ColorNameES : string.Empty) + ", sin reporte de robo, matrícula vigente.";
                 tx.Add(ClipPath("TS_PLATE_CLEAN_OPEN.wav"), sub, 8, 1.0f);
@@ -279,7 +281,9 @@ namespace ComunicacionTacticaES
             });
             tx.Add(ClipPath(u.FileName), FormatCallsign(u.Subtitle, cfg), 550, 1.0f);
 
-            string dSub = "~r~[Central - Señal 100]~s~ ¡Atención todas las unidades! Persecución activa en " + loc.StreetDisplayES + ", " + loc.ZoneDisplayES + ", Código tres.";
+            string dStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
+            string dZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
+            string dSub = "~r~[Central - Señal 100]~s~ ¡Atención todas las unidades! Persecución activa en " + dStreet + ", " + dZone + ", Código tres.";
             if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath) && File.Exists(loc.StreetWavPath))
             {
                 AppendStitchedLocation(tx, ClipPath("PUR_START_DISP_OPEN.wav"), ClipPath("PUR_START_DISP_CLOSER.wav"), null, loc, dSub, 600, 1.0f);
@@ -303,7 +307,9 @@ namespace ComunicacionTacticaES
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.Critical, 15);
             tx.Add(ClipPath("PUR_BAILOUT_UNIT_01.wav"), FormatCallsign("~r~[{CALLSIGN}]~s~ ¡Central, sospechoso saltó del vehículo, iniciamos persecución a pie!", cfg), 500, 1.0f);
-            string sub = "~y~[Central]~s~ Persecución a pie activa en " + loc.StreetDisplayES + ", " + loc.ZoneDisplayES + ", unidades cierren perímetro.";
+            string bStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
+            string bZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
+            string sub = "~y~[Central]~s~ Persecución a pie activa en " + bStreet + ", " + bZone + ", unidades cierren perímetro.";
             if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath))
             {
                 AppendStitchedLocation(tx, ClipPath("PUR_BAILOUT_DISP_OPEN.wav"), ClipPath("PUR_BAILOUT_DISP_CLOSER.wav"), null, loc, sub, 500, 1.0f);
@@ -316,7 +322,9 @@ namespace ComunicacionTacticaES
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.High, 15);
             tx.Add(ClipPath("PUR_VISLOST_UNIT_01.wav"), FormatCallsign("~y~[{CALLSIGN}]~s~ Central aquí {CALLSIGN}, perdimos visual momentánea del sospechoso.", cfg), 550, 0.96f);
-            string sub = "~y~[Central]~s~ Atención unidades, último avistamiento " + headingEs + " por " + loc.StreetDisplayES + ", " + loc.ZoneDisplayES + ".";
+            string vStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
+            string vZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
+            string sub = "~y~[Central]~s~ Atención unidades, último avistamiento " + headingEs + " por " + vStreet + ", " + vZone + ".";
             if ((loc != null && !string.IsNullOrEmpty(loc.StreetWavPath)) || !string.IsNullOrEmpty(headingWav))
             {
                 AppendStitchedLocation(tx, ClipPath("PUR_VISLOST_DISP_OPEN.wav"), ClipPath("PUR_VISLOST_DISP_CLOSER.wav"), headingWav, loc, sub, 0, 1.0f);
@@ -402,7 +410,9 @@ namespace ComunicacionTacticaES
             });
             tx.Add(ClipPath(u.FileName), FormatCallsign(u.Subtitle, cfg), 500, 1.0f);
 
-            string dSub = "~r~[Central - 10-33]~s~ ¡Disparos activos en " + loc.StreetDisplayES + ", " + loc.ZoneDisplayES + "! Unidades Código tres, Médico 12 en alerta perimetral.";
+            string gStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
+            string gZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
+            string dSub = "~r~[Central - 10-33]~s~ ¡Disparos activos en " + gStreet + ", " + gZone + "! Unidades Código tres, Médico 12 en alerta perimetral.";
             if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath))
             {
                 AppendStitchedLocation(tx, ClipPath("GUN_1033_DISP_OPEN.wav"), ClipPath("GUN_1033_DISP_CLOSER.wav"), null, loc, dSub, 550, 1.0f);

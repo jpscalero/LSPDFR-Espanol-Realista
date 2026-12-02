@@ -758,6 +758,6 @@ def exportar_tabla_markdown(dest_md):
 
 
 if __name__ == "__main__":
-    out_md = os.path.join(os.path.dirname(os.path.abspath(__file__)), "TABLA_FONETICA_ES.md")
+    out_md = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "TABLA_FONETICA_ES.md"))
     ns, na = exportar_tabla_markdown(out_md)
     print(f"Exportados {ns} calles y {na} áreas a {out_md}")

@@ -1,6 +1,6 @@
-# LSPDFR Español Realista (`v0.2.0` → `v5.0.0`)
+# LSPDFR Español Realista (`v0.2.1` → `v5.0.0`)
 
-[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-1f6feb?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.0)
+[![Release v0.2.1](https://img.shields.io/badge/release-v0.2.1-1f6feb?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.1)
 [![Wiki Oficial](https://img.shields.io/badge/Wiki-Documentación%20Completa-0969da?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)
 [![CI Audit](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml/badge.svg)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
@@ -8,7 +8,7 @@
 
 Ecosistema completo de **localización integral al español neutro**, **síntesis neural con procesamiento acústico policial real (DSP v3.5 APCO P25 / Motorola APX)** y **plugin táctico nativo en C# (`ComunicacionTacticaES.dll`)** para **LSPDFR (GTA V Legacy)**, diseñado bajo protocolo policial estadounidense traducido con rigor y cero modificación de archivos núcleo del juego base (`.rpf` / `.awc`).
 
-> 📚 **Visita la [Wiki Oficial del Proyecto](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)** para guías paso a paso, diagramas detallados de arquitectura, comandos de voz reales para micrófono y solución de problemas.
+> 🔍 **Novedad `v0.2.1`:** Consulta los **9 errores detectados y corregidos** (incluyendo resolución `309/309` calles en `LocationResolver.cs`) junto a la nueva suite de **26 tests Python + 61 aserciones C#** en [`docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md`](docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md) y en [Wiki: Auditoría y Correcciones](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Auditoria-y-Correcciones).
 
 ---
 
@@ -23,6 +23,7 @@ Ecosistema completo de **localización integral al español neutro**, **síntesi
 | **🗣️ Plugins, XML y Comandos de Voz** | `GrammarPolice es-ES`, `LSPDFRPartners`, `StopThePed`, `686/ChillLS` y tabla fonética | [Wiki: Localización y Voz](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Localizacion-Plugins-y-Voz) |
 | **🛠️ Compilación, Tests y QA** | `build.ps1`, suite `unittest`, `auditoria_integral_final.py` y CI | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
 | **🩹 Solución de Problemas (FAQ)** | Error `HTTP 429`, colisiones XML, micrófono `es-ES`, `NAudio` y reversión segura | [Wiki: FAQ](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ) |
+| **🔎 Auditoría y Correcciones (`v0.2.1`)** | Los `9` errores detectados, causa raíz, solución y verificaciones post-fix | [`docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md`](docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md) · [Wiki: Auditoría](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Auditoria-y-Correcciones) |
 | **🗺️ Hoja de Ruta (`v0.2.0` → `v5.0.0`)** | 17 versiones en 4 fases hasta audio binaural 3D, IA ONNX offline y Tablet CAD | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
 
 ---
@@ -109,7 +110,7 @@ flowchart TB
 | **Integridad sintáctica XML global** | **`144` archivos XML validados — `0` errores** | [`auditoria_integral_final.py`](tools/qa/auditoria_integral_final.py) |
 | **Deduplicación `LSPDFRPartners\Radio\Custom`** | **`191` frases únicas — `0` colisiones** | [`auditoria_integral_final.py`](tools/qa/auditoria_integral_final.py) |
 | **Restos de inglés en etiquetas traducidas** | **`9,086` etiquetas auditadas — `0` coincidencias residuales** | [`auditoria_integral_final.py`](tools/qa/auditoria_integral_final.py) |
-| **Suite de Pruebas Unitarias Offline (`unittest`)** | **Contratos C#/WAV, fonética OTAN/calles y síntesis DSP sintética `0/0/0/0`** | [`tests/`](tests/) |
+| **Suite de Pruebas C# y Python (`tests/`)** | **`61` aserciones C# (`309/309` calles) + `26` pruebas Python (`unittest` + DSP `0/0/0/0`)** | [`tools/qa/run_all_checks.ps1`](tools/qa/run_all_checks.ps1) |
 
 ---
 
@@ -119,30 +120,33 @@ flowchart TB
 LSPDFR-Espanol-Realista/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/             # Bug report, feature request y enlace directo a Wiki
-│   ├── workflows/ci-audit.yml      # Tests unitarios + DSP sintetico + higiene + XML en CI
+│   ├── workflows/ci-audit.yml      # CI dual (ubuntu-latest Python/DSP + windows-latest C#)
 │   ├── dependabot.yml              # Actualizaciones semanales de Actions y pip
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
-│   ├── INFORME_TECNICO_v0.2.0.md   # Documentacion tecnica completa de la v0.2.0
+│   ├── AUDITORIA_Y_CORRECCIONES_v0.2.1.md # 9 errores auditados, soluciones y estado final
+│   ├── INFORME_TECNICO_v0.2.0.md   # Documentacion tecnica completa base v0.2.0
 │   ├── ROADMAP.md                  # Plan Maestro v0.2.0 -> v5.0.0 (17 versiones)
 │   └── TABLA_FONETICA_ES.md        # Tabla fonetica oficial (309 calles, 101 zonas)
 ├── src/ComunicacionTacticaES/
 │   ├── AudioQueueManager.cs        # Cola asincrona y reproduccion NAudio thread-safe
 │   ├── Config.cs                   # Lector de configuracion ComunicacionTacticaES.ini
 │   ├── EmsFireMonitor.cs           # Supervisión EMS (vivo/DOA) y Bomberos proactivos
-│   ├── LocationResolver.cs         # Resolucion bilingue calles/zonas/color/modelo
+│   ├── LocationResolver.cs         # Resolucion exacta (309/309 calles, 73 zonas, modelos)
 │   ├── Main.cs                     # Hooks LSPDFR, telemetria 10-33, MDT y persecuciones
-│   ├── TransmissionLibrary.cs      # Generador de transmisiones y empalmes CAD
+│   ├── TransmissionLibrary.cs      # Generador de transmisiones y empalmes CAD con guardas
 │   ├── ComunicacionTacticaES.csproj
 │   ├── ComunicacionTacticaES.ini   # Configuracion por defecto
 │   └── build.ps1                   # Script de compilacion portable (.NET 4.7.2 x64)
 ├── templates/ini/                  # Plantillas .example.ini SIN claves privadas
-├── tests/                          # Suite unittest (fonetica, contratos C#5, DSP sintetico)
+├── tests/
+│   ├── csharp/                     # RphStubs + 61 aserciones C# x64 (run_csharp_tests.ps1)
+│   └── test_*.py                   # 26 pruebas unittest (DSP, fonetica, contratos, higiene, GTA V)
 ├── tools/
 │   ├── audio/                      # Motor DSP v3.5, mapa fonetico y generadores TTS
-│   │   └── legacy/                 # Mapas historicos base y verificador heredado
+│   │   └── legacy/                 # Mapas historicos base, render_sapi.ps1 y verificador
 │   ├── localization/               # Scripts de traduccion, deduplicacion y GrammarPolice
-│   ├── qa/                         # Auditorias automaticas de WAV, XML y C#
+│   ├── qa/                         # Auditorias automaticas y ejecutor unificado run_all_checks.ps1
 │   └── requirements.txt
 ├── .editorconfig / .gitattributes  # Convenciones de formato y EOL multiplataforma
 ├── CHANGELOG.md
@@ -155,11 +159,11 @@ LSPDFR-Espanol-Realista/
 
 ---
 
-## Instalación Rápida (Usuario Final — Release [`v0.2.0`](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.0))
+## Instalación Rápida (Usuario Final — Release [`v0.2.1`](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.1))
 
-1. **Descarga los paquetes desde [Releases `v0.2.0`](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.0):**
-   - `ComunicacionTacticaES-v0.2.0-win64.zip` (plugin C# compilado, `.ini` y `131` clips WAV tácticos).
-   - `Localization-XML-Configs-v0.2.0.zip` (archivos XML localizados al español neutro, `DD_SpeechHints.txt` y plantillas `.example.ini`).
+1. **Descarga los paquetes desde [Releases `v0.2.1`](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.1):**
+   - `ComunicacionTacticaES-v0.2.1-win64.zip` (plugin C# compilado `83,968 B`, `.ini` y `131` clips WAV tácticos).
+   - `Localization-XML-Configs-v0.2.1.zip` (archivos XML localizados al español neutro, `DD_SpeechHints.txt` y plantillas `.example.ini`).
    - Verifica las firmas opcionalmente con `SHA256SUMS.txt`.
 2. **Haz una copia de seguridad** de tu carpeta `<GTAV_DIR>\plugins\LSPDFR\`.
 3. **Extrae ambos ZIPs dentro de la raíz de GTA V** (`C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V\`) aceptando combinar la carpeta `plugins\`.
@@ -189,16 +193,14 @@ $env:RPH_SDK_DLL = "D:\SDKs\RPH\lib\net472\RagePluginHook.dll"
 # Genera: .\dist\ComunicacionTacticaES.dll
 ```
 
-### Ejecutar Suite de Tests Unitarios y Auditorías QA
+### Ejecutar Suite Completa (C#, Unit Tests, DSP y QA en GTA V)
 
 ```powershell
-# 1. Tests offline (no requieren GTA V; para test_audio_dsp_synthetic requiere numpy y scipy)
-python -m unittest discover -s tests -v
+# Opcional si usas librerias Python en ruta aislada:
+# $env:PYLIBS_DIR = "ruta\a\pylibs"
 
-# 2. Auditorias integrales contra tu instalacion real de GTA V
-$env:GTAV_DIR = "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V"
-python tools/qa/auditoria_integral_final.py
-python tools/qa/verificar_realismo_final.py
+# Ejecucion integral en un comando (Python compileall + 61 aserciones C# + compilacion DLL + 26 unittest)
+.\tools\qa\run_all_checks.ps1
 ```
 
 ---
