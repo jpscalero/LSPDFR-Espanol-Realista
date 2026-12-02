@@ -1,0 +1,60 @@
+name: CI Audit & Hygiene Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile-check all Python scripts
+        run: |
+          python -m compileall -q tools
+
+      - name: Check repository hygiene (no secrets or user paths)
+        run: |
+          python - << 'PY'
+          import os, re, sys
+          secret_re = re.compile(r'(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}|AQ\.Ab[0-9A-Za-z_-]{15,})')
+          user_re = re.compile(r'[A-Za-z]:[/\\]Users[/\\](?!TuUsuario|YourUser|Public|Default|<)[A-Za-z0-9._-]+', re.I)
+          errors = []
+          for root, dirs, files in os.walk('.'):
+              if '.git' in root.split(os.sep):
+                  continue
+              for fn in files:
+                  if not fn.endswith(('.py', '.cs', '.md', '.ini', '.ps1', '.yml', '.csproj', '.txt')):
+                      continue
+                  p = os.path.join(root, fn)
+                  txt = open(p, encoding='utf-8', errors='ignore').read()
+                  if secret_re.search(txt):
+                      errors.append(f'SECRET MATCH en {p}')
+                  if user_re.search(txt):
+                      errors.append(f'PERSONAL PATH MATCH en {p}')
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print('Hygiene check OK: 0 secrets, 0 hardcoded user paths.')
+          PY
+
+      - name: Validate XML & csproj files
+        run: |
+          python - << 'PY'
+          import os, xml.etree.ElementTree as ET
+          cnt = 0
+          for root, _, files in os.walk('.'):
+              for fn in files:
+                  if fn.endswith(('.xml', '.csproj')):
+                      ET.parse(os.path.join(root, fn))
+                      cnt += 1
+          print(f'XML validation OK: {cnt} files parsed.')
+          PY

@@ -1,0 +1,32 @@
+# Temporales y caches locales
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+cache_translations_es.json
+*.mp3
+*.tmp
+*.log
+
+# Binarios compilados y paquetes de release locales (se publican en GitHub Releases)
+dist/
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.zip
+*.7z
+*.rar
+
+# SDK / dependencias de terceros del usuario (GTA V / RPH / NAudio)
+rph_sdk/
+NAudio*.dll
+
+# Backups locales y configuraciones privadas con credenciales
+*.before-es*
+*.bak
+.env
+*Secrets*
+*.user
+.vs/

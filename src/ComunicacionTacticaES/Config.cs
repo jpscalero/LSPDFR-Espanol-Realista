@@ -1,0 +1,93 @@
+using System;
+using System.IO;
+using Rage;
+
+namespace ComunicacionTacticaES
+{
+    internal sealed class TacticalConfig
+    {
+        public string PlayerCallsign { get; private set; }
+        public bool EnableShiftGreeting { get; private set; }
+        public bool EnableCalloutComms { get; private set; }
+        public bool EnableTrafficStopComms { get; private set; }
+        public bool EnablePursuitComms { get; private set; }
+        public bool EnablePursuitTelemetry { get; private set; }
+        public bool EnableArrestComms { get; private set; }
+        public bool EnableComputerCheckComms { get; private set; }
+        public bool EnableGunfireAlertComms { get; private set; }
+        public bool EnableEmsFireComms { get; private set; }
+        public bool EnableAmbientChatter { get; private set; }
+        public bool EnableRadioSubtitles { get; private set; }
+        public float MasterVolume { get; private set; }
+        public int AmbientMinSeconds { get; private set; }
+        public int AmbientMaxSeconds { get; private set; }
+        public int EmsFireScanDistance { get; private set; }
+
+        public TacticalConfig()
+        {
+            PlayerCallsign = "1-Lincoln-18";
+            EnableShiftGreeting = true;
+            EnableCalloutComms = true;
+            EnableTrafficStopComms = true;
+            EnablePursuitComms = true;
+            EnablePursuitTelemetry = true;
+            EnableArrestComms = true;
+            EnableComputerCheckComms = true;
+            EnableGunfireAlertComms = true;
+            EnableEmsFireComms = true;
+            EnableAmbientChatter = true;
+            EnableRadioSubtitles = true;
+            MasterVolume = 0.88f;
+            AmbientMinSeconds = 95;
+            AmbientMaxSeconds = 185;
+            EmsFireScanDistance = 260;
+        }
+
+        public static TacticalConfig Load(string iniPath)
+        {
+            TacticalConfig cfg = new TacticalConfig();
+            try
+            {
+                if (!File.Exists(iniPath))
+                {
+                    return cfg;
+                }
+                InitializationFile ini = new InitializationFile(iniPath);
+                cfg.PlayerCallsign = ini.ReadString("General", "PlayerCallsign", cfg.PlayerCallsign);
+                cfg.EnableShiftGreeting = ini.ReadBoolean("Features", "EnableShiftGreeting", cfg.EnableShiftGreeting);
+                cfg.EnableCalloutComms = ini.ReadBoolean("Features", "EnableCalloutComms", cfg.EnableCalloutComms);
+                cfg.EnableTrafficStopComms = ini.ReadBoolean("Features", "EnableTrafficStopComms", cfg.EnableTrafficStopComms);
+                cfg.EnablePursuitComms = ini.ReadBoolean("Features", "EnablePursuitComms", cfg.EnablePursuitComms);
+                cfg.EnablePursuitTelemetry = ini.ReadBoolean("Features", "EnablePursuitTelemetry", cfg.EnablePursuitTelemetry);
+                cfg.EnableArrestComms = ini.ReadBoolean("Features", "EnableArrestComms", cfg.EnableArrestComms);
+                cfg.EnableComputerCheckComms = ini.ReadBoolean("Features", "EnableComputerCheckComms", cfg.EnableComputerCheckComms);
+                cfg.EnableGunfireAlertComms = ini.ReadBoolean("Features", "EnableGunfireAlertComms", cfg.EnableGunfireAlertComms);
+                cfg.EnableEmsFireComms = ini.ReadBoolean("Features", "EnableEmsFireComms", cfg.EnableEmsFireComms);
+                cfg.EnableAmbientChatter = ini.ReadBoolean("Features", "EnableAmbientChatter", cfg.EnableAmbientChatter);
+                cfg.EnableRadioSubtitles = ini.ReadBoolean("Audio", "EnableRadioSubtitles", cfg.EnableRadioSubtitles);
+
+                float vol = ini.ReadSingle("Audio", "MasterVolume", cfg.MasterVolume);
+                if (vol < 0.05f) vol = 0.05f;
+                if (vol > 1.0f) vol = 1.0f;
+                cfg.MasterVolume = vol;
+
+                int minSec = ini.ReadInt32("Ambient", "MinIntervalSeconds", cfg.AmbientMinSeconds);
+                int maxSec = ini.ReadInt32("Ambient", "MaxIntervalSeconds", cfg.AmbientMaxSeconds);
+                if (minSec < 30) minSec = 30;
+                if (maxSec < minSec + 15) maxSec = minSec + 15;
+                cfg.AmbientMinSeconds = minSec;
+                cfg.AmbientMaxSeconds = maxSec;
+
+                int dist = ini.ReadInt32("EmsFire", "ScanDistanceMeters", cfg.EmsFireScanDistance);
+                if (dist < 80) dist = 80;
+                if (dist > 600) dist = 600;
+                cfg.EmsFireScanDistance = dist;
+            }
+            catch (Exception ex)
+            {
+                Game.LogTrivial("[ComunicacionTacticaES] Error leyendo INI, usando valores por defecto: " + ex.Message);
+            }
+            return cfg;
+        }
+    }
+}
