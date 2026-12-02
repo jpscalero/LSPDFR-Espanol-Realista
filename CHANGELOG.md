@@ -14,6 +14,21 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ---
 
+## [0.2.2] — 2026-12-02
+
+### Añadido (Instalación Fácil para Principiantes + Suite Avanzada para Desarrolladores)
+- **Instalación en 1 Clic (`installers/`):**
+  - [`Instalar-Facil.bat`](installers/Instalar-Facil.bat) + [`Instalar-LSPDFR-Espanol-Realista.ps1`](installers/Instalar-LSPDFR-Espanol-Realista.ps1): autodetección de GTA V vía Registro de Windows, Steam `libraryfolders.vdf`, Epic Games o diálogo gráfico de carpeta; backup automático con marca de tiempo (`_backup_pre_lspdfr_es_*`); descarga y verificación estricta `SHA-256`; copia segura de plantillas INI sin sobrescribir claves y personalización guiada de indicativo (`PlayerCallsign`).
+  - [`Desinstalar-Facil.bat`](installers/Desinstalar-Facil.bat) + [`Desinstalar-y-Restaurar.ps1`](installers/Desinstalar-y-Restaurar.ps1): retirada limpia y restauración automática del último respaldo.
+  - Paquete de lanzamiento independiente `Instalador-Facil-LSPDFR-Espanol-v0.2.2.zip` en GitHub Releases.
+- **Diagnóstico e Ingeniería DX:**
+  - [`tools/doctor.ps1`](tools/doctor.ps1): comprobación interactiva en 1 clic de dependencias (`LSPD First Response.dll`, `RAGEPluginHook.exe`, `NAudio*.dll`), `131` WAVs, scanner, voces SAPI `es-*` y `RagePluginHook.log`.
+  - [`dev.ps1`](dev.ps1), [`pyproject.toml`](pyproject.toml) y `.vscode/` (`tasks.json`, `extensions.json`, `settings.json`) para flujo completo de compilación, tests y empaquetado de releases.
+  - [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SUPPORT.md`](SUPPORT.md) y [`docs/GLOSARIO_CODIGOS_LSPD.md`](docs/GLOSARIO_CODIGOS_LSPD.md).
+  - Nueva batería [`tests/test_installers_and_devtools.py`](tests/test_installers_and_devtools.py) + validación AST real de todos los `.ps1` y test E2E en sandbox del instalador/desinstalador/doctor en Windows CI.
+
+---
+
 ## [0.2.1] — 2026-12-02
 
 ### Corregido (Verificación Integral y Hotfix de Resolución Vial / Herramientas)
@@ -30,38 +45,23 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 - **Informe detallado y Wiki oficial (11 páginas):** [`docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md`](docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md), gobernanza ([`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), `.editorconfig`, `.gitattributes`, `dependabot.yml`) y Wiki publicada en GitHub.
 
 ### Cambiado
-- Compilado `ComunicacionTacticaES.dll` actualizado a `83,968 B` y sincronizado en paquete Release `v0.2.1`.
+- Compilado `ComunicacionTacticaES.dll` actualizado a `83,968 B` y sincronizado en paquete Release.
 
 ---
 
 ## [0.2.0] — 2026-12-02
 
 ### Añadido
-- **`ComunicacionTacticaES.dll` v2.0 (`78,336 B`) + `131` clips WAV tácticos:**
-  - Telemetría viva de persecución (`TickPursuitTelemetry`): detección de salto a pie (*bailout*), reportes cada ~23 s con velocidad real (`+115` / `+160 km/h`), rumbo cardinal, calle, zona, pérdida visual y cesión aérea automática a **Ángel 1** al detectar `polmav`.
-  - Respuestas inteligentes en ordenador MDT (`OnVehicleLookedUp` / `OnPedLookedUp`) con empalme dinámico de color (`COLOUR\COLOR_*.wav`) y modelo real (`CAR_MODEL\0x*.wav`) en vehículos robados, órdenes de captura y licencias suspendidas.
-  - Alerta prioritaria automática `10-33` por disparos o agente caído en escena y coordinación perimetral con `Médico 12`.
-  - Monitor autónomo **`EmsFireMonitor.cs`**: despacho EMS/Bomberos con ubicación exacta, solicitud proactiva de bomberos por incendios activos (`World.GetAllFires()`) y detección clínica al llegar EMS entre traslado con vida o **fallecido en escena (`DOA`)** solicitando Medicina Forense.
-  - Saludo de turno consciente de clima (`GET_RAIN_LEVEL`) y horario nocturno/diurno + `14` charlas realistas entre patrullas (incluyendo BOLO, K-9, SWAT y grúa).
-- **Motor acústico DSP v3.5 (`tools/audio/audio_dsp_v3.py`):**
-  - Simulación digital APCO P25 / Motorola IMBE (`imbe_p25_textura`), perfiles deterministas por indicativo, micro-clic PTT, tonos MDC-1200, squelch `44–62 ms`, cama de sirena distante en estrés y rotor real en unidad aérea.
-  - Regeneración maestra de **`3,008` WAVs** entre `lspdfr\audio\scanner\` y `StopThePed\Audio\`.
-- **Tabla fonética unificada (`tools/audio/phonetic_map_es.py` y `docs/TABLA_FONETICA_ES.md`):**
-  - Estandarización estricta de **`309` calles**, **`101` zonas** y alfabeto LAPD/OTAN en español neutro al 100 % sin voces peninsulares mezcladas en el pool concatenado.
-- **Ingeniería de repositorio, CI y hoja de ruta:**
-  - Estructura completa para publicación open-source, plantilla segura `.example.ini` sin secretos, scripts portables con `GTAV_DIR` / `RPH_SDK_DLL` / `PYLIBS_DIR`, GitHub Actions (`ci-audit.yml`) y Roadmap `v0.2.0` → `v5.0.0`.
+- **`ComunicacionTacticaES.dll` v2.0 + `131` clips WAV tácticos:** telemetría viva de persecución (*bailout*, velocidad `+115` / `+160 km/h`, pérdida visual y **Ángel 1**), respuestas inteligentes MDT (robo vehicular con color + modelo real, órdenes de captura, licencias), alertas `10-33`, monitor autónomo **`EmsFireMonitor.cs`** (vivo vs `DOA` + Forense + Bomberos proactivos) y `14` charlas ambientales 10-8.
+- **Motor acústico DSP v3.5 (`audio_dsp_v3.py`):** textura digital APCO P25/IMBE, MDC-1200, squelch variable, rotor real y regeneración de **`3,008` WAVs** (`0/0/0/0`).
+- **Tabla fonética (`phonetic_map_es.py` / `docs/TABLA_FONETICA_ES.md`):** `309` calles, `101` zonas y alfabeto OTAN en español neutro al 100 %.
 
 ### Corregido
-- **LSPDFRPartners:** eliminadas **`65` colisiones de frases** entre `PartnerSimpleCommands.xml` y `Commands.xml` (`0` colisiones en `191` frases únicas en `Radio\Custom\`) y ajustados los intervalos en `RadioSettings` (`320–560 s` / `240–440 s`) para prevenir agotamiento de cuota Gemini (`HTTP 429`).
-- **686Callouts:** reparado cierre XML inválido `</NOTIFICACIÓN>` → `</NOTIFICATION>` en `TerroristAttack.xml` junto a mejoras en `General.xml` y `PedDescriptions.xml`.
-- **ChillLSCallouts:** traducidas las `31` líneas restantes en inglés del caso Belladonna (`DeadBodyFound_es.xml`).
-- **GrammarPolice (`es-ES`):** corregido typo `en persecusión` → `en persecución` y enriquecidos `19` archivos XML con comandos policiales naturales en español neutro.
-- **PolicingRedefined / StopThePed / CompuLite / NPCIXML:** purga de modismos y traducción completa auditada sobre **`9,086` etiquetas XML** (`0` inglés residual).
+- Eliminadas `65` colisiones en `LSPDFRPartners`, reparado XML `</NOTIFICACIÓN>` en `686Callouts`, traducido caso Belladonna en `ChillLSCallouts`, purgados modismos y enriquecidos `19` XML de voz `GrammarPolice (es-ES)`.
 
 ---
 
 ## [0.1.0] — 2026-11-30
 
 ### Añadido
-- Primera pasada completa de doblaje del scanner base de LSPDFR, GrammarPolice y packs de callouts mediante SAPI/Edge TTS y respaldo integral de archivos originales en inglés.
-- Script base de verificación acústica (`verificar_realismo_final.py`) garantizando formato, RMS `3000–9000`, pico `8000–32767` y silencios `4–120 ms`.
+- Doblaje base completo al español del scanner y verificador acústico inicial (`verificar_realismo_final.py`).

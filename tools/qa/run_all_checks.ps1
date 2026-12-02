@@ -15,6 +15,10 @@ Write-Host "`n=== 2. Compilacion y pruebas unitarias C# (.NET Framework x64) ===
 & (Join-Path $repoRoot 'tests\csharp\run_csharp_tests.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Pruebas C# fallaron" }
 
+Write-Host "`n=== 2B. Validacion AST PowerShell y prueba E2E de instalador/doctor/restore ==="
+& (Join-Path $repoRoot 'tests\csharp\test_powershell_and_installer_e2e.ps1')
+if ($LASTEXITCODE -ne 0) { throw "Pruebas PowerShell/E2E fallaron" }
+
 $gtaDir = if ($env:GTAV_DIR) { $env:GTAV_DIR } else { 'C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V' }
 if (-not $SkipBuild -and (Test-Path (Join-Path $gtaDir 'plugins\LSPD First Response.dll'))) {
     Write-Host "`n=== 3. Compilacion ComunicacionTacticaES.dll ==="

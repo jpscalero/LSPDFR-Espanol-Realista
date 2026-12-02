@@ -53,3 +53,8 @@ jobs:
         shell: pwsh
         run: |
           .\tests\csharp\run_csharp_tests.ps1
+
+      - name: Validate all PowerShell scripts AST and run installer/doctor E2E sandbox
+        shell: pwsh
+        run: |
+          .\tests\csharp\test_powershell_and_installer_e2e.ps1

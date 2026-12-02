@@ -24,7 +24,7 @@ class TestRepoHygieneAndIntegrity(unittest.TestCase):
                 if fn.endswith(('.xml', '.csproj')):
                     ET.parse(p)
                     xml_parsed += 1
-                if not fn.endswith(('.py', '.cs', '.md', '.ini', '.ps1', '.yml', '.yaml', '.csproj', '.txt')):
+                if not fn.endswith(('.py', '.cs', '.md', '.ini', '.ps1', '.bat', '.yml', '.yaml', '.csproj', '.txt', '.toml', '.json')):
                     continue
                 scanned += 1
                 with open(p, encoding='utf-8', errors='ignore') as fh:
@@ -39,22 +39,36 @@ class TestRepoHygieneAndIntegrity(unittest.TestCase):
     def test_required_governance_and_doc_files_exist(self):
         required = [
             "README.md",
+            "ARCHITECTURE.md",
             "CHANGELOG.md",
             "CONTRIBUTING.md",
             "CODE_OF_CONDUCT.md",
             "SECURITY.md",
+            "SUPPORT.md",
             "LICENSE",
+            "pyproject.toml",
+            "dev.ps1",
             ".gitignore",
             ".gitattributes",
             ".editorconfig",
+            ".vscode/extensions.json",
+            ".vscode/settings.json",
+            ".vscode/tasks.json",
             ".github/workflows/ci-audit.yml",
             ".github/dependabot.yml",
             ".github/ISSUE_TEMPLATE/config.yml",
             "docs/ROADMAP.md",
             "docs/INFORME_TECNICO_v0.2.0.md",
             "docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md",
+            "docs/GLOSARIO_CODIGOS_LSPD.md",
             "docs/TABLA_FONETICA_ES.md",
+            "installers/Instalar-Facil.bat",
+            "installers/Instalar-LSPDFR-Espanol-Realista.ps1",
+            "installers/Desinstalar-Facil.bat",
+            "installers/Desinstalar-y-Restaurar.ps1",
+            "tools/doctor.ps1",
             "tests/csharp/run_csharp_tests.ps1",
+            "tests/csharp/test_powershell_and_installer_e2e.ps1",
             "tools/qa/run_all_checks.ps1",
         ]
         for rel in required:
@@ -64,12 +78,15 @@ class TestRepoHygieneAndIntegrity(unittest.TestCase):
     def test_markdown_relative_links_resolve(self):
         for md_rel in (
             "README.md",
+            "ARCHITECTURE.md",
             "CHANGELOG.md",
             "CONTRIBUTING.md",
             "SECURITY.md",
+            "SUPPORT.md",
             "docs/ROADMAP.md",
             "docs/INFORME_TECNICO_v0.2.0.md",
             "docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md",
+            "docs/GLOSARIO_CODIGOS_LSPD.md",
         ):
             p = os.path.join(ROOT, md_rel)
             base_dir = os.path.dirname(p)

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lspdfr-espanol-realista-tools"
+version = "0.2.2"
+description = "Herramientas DSP v3.5, localizacion XML/INI y QA para LSPDFR (GTA V Legacy)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "jpscalero" }]
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "edge-tts>=6.1.0",
+    "miniaudio>=1.59",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.4.0",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+src = ["tools", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]

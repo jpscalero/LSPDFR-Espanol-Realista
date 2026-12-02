@@ -1,0 +1,13 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "python.testing.unittestEnabled": true,
+  "python.testing.unittestArgs": [
+    "-v",
+    "-s",
+    "./tests",
+    "-p",
+    "test_*.py"
+  ],
+  "editor.formatOnSave": false
+}
