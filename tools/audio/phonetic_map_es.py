@@ -723,7 +723,8 @@ def exportar_tabla_markdown(dest_md):
         "| Clave LSPDFR | Texto fonético en español |",
         "|---|---|",
     ]
-    streets_dir = r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V\lspdfr\audio\scanner\STREETS"
+    gta = os.environ.get("GTAV_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V")
+    streets_dir = os.path.join(gta, "lspdfr", "audio", "scanner", "STREETS")
     seen = set()
     for fn in sorted(os.listdir(streets_dir)):
         if not fn.lower().endswith(".wav"):
@@ -740,7 +741,7 @@ def exportar_tabla_markdown(dest_md):
         "| Clave LSPDFR | Texto fonético en español |",
         "|---|---|",
     ]
-    areas_dir = r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V\lspdfr\audio\scanner\AREAS"
+    areas_dir = os.path.join(gta, "lspdfr", "audio", "scanner", "AREAS")
     seen_a = set()
     for fn in sorted(os.listdir(areas_dir)):
         if not fn.lower().endswith(".wav"):

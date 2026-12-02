@@ -1,13 +1,29 @@
 # LSPDFR Español Realista (`v0.2.0` → `v5.0.0`)
 
 [![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-1f6feb?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.0)
+[![Wiki Oficial](https://img.shields.io/badge/Wiki-Documentación%20Completa-0969da?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)
 [![CI Audit](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml/badge.svg)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/GTA%20V%20Legacy-RPH%20%7C%20.NET%204.7.2-2ea44f?style=for-the-badge)](#requisitos-y-compatibilidad)
 
 Ecosistema completo de **localización integral al español neutro**, **síntesis neural con procesamiento acústico policial real (DSP v3.5 APCO P25 / Motorola APX)** y **plugin táctico nativo en C# (`ComunicacionTacticaES.dll`)** para **LSPDFR (GTA V Legacy)**, diseñado bajo protocolo policial estadounidense traducido con rigor y cero modificación de archivos núcleo del juego base (`.rpf` / `.awc`).
 
-> 📖 Consulta el informe técnico detallado en [`docs/INFORME_TECNICO_v0.2.0.md`](docs/INFORME_TECNICO_v0.2.0.md), la tabla fonética unificada en [`docs/TABLA_FONETICA_ES.md`](docs/TABLA_FONETICA_ES.md) y la hoja de ruta técnica completa hasta `v5.0.0` en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> 📚 **Visita la [Wiki Oficial del Proyecto](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)** para guías paso a paso, diagramas detallados de arquitectura, comandos de voz reales para micrófono y solución de problemas.
+
+---
+
+## Documentación y Wiki Oficial
+
+| Sección | Contenido Principal | Enlace |
+| :--- | :--- | :--- |
+| **🏠 Inicio de la Wiki** | Visión general, mapa de componentes y accesos directos | [Wiki: Home](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki) |
+| **📥 Instalación y Requisitos** | Paso a paso desde Release `v0.2.0`, Steam/Epic/Rockstar, APIs y backups | [Wiki: Instalación y Requisitos](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Instalacion-y-Requisitos) |
+| **📡 Plugin Táctico C# (`v2.0`)** | Telemetría de persecución, MDT, `10-33`, `EmsFireMonitor`, INI y los `131` clips | [Wiki: ComunicacionTacticaES](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Plugin-ComunicacionTacticaES) |
+| **🎛️ Motor Acústico DSP v3.5** | Perfiles P25/APX, tonos Motorola/LAPD, elenco de voces neutras y regla `0/0/0/0` | [Wiki: Motor Audio DSP v3.5](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Motor-Audio-DSP-v3-5) |
+| **🗣️ Plugins, XML y Comandos de Voz** | `GrammarPolice es-ES`, `LSPDFRPartners`, `StopThePed`, `686/ChillLS` y tabla fonética | [Wiki: Localización y Voz](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Localizacion-Plugins-y-Voz) |
+| **🛠️ Compilación, Tests y QA** | `build.ps1`, suite `unittest`, `auditoria_integral_final.py` y CI | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
+| **🩹 Solución de Problemas (FAQ)** | Error `HTTP 429`, colisiones XML, micrófono `es-ES`, `NAudio` y reversión segura | [Wiki: FAQ](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ) |
+| **🗺️ Hoja de Ruta (`v0.2.0` → `v5.0.0`)** | 17 versiones en 4 fases hasta audio binaural 3D, IA ONNX offline y Tablet CAD | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
 
 ---
 
@@ -54,14 +70,14 @@ flowchart TB
 ## Características Principales (`v0.2.0`)
 
 1. **`ComunicacionTacticaES.dll` v2.0 (`78,336 B` + `131` WAVs propios):**
-   - **Telemetría en vivo de persecuciones (`TickPursuitTelemetry`):** detecta abandono del vehículo a pie (*bailout*), actualiza velocidad real (`+115 km/h` / `+160 km/h`), rumbo cardinal, calle/zona exactas, pérdida visual y relevo aéreo automático con **Ángel 1** al detectar `polmav` cercano.
+   - **Telemetría en vivo de persecuciones (`TickPursuitTelemetry`):** detecta abandono del vehículo a pie (*bailout*), actualiza velocidad real (`+115 km/h` / `+160 km/h`), rumbo cardinal, calle/zona exactas, pérdida visual (`IsPedVisualLost`) y relevo aéreo automático con **Ángel 1** al detectar `polmav` cercano (`< 420 m`).
    - **Consultas inteligentes MDT (`OnVehicleLookedUp` / `OnPedLookedUp`):** empalma dinámicamente audio de color (`COLOUR\COLOR_*.wav`) y modelo real (`CAR_MODEL\0x*.wav`) cuando un vehículo figura robado, y alerta órdenes de captura activas o licencias suspendidas/vencidas.
-   - **Alertas prioritarias `10-33`:** detección de disparos o agente herido en escena con activación automática Código 3 y respuesta perimetral de `Médico 12`.
+   - **Alertas prioritarias `10-33`:** detección de disparos o agente herido en escena (`55 m`) con activación automática Código 3 y respuesta perimetral de `Médico 12`.
    - **EMS vivo/DOA y Bomberos proactivos (`EmsFireMonitor.cs`):** seguimiento real desde despacho hasta escena, solicitud proactiva de bomberos al detectar fuego en el mundo (`World.GetAllFires()`), y distinción clínica al llegar EMS entre paciente trasladado con vida o **fallecido en escena (`DOA`)** solicitando Medicina Forense.
    - **Inicio de turno contextual + `14` charlas entre patrullas:** consciente de hora nocturna/diurna, lluvia (`GET_RAIN_LEVEL`), boletines BOLO, K-9, SWAT y grúa.
 2. **Motor DSP v3.5 (`audio_dsp_v3.py` + `redoblar_maestro_es.py`):**
    - Re-renderizado de **`3,008` archivos WAV** entre `lspdfr\audio\scanner\` y `StopThePed\Audio\`.
-   - **5 perfiles acústicos diferenciados:** `DISPATCH_PIECE` (empalmes rápidos `8–9 ms` sin PTT), `DISPATCH_FULL` (consola fija Motorola/LAPD con tono según prioridad), `UNIT_GROUND` (APX `350–3000 Hz`, textura IMBE P25, clic PTT, MDC-1200, squelch `44–62 ms` y cama de sirena en estrés), `UNIT_AIR` (rotor real) y `EMS_FIRE` (bitonal de estación `659/988 Hz`).
+   - **Perfiles acústicos diferenciados:** `DISPATCH_PIECE` (empalmes rápidos sin PTT), `DISPATCH_FULL` / `DISPATCH_ALERT` (consola fija Motorola/LAPD con tono según prioridad), `UNIT_GROUND` (APX `330–3220 Hz`, textura IMBE P25, clic PTT, MDC-1200, squelch `44–62 ms` y cama de sirena en estrés), `UNIT_AIR` (rotor real) y `EMS_FIRE` (bitonal de estación `659.25 / 987.77 Hz`).
    - **Tabla fonética unificada (`phonetic_map_es.py`):** normalización estricta para **`309` calles**, **`101` zonas** y alfabeto OTAN/LAPD entre LSPDFR, StopThePed y GrammarPolice.
 3. **Limpieza y Localización Integral de XML y Reconocimiento de Voz:**
    - Corrección de colisiones XML en `LSPDFRPartners\Radio\Custom\` (`191` frases únicas, `0` colisiones) y optimización de intervalos de cuota Gemini TTS.
@@ -69,9 +85,22 @@ flowchart TB
 
 ---
 
-## Métricas Verificadas de Calidad (`v0.2.0`)
+## Controles y Teclas por Defecto (Plantillas Seguras)
 
-Resultados obtenidos mediante la suite de QA incluida en [`tools/qa/`](tools/qa/):
+| Mod / Plugin | Función | Tecla / Mecanismo | Archivo de Configuración |
+| :--- | :--- | :---: | :--- |
+| **`LSPDFRPartners`** | Menú principal de compañeros | `Ctrl + R` | `plugins\LSPDFR\LSPDFRPartners\LSPDFRPartners.ini` |
+| **`LSPDFRPartners`** | Gestor de contenido personalizado | `NumPad4` | `plugins\LSPDFR\LSPDFRPartners\LSPDFRPartners.ini` |
+| **`LSPDFRPartners`** | Push-to-Talk radio por voz (`es-ES`) | `CapsLock` (Mantener) | `plugins\LSPDFR\LSPDFRPartners\Radio\Default\RadioSettings.ini` |
+| **`DynamicDispatch`** | Push-to-Talk radio Whisper/Gemini | `NumPad0` | `plugins\LSPDFR\DynamicDispatch.ini` |
+| **`DynamicDispatch`** | Menú de configuración en juego | `Home` | `plugins\LSPDFR\DynamicDispatch.ini` |
+| **`ComunicacionTacticaES`** | Automático por eventos LSPDFR/MDT/EMS | Sin tecla obligatoria | `plugins\LSPDFR\ComunicacionTacticaES.ini` |
+
+> Nota: `ComunicacionTacticaES.dll` funciona **100 % offline sin claves de API**. Consulta todas las opciones y ajustes avanzados en [Wiki: Plugin ComunicacionTacticaES](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Plugin-ComunicacionTacticaES).
+
+---
+
+## Métricas Verificadas de Calidad (`v0.2.0`)
 
 | Verificación | Resultado Medido | Herramienta |
 | :--- | :---: | :--- |
@@ -80,6 +109,7 @@ Resultados obtenidos mediante la suite de QA incluida en [`tools/qa/`](tools/qa/
 | **Integridad sintáctica XML global** | **`144` archivos XML validados — `0` errores** | [`auditoria_integral_final.py`](tools/qa/auditoria_integral_final.py) |
 | **Deduplicación `LSPDFRPartners\Radio\Custom`** | **`191` frases únicas — `0` colisiones** | [`auditoria_integral_final.py`](tools/qa/auditoria_integral_final.py) |
 | **Restos de inglés en etiquetas traducidas** | **`9,086` etiquetas auditadas — `0` coincidencias residuales** | [`auditoria_integral_final.py`](tools/qa/auditoria_integral_final.py) |
+| **Suite de Pruebas Unitarias Offline (`unittest`)** | **Contratos C#/WAV, fonética OTAN/calles y síntesis DSP sintética `0/0/0/0`** | [`tests/`](tests/) |
 
 ---
 
@@ -88,8 +118,9 @@ Resultados obtenidos mediante la suite de QA incluida en [`tools/qa/`](tools/qa/
 ```text
 LSPDFR-Espanol-Realista/
 ├── .github/
-│   ├── ISSUE_TEMPLATE/             # Plantillas de bugs y mejoras
-│   ├── workflows/ci-audit.yml      # Auditoria automatica en GitHub Actions
+│   ├── ISSUE_TEMPLATE/             # Bug report, feature request y enlace directo a Wiki
+│   ├── workflows/ci-audit.yml      # Tests unitarios + DSP sintetico + higiene + XML en CI
+│   ├── dependabot.yml              # Actualizaciones semanales de Actions y pip
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
 │   ├── INFORME_TECNICO_v0.2.0.md   # Documentacion tecnica completa de la v0.2.0
@@ -106,16 +137,20 @@ LSPDFR-Espanol-Realista/
 │   ├── ComunicacionTacticaES.ini   # Configuracion por defecto
 │   └── build.ps1                   # Script de compilacion portable (.NET 4.7.2 x64)
 ├── templates/ini/                  # Plantillas .example.ini SIN claves privadas
+├── tests/                          # Suite unittest (fonetica, contratos C#5, DSP sintetico)
 ├── tools/
 │   ├── audio/                      # Motor DSP v3.5, mapa fonetico y generadores TTS
 │   │   └── legacy/                 # Mapas historicos base y verificador heredado
 │   ├── localization/               # Scripts de traduccion, deduplicacion y GrammarPolice
 │   ├── qa/                         # Auditorias automaticas de WAV, XML y C#
 │   └── requirements.txt
+├── .editorconfig / .gitattributes  # Convenciones de formato y EOL multiplataforma
 ├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
 ├── LICENSE                         # GNU GPL v3
-└── README.md
+├── README.md
+└── SECURITY.md
 ```
 
 ---
@@ -125,24 +160,25 @@ LSPDFR-Espanol-Realista/
 1. **Descarga los paquetes desde [Releases `v0.2.0`](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.0):**
    - `ComunicacionTacticaES-v0.2.0-win64.zip` (plugin C# compilado, `.ini` y `131` clips WAV tácticos).
    - `Localization-XML-Configs-v0.2.0.zip` (archivos XML localizados al español neutro, `DD_SpeechHints.txt` y plantillas `.example.ini`).
-   - Verifica la integridad opcional con `SHA256SUMS.txt`.
+   - Verifica las firmas opcionalmente con `SHA256SUMS.txt`.
 2. **Haz una copia de seguridad** de tu carpeta `<GTAV_DIR>\plugins\LSPDFR\`.
 3. **Extrae ambos ZIPs dentro de la raíz de GTA V** (`C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V\`) aceptando combinar la carpeta `plugins\`.
 4. **Configura tus claves personales (solo si usas IA en nube):**
-   - Copia las plantillas de `templates/ini/` si las necesitas (`DynamicDispatch.example.ini` → `DynamicDispatch.ini`, `RadioSettings.example.ini` → `LSPDFRPartners\Radio\Default\RadioSettings.ini`) e inserta tus propias claves (`TU_CLAVE_GEMINI_AQUI` / `TU_CLAVE_GROQ_AQUI`).
-   - **Nota:** `ComunicacionTacticaES.dll` funciona **100 % offline sin claves de API**.
+   - Usa las plantillas de `templates/ini/` (`DynamicDispatch.example.ini` → `DynamicDispatch.ini`, `RadioSettings.example.ini` → `LSPDFRPartners\Radio\Default\RadioSettings.ini`) e inserta tus propias claves (`TU_CLAVE_GEMINI_AQUI` / `TU_CLAVE_GROQ_AQUI`).
+
+> Consulta los pasos detallados (incluyendo rutas de Epic Games / Rockstar Launcher y desinstalación) en [Wiki: Instalación y Requisitos](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Instalacion-y-Requisitos).
 
 ---
 
-## Compilación y Herramientas para Desarrolladores
+## Compilación, Tests y QA para Desarrolladores
 
 ### Requisitos
 - **GTA V Legacy** con **RAGE Plugin Hook** y **LSPD First Response** instalados.
 - **`NAudio.dll`, `NAudio.Core.dll`, `NAudio.WinMM.dll`** en la raíz de GTA V.
 - **`.NET Framework 4.7.2`** (`csc.exe` en Windows) + `RagePluginHook.dll` del SDK oficial.
-- **Python 3.10+** (`pip install -r tools/requirements.txt`) para los scripts DSP, TTS y auditorías QA.
+- **Python 3.10+** (`pip install -r tools/requirements.txt`) para los scripts DSP, TTS, pruebas unitarias y auditorías QA.
 
-### Compilar `ComunicacionTacticaES.dll` desde código fuente
+### Compilar `ComunicacionTacticaES.dll`
 
 ```powershell
 # Opcional si GTA V está en otra ruta o disco:
@@ -153,11 +189,14 @@ $env:RPH_SDK_DLL = "D:\SDKs\RPH\lib\net472\RagePluginHook.dll"
 # Genera: .\dist\ComunicacionTacticaES.dll
 ```
 
-### Ejecutar Auditorías Locales de Calidad (`0/0/0/0`)
+### Ejecutar Suite de Tests Unitarios y Auditorías QA
 
 ```powershell
-$env:GTAV_DIR = "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V"
+# 1. Tests offline (no requieren GTA V; para test_audio_dsp_synthetic requiere numpy y scipy)
+python -m unittest discover -s tests -v
 
+# 2. Auditorias integrales contra tu instalacion real de GTA V
+$env:GTAV_DIR = "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V"
 python tools/qa/auditoria_integral_final.py
 python tools/qa/verificar_realismo_final.py
 ```
@@ -173,17 +212,12 @@ Proyecto planificado a largo plazo en **17 versiones** agrupadas en **4 fases ar
 - **Fase 3 (`v1.5.0` → `v2.5.0`):** `UnifiedPTT` multi-plugin `< 120 ms` + IPC, demonio neural offline **Piper/Kokoro ONNX + `faster-whisper`** (`< 220 ms` TTFB), y motor psicológico `PedMindState` para detección de contradicciones en interrogatorios.
 - **Fase 4 (`v3.0.0` → `v5.0.0`):** `Scan List` multicanal P25 (`CH1–CH4`) + `SQLite`, operaciones conjuntas multi-patrulla, **Audio Binaural 3D HRTF + Tablet CAD DirectX**, cerebro sistémico `CityDispatchDirector` y suite autónoma `Auto-Localizer Watchdog`.
 
-👉 Lee la especificación técnica completa en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+👉 Consulta [`docs/ROADMAP.md`](docs/ROADMAP.md) o [Wiki: Roadmap Arquitectónico](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50).
 
 ---
 
-## Política de Privacidad y Seguridad
+## Seguridad, Comunidad y Licencia
 
-- **Cero secretos en el repositorio:** Las plantillas en [`templates/ini/`](templates/ini/) reemplazan toda clave real por `TU_CLAVE_GEMINI_AQUI` / `TU_CLAVE_GROQ_AQUI`.
-- **Respeto a derechos de terceros:** No se distribuyen ejecutables del juego base, archivos `.rpf`/`.awc`, librerías binarias de terceros ni claves de SDK privadas; los packs binarios distribuidos mediante *GitHub Releases* contienen exclusivamente código compilado de este proyecto, sus clips `.wav` propios y localizaciones de texto abiertas.
-
----
-
-## Licencia
-
-Distribuido bajo la licencia **GNU General Public License v3.0 (GPLv3)**. Consulta [`LICENSE`](LICENSE) para más detalles.
+- Lee [`SECURITY.md`](SECURITY.md) antes de reportar incidencias con claves API o fallos críticos.
+- Participa respetando nuestro [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) y revisa [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de abrir un Pull Request.
+- Distribuido bajo la licencia **GNU General Public License v3.0 (GPLv3)** — ver [`LICENSE`](LICENSE).

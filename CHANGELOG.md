@@ -6,6 +6,12 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ## [Unreleased]
 
+### Añadido (Infraestructura de Repositorio, Wiki y Calidad)
+- **Wiki Oficial en GitHub (10 páginas):** portada (`Home`), barra lateral navegable (`_Sidebar`), pie común (`_Footer`), guías de instalación, documentación profunda de `ComunicacionTacticaES`, motor acústico DSP v3.5, comandos de voz `GrammarPolice es-ES`, compilación/QA, FAQ y Roadmap extendido.
+- **Suite de pruebas automatizadas (`tests/`):** validación offline con `unittest` para mapa fonético (`test_phonetic_map.py`), contratos 1:1 entre C# y clips WAV + compatibilidad C# 5 + plantillas INI (`test_contracts_and_templates.py`), y síntesis DSP sintética sobre todos los perfiles verificando estándar `0/0/0/0` (`test_audio_dsp_synthetic.py`).
+- **Gobernanza y estándares profesionales:** [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), `.editorconfig`, `.gitattributes`, `.github/dependabot.yml` y `.github/ISSUE_TEMPLATE/config.yml`.
+- **CI mejorado (`.github/workflows/ci-audit.yml`):** ejecución automática en GitHub Actions de `unittest` con `numpy` y `scipy` junto a la auditoría de higiene, compilación y validación XML.
+
 ### Planificado (`v0.3.0`)
 - `TypedEventBus` con matriz de enfriamientos y *Token Bucket*.
 - Mezclador continuo `NAudio` (`MixingSampleProvider`) con *Sidechain Ducking* (`-7 dB` en `75 ms`).

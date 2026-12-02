@@ -42,7 +42,10 @@ Antes de enviar cambios, ejecuta localmente las comprobaciones equivalentes al w
 
 ```powershell
 # Compilación sintáctica de todos los scripts Python
-python -m compileall -q tools
+python -m compileall -q tools tests
+
+# Pruebas unitarias offline (fonética OTAN/calles, contratos C#5/WAV y síntesis DSP)
+python -m unittest discover -s tests -v
 
 # Auditorías integrales contra tu instalación de prueba
 python tools/qa/auditoria_integral_final.py
@@ -50,6 +53,7 @@ python tools/qa/verificar_realismo_final.py
 ```
 
 Todo Pull Request debe mantener:
+- **`100%`** de pruebas unitarias pasando en `tests/`.
 - **`0`** errores en `auditoria_integral_final.py` y **`0/0/0/0`** en `verificar_realismo_final.py`.
 - **`0`** claves API ni rutas personales detectadas por el CI.
 - Entrada correspondiente bajo `## [Unreleased]` en [`CHANGELOG.md`](CHANGELOG.md).

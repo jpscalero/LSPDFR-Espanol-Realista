@@ -1,4 +1,4 @@
-name: CI Audit & Hygiene Check
+name: CI Audit & Unit Tests
 
 on:
   push:
@@ -16,10 +16,20 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
-      - name: Compile-check all Python scripts
+      - name: Install DSP test dependencies
         run: |
-          python -m compileall -q tools
+          python -m pip install --upgrade pip
+          pip install numpy scipy
+
+      - name: Compile-check Python scripts (tools & tests)
+        run: |
+          python -m compileall -q tools tests
+
+      - name: Run automated unit & DSP test suite
+        run: |
+          python -m unittest discover -s tests -v
 
       - name: Check repository hygiene (no secrets or user paths)
         run: |
@@ -27,12 +37,14 @@ jobs:
           import os, re, sys
           secret_re = re.compile(r'(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}|AQ\.Ab[0-9A-Za-z_-]{15,})')
           user_re = re.compile(r'[A-Za-z]:[/\\]Users[/\\](?!TuUsuario|YourUser|Public|Default|<)[A-Za-z0-9._-]+', re.I)
+          local_ref_re = re.compile('(' + '|'.join(['LSPDFR_Radio_' + 'ES_2026', 'file:/' + '//', 'freebuff' + '-desktop']) + ')', re.I)
           errors = []
           for root, dirs, files in os.walk('.'):
-              if '.git' in root.split(os.sep):
+              parts = root.split(os.sep)
+              if '.git' in parts or 'dist' in parts or '__pycache__' in parts:
                   continue
               for fn in files:
-                  if not fn.endswith(('.py', '.cs', '.md', '.ini', '.ps1', '.yml', '.csproj', '.txt')):
+                  if not fn.endswith(('.py', '.cs', '.md', '.ini', '.ps1', '.yml', '.yaml', '.csproj', '.txt')):
                       continue
                   p = os.path.join(root, fn)
                   txt = open(p, encoding='utf-8', errors='ignore').read()
@@ -40,10 +52,12 @@ jobs:
                       errors.append(f'SECRET MATCH en {p}')
                   if user_re.search(txt):
                       errors.append(f'PERSONAL PATH MATCH en {p}')
+                  if local_ref_re.search(txt):
+                      errors.append(f'LOCAL REF MATCH en {p}')
           if errors:
               print('\n'.join(errors))
               sys.exit(1)
-          print('Hygiene check OK: 0 secrets, 0 hardcoded user paths.')
+          print('Hygiene check OK: 0 secrets, 0 hardcoded user paths, 0 local refs.')
           PY
 
       - name: Validate XML & csproj files

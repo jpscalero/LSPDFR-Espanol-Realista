@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Wiki Oficial y Guía de Instalación"
+    url: "https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki"
+    about: "Consulta la documentación completa paso a paso, tablas de configuración y FAQ antes de reportar un problema."
+  - name: "Solución de Problemas (FAQ)"
+    url: "https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ"
+    about: "Soluciones rápidas para errores comunes (cuota Gemini 429, micrófono es-ES, NAudio, rutas Steam/Epic)."
+  - name: "Plan Maestro (v0.2.0 → v5.0.0)"
+    url: "https://github.com/jpscalero/LSPDFR-Espanol-Realista/blob/main/docs/ROADMAP.md"
+    about: "Revisa si la función que deseas proponer ya está planificada en las próximas fases."
