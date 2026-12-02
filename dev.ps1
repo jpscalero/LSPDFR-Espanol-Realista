@@ -82,8 +82,8 @@ rel_files = [
     r"PolicingRedefined\Backup\CustomUnitNames.xml", r"NPCIXML\Responses.xml",
     r"NPCIXML\UserResponses.xml", r"StopThePed\PedAnswers.xml",
     r"StopThePed\TrafficStopQuestions.xml", r"UltimateBackup\SpecialUnits.xml",
-    r"GrammarPolice\interface\es-ES.xml",
-    r"ChillLSCallouts\Languages\DeadBodyFound\DeadBodyFound_es.xml",
+    r"GrammarPolice\interface\es-ES.xml", r"CompuLite\Charges.xml",
+    r"CompuLite\Citations.xml", r"ChillLSCallouts\Languages\DeadBodyFound\DeadBodyFound_es.xml",
     r"ChillLSCallouts\Languages\ChillLS_Callouts_es.xml", r"DynamicDispatch\DD_SpeechHints.txt",
 ]
 for fn in (
@@ -132,13 +132,6 @@ secret_re = re.compile(r"(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|ghp_[0-9A-
 user_re = re.compile(r"[A-Za-z]:[/\\]Users[/\\](?!TuUsuario|YourUser|Public|Default|<)[A-Za-z0-9._-]+", re.I)
 
 with zipfile.ZipFile(os.path.join(DIST_DIR, zip2), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-    # Incluir siempre la base juridica EE.UU. de CompuLite directamente desde el repositorio
-    compu_repo = os.path.join(REPO_DIR, "localization", "CompuLite")
-    for fn in ("Charges.xml", "Citations.xml", "Localization.ini"):
-        csrc = os.path.join(compu_repo, fn)
-        txt = open(csrc, encoding="utf-8-sig", errors="ignore").read()
-        assert not secret_re.search(txt) and not user_re.search(txt)
-        zf.write(csrc, f"plugins/LSPDFR/CompuLite/{fn}")
     for rel in sorted(set(rel_files)):
         src = resolve_lspdfr_asset(rel)
         if not src:
