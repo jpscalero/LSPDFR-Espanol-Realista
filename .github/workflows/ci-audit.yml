@@ -10,7 +10,7 @@ jobs:
   python-unit-and-hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -47,7 +47,7 @@ jobs:
   csharp-compile-and-unit-tests:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Compile ComunicacionTacticaES C# 5 sources and execute unit tests
         shell: pwsh
