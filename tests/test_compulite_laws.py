@@ -18,7 +18,7 @@ class TestCompuLiteUSLaws(unittest.TestCase):
         self.assertEqual(root.tag, "CompuLiteCharges")
 
         groups = root.findall("ChargeGroup")
-        self.assertGreaterEqual(len(groups), 10)
+        self.assertGreaterEqual(len(groups), 13)
 
         seen_names = set()
         prefixes = set()
@@ -36,7 +36,7 @@ class TestCompuLiteUSLaws(unittest.TestCase):
                 self.assertNotIn(norm, seen_names, f"Cargo duplicado en Charges.xml: {name}")
                 seen_names.add(norm)
 
-                m = re.match(r"^(PC|VC|HS|BP|FGC|HNC|18 USC|21 USC|8 USC)\b", name)
+                m = re.match(r"^(PC|VC|HS|BP|FGC|HNC|PRC|18 USC|21 USC|26 USC|49 USC|8 USC)\b", name)
                 self.assertIsNotNone(m, f"Cargo sin codigo estatutario EE.UU. claro: {name}")
                 prefixes.add(m.group(1))
 
@@ -63,8 +63,8 @@ class TestCompuLiteUSLaws(unittest.TestCase):
                 if "min_susp" in a and "max_susp" in a:
                     self.assertLessEqual(int(a["min_susp"]), int(a["max_susp"]), name)
 
-        self.assertGreaterEqual(total_charges, 120)
-        for req in ("VC", "PC", "HS", "18 USC", "21 USC"):
+        self.assertGreaterEqual(total_charges, 210)
+        for req in ("VC", "PC", "HS", "BP", "FGC", "HNC", "PRC", "18 USC", "21 USC", "26 USC", "49 USC", "8 USC"):
             self.assertIn(req, prefixes, f"Falta familia legal {req} en Charges.xml")
 
     def test_citations_xml_schema_coverage_and_bail_fines(self):
@@ -75,7 +75,7 @@ class TestCompuLiteUSLaws(unittest.TestCase):
         self.assertEqual(root.tag, "CompuLiteCitations")
 
         groups = root.findall("CitationGroup")
-        self.assertGreaterEqual(len(groups), 6)
+        self.assertGreaterEqual(len(groups), 7)
 
         seen_names = set()
         total_citations = 0
@@ -93,7 +93,7 @@ class TestCompuLiteUSLaws(unittest.TestCase):
                 self.assertNotIn(norm, seen_names, f"Citacion duplicada en Citations.xml: {name}")
                 seen_names.add(norm)
 
-                self.assertRegex(name, r"^(VC|PC|HS|BP|FGC)\b", f"Citacion sin codigo estatutario: {name}")
+                self.assertRegex(name, r"^(VC|PC|HS|BP|FGC|HNC)\b", f"Citacion sin codigo estatutario: {name}")
                 fine = int(a["fine"])
                 self.assertGreater(fine, 0, f"Multa invalida en {name}")
 
@@ -102,8 +102,8 @@ class TestCompuLiteUSLaws(unittest.TestCase):
                     if a["arrestable"] == "true":
                         arrestable_count += 1
 
-        self.assertGreaterEqual(total_citations, 95)
-        self.assertGreaterEqual(arrestable_count, 8)
+        self.assertGreaterEqual(total_citations, 120)
+        self.assertGreaterEqual(arrestable_count, 10)
 
     def test_compulite_localization_ini_spanish_charset(self):
         path = os.path.join(COMPULITE_DIR, "Localization.ini")

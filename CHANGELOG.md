@@ -8,8 +8,8 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ### Añadido
 - **Base jurídica EE. UU. para CompuLite (`localization/CompuLite/`):**
-  - Reescritos e integrados en el repositorio y en el paquete `Localization-XML-Configs-*.zip` los archivos [`Charges.xml`](localization/CompuLite/Charges.xml) (`147` cargos penales/tráfico/narcóticos/armas/federales en `11` grupos), [`Citations.xml`](localization/CompuLite/Citations.xml) (`106` multas basadas en el *California Judicial Council Bail Schedule* en `7` grupos) y [`Localization.ini`](localization/CompuLite/Localization.ini).
-  - Cobertura de códigos reales **CVC (`VC`)**, **Penal Code (`PC`)**, **Health & Safety (`HS`)**, **Business & Professions (`BP`)**, **Fish & Game / Harbors (`FGC`/`HNC`)** y **U.S. Code Federal (`18 USC` / `21 USC` / `8 USC`)**, con validación automática de esquema en [`tests/test_compulite_laws.py`](tests/test_compulite_laws.py).
+  - Reescritos e integrados en el repositorio y en el paquete `Localization-XML-Configs-*.zip` los archivos [`Charges.xml`](localization/CompuLite/Charges.xml) (`216` cargos penales/tráfico/CDL/ciberdelito/armas/narcóticos/corrupción/federales en `13` grupos), [`Citations.xml`](localization/CompuLite/Citations.xml) (`123` multas basadas en el *California Judicial Council Bail Schedule* en `7` grupos) y [`Localization.ini`](localization/CompuLite/Localization.ini).
+  - Cobertura ampliada de códigos reales **CVC (`VC`)**, **Penal Code (`PC`)**, **Health & Safety (`HS`)**, **Business & Professions (`BP`)**, **Fish & Game / Harbors / Public Resources (`FGC`/`HNC`/`PRC`)** y **U.S. Code Federal (`18 USC` / `21 USC` / `26 USC` NFA / `49 USC` aviación / `8 USC`)**, con validación automática de esquema en [`tests/test_compulite_laws.py`](tests/test_compulite_laws.py).
 
 ### Planificado (`v0.3.0`)
 - `TypedEventBus` con matriz de enfriamientos y *Token Bucket*.
