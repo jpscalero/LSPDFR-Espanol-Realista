@@ -111,6 +111,23 @@ class TestAudioDspSynthetic(unittest.TestCase):
             with open(a1, "rb") as f1, open(a2, "rb") as f2:
                 self.assertEqual(f1.read(), f2.read(), "Salida DSP debe ser determinista para la misma clave")
 
+    def test_rejects_digital_silence_and_normalizes_short_utterance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            silent_in = np.zeros(4000, dtype=np.float64)
+            out_sil = os.path.join(tmp, "sil.wav")
+            self.assertFalse(
+                DSP.procesar_y_escribir(silent_in, 24000, 24000, 1, out_sil, "DISPATCH_FULL", "sil.wav", 0.015, 0.022, False)
+            )
+            self.assertFalse(os.path.exists(out_sil))
+
+            short_in = self._synthetic_voice(rate=24000, seconds=0.015)
+            out_short = os.path.join(tmp, "short.wav")
+            ok_short = DSP.procesar_y_escribir(short_in, 24000, 24000, 1, out_short, "UNIT_GROUND", "short.wav", 0.015, 0.022, False)
+            self.assertTrue(ok_short)
+            _r, _ch, _sw, rms, peak, _lm, _tm = self._measure_wav(out_short)
+            self.assertTrue(3000.0 <= rms <= 9000.0, f"Clip corto RMS fuera de rango: {rms}")
+            self.assertTrue(8000.0 <= peak <= 32767.0, f"Clip corto pico fuera de rango: {peak}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -329,9 +329,11 @@ def procesar_y_escribir(audio_raw, sr_raw, rate_obj, ch_obj, destino, perfil, re
       - UNIT_AIR       : unidad aérea "Ángel" (PTT + voz + cama rotor + MDC chirp + squelch)
       - EMS_FIRE       : despacho / unidad EMS o Bomberos (tono bi-tonal + voz + squelch)
     """
+    if not len(audio_raw) or float(np.max(np.abs(audio_raw))) < 15.0:
+        return False
     ini, fin = extremos(audio_raw, 160.0)
     a = audio_raw[ini:fin] if fin > ini else audio_raw
-    if not len(a):
+    if not len(a) or float(np.sqrt(np.mean(a * a))) < 2.0:
         return False
 
     a = remuestrear(a, sr_raw, rate_obj)
@@ -416,10 +418,10 @@ def procesar_y_escribir(audio_raw, sr_raw, rate_obj, ch_obj, destino, perfil, re
     salida = np.zeros(n_lead + len(cuerpo) + n_tail, dtype=np.float64)
     salida[n_lead:n_lead + len(cuerpo)] = cuerpo
 
-    # Comprobar RMS total con los silencios incluidos; si quedó bajo < 3300 por tono largo o silencios, re-normalizar cuerpo
+    # Comprobar RMS total con los silencios incluidos; si quedó bajo por duración muy corta (<20 ms) o tono largo, re-normalizar cuerpo
     rms_tot = float(np.sqrt(np.mean(salida * salida)))
     if rms_tot < 3400.0 and rms_tot > 1.0:
-        factor = min(1.8, 4200.0 / rms_tot)
+        factor = min(3.5, 4200.0 / rms_tot)
         salida[n_lead:n_lead + len(cuerpo)] = limitar_picos(cuerpo * factor, 29800.0)
 
     datos = np.clip(np.round(salida), -32768, 32767).astype("<i2")

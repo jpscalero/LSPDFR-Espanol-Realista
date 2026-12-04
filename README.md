@@ -1,8 +1,8 @@
 <div align="center">
 
-# LSPDFR Español Realista (`v0.2.2` → `v5.0.0`)
+# LSPDFR Español Realista (`v0.3.0` → `v5.0.0`)
 
-**Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico Nativo `ComunicacionTacticaES.dll`**
+**Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico `ComunicacionTacticaES.dll` v0.3.0 (*EventBus + Sidechain Ducking -7 dB / 75 ms*)**
 
 [![Release v0.2.2](https://img.shields.io/badge/release-v0.2.2-1f6feb?style=for-the-badge&logo=github)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.2)
 [![Wiki Oficial](https://img.shields.io/badge/Wiki-Documentación%20Completa-0969da?style=for-the-badge&logo=gitbook)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)
@@ -54,17 +54,18 @@ flowchart TB
         WORLD["Entorno y Unidades (polmav, Firetruck, Ambulance, Lluvia, Incendios)"]
     end
 
-    subgraph PLUGIN["ComunicacionTacticaES.dll (83,968 B | C# 5 / .NET 4.7.2 x64)"]
-        MAIN["Main.cs (Telemetria 10-33, MDT, Persecuciones, Charlas 10-8)"]
-        RES["LocationResolver.cs (309/309 Calles, 101 Zonas, Color + Modelo Real)"]
+    subgraph PLUGIN["ComunicacionTacticaES.dll v0.3.0 (C# 5 / .NET 4.7.2 x64)"]
+        MAIN["Main.cs + F4 Commands (Tactica_Status/Silenciar/TestAudio/DumpMetrics)"]
+        BUS["TypedEventBus.cs (CooldownMatrix + TokenBucket Stopwatch)"]
+        RES["LocationResolver.cs (309/309 Calles + Espanol, 101 Zonas, Color + Modelo)"]
         EMS["EmsFireMonitor.cs (EMS vivo/DOA + Forense + Bomberos Proactivos)"]
-        QUEUE["AudioQueueManager.cs (Cola 4 Prioridades + NAudio + Subtitulos)"]
+        QUEUE["AudioQueueManager.cs + SidechainDuckingProvider (WaveOut Persistente -7dB/75ms)"]
     end
 
-    subgraph AUDIO["Motor Neural + DSP v3.5 (Python)"]
+    subgraph AUDIO["Motor Neural + Cache DSP v3.5 (Python)"]
         EDGE["Edge Neural TTS (Español Neutro: Paloma, Alonso, Dalia, Gonzalo...)"]
-        DSP["audio_dsp_v3.py (APCO P25 IMBE, APX 330-3220Hz, PTT, MDC-1200, Rotor)"]
-        BANKS["3,008 WAVs Scanner/STP + 131 WAVs Tacticos"]
+        DSP["audio_dsp_v3.py + lspdfr_partners_cache_service.py (APCO P25/APX + SHA-256)"]
+        BANKS["3,008 WAVs Scanner/STP + 131 WAVs Tacticos + Partners Cache"]
     end
 
     subgraph TEXTO["Localizacion y Voz de Plugins (XML / INI)"]
@@ -74,8 +75,10 @@ flowchart TB
 
     API --> MAIN
     WORLD --> EMS
-    MAIN --> RES
-    EMS --> QUEUE
+    MAIN --> BUS
+    EMS --> BUS
+    BUS --> RES
+    BUS --> QUEUE
     RES --> QUEUE
     EDGE --> DSP --> BANKS --> QUEUE
     BANKS -. Empalme CAD Streets/Areas/Models .-> RES
@@ -89,7 +92,8 @@ flowchart TB
 
 ## Características Principales y Protocolo Policial
 
-1. **`ComunicacionTacticaES.dll` (`83,968 B` + `131` WAVs tácticos 100 % offline):**
+1. **`ComunicacionTacticaES.dll` v0.3.0 (100 % offline + `131` WAVs tácticos):**
+   - **Bus de eventos + Mezclador continuo `NAudio` (`SidechainDuckingProvider`):** `WaveOutEvent` persistente (`0` reconexiones), *Sidechain Ducking* `-7 dB` en `75 ms` ante prioridad `Critical`/`High`, concatenación por muestras sin cortes, comandos `F4` (`Tactica_Status`, `Tactica_Silenciar`, `Tactica_TestAudio`, `Tactica_DumpMetrics`) y telemetría asíncrona `tactica_metrics.json`.
    - **Telemetría viva de persecuciones (`TickPursuitTelemetry`):** detecta salto a pie (*bailout*), actualiza velocidad real (`+115` / `+160 km/h`), rumbo cardinal, calle/zona exacta (`309/309` calles resueltas tras `ERR-01`), pérdida visual (`IsPedVisualLost`) y cesión aérea automática a **Ángel 1** al detectar `polmav` cercano (`< 420 m`).
    - **Consultas inteligentes en ordenador MDT:** verifica `IsStolen` empalmando color (`COLOUR\COLOR_*.wav`) y modelo real (`CAR_MODEL\0x*.wav`), y alerta por orden de captura vigente o licencia suspendida/vencida.
    - **Alerta prioritaria `10-33` (`55 m`):** detecta disparos o agente abatido en escena, activa respuesta Código 3 y pre-alerta a `Médico 12`.
@@ -112,7 +116,7 @@ flowchart TB
 | **`LSPDFRPartners`** | Push-to-Talk radio por voz (`es-ES`) | `CapsLock` (Mantener) | `plugins\LSPDFR\LSPDFRPartners\Radio\Default\RadioSettings.ini` |
 | **`DynamicDispatch`** | Push-to-Talk radio Whisper/Gemini | `NumPad0` | `plugins\LSPDFR\DynamicDispatch.ini` |
 | **`DynamicDispatch`** | Menú de configuración en juego | `Home` | `plugins\LSPDFR\DynamicDispatch.ini` |
-| **`ComunicacionTacticaES`** | Automático por eventos LSPDFR/MDT/EMS | Sin tecla obligatoria | `plugins\LSPDFR\ComunicacionTacticaES.ini` |
+| **`ComunicacionTacticaES`** | Automático por eventos LSPDFR/MDT/EMS + comandos `F4` | `Tactica_Status` / `Tactica_Silenciar` / `Tactica_TestAudio` | `plugins\LSPDFR\ComunicacionTacticaES.ini` |
 
 ---
 
@@ -145,10 +149,10 @@ flowchart TB
 
 | Comando | Acción |
 | :--- | :--- |
-| `.\dev.ps1 test` | Ejecuta compilación Python, `61` aserciones C# (`.NET x64`), build del DLL y toda la suite `unittest` (DSP, contratos, instaladores, higiene y GTA V QA). |
-| `.\dev.ps1 test-cs` | Compila y ejecuta únicamente las pruebas unitarias nativas C# con stubs RPH. |
+| `.\dev.ps1 test` | Ejecuta compilación Python, aserciones C# (`.NET x64`), build del DLL y toda la suite `unittest` (DSP, caché Partners, contratos, instaladores, higiene y GTA V QA). |
+| `.\dev.ps1 test-cs` | Compila y ejecuta únicamente las pruebas unitarias nativas C# con stubs RPH/NAudio. |
 | `.\dev.ps1 test-py` | Compilación sintáctica y suite `unittest` completa de Python. |
-| `.\dev.ps1 build` | Compila `src/ComunicacionTacticaES/` → `dist/ComunicacionTacticaES.dll` (`83,968 B`). |
+| `.\dev.ps1 build` | Compila `src/ComunicacionTacticaES/` → `dist/ComunicacionTacticaES.dll` (`v0.3.0`). |
 | `.\dev.ps1 qa` | Ejecuta `auditoria_integral_final.py` y `verificar_realismo_final.py (0/0/0/0)`. |
 | `.\dev.ps1 doctor` | Lanza [`tools/doctor.ps1`](tools/doctor.ps1) sobre tu instalación GTA V. |
 | `.\dev.ps1 package` | Genera los `3` paquetes ZIP de Release + `SHA256SUMS.txt` en `dist/`. |
@@ -161,7 +165,7 @@ flowchart TB
 | **Scanner + StopThePed (`verificar_realismo_final.py`)** | **`3,101` WAVs — `0 / 0 / 0 / 0`** | Formato, RMS `3000–9000`, pico, silencios `4–120 ms` |
 | **Audio Táctico + Referencias C# (`auditoria_integral_final.py`)** | **`131 / 131` WAVs (`0` faltantes)** | `24000 Hz`, mono, PCM 16-bit + `144` XML + `191` Partners (`0` dup) |
 | **Limpieza Textual (`auditoria_integral_final.py`)** | **`9,086` etiquetas (`0` inglés)** | PolicingRedefined, StopThePed, NPCIXML, ChillLSCallouts |
-| **Pruebas C# + Suite Python + Sandbox Instalador** | **`61` C# + `30+` Python (`OK`)** | Linux (`ubuntu-latest`) + Windows (`windows-latest`) en CI |
+| **Pruebas C# + Suite Python + Sandbox Instalador** | **100+ aserciones C# + `31` Python (`OK`)** | Linux (`ubuntu-latest`) + Windows (`windows-latest`) en CI |
 
 ---
 
@@ -176,7 +180,7 @@ LSPDFR-Espanol-Realista/
 ├── src/ComunicacionTacticaES/      # Código fuente C# 5 (.NET 4.7.2 x64), .csproj, build.ps1 e .ini
 ├── templates/ini/                  # Plantillas .example.ini seguras sin claves API
 ├── tests/
-│   ├── csharp/                     # RphStubs.cs + ComunicacionTacticaES.Tests.cs (61 aserciones)
+│   ├── csharp/                     # RphStubs.cs + ComunicacionTacticaES.Tests.cs (100+ aserciones)
 │   └── test_*.py                   # Pruebas DSP, fonética, contratos, localización, instaladores, higiene y GTA V
 ├── tools/
 │   ├── audio/                      # Motor DSP v3.5, phonetic_map_es.py, generadores TTS y legacy/

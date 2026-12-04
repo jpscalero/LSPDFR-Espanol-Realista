@@ -6,11 +6,38 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ## [Unreleased]
 
-### Planificado (`v0.3.0`)
-- `TypedEventBus` con matriz de enfriamientos y *Token Bucket*.
-- Mezclador continuo `NAudio` (`MixingSampleProvider`) con *Sidechain Ducking* (`-7 dB` en `75 ms`).
-- Caché DSP por hash `SHA-256` para transmisiones dinámicas de IA y métricas JSON asíncronas.
+### Planificado (`v0.4.0`)
+- Motor concatenativo PCM *Overlap-Add* (`PhraseStitcherEngine : ISampleProvider`) con ventana de Hann (`6 ms`) sin cortes ni silencios rígidos entre palabras.
+- Sub-banco fonético OTAN/dígitos/agencias (~95 micro-clips) para vocalización real de matrículas y jurisdicciones (`LSPD`, `LSSD`, `SAHP`).
+- Detección geométrica de intersecciones viales (`±35 m`).
 - Consulta el desglose completo `v0.3.0` → `v5.0.0` en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+---
+
+## [0.3.0] — 2026-12-03
+
+### Endurecimiento tras auditoría (2026-12-04)
+- **ALTO — `LocationResolver.FormatStreetES`:** el ida/vuelta español↔clave fallaba en 7 de 318 calles (`BOULEVARD DEL PERRO`, `DEL PERRO FREEWAY`, `IMAGINATION COURT`, `INVENTION COURT`, `ROUTE 68 APPROACH`, `SINNERS PASSAGE`, `AUTOPISTA LA PUERTA`). Se añadieron las reglas `pasaje`/`acceso a`/`camino de acceso`, se conserva el artículo (`de`/`del`/`de la`) y se normaliza `Autopista de La Puerta` → `LAPUERTAFREEWAY`. Regresión: `TestSpanishStreetRoundTripDeterministic` (318/318).
+- **ALTO — `TransmissionLibrary.PickNonRepeating`:** elegía variantes WAV inexistentes y podía perder la línea de unidad del `10-33`. Ahora filtra `File.Exists` manteniendo la rotación. Regresión: `TestGunfireUnitLineSurvivesMissingVariant` (24 iteraciones).
+- **ALTO — `CooldownMatrix`:** `CanEnter` sellaba el cooldown al consultarlo, por lo que `Main` (consulta antes de publicar) auto-rechazaba `10-33`, telemetría/pérdida visual y EMS/Bomberos; además los comodines `EmsDispatch*`/`FireDispatch*` nunca casaban. `CanEnter` es puro, `Commit` sella y `TryEnter` es atómico; se añadió coincidencia por prefijo. Regresiones: `TestCooldownMatrixPurityAndWildcardPrefix` y `TestRateLimitRejectionKeepsCooldown`.
+- **MEDIO — hilo de audio:** `StitchedGroupSampleProvider` abría todos los WAV restantes (`File.Exists` + `WaveFileReader`) dentro de `Read()` solo para calcular la duración del subtítulo. La duración se cachea ahora al construir `AudioSegment` (`AudioDurationCache`), fuera del hilo de audio. Regresión: `TestAudioSegmentDurationCachedAtBuild`.
+- **MEDIO — entradas hostiles:** `FormatStreetES`/`TranslateZoneES` dejaban pasar caracteres de control y cadenas de hasta 100 000 caracteres a los subtítulos (hallado por fuzz). Se sanean control/espacios y se acota a 96 caracteres. Regresión: controles, colapso de espacios y tope de longitud.
+- **MEDIO — instalador/desinstalador:** rechazaban cualquier instalación sandbox con `GTA5.exe` abierto; ahora solo bloquean si el destino es la carpeta del proceso en ejecución (fail-closed si no se puede determinar). E2E del instalador con GTA V abierto.
+- **Defensivo:** el evento `OnBackupUnitCreated` de EMS/Bomberos se ejecuta dentro de `try/catch` para no propagar excepciones de entidades Rage al bus de LSPDFR.
+- **Toolchain:** build con `/warn:4 /warnaserror+` (0 warnings).
+
+### Añadido y Mejorado (Voces Continuas, Bus Tipado, *Sidechain Ducking* y Caché IA)
+- **Bus de eventos tipado (`TypedEventBus.cs`):** arquitectura reactiva (`Subscribe<T>`, `Publish<T>`) desacoplada de `Main.cs` con **`CooldownMatrix`** por *(Categoría, Subtipo)* y limitador de ráfagas **`TokenBucketLimiter`** respaldado por `Stopwatch` (garantizando paso prioritario a alertas `Critical` `10-33`).
+- **Grafo de audio persistente `NAudio` (`SidechainDuckingProvider.cs` + `AudioQueueManager.cs`):**
+  - Dispositivo `WaveOutEvent` persistente a `24000 Hz` mono con `MixingSampleProvider` + `VolumeSampleProvider` (**`0` reconexiones de dispositivo** entre locuciones).
+  - Doble bus (`Background` `Low/Normal` vs `Priority` `High/Critical`) con **atenuación *sidechain* `-7 dB` en rampa suave de `75 ms`** al entrar transmisiones urgentes sin cortar el canal.
+  - Concatenación exacta por muestras (`StitchedGroupSampleProvider`) para eliminar micro-pausas y clics entre calles, zonas, colores y modelos vehiculares.
+  - Silenciamiento automático del escáner nativo en inglés de GTA V (`SET_AUDIO_FLAG("PoliceScannerDisabled", true)`), ventana de silencio externo configurada (`ExternalAudioCooldownMs=1600`), cesión inmediata en `100 ms` ante locuciones LSPDFR y filtro `AvoidNativeScannerOverlap`.
+- **Servicio de caché `SHA-256` y DSP unificado ([`tools/audio/lspdfr_partners_cache_service.py`](tools/audio/lspdfr_partners_cache_service.py)):**
+  - Indexa WAVs de `LSPDFR Partners Audio\`, respalda originales en `_backup_partners_audio_raw_v030`, aplica el perfil acústico de [`audio_dsp_v3.py`](tools/audio/audio_dsp_v3.py) (`DISPATCH_FULL` / `UNIT_GROUND` / `UNIT_AIR` / `EMS_FIRE`) cumpliendo `RMS 3000–9000` y pre-indexa frases de `LSPDFRPartners\Radio\Custom\` por hash para mitigar `HTTP 429`.
+- **Comandos consola `F4` RPH y telemetría JSON (`MetricsReporter.cs`):**
+  - Nuevos comandos en consola RPH: `Tactica_Status`, `Tactica_Silenciar`, `Tactica_TestAudio` y `Tactica_DumpMetrics`.
+  - Escritura asíncrona en hilo dedicado de `plugins\LSPDFR\ComunicacionTacticaES\tactica_metrics.json`.
 
 ---
 

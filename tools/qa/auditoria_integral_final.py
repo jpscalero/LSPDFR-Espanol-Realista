@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Auditoria integral final post-cambios (Step 6):
-1. Verifica los 83 WAVs de ComunicacionTacticaES/Audio (24000 Hz, mono, PCM 16-bit, RMS 3000-9000, silencios 4-120 ms).
-2. Valida sintaxis XML estricta de TODOS los XML editados/sincronizados.
-3. Verifica ausencia de duplicados en LSPDFRPartners/Radio/{Default,Custom} y paridad Default==Custom.
-4. Audita restos de inglés en respuestas/items traducidos (<Item>, <Answer>, <Response>) y cabeceras clave de INIs (sin exponer secretos).
+"""Auditoria integral final post-cambios:
+1. Verifica los 131 WAVs de ComunicacionTacticaES/Audio (24000 Hz, mono, PCM 16-bit, RMS 3000-9000, silencios 4-120 ms).
+2. Valida sintaxis XML estricta de TODOS los XML activos (o en respaldo de migracion, reportándolo explícitamente).
+3. Verifica ausencia de colisiones de alias/frases en LSPDFRPartners/Radio/Custom.
+4. Audita restos de inglés en respuestas/items traducidos (<Item>, <Answer>, <Response>, <Text>) y cabeceras clave de INIs (sin exponer secretos).
 5. Verifica presencia e integridad del binario ComunicacionTacticaES.dll.
 """
 import configparser
@@ -270,8 +270,8 @@ def main():
     if ok_audio and ok_refs and ok_xml and ok_sync and ok_ini and en_hits == 0:
         print("AUDITORIA INTEGRAL: PERFECTA (0 fallos, 0 inglés residual)")
         return 0
-    print("AUDITORIA INTEGRAL: revisar avisos arriba")
-    return 0 if (ok_audio and ok_refs and ok_xml and ok_sync and ok_ini) else 1
+    print("AUDITORIA INTEGRAL: FALLO DETECTADO (revisar avisos arriba)")
+    return 1
 
 
 if __name__ == "__main__":

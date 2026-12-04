@@ -11,7 +11,7 @@ if (-not $GtaDir) {
         'C:\Program Files\Epic Games\GTAV',
         'C:\Program Files\Rockstar Games\Grand Theft Auto V'
     )) {
-        if (Test-Path (Join-Path $cand 'plugins\LSPD First Response.dll')) { $GtaDir = $cand; break }
+        if (Test-Path -LiteralPath (Join-Path $cand 'plugins\LSPD First Response.dll')) { $GtaDir = $cand; break }
     }
     if (-not $GtaDir) { $GtaDir = 'C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V' }
 }
@@ -28,56 +28,56 @@ Write-Host '   DOCTOR DE DIAGNOSTICO - LSPDFR ESPANOL REALISTA' -ForegroundColor
 Write-Host '======================================================================' -ForegroundColor White
 Write-Host "Carpeta objetivo: $GtaDir`n"
 
-if (-not (Test-Path $GtaDir)) {
+if (-not (Test-Path -LiteralPath $GtaDir)) {
     Check-Fail "No existe la carpeta GTA V: $GtaDir (define `$env:GTAV_DIR o pasa -GtaDir)"
     exit 1
 }
 
 # 1. Requisitos nucleo
-if (Test-Path (Join-Path $GtaDir 'plugins\LSPD First Response.dll')) {
+if (Test-Path -LiteralPath (Join-Path $GtaDir 'plugins\LSPD First Response.dll')) {
     Check-Pass 'LSPD First Response.dll detectado.'
 } else {
     Check-Fail 'Falta plugins\LSPD First Response.dll.'
 }
 
-if (Test-Path (Join-Path $GtaDir 'RAGEPluginHook.exe')) {
+if (Test-Path -LiteralPath (Join-Path $GtaDir 'RAGEPluginHook.exe')) {
     Check-Pass 'RAGEPluginHook.exe detectado.'
 } else {
     Check-Warn 'No se detecto RAGEPluginHook.exe en la raiz.'
 }
 
 foreach ($na in @('NAudio.dll', 'NAudio.Core.dll', 'NAudio.WinMM.dll')) {
-    if (Test-Path (Join-Path $GtaDir $na)) { Check-Pass "$na presente." }
+    if (Test-Path -LiteralPath (Join-Path $GtaDir $na)) { Check-Pass "$na presente." }
     else { Check-Fail "Falta $na en raiz de GTA V (requerido por ComunicacionTacticaES)." }
 }
 
 # 2. ComunicacionTacticaES
 $dll = Join-Path $GtaDir 'plugins\LSPDFR\ComunicacionTacticaES.dll'
-if (Test-Path $dll) {
-    $sz = (Get-Item $dll).Length
+if (Test-Path -LiteralPath $dll) {
+    $sz = (Get-Item -LiteralPath $dll).Length
     Check-Pass "ComunicacionTacticaES.dll instalado ($sz B)."
 } else {
     Check-Fail 'Falta plugins\LSPDFR\ComunicacionTacticaES.dll.'
 }
 
 $ini = Join-Path $GtaDir 'plugins\LSPDFR\ComunicacionTacticaES.ini'
-if (Test-Path $ini) { Check-Pass 'ComunicacionTacticaES.ini presente.' } else { Check-Warn 'Falta ComunicacionTacticaES.ini (usara valores por defecto).' }
+if (Test-Path -LiteralPath $ini) { Check-Pass 'ComunicacionTacticaES.ini presente.' } else { Check-Warn 'Falta ComunicacionTacticaES.ini (usara valores por defecto).' }
 
 $audioDir = Join-Path $GtaDir 'plugins\LSPDFR\ComunicacionTacticaES\Audio'
-if (Test-Path $audioDir) {
-    $nWav = (Get-ChildItem $audioDir -Filter '*.wav' -File).Count
-    if ($nWav -eq 131) { Check-Pass "Banco tactico completo: $nWav / 131 WAVs." }
+if (Test-Path -LiteralPath $audioDir) {
+    $nWav = (Get-ChildItem -LiteralPath $audioDir -Filter '*.wav' -File).Count
+    if ($nWav -ge 131) { Check-Pass "Banco tactico completo: $nWav / 131 WAVs." }
     else { Check-Fail "Banco tactico incompleto: $nWav / 131 WAVs." }
 } else {
     Check-Fail 'Falta carpeta plugins\LSPDFR\ComunicacionTacticaES\Audio.'
 }
 
-# 3. Scanner base y StopThePed
+# 3. Scanner base
 $scannerStreets = Join-Path $GtaDir 'lspdfr\audio\scanner\STREETS'
 $scannerAreas = Join-Path $GtaDir 'lspdfr\audio\scanner\AREAS'
-if (Test-Path $scannerStreets) {
-    $stCount = (Get-ChildItem $scannerStreets -Filter '*.wav' -File).Count
-    $arCount = if (Test-Path $scannerAreas) { (Get-ChildItem $scannerAreas -Filter '*.wav' -File).Count } else { 0 }
+if (Test-Path -LiteralPath $scannerStreets) {
+    $stCount = (Get-ChildItem -LiteralPath $scannerStreets -Filter '*.wav' -File).Count
+    $arCount = if (Test-Path -LiteralPath $scannerAreas) { (Get-ChildItem -LiteralPath $scannerAreas -Filter '*.wav' -File).Count } else { 0 }
     Check-Pass "Scanner base detectado ($stCount WAVs en STREETS, $arCount WAVs en AREAS)."
 } else {
     Check-Fail 'Falta carpeta lspdfr\audio\scanner\STREETS.'
@@ -100,9 +100,9 @@ try {
 
 # 5. Ultimo RagePluginHook.log (sin exponer secretos)
 $rphLog = Join-Path $GtaDir 'RagePluginHook.log'
-if (Test-Path $rphLog) {
-    $tHits = @(Select-String -Path $rphLog -Pattern '\[ComunicacionTacticaES\]' -ErrorAction SilentlyContinue)
-    $dupHits = @(Select-String -Path $rphLog -Pattern 'Radio XML duplicate phrase' -ErrorAction SilentlyContinue)
+if (Test-Path -LiteralPath $rphLog) {
+    $tHits = @(Select-String -LiteralPath $rphLog -Pattern '\[ComunicacionTacticaES\]' -ErrorAction SilentlyContinue)
+    $dupHits = @(Select-String -LiteralPath $rphLog -Pattern 'Radio XML duplicate phrase' -ErrorAction SilentlyContinue)
     Write-Host "[INFO] RagePluginHook.log: $($tHits.Count) entradas de ComunicacionTacticaES | $($dupHits.Count) avisos de duplicados XML." -ForegroundColor Cyan
 }
 

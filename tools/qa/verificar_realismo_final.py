@@ -70,7 +70,7 @@ def main():
             mal_formato.append((rel, "actual %d/%d, ingles %d/%d" % (ra, ca, rb, cb)))
         efectos = ("CLICK", "SILENCE", "DELAY_1S", "PAUSE", "INSERT_", "NOISE_LOOP", "_BEAT_", "_BLIP_", "_TONE")
         es_efecto = any(e in rel.upper() for e in efectos)
-        if rb is not None and not es_efecto and float(np.abs(ab).max()) >= 100:
+        if not es_efecto and (rb is None or float(np.abs(ab).max()) >= 100):
             ia, fa = extremos(aa)
             lead, cola = ia / float(ra), (len(aa) - fa) / float(ra)
             if not (0.004 <= lead <= 0.120) or not (0.004 <= cola <= 0.120):

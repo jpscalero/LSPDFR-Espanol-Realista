@@ -19,6 +19,7 @@ namespace ComunicacionTacticaES
     internal sealed class TransmissionLibrary
     {
         private readonly string _audioDir;
+        private readonly object _pickLock = new object();
         private readonly Random _rng = new Random();
         private readonly Dictionary<string, int> _lastPick = new Dictionary<string, int>(StringComparer.Ordinal);
 
@@ -32,19 +33,45 @@ namespace ComunicacionTacticaES
             return Path.Combine(_audioDir, fileName);
         }
 
+        private int NextPercent()
+        {
+            lock (_pickLock)
+            {
+                return _rng.Next(100);
+            }
+        }
+
         private ClipSpec PickNonRepeating(string bucket, ClipSpec[] options)
         {
             if (options == null || options.Length == 0) return null;
-            if (options.Length == 1) return options[0];
-            int prev = -1;
-            _lastPick.TryGetValue(bucket, out prev);
-            int idx = _rng.Next(options.Length);
-            if (idx == prev)
+
+            // Solo rotar entre variantes que existan de verdad: si falta un WAV no se
+            // debe perder la linea esencial de la unidad (p. ej. el 10-33 propio).
+            List<ClipSpec> existing = new List<ClipSpec>();
+            List<int> originalIndexes = new List<int>();
+            for (int i = 0; i < options.Length; i++)
             {
-                idx = (idx + 1) % options.Length;
+                if (options[i] != null && !string.IsNullOrEmpty(options[i].FileName) && File.Exists(ClipPath(options[i].FileName)))
+                {
+                    existing.Add(options[i]);
+                    originalIndexes.Add(i);
+                }
             }
-            _lastPick[bucket] = idx;
-            return options[idx];
+            if (existing.Count == 0) return options[0];
+            if (existing.Count == 1) return existing[0];
+
+            lock (_pickLock)
+            {
+                int prev = -1;
+                _lastPick.TryGetValue(bucket, out prev);
+                int idx = _rng.Next(existing.Count);
+                if (originalIndexes[idx] == prev)
+                {
+                    idx = (idx + 1) % existing.Count;
+                }
+                _lastPick[bucket] = originalIndexes[idx];
+                return existing[idx];
+            }
         }
 
         private static string FormatCallsign(string raw, TacticalConfig cfg)
@@ -120,7 +147,7 @@ namespace ComunicacionTacticaES
             });
             tx.Add(ClipPath(unit.FileName), FormatCallsign(unit.Subtitle, cfg), 750, 0.95f);
 
-            if (_rng.Next(100) < 68)
+            if (NextPercent() < 68)
             {
                 ClipSpec partner = PickNonRepeating("co_p", new ClipSpec[]
                 {
@@ -217,9 +244,10 @@ namespace ComunicacionTacticaES
             tx.Add(ClipPath(q.FileName), FormatCallsign(q.Subtitle, cfg), 700, 0.95f);
 
             bool hasVehWav = (vehAudio != null && (!string.IsNullOrEmpty(vehAudio.ModelWavPath) || !string.IsNullOrEmpty(vehAudio.ColorWavPath)));
+            string colorDesc = (vehAudio != null && !string.IsNullOrEmpty(vehAudio.ColorNameES)) ? (" " + vehAudio.ColorNameES) : string.Empty;
             if (isStolen)
             {
-                string sub = "~r~[Central - ALERTA]~s~ ¡Vehículo " + (vehAudio != null ? vehAudio.ColorNameES : string.Empty) + " con REPORTE DE ROBO ACTIVO! Trate al conductor como alto riesgo.";
+                string sub = "~r~[Central - ALERTA]~s~ ¡Vehículo" + colorDesc + " con REPORTE DE ROBO ACTIVO! Trate al conductor como alto riesgo.";
                 if (hasVehWav && File.Exists(ClipPath("TS_PLATE_STOLEN_OPEN.wav")) && File.Exists(ClipPath("TS_PLATE_STOLEN_CLOSER.wav")))
                 {
                     tx.Add(ClipPath("TS_PLATE_STOLEN_OPEN.wav"), sub, 8, 1.0f);
@@ -232,9 +260,9 @@ namespace ComunicacionTacticaES
                     tx.Add(ClipPath("TS_PLATE_STOLEN_FULL.wav"), sub, 0, 1.0f);
                 }
             }
-            else if (hasVehWav && _rng.Next(100) < 70 && File.Exists(ClipPath("TS_PLATE_CLEAN_OPEN.wav")) && File.Exists(ClipPath("TS_PLATE_CLEAN_CLOSER.wav")))
+            else if (hasVehWav && NextPercent() < 70 && File.Exists(ClipPath("TS_PLATE_CLEAN_OPEN.wav")) && File.Exists(ClipPath("TS_PLATE_CLEAN_CLOSER.wav")))
             {
-                string sub = "~y~[Central]~s~ Verificación limpia para unidad vehicular " + (vehAudio != null ? vehAudio.ColorNameES : string.Empty) + ", sin reporte de robo, matrícula vigente.";
+                string sub = "~y~[Central]~s~ Verificación limpia para unidad vehicular" + colorDesc + ", sin reporte de robo, matrícula vigente.";
                 tx.Add(ClipPath("TS_PLATE_CLEAN_OPEN.wav"), sub, 8, 1.0f);
                 if (!string.IsNullOrEmpty(vehAudio.ColorWavPath)) tx.Add(vehAudio.ColorWavPath, string.Empty, 8, 1.0f);
                 if (!string.IsNullOrEmpty(vehAudio.ModelWavPath)) tx.Add(vehAudio.ModelWavPath, string.Empty, 8, 1.0f);
@@ -310,7 +338,7 @@ namespace ComunicacionTacticaES
             string bStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
             string bZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
             string sub = "~y~[Central]~s~ Persecución a pie activa en " + bStreet + ", " + bZone + ", unidades cierren perímetro.";
-            if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath))
+            if (File.Exists(ClipPath("PUR_BAILOUT_DISP_OPEN.wav")) && File.Exists(ClipPath("PUR_BAILOUT_DISP_CLOSER.wav")))
             {
                 AppendStitchedLocation(tx, ClipPath("PUR_BAILOUT_DISP_OPEN.wav"), ClipPath("PUR_BAILOUT_DISP_CLOSER.wav"), null, loc, sub, 500, 1.0f);
             }
@@ -365,9 +393,13 @@ namespace ComunicacionTacticaES
                     spdLabel = "tránsito moderado";
                 }
                 tx.Add(ClipPath(spd.FileName), FormatCallsign(spd.Subtitle, cfg), 500, 0.96f);
-                if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath))
+                bool hasLocWav = !string.IsNullOrEmpty(headingWav)
+                    || (loc != null && (!string.IsNullOrEmpty(loc.StreetWavPath) || !string.IsNullOrEmpty(loc.ZoneWavPath)));
+                if (hasLocWav)
                 {
-                    string dSub = "~y~[Central]~s~ Persecución (" + spdLabel + ") " + headingEs + " por " + loc.StreetDisplayES + ", " + loc.ZoneDisplayES + ".";
+                    string tStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
+                    string tZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
+                    string dSub = "~y~[Central]~s~ Persecución (" + spdLabel + ") " + headingEs + " por " + tStreet + ", " + tZone + ".";
                     AppendStitchedLocation(tx, ClipPath("PUR_TELEM_DISP_OPEN.wav"), ClipPath("PUR_TELEM_DISP_CLOSER.wav"), headingWav, loc, dSub, 0, 1.0f);
                 }
             }
@@ -413,7 +445,7 @@ namespace ComunicacionTacticaES
             string gStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
             string gZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
             string dSub = "~r~[Central - 10-33]~s~ ¡Disparos activos en " + gStreet + ", " + gZone + "! Unidades Código tres, Médico 12 en alerta perimetral.";
-            if (loc != null && !string.IsNullOrEmpty(loc.StreetWavPath))
+            if (File.Exists(ClipPath("GUN_1033_DISP_OPEN.wav")) && File.Exists(ClipPath("GUN_1033_DISP_CLOSER.wav")))
             {
                 AppendStitchedLocation(tx, ClipPath("GUN_1033_DISP_OPEN.wav"), ClipPath("GUN_1033_DISP_CLOSER.wav"), null, loc, dSub, 550, 1.0f);
             }
@@ -631,11 +663,15 @@ namespace ComunicacionTacticaES
                     new ClipSpec("AMB_14_B.wav", "~b~[2-Adam-12]~s~ Negativo por ahora compañero, acabo de ver un vehículo sospechoso sin luces.")
                 }
             };
-            int prev = -1;
-            _lastPick.TryGetValue("amb", out prev);
-            int idx = _rng.Next(pairs.Length);
-            if (idx == prev) idx = (idx + 1) % pairs.Length;
-            _lastPick["amb"] = idx;
+            int idx;
+            lock (_pickLock)
+            {
+                int prev = -1;
+                _lastPick.TryGetValue("amb", out prev);
+                idx = _rng.Next(pairs.Length);
+                if (idx == prev) idx = (idx + 1) % pairs.Length;
+                _lastPick["amb"] = idx;
+            }
 
             tx.Add(ClipPath(pairs[idx][0].FileName), pairs[idx][0].Subtitle, 650, 0.88f);
             tx.Add(ClipPath(pairs[idx][1].FileName), pairs[idx][1].Subtitle, 0, 0.90f);

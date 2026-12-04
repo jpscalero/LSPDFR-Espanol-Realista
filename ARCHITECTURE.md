@@ -1,6 +1,6 @@
 # Arquitectura Técnica (`ARCHITECTURE.md`)
 
-Documento de referencia para desarrolladores que explora el diseño interno de **`ComunicacionTacticaES.dll` (`C# / .NET 4.7.2 x64`)**, el **pipeline de síntesis neural + DSP v3.5 (`Python`)** y el **sistema de calidad multi-capa (`C# + unittest + GTA V QA`)**.
+Documento de referencia para desarrolladores que explora el diseño interno de **`ComunicacionTacticaES.dll` v0.3.0 (`C# 5 / .NET 4.7.2 x64`)**, el **bus tipado + mezclador continuo `NAudio` con *Sidechain Ducking***, el **pipeline de síntesis + caché DSP v3.5 (`Python`)** y el **sistema de calidad multi-capa (`C# + unittest + GTA V QA`)**.
 
 ---
 
@@ -13,71 +13,65 @@ flowchart TB
         WRLD["GTA V World (Vehicles, Peds, Fires, RainLevel, TimeOfDay, Zones)"]
     end
 
-    subgraph TACTICA["ComunicacionTacticaES.dll (.NET 4.7.2 x64)"]
-        MAIN["Main.cs\n(Orquestador, Telemetría 23s, 10-33 55m, Charlas 10-8)"]
+    subgraph TACTICA["ComunicacionTacticaES.dll v0.3.0 (.NET 4.7.2 x64)"]
+        MAIN["Main.cs + F4 Commands\n(Telemetria, Silenciador GTA, TestAudio, DumpMetrics)"]
+        BUS["TypedEventBus.cs\n(CooldownMatrix + TokenBucket Stopwatch)"]
         EMS["EmsFireMonitor.cs\n(Tick 1800ms, polmav 420m, Fires 65m, Vivo vs DOA 26m)"]
-        RES["LocationResolver.cs\n(Índice STREETS/AREAS/MODEL/COLOUR, ExpandToken, RGB)"]
+        RES["LocationResolver.cs\n(Indice STREETS/AREAS/MODEL/COLOUR, ExpandToken, RGB)"]
         LIB["TransmissionLibrary.cs\n(PickNonRepeating, AppendStitchedLocation, Guardas null)"]
-        QUEUE["AudioQueueManager.cs\n(Cola 4 niveles max=5, Caducidad, WaveOutEvent + Subtítulos)"]
+        QUEUE["AudioQueueManager.cs + SidechainDuckingProvider\n(WaveOut Persistente 0 Reconexiones, Ducking -7dB/75ms, StitchedPCM)"]
+        MET["MetricsReporter.cs\n(Escritor asincrono tactica_metrics.json)"]
     end
 
-    subgraph PIPELINE["Toolchain Offline / Build (Python + PowerShell)"]
+    subgraph PIPELINE["Toolchain Offline / Caché Runtime (Python + PowerShell)"]
         PHON["phonetic_map_es.py\n(309 calles, 101 zonas, OTAN)"]
-        DSP["audio_dsp_v3.py\n(8 perfiles P25/APX, IMBE 50Hz, MDC-1200, Rotor)"]
+        DSP["audio_dsp_v3.py + lspdfr_partners_cache_service.py\n(8 perfiles P25/APX, Cache SHA-256 Partners)"]
         LOC["tools/localization/*.py\n(XMLs sin inglés, BOM, dedup Partners)"]
-        QA["tests/ + tools/qa/\n(61 aserciones C#, 26 unittest, 0/0/0/0)"]
+        QA["tests/ + tools/qa/\n(Aserciones C#, unittest DSP/Cache, 0/0/0/0)"]
     end
 
     EV --> MAIN
-    EV --> EMS
     WRLD --> MAIN
     WRLD --> EMS
-    MAIN --> RES
-    EMS --> RES
-    MAIN --> LIB
-    EMS --> LIB
+    MAIN --> BUS
+    EMS --> BUS
+    BUS --> RES
+    BUS --> LIB
     RES --> LIB
     LIB --> QUEUE
+    MAIN --> MET
     PHON --> DSP --> LOC --> QA
 ```
 
 ---
 
-## 2. Secuencia en Tiempo Real: Transmisión sin Solapamiento
+## 2. Secuencia en Tiempo Real: Mezclador Continuo y *Sidechain Ducking* (`v0.3.0`)
 
-`AudioQueueManager` coordina la reproducción en su propio `GameFiber` dedicado (`AudioPump`) respetando siempre los turnos de locución del scanner nativo de LSPDFR, *GrammarPolice* o *LSPDFRPartners*:
+`TypedEventBus` filtra eventos por `CooldownMatrix` + `TokenBucketLimiter` y `AudioQueueManager` dirige los carriles `Background` (`Low`/`Normal`) y `Priority` (`High`/`Critical`) sobre un único `WaveOutEvent` persistente (`0` reconexiones) a `24000 Hz` mono:
 
 ```mermaid
 sequenceDiagram
     participant M as Main / MonitorFiber (450 ms)
-    participant L as TransmissionLibrary
-    participant Q as AudioQueueManager (Lock + Cap=5)
-    participant P as AudioPump GameFiber
+    participant BUS as TypedEventBus (Cooldown + TokenBucket)
+    participant Q as AudioQueueManager (2 Carriles + NotBeforeUtc)
+    participant P as AudioPump GameFiber (Step 22-80 ms)
     participant E as Functions.GetIsAudioEngineBusy()
-    participant NA as NAudio WaveOutEvent
+    participant DUCK as SidechainDuckingProvider (-7 dB / 75 ms)
+    participant NA as WaveOutEvent Persistente (0 Reconexiones)
 
-    M->>L: BuildPursuitStart(cfg, resolvedLoc)
-    L-->>M: RadioTransmission(Priority=Critical, Stale=18s, Segments[])
-    M->>Q: Enqueue(tx) [descarta Low si Count>=5]
+    M->>BUS: Publish(PursuitRadioEvent Critical)
+    BUS->>Q: EnqueueDelayed(tx, 1500 ms)
+    P->>NA: EnsureOutputGraphInitialized() [una sola vez]
 
-    loop RunPumpLoop (tick 80 ms)
-        P->>Q: PeekHighestReady() + PruneExpired()
-        alt Motor LSPDFR ocupado o Loading
-            P->>E: GetIsAudioEngineBusy() == true
-            P->>P: GameFiber.Sleep(150 ms)
-        else Libre (Critical salta pausa 1400 ms)
-            P->>Q: DequeueNext()
-            loop Cada AudioSegment
-                P->>NA: AudioFileReader + WaveOutEvent.Play()
-                opt EnableRadioSubtitles == true
-                    P->>P: Game.DisplaySubtitle(sub, dur+750ms)
-                end
-                P->>P: Poll hasta PlaybackStopped o Deadline
-                P->>NA: CleanupLocked() + Dispose()
-                opt GapAfterMs > 0
-                    P->>P: Sleep(8ms en piezas / 500-750ms entre turnos)
-                end
-            end
+    loop RunPumpLoop (no bloqueante)
+        P->>E: GetIsAudioEngineBusy()
+        alt LSPDFR activo >= 100 ms o cooldown 1600 ms
+            P->>DUCK: ClearAllInputs() [ceder sin cerrar WaveOutEvent]
+        else Canal libre
+            P->>Q: DequeueNext(Background / Priority listos)
+            P->>DUCK: AddBackgroundInput / AddPriorityInput (StitchedGroupSampleProvider PCM)
+            DUCK->>DUCK: Rampa -7 dB (75 ms) sobre Background si hay Priority activo
+            P->>P: DrainSubtitleCuesOnFiber() -> Game.DisplaySubtitle(...)
         end
     end
 ```
@@ -121,4 +115,4 @@ stateDiagram-v2
 ## 5. Estrategia de Aislamiento y Pruebas Multi-OS
 
 - El código fuente de `ComunicacionTacticaES` se mantiene estricto en **C# 5** (`/langversion:5` de `csc.exe`) para compilar tanto con MSBuild como en cualquier PC Windows con .NET Framework 4.x sin requerir Visual Studio.
-- Para validar compilación y comportamiento en **GitHub Actions (`windows-latest`)** sin redistribuir librerías propietarias (`RagePluginHook.dll`, `LSPD First Response.dll`, `NAudio*.dll`), [`tests/csharp/RphStubs.cs`](tests/csharp/RphStubs.cs) define únicamente los contratos públicos consumidos por el plugin y [`ComunicacionTacticaES.Tests.cs`](tests/csharp/ComunicacionTacticaES.Tests.cs) ejecuta `61` aserciones reales en tiempo de ejecución.
+- Para validar compilación y comportamiento en **GitHub Actions (`windows-latest`)** sin redistribuir librerías propietarias (`RagePluginHook.dll`, `LSPD First Response.dll`, `NAudio*.dll`), [`tests/csharp/RphStubs.cs`](tests/csharp/RphStubs.cs) define únicamente los contratos públicos consumidos por el plugin y [`ComunicacionTacticaES.Tests.cs`](tests/csharp/ComunicacionTacticaES.Tests.cs) ejecuta más de `100` aserciones reales en tiempo de ejecución.

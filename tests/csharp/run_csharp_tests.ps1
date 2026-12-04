@@ -20,9 +20,13 @@ try {
         "/r:System.dll" "/r:System.Core.dll" "/r:System.Drawing.dll" `
         "/out:$OutExe" `
         "$PSScriptRoot\RphStubs.cs" `
+        "$srcDir\AssemblyInfo.cs" `
         "$srcDir\Config.cs" `
         "$srcDir\LocationResolver.cs" `
+        "$srcDir\SidechainDuckingProvider.cs" `
         "$srcDir\AudioQueueManager.cs" `
+        "$srcDir\TypedEventBus.cs" `
+        "$srcDir\MetricsReporter.cs" `
         "$srcDir\TransmissionLibrary.cs" `
         "$srcDir\EmsFireMonitor.cs" `
         "$srcDir\Main.cs" `

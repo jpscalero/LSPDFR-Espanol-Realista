@@ -94,8 +94,11 @@ class TestContractsAndTemplates(unittest.TestCase):
 
         with open(os.path.join(cs_dir, "build.ps1"), encoding="utf-8") as fh:
             build_txt = fh.read()
+        with open(os.path.join(ROOT, "tests", "csharp", "run_csharp_tests.ps1"), encoding="utf-8") as fh:
+            cs_test_runner_txt = fh.read()
         for cs_file in disk_cs:
             self.assertIn(cs_file, build_txt, f"Falta {cs_file} en build.ps1")
+            self.assertIn(cs_file, cs_test_runner_txt, f"Falta {cs_file} en run_csharp_tests.ps1")
 
         ini_cp = configparser.ConfigParser(interpolation=None)
         ini_cp.read(os.path.join(cs_dir, "ComunicacionTacticaES.ini"), encoding="utf-8-sig")

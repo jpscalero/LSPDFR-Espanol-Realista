@@ -2,7 +2,7 @@ param(
     [Parameter(Position = 0)]
     [ValidateSet('help', 'test', 'test-cs', 'test-py', 'build', 'qa', 'doctor', 'package', 'clean')]
     [string]$Task = 'help',
-    [string]$Version = '0.2.2'
+    [string]$Version = '0.3.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,7 +12,7 @@ Set-Location $RepoRoot
 switch ($Task) {
     'help' {
         Write-Host 'LSPDFR Espanol Realista - Dev CLI (dev.ps1)' -ForegroundColor Cyan
-        Write-Host '  .\dev.ps1 test      -> Compila C# + ejecuta 61 aserciones C# + 26+ tests Python + QA GTA V'
+        Write-Host '  .\dev.ps1 test      -> Compila C# + ejecuta aserciones C# + tests Python + QA GTA V'
         Write-Host '  .\dev.ps1 test-cs   -> Compila y ejecuta solo las pruebas unitarias C# (csc.exe x64)'
         Write-Host '  .\dev.ps1 test-py   -> Compila sintacticamente tools/tests y ejecuta unittest'
         Write-Host '  .\dev.ps1 build     -> Compila ComunicacionTacticaES.dll hacia .\dist\'
@@ -53,10 +53,18 @@ import hashlib, os, re, zipfile
 
 REPO_DIR = os.getcwd()
 DIST_DIR = os.path.join(REPO_DIR, "dist")
-VER = os.environ.get("PKG_VERSION", "0.2.2")
+VER = os.environ.get("PKG_VERSION", "0.3.0")
 GTA = os.environ.get("GTAV_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V")
 LSPDFR = os.path.join(GTA, "plugins", "LSPDFR")
 os.makedirs(DIST_DIR, exist_ok=True)
+
+# Limpiar paquetes ZIP obsoletos de versiones anteriores para evitar desfases con SHA256SUMS.txt
+for old_fn in os.listdir(DIST_DIR):
+    if old_fn.lower().endswith(".zip") and VER not in old_fn:
+        try:
+            os.remove(os.path.join(DIST_DIR, old_fn))
+        except OSError:
+            pass
 
 zip1 = f"ComunicacionTacticaES-v{VER}-win64.zip"
 zip2 = f"Localization-XML-Configs-v{VER}.zip"
@@ -83,7 +91,8 @@ rel_files = [
     r"NPCIXML\UserResponses.xml", r"StopThePed\PedAnswers.xml",
     r"StopThePed\TrafficStopQuestions.xml", r"UltimateBackup\SpecialUnits.xml",
     r"GrammarPolice\interface\es-ES.xml", r"CompuLite\Charges.xml",
-    r"CompuLite\Citations.xml", r"ChillLSCallouts\Languages\DeadBodyFound\DeadBodyFound_es.xml",
+    r"CompuLite\Citations.xml", r"CompuLite\Localization.ini",
+    r"ChillLSCallouts\Languages\DeadBodyFound\DeadBodyFound_es.xml",
     r"ChillLSCallouts\Languages\ChillLS_Callouts_es.xml", r"DynamicDispatch\DD_SpeechHints.txt",
 ]
 for fn in (
@@ -171,6 +180,8 @@ open(os.path.join(DIST_DIR, "SHA256SUMS.txt"), "w", encoding="utf-8", newline="\
     }
     'clean' {
         Get-ChildItem -Path tools, tests -Filter '__pycache__' -Recurse -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+        Get-ChildItem -Path dist -Filter '*.tmp' -File -ErrorAction SilentlyContinue | Remove-Item -Force
+        Get-ChildItem -Path dist -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force
         Write-Host 'Limpieza completada.' -ForegroundColor Green
     }
 }

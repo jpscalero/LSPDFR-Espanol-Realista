@@ -19,6 +19,9 @@ namespace ComunicacionTacticaES
         public bool EnableAmbientChatter { get; private set; }
         public bool EnableRadioSubtitles { get; private set; }
         public float MasterVolume { get; private set; }
+        public bool MuteVanillaPoliceScanner { get; private set; }
+        public int ExternalAudioCooldownMs { get; private set; }
+        public bool AvoidNativeScannerOverlap { get; private set; }
         public int AmbientMinSeconds { get; private set; }
         public int AmbientMaxSeconds { get; private set; }
         public int EmsFireScanDistance { get; private set; }
@@ -38,6 +41,9 @@ namespace ComunicacionTacticaES
             EnableAmbientChatter = true;
             EnableRadioSubtitles = true;
             MasterVolume = 0.88f;
+            MuteVanillaPoliceScanner = true;
+            ExternalAudioCooldownMs = 1600;
+            AvoidNativeScannerOverlap = true;
             AmbientMinSeconds = 95;
             AmbientMaxSeconds = 185;
             EmsFireScanDistance = 260;
@@ -53,7 +59,11 @@ namespace ComunicacionTacticaES
                     return cfg;
                 }
                 InitializationFile ini = new InitializationFile(iniPath);
-                cfg.PlayerCallsign = ini.ReadString("General", "PlayerCallsign", cfg.PlayerCallsign);
+                string callsign = ini.ReadString("General", "PlayerCallsign", cfg.PlayerCallsign);
+                if (!string.IsNullOrWhiteSpace(callsign))
+                {
+                    cfg.PlayerCallsign = callsign.Trim();
+                }
                 cfg.EnableShiftGreeting = ini.ReadBoolean("Features", "EnableShiftGreeting", cfg.EnableShiftGreeting);
                 cfg.EnableCalloutComms = ini.ReadBoolean("Features", "EnableCalloutComms", cfg.EnableCalloutComms);
                 cfg.EnableTrafficStopComms = ini.ReadBoolean("Features", "EnableTrafficStopComms", cfg.EnableTrafficStopComms);
@@ -67,9 +77,17 @@ namespace ComunicacionTacticaES
                 cfg.EnableRadioSubtitles = ini.ReadBoolean("Audio", "EnableRadioSubtitles", cfg.EnableRadioSubtitles);
 
                 float vol = ini.ReadSingle("Audio", "MasterVolume", cfg.MasterVolume);
+                if (float.IsNaN(vol) || float.IsInfinity(vol)) vol = cfg.MasterVolume;
                 if (vol < 0.05f) vol = 0.05f;
                 if (vol > 1.0f) vol = 1.0f;
                 cfg.MasterVolume = vol;
+
+                cfg.MuteVanillaPoliceScanner = ini.ReadBoolean("Audio", "MuteVanillaPoliceScanner", cfg.MuteVanillaPoliceScanner);
+                int extCd = ini.ReadInt32("Audio", "ExternalAudioCooldownMs", cfg.ExternalAudioCooldownMs);
+                if (extCd < 400) extCd = 400;
+                if (extCd > 5000) extCd = 5000;
+                cfg.ExternalAudioCooldownMs = extCd;
+                cfg.AvoidNativeScannerOverlap = ini.ReadBoolean("Audio", "AvoidNativeScannerOverlap", cfg.AvoidNativeScannerOverlap);
 
                 int minSec = ini.ReadInt32("Ambient", "MinIntervalSeconds", cfg.AmbientMinSeconds);
                 int maxSec = ini.ReadInt32("Ambient", "MaxIntervalSeconds", cfg.AmbientMaxSeconds);

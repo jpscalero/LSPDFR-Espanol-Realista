@@ -5,10 +5,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $RphSdk -or -not (Test-Path $RphSdk)) {
+if (-not $RphSdk -or -not (Test-Path -LiteralPath $RphSdk)) {
     throw "No se encontro RagePluginHook.dll del SDK. Pasa -RphSdk o define env:RPH_SDK_DLL."
 }
-if (-not (Test-Path (Join-Path $GtaDir 'plugins\LSPD First Response.dll'))) {
+if (-not (Test-Path -LiteralPath (Join-Path $GtaDir 'plugins\LSPD First Response.dll'))) {
     throw "No se encontro 'plugins\LSPD First Response.dll' en: $GtaDir. Pasa -GtaDir o define env:GTAV_DIR."
 }
 if (-not $OutDll) {
@@ -20,13 +20,14 @@ if ($outParent) { New-Item -ItemType Directory -Force -Path $outParent | Out-Nul
 $ns = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\netstandard.dll'
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 
-& $csc /nologo /t:library /platform:x64 /optimize+ `
-    "/r:$ns" "/r:$RphSdk" `
+& $csc /nologo /t:library /platform:x64 /optimize+ /warn:4 /warnaserror+ /langversion:5 `
+    "/r:$ns" "/r:Microsoft.CSharp.dll" "/r:$RphSdk" `
     "/r:$GtaDir\plugins\LSPD First Response.dll" `
     "/r:$GtaDir\NAudio.dll" "/r:$GtaDir\NAudio.Core.dll" "/r:$GtaDir\NAudio.WinMM.dll" `
     "/out:$OutDll" `
-    "$PSScriptRoot\Config.cs" "$PSScriptRoot\LocationResolver.cs" "$PSScriptRoot\AudioQueueManager.cs" `
+    "$PSScriptRoot\AssemblyInfo.cs" "$PSScriptRoot\Config.cs" "$PSScriptRoot\LocationResolver.cs" "$PSScriptRoot\SidechainDuckingProvider.cs" `
+    "$PSScriptRoot\AudioQueueManager.cs" "$PSScriptRoot\TypedEventBus.cs" "$PSScriptRoot\MetricsReporter.cs" `
     "$PSScriptRoot\TransmissionLibrary.cs" "$PSScriptRoot\EmsFireMonitor.cs" "$PSScriptRoot\Main.cs"
 
 if ($LASTEXITCODE -ne 0) { throw "Error de compilacion (codigo $LASTEXITCODE)" }
-Get-Item $OutDll | Select-Object FullName, Length, LastWriteTime
+Get-Item -LiteralPath $OutDll | Select-Object FullName, Length, LastWriteTime

@@ -74,11 +74,11 @@ flowchart LR
 ### `v0.2.0` — Cimiento Español Neutro y Radio Táctica *(Estado Actual Certificado)*
 - `ComunicacionTacticaES.dll` (`78,336 B`), `131` clips v2.0 validados, `3,008` WAVs DSP v3.5 (`0/0/0/0`), `144` XML válidos (`0` inglés residual en `9,086` etiquetas) y `0` colisiones en `LSPDFRPartners\Radio\Custom\` (`191` frases).
 
-### `v0.3.0` — Bus de Eventos Tipado, Mezclador `NAudio` con *Sidechain Ducking* y Caché DSP para IA *(50–65 min)*
-- `TypedEventBus` + `CooldownMatrix` + *Token Bucket* con `Stopwatch`.
-- Grafo continuo `MixingSampleProvider` + `VolumeSampleProvider` + `SidechainDuckingProvider` (`-7 dB` en `75 ms` ante prioridad `Critical`).
-- Interceptor/caché `SHA-256` en `LSPDFR Partners Audio\` aplicando DSP APX y eliminando bloqueos `HTTP 429`.
-- Comandos consola RPH `F4` + telemetría asíncrona `tactica_metrics.json` + unit tests.
+### `v0.3.0` — Bus de Eventos Tipado, Mezclador `NAudio` con *Sidechain Ducking* y Caché DSP para IA *(Implementado)*
+- `TypedEventBus` + `CooldownMatrix` + *Token Bucket* con `Stopwatch` (`TypedEventBus.cs`).
+- Grafo continuo `WaveOutEvent` (`0` reconexiones) + `MixingSampleProvider` + `VolumeSampleProvider` + `SidechainDuckingProvider` (`-7 dB` en `75 ms` ante prioridad `Critical`/`High`) + concatenación exacta por muestras (`StitchedGroupSampleProvider`).
+- Servicio de caché `SHA-256` [`tools/audio/lspdfr_partners_cache_service.py`](../tools/audio/lspdfr_partners_cache_service.py) para `LSPDFR Partners Audio\` aplicando DSP `audio_dsp_v3.py` y mitigando bloqueos `HTTP 429`.
+- Comandos consola RPH `F4` (`Tactica_Status`, `Tactica_Silenciar`, `Tactica_TestAudio`, `Tactica_DumpMetrics`) + telemetría asíncrona `tactica_metrics.json` (`MetricsReporter.cs`) + batería C#/Python.
 
 ### `v0.4.0` — Motor Concatenativo PCM `Overlap-Add`, Matrículas NATO, Cruces Viales y Multi-Agencia *(75–90 min)*
 - `PhraseStitcherEngine : ISampleProvider` (resampling homogéneo `24000 Hz` en `float[]` + ventana de Hann `6 ms` sin pausas en `GameFiber`).

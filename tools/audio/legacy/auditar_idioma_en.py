@@ -149,7 +149,7 @@ def main():
     print("En backup ingles pero NO en el juego:", len(faltan))
     for rel, _ in faltan:
         print("  FALTA  %s" % rel)
-    return 0
+    return 1 if (en_ingles or faltan) else 0
 
 
 if __name__ == "__main__":

@@ -57,6 +57,16 @@ namespace Rage
         public bool IsStolen { get; set; }
     }
 
+    public class WeaponDescriptor
+    {
+        public uint Hash { get; set; }
+    }
+
+    public class PedInventory
+    {
+        public WeaponDescriptor EquippedWeapon { get; set; }
+    }
+
     public class Ped : Entity
     {
         public int Health { get; set; }
@@ -64,6 +74,7 @@ namespace Rage
         public bool IsOnFoot { get; set; }
         public bool IsShooting { get; set; }
         public Vehicle CurrentVehicle { get; set; }
+        public PedInventory Inventory { get; set; }
         public bool IsInAnyVehicle(bool atGetIn) { return CurrentVehicle != null; }
     }
 
@@ -87,9 +98,37 @@ namespace Rage
         {
             public static Ped Character { get; set; }
         }
+        public static readonly System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, int>> SubtitleLog =
+            new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, int>>();
         public static bool IsLoading { get; set; }
         public static void LogTrivial(string msg) { }
-        public static void DisplaySubtitle(string text, int duration) { }
+        public static void DisplaySubtitle(string text, int duration)
+        {
+            lock (SubtitleLog) { SubtitleLog.Add(new System.Collections.Generic.KeyValuePair<string, int>(text, duration)); }
+        }
+        public static void AddConsoleCommands() { }
+    }
+
+    namespace Attributes
+    {
+        [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+        public sealed class ConsoleCommandAttribute : Attribute
+        {
+            public string Name { get; set; }
+            public string Description { get; set; }
+            public ConsoleCommandAttribute() { }
+            public ConsoleCommandAttribute(string description) { Description = description; }
+        }
+
+        [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+        public sealed class ConsoleCommandParameterAttribute : Attribute
+        {
+            public string Name { get; set; }
+            public string Description { get; set; }
+            public bool NoAutoCompletion { get; set; }
+            public Type AutoCompleterType { get; set; }
+            public ConsoleCommandParameterAttribute() { }
+        }
     }
 
     public class GameFiber
@@ -177,6 +216,7 @@ namespace Rage
         public class DynamicNatives
         {
             public T GET_RAIN_LEVEL<T>() { return default(T); }
+            public void SET_AUDIO_FLAG(string flag, bool toggle) { }
         }
         public static class NativeFunction
         {
@@ -213,19 +253,21 @@ namespace LSPD_First_Response
     namespace Mod.API
     {
         public class LHandle { }
-        public enum EntityLookedUpOrigin { Computer = 0 }
+        public enum EntityLookedUpOrigin { PoliceRadio = 0, PoliceComputer = 1, Computer = 1 }
 
         public abstract class Plugin
         {
             public virtual void Initialize() { }
+            public virtual void InitializeAgain() { }
             public virtual void Finally() { }
         }
 
         public static class Functions
         {
             public static Engine.Scripting.WorldZone StubZone = null;
+            public static bool StubAudioBusy = false;
             public static event Action<bool> OnOnDutyStateChanged { add { } remove { } }
-            public static bool GetIsAudioEngineBusy() { return false; }
+            public static bool GetIsAudioEngineBusy() { return StubAudioBusy; }
             public static Engine.Scripting.WorldZone GetZoneAtPosition(Rage.Vector3 pos) { return StubZone; }
             public static bool IsCalloutRunning() { return false; }
             public static bool IsPlayerPerformingPullover() { return false; }
@@ -267,14 +309,102 @@ namespace LSPD_First_Response
 
 namespace NAudio.Wave
 {
+    public class WaveFormat
+    {
+        public int SampleRate { get; private set; }
+        public int Channels { get; private set; }
+
+        public WaveFormat(int sampleRate, int channels)
+        {
+            SampleRate = sampleRate;
+            Channels = channels;
+        }
+
+        public static WaveFormat CreateIeeeFloatWaveFormat(int sampleRate, int channels)
+        {
+            return new WaveFormat(sampleRate, channels);
+        }
+    }
+
+    public interface IWaveProvider
+    {
+        WaveFormat WaveFormat { get; }
+        int Read(byte[] buffer, int offset, int count);
+    }
+
+    public interface ISampleProvider
+    {
+        WaveFormat WaveFormat { get; }
+        int Read(float[] buffer, int offset, int count);
+    }
+
     public class StoppedEventArgs : EventArgs { }
 
-    public class AudioFileReader : IDisposable
+    public class AudioFileReader : ISampleProvider, IDisposable
     {
+        private readonly WaveFormat _fmt = WaveFormat.CreateIeeeFloatWaveFormat(24000, 1);
+        private int _remaining = 2400;
+
         public float Volume { get; set; }
         public TimeSpan TotalTime { get { return TimeSpan.FromMilliseconds(100); } }
-        public AudioFileReader(string fileName) { }
+        public WaveFormat WaveFormat { get { return _fmt; } }
+
+        public AudioFileReader(string fileName)
+        {
+            Volume = 1.0f;
+        }
+
+        public int Read(float[] buffer, int offset, int count)
+        {
+            int n = Math.Min(count, _remaining);
+            for (int i = 0; i < n; i++) buffer[offset + i] = 0.0f;
+            _remaining -= n;
+            return n;
+        }
+
         public void Dispose() { }
+    }
+
+    public class WaveFileReader : IWaveProvider, IDisposable
+    {
+        private readonly WaveFormat _fmt = WaveFormat.CreateIeeeFloatWaveFormat(24000, 1);
+        private readonly TimeSpan _totalTime = TimeSpan.FromMilliseconds(1200);
+        public static int OpenCount;
+
+        public TimeSpan TotalTime { get { return _totalTime; } }
+        public WaveFormat WaveFormat { get { return _fmt; } }
+
+        public WaveFileReader(string fileName)
+        {
+            System.Threading.Interlocked.Increment(ref OpenCount);
+        }
+        public int Read(byte[] buffer, int offset, int count) { return 0; }
+        public void Dispose()
+        {
+            System.Threading.Interlocked.Decrement(ref OpenCount);
+        }
+    }
+
+    public static class WaveExtensionMethods
+    {
+        private sealed class WaveToSampleAdapter : ISampleProvider
+        {
+            private readonly WaveFormat _fmt = WaveFormat.CreateIeeeFloatWaveFormat(24000, 1);
+            private int _remaining = 2400;
+            public WaveFormat WaveFormat { get { return _fmt; } }
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int n = Math.Min(count, _remaining);
+                for (int i = 0; i < n; i++) buffer[offset + i] = 0.01f;
+                _remaining -= n;
+                return n;
+            }
+        }
+
+        public static ISampleProvider ToSampleProvider(this IWaveProvider waveProvider)
+        {
+            return new WaveToSampleAdapter();
+        }
     }
 
     public class WaveOutEvent : IDisposable
@@ -282,8 +412,132 @@ namespace NAudio.Wave
         public int DesiredLatency { get; set; }
         public event EventHandler<StoppedEventArgs> PlaybackStopped { add { } remove { } }
         public void Init(AudioFileReader reader) { }
+        public void Init(ISampleProvider provider) { }
         public void Play() { }
         public void Stop() { }
         public void Dispose() { }
+    }
+
+    namespace SampleProviders
+    {
+        public class MixingSampleProvider : ISampleProvider
+        {
+            private readonly object _lock = new object();
+            private readonly System.Collections.Generic.List<ISampleProvider> _inputs =
+                new System.Collections.Generic.List<ISampleProvider>();
+            private readonly WaveFormat _fmt;
+            private float[] _tmp = new float[0];
+
+            public bool ReadFully { get; set; }
+            public WaveFormat WaveFormat { get { return _fmt; } }
+
+            public MixingSampleProvider(WaveFormat waveFormat)
+            {
+                _fmt = waveFormat;
+            }
+
+            public void AddMixerInput(ISampleProvider input)
+            {
+                if (input == null) return;
+                lock (_lock) { _inputs.Add(input); }
+            }
+
+            public void RemoveMixerInput(ISampleProvider input)
+            {
+                if (input == null) return;
+                lock (_lock) { _inputs.Remove(input); }
+            }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                if (count <= 0) return 0;
+                for (int i = 0; i < count; i++) buffer[offset + i] = 0.0f;
+                // Reflejar NAudio.Core 2.2.1: mantiene lock durante Read y retira la fuente al leer < count.
+                lock (_lock)
+                {
+                    if (_inputs.Count == 0) return ReadFully ? count : 0;
+                    if (_tmp.Length < count) _tmp = new float[count];
+                    int maxRead = 0;
+                    for (int s = _inputs.Count - 1; s >= 0; s--)
+                    {
+                        ISampleProvider src = _inputs[s];
+                        int read = src.Read(_tmp, 0, count);
+                        if (read > maxRead) maxRead = read;
+                        for (int i = 0; i < read; i++) buffer[offset + i] += _tmp[i];
+                        if (read < count)
+                        {
+                            _inputs.RemoveAt(s);
+                        }
+                    }
+                    return ReadFully ? count : maxRead;
+                }
+            }
+        }
+
+        public class VolumeSampleProvider : ISampleProvider
+        {
+            private readonly ISampleProvider _src;
+            public float Volume { get; set; }
+            public WaveFormat WaveFormat { get { return _src.WaveFormat; } }
+
+            public VolumeSampleProvider(ISampleProvider src)
+            {
+                _src = src;
+                Volume = 1.0f;
+            }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int r = _src.Read(buffer, offset, count);
+                float v = Volume;
+                if (Math.Abs(v - 1.0f) > 0.0001f)
+                {
+                    for (int i = 0; i < r; i++) buffer[offset + i] *= v;
+                }
+                return r;
+            }
+        }
+
+        public class StereoToMonoSampleProvider : ISampleProvider
+        {
+            private readonly ISampleProvider _src;
+            private readonly WaveFormat _fmt;
+            private float[] _tmp = new float[0];
+            public WaveFormat WaveFormat { get { return _fmt; } }
+
+            public StereoToMonoSampleProvider(ISampleProvider src)
+            {
+                _src = src;
+                _fmt = WaveFormat.CreateIeeeFloatWaveFormat(src.WaveFormat.SampleRate, 1);
+            }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int need = count * 2;
+                if (_tmp.Length < need) _tmp = new float[need];
+                int r = _src.Read(_tmp, 0, need);
+                int mono = r / 2;
+                for (int i = 0; i < mono; i++) buffer[offset + i] = 0.5f * (_tmp[2 * i] + _tmp[2 * i + 1]);
+                return mono;
+            }
+        }
+
+        public class WdlResamplingSampleProvider : ISampleProvider
+        {
+            private readonly ISampleProvider _src;
+            private readonly WaveFormat _fmt;
+            public WaveFormat WaveFormat { get { return _fmt; } }
+
+            public WdlResamplingSampleProvider(ISampleProvider src, int newRate)
+            {
+                _src = src;
+                _fmt = WaveFormat.CreateIeeeFloatWaveFormat(newRate, src.WaveFormat.Channels);
+            }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                return _src.Read(buffer, offset, count);
+            }
+        }
     }
 }

@@ -34,6 +34,7 @@ namespace ComunicacionTacticaES
         private readonly AudioQueueManager _queue;
         private readonly TransmissionLibrary _library;
         private readonly LocationResolver _resolver;
+        private readonly TypedEventBus _eventBus;
 
         private DateTime _lastScanUtc = DateTime.MinValue;
         private DateTime _lastEmsDispatchUtc = DateTime.MinValue;
@@ -42,11 +43,34 @@ namespace ComunicacionTacticaES
         private volatile bool _airUnitNearby;
 
         public EmsFireMonitor(TacticalConfig config, AudioQueueManager queue, TransmissionLibrary library, LocationResolver resolver)
+            : this(config, queue, library, resolver, null)
+        {
+        }
+
+        public EmsFireMonitor(TacticalConfig config, AudioQueueManager queue, TransmissionLibrary library, LocationResolver resolver, TypedEventBus eventBus)
         {
             _config = config;
             _queue = queue;
             _library = library;
             _resolver = resolver;
+            _eventBus = eventBus;
+        }
+
+        private bool CanEmitEmsFire(string subtype)
+        {
+            return _eventBus == null || _eventBus.CanPassCooldown(RadioEventCategory.EmsFire, subtype);
+        }
+
+        private bool EmitEmsFire(string subtype, RadioTransmission tx, int deferMs)
+        {
+            if (tx == null) return false;
+            if (_eventBus != null)
+            {
+                return _eventBus.Publish(new EmsFireRadioEvent(subtype, tx.Priority, tx, deferMs));
+            }
+            if (deferMs > 0) _queue.EnqueueDelayed(tx, deferMs);
+            else _queue.Enqueue(tx);
+            return true;
         }
 
         public bool IsAirUnitPresent
@@ -86,13 +110,14 @@ namespace ComunicacionTacticaES
             _tracked[id] = unit;
 
             ResolvedLocation loc = _resolver.Resolve(veh.Position);
+            int deferMs = requestedByPolice ? 1600 : 900;
             if (kind == AgencyUnitKind.Ems)
             {
                 if ((now - _lastEmsDispatchUtc).TotalSeconds >= 28.0)
                 {
                     _lastEmsDispatchUtc = now;
                     unit.AnnouncedDispatch = true;
-                    _queue.Enqueue(_library.BuildEmsDispatched(loc));
+                    EmitEmsFire("EmsDispatch", _library.BuildEmsDispatched(loc), deferMs);
                 }
             }
             else
@@ -101,7 +126,7 @@ namespace ComunicacionTacticaES
                 {
                     _lastFireDispatchUtc = now;
                     unit.AnnouncedDispatch = true;
-                    _queue.Enqueue(_library.BuildFireDispatched(requestedByPolice, _config, loc));
+                    EmitEmsFire("FireDispatch", _library.BuildFireDispatched(requestedByPolice, _config, loc), deferMs);
                 }
             }
         }
@@ -129,63 +154,73 @@ namespace ComunicacionTacticaES
             Vehicle[] vehicles = World.GetAllVehicles();
             for (int i = 0; i < vehicles.Length; i++)
             {
-                Vehicle v = vehicles[i];
-                if (v == null || !v.IsValid())
+                try
                 {
-                    continue;
-                }
-                string modelName = v.Model.Name != null ? v.Model.Name.ToLowerInvariant() : string.Empty;
-                float d = Vector3.Distance(playerPos, v.Position);
-
-                if (modelName == "polmav" && d < 420f && v.Driver != null && v.Driver.IsValid() && !v.Driver.IsDead)
-                {
-                    foundPolmav = true;
-                }
-
-                if (!_config.EnableEmsFireComms || d > maxDist)
-                {
-                    continue;
-                }
-                bool isAmb = (modelName == "ambulance");
-                bool isFire = (modelName == "firetruk");
-                if (!isAmb && !isFire)
-                {
-                    continue;
-                }
-                if (v.Driver == null || !v.Driver.IsValid() || v.Driver.IsDead)
-                {
-                    continue;
-                }
-                if (isFire) hasFireUnitTracked = true;
-
-                uint h = v.Handle.Value;
-                if (!_tracked.ContainsKey(h) && (v.IsSirenOn || d < 75f))
-                {
-                    bool alreadyArrived = (d < 30f && v.Speed < 2.2f);
-                    TrackedEmergencyUnit unit = new TrackedEmergencyUnit();
-                    unit.Handle = h;
-                    unit.Kind = isAmb ? AgencyUnitKind.Ems : AgencyUnitKind.Fire;
-                    unit.Vehicle = v;
-                    unit.CreatedUtc = now;
-                    _tracked[h] = unit;
-
-                    if (!alreadyArrived)
+                    Vehicle v = vehicles[i];
+                    if (v == null || !v.IsValid())
                     {
-                        ResolvedLocation loc = _resolver.Resolve(playerPos);
-                        if (unit.Kind == AgencyUnitKind.Ems && (now - _lastEmsDispatchUtc).TotalSeconds >= 28.0)
+                        continue;
+                    }
+                    string modelName = v.Model.Name != null ? v.Model.Name.ToLowerInvariant() : string.Empty;
+                    float d = Vector3.Distance(playerPos, v.Position);
+
+                    if (modelName == "polmav" && d < 420f && v.Driver != null && v.Driver.IsValid() && !v.Driver.IsDead)
+                    {
+                        foundPolmav = true;
+                    }
+
+                    if (!_config.EnableEmsFireComms || d > maxDist)
+                    {
+                        continue;
+                    }
+                    bool isAmb = (modelName == "ambulance");
+                    bool isFire = (modelName == "firetruk");
+                    if (!isAmb && !isFire)
+                    {
+                        continue;
+                    }
+                    if (v.Driver == null || !v.Driver.IsValid() || v.Driver.IsDead)
+                    {
+                        continue;
+                    }
+                    if (isFire) hasFireUnitTracked = true;
+
+                    uint h = v.Handle.Value;
+                    if (!_tracked.ContainsKey(h) && (v.IsSirenOn || d < 75f))
+                    {
+                        bool alreadyArrived = (d < 30f && v.Speed < 2.2f);
+                        TrackedEmergencyUnit unit = new TrackedEmergencyUnit();
+                        unit.Handle = h;
+                        unit.Kind = isAmb ? AgencyUnitKind.Ems : AgencyUnitKind.Fire;
+                        unit.Vehicle = v;
+                        unit.CreatedUtc = now;
+                        if (alreadyArrived)
                         {
-                            _lastEmsDispatchUtc = now;
                             unit.AnnouncedDispatch = true;
-                            _queue.Enqueue(_library.BuildEmsDispatched(loc));
+                            unit.AnnouncedOnScene = true;
+                            unit.AnnouncedWrapUp = true;
                         }
-                        else if (unit.Kind == AgencyUnitKind.Fire && (now - _lastFireDispatchUtc).TotalSeconds >= 28.0)
+                        _tracked[h] = unit;
+
+                        if (!alreadyArrived)
                         {
-                            _lastFireDispatchUtc = now;
-                            unit.AnnouncedDispatch = true;
-                            _queue.Enqueue(_library.BuildFireDispatched(true, _config, loc));
+                            ResolvedLocation loc = _resolver.Resolve(playerPos);
+                            if (unit.Kind == AgencyUnitKind.Ems && (now - _lastEmsDispatchUtc).TotalSeconds >= 28.0 && CanEmitEmsFire("EmsDispatchScan"))
+                            {
+                                _lastEmsDispatchUtc = now;
+                                unit.AnnouncedDispatch = true;
+                                EmitEmsFire("EmsDispatchScan", _library.BuildEmsDispatched(loc), 1000);
+                            }
+                            else if (unit.Kind == AgencyUnitKind.Fire && (now - _lastFireDispatchUtc).TotalSeconds >= 28.0 && CanEmitEmsFire("FireDispatchScan"))
+                            {
+                                _lastFireDispatchUtc = now;
+                                unit.AnnouncedDispatch = true;
+                                EmitEmsFire("FireDispatchScan", _library.BuildFireDispatched(true, _config, loc), 1000);
+                            }
                         }
                     }
                 }
+                catch { }
             }
             _airUnitNearby = foundPolmav;
 
@@ -204,19 +239,23 @@ namespace ComunicacionTacticaES
                     Fire[] fires = World.GetAllFires();
                     for (int i = 0; i < fires.Length; i++)
                     {
-                        Fire f = fires[i];
-                        if (f != null && f.IsValid() && Vector3.Distance(playerPos, f.Position) < 65f)
+                        try
                         {
-                            nearFires++;
-                            firePos = f.Position;
+                            Fire f = fires[i];
+                            if (f != null && f.IsValid() && Vector3.Distance(playerPos, f.Position) < 65f)
+                            {
+                                nearFires++;
+                                firePos = f.Position;
+                            }
                         }
+                        catch { }
                     }
                 }
                 catch { }
-                if (nearFires >= 2)
+                if (nearFires >= 2 && CanEmitEmsFire("FireProactive"))
                 {
                     _lastProactiveFireUtc = now;
-                    _queue.Enqueue(_library.BuildFireProactiveRequest(_config, _resolver.Resolve(firePos)));
+                    EmitEmsFire("FireProactive", _library.BuildFireProactiveRequest(_config, _resolver.Resolve(firePos)), 0);
                 }
             }
 
@@ -224,39 +263,59 @@ namespace ComunicacionTacticaES
             List<uint> toRemove = new List<uint>();
             foreach (KeyValuePair<uint, TrackedEmergencyUnit> kv in _tracked)
             {
-                TrackedEmergencyUnit u = kv.Value;
-                if (u.Vehicle == null || !u.Vehicle.IsValid() || (now - u.CreatedUtc).TotalMinutes > 6.0)
+                try
                 {
-                    toRemove.Add(kv.Key);
-                    continue;
-                }
-                float dist = Vector3.Distance(playerPos, u.Vehicle.Position);
-                if (dist > maxDist + 80f)
-                {
-                    toRemove.Add(kv.Key);
-                    continue;
-                }
+                    TrackedEmergencyUnit u = kv.Value;
+                    if (u.Vehicle == null || !u.Vehicle.IsValid() || (now - u.CreatedUtc).TotalMinutes > 6.0)
+                    {
+                        toRemove.Add(kv.Key);
+                        continue;
+                    }
+                    float dist = Vector3.Distance(playerPos, u.Vehicle.Position);
+                    if (dist > maxDist + 80f)
+                    {
+                        toRemove.Add(kv.Key);
+                        continue;
+                    }
 
-                if (!u.AnnouncedOnScene && dist < 34f && u.Vehicle.Speed < 2.6f)
-                {
-                    u.AnnouncedOnScene = true;
-                    u.ArrivedUtc = now;
-                    _queue.Enqueue(u.Kind == AgencyUnitKind.Ems
-                        ? _library.BuildEmsOnScene(_config)
-                        : _library.BuildFireOnScene(_config));
+                    string onSceneSub = u.Kind == AgencyUnitKind.Ems ? "EmsOnScene" : "FireOnScene";
+                    if (!u.AnnouncedOnScene && dist < 34f && u.Vehicle.Speed < 2.6f && CanEmitEmsFire(onSceneSub))
+                    {
+                        bool sent = EmitEmsFire(
+                            onSceneSub,
+                            u.Kind == AgencyUnitKind.Ems ? _library.BuildEmsOnScene(_config) : _library.BuildFireOnScene(_config),
+                            0);
+                        if (sent)
+                        {
+                            u.AnnouncedOnScene = true;
+                            u.ArrivedUtc = now;
+                        }
+                    }
+                    else if (u.AnnouncedOnScene && !u.AnnouncedWrapUp && (now - u.ArrivedUtc).TotalSeconds >= 12.0)
+                    {
+                        string wrapSub = u.Kind == AgencyUnitKind.Ems ? "EmsPatientUpdate" : "FireCleared";
+                        if (CanEmitEmsFire(wrapSub))
+                        {
+                            bool sentWrap;
+                            if (u.Kind == AgencyUnitKind.Ems)
+                            {
+                                bool doa = CheckDeceasedPatientNear(u.Vehicle.Position);
+                                sentWrap = EmitEmsFire(wrapSub, _library.BuildEmsPatientUpdate(doa), 0);
+                            }
+                            else
+                            {
+                                sentWrap = EmitEmsFire(wrapSub, _library.BuildFireCleared(), 0);
+                            }
+                            if (sentWrap)
+                            {
+                                u.AnnouncedWrapUp = true;
+                            }
+                        }
+                    }
                 }
-                else if (u.AnnouncedOnScene && !u.AnnouncedWrapUp && (now - u.ArrivedUtc).TotalSeconds >= 12.0)
+                catch
                 {
-                    u.AnnouncedWrapUp = true;
-                    if (u.Kind == AgencyUnitKind.Ems)
-                    {
-                        bool doa = CheckDeceasedPatientNear(u.Vehicle.Position);
-                        _queue.Enqueue(_library.BuildEmsPatientUpdate(doa));
-                    }
-                    else
-                    {
-                        _queue.Enqueue(_library.BuildFireCleared());
-                    }
+                    toRemove.Add(kv.Key);
                 }
             }
             for (int i = 0; i < toRemove.Count; i++)
@@ -274,17 +333,21 @@ namespace ComunicacionTacticaES
                 bool anyInjuredAlive = false;
                 for (int i = 0; i < peds.Length; i++)
                 {
-                    Ped p = peds[i];
-                    if (p == null || !p.IsValid() || p == Game.LocalPlayer.Character) continue;
-                    if (Vector3.Distance(unitPos, p.Position) > 26f) continue;
-                    if (p.IsDead)
+                    try
                     {
-                        anyDead = true;
+                        Ped p = peds[i];
+                        if (p == null || !p.IsValid() || p == Game.LocalPlayer.Character) continue;
+                        if (Vector3.Distance(unitPos, p.Position) > 26f) continue;
+                        if (p.IsDead)
+                        {
+                            anyDead = true;
+                        }
+                        else if (p.Health < 160 || p.IsInjured)
+                        {
+                            anyInjuredAlive = true;
+                        }
                     }
-                    else if (p.Health < 160 || p.IsInjured)
-                    {
-                        anyInjuredAlive = true;
-                    }
+                    catch { }
                 }
                 return anyDead && !anyInjuredAlive;
             }

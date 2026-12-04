@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using LSPD_First_Response.Engine.Scripting;
 using LSPD_First_Response.Mod.API;
+using NAudio.Wave;
 using Rage;
 
 namespace ComunicacionTacticaES.Tests
@@ -39,22 +42,31 @@ namespace ComunicacionTacticaES.Tests
                 TacticalConfig def = TacticalConfig.Load(Path.Combine(tmp, "missing.ini"));
                 AssertEqual(def.PlayerCallsign, "1-Lincoln-18", "default callsign");
                 AssertTrue(def.EnablePursuitTelemetry && def.EnableEmsFireComms, "default flags");
+                AssertTrue(def.MuteVanillaPoliceScanner && def.AvoidNativeScannerOverlap, "default anti-overlap audio flags");
+                AssertTrue(def.ExternalAudioCooldownMs == 1600, "default external cooldown");
                 AssertTrue(Math.Abs(def.MasterVolume - 0.88f) < 0.001f, "default volume");
 
                 string iniPath = Path.Combine(tmp, "custom.ini");
                 File.WriteAllText(iniPath,
                     "[General]\r\nPlayerCallsign=2-Adam-12\r\n" +
                     "[Features]\r\nEnableAmbientChatter=False\r\n" +
-                    "[Audio]\r\nMasterVolume=9.5\r\nEnableRadioSubtitles=False\r\n" +
+                    "[Audio]\r\nMasterVolume=9.5\r\nEnableRadioSubtitles=False\r\nMuteVanillaPoliceScanner=False\r\nExternalAudioCooldownMs=9999\r\nAvoidNativeScannerOverlap=False\r\n" +
                     "[Ambient]\r\nMinIntervalSeconds=10\r\nMaxIntervalSeconds=12\r\n" +
                     "[EmsFire]\r\nScanDistanceMeters=900\r\n");
 
                 TacticalConfig cfg = TacticalConfig.Load(iniPath);
                 AssertEqual(cfg.PlayerCallsign, "2-Adam-12", "custom callsign");
                 AssertTrue(!cfg.EnableAmbientChatter && !cfg.EnableRadioSubtitles, "disabled flags");
+                AssertTrue(!cfg.MuteVanillaPoliceScanner && !cfg.AvoidNativeScannerOverlap, "disabled anti-overlap flags");
+                AssertTrue(cfg.ExternalAudioCooldownMs == 5000, "clamped max external cooldown");
                 AssertTrue(Math.Abs(cfg.MasterVolume - 1.0f) < 0.001f, "clamped max volume");
                 AssertTrue(cfg.AmbientMinSeconds == 30 && cfg.AmbientMaxSeconds == 45, "clamped ambient window");
                 AssertTrue(cfg.EmsFireScanDistance == 600, "clamped max scan distance");
+
+                string lowCdPath = Path.Combine(tmp, "lowcd.ini");
+                File.WriteAllText(lowCdPath, "[Audio]\r\nExternalAudioCooldownMs=50\r\n");
+                TacticalConfig lowCdCfg = TacticalConfig.Load(lowCdPath);
+                AssertTrue(lowCdCfg.ExternalAudioCooldownMs == 400, "clamped min external cooldown");
             }
             finally
             {
@@ -76,6 +88,8 @@ namespace ComunicacionTacticaES.Tests
             AssertEqual(LocationResolver.NormalizeKey("Mount Chiliad"), LocationResolver.NormalizeKey("MOUNT_CHILLIAD"), "Spelling alias Chiliad");
             AssertEqual(LocationResolver.NormalizeKey("Grand Senora Desert"), LocationResolver.NormalizeKey("GRANDE_SENORA_DESERT"), "Spelling alias Grand");
             AssertEqual(LocationResolver.NormalizeKey("Procopio Beach"), LocationResolver.NormalizeKey("PORCOPIO_BEACH"), "Spelling alias Procopio");
+            AssertEqual(LocationResolver.NormalizeKey("Cañón Banham"), "CANONBANHAM", "Diacritics strip before tokenize (no split on ñ)");
+            AssertEqual(LocationResolver.NormalizeKey("Mar de Álamo"), "MARDEALAMO", "Accented Alamo keeps whole words");
         }
 
         private static void TestFormatsAndZones()
@@ -91,6 +105,11 @@ namespace ComunicacionTacticaES.Tests
             AssertEqual(LocationResolver.HeadingToSpanish(90f), "hacia el oeste", "Heading 90 GTA West");
             AssertEqual(LocationResolver.HeadingToSpanish(180f), "hacia el sur", "Heading 180");
             AssertEqual(LocationResolver.HeadingToSpanish(270f), "hacia el este", "Heading 270 GTA East");
+            AssertEqual(LocationResolver.HeadingToSpanish(float.NaN), "por el sector", "NaN heading safe fallback");
+            AssertEqual(LocationResolver.HeadingToSpanish(float.PositiveInfinity), "por el sector", "Infinity heading safe fallback");
+            AssertEqual(LocationResolver.FormatStreetES("Calle\u0001Prueba"), "Calle Prueba", "FormatStreetES strips control characters");
+            AssertEqual(LocationResolver.FormatStreetES(new string('X', 500)), new string('X', 96), "FormatStreetES caps display length");
+            AssertEqual(LocationResolver.TranslateZoneES("Vinewood\u0000"), "Vinewood", "TranslateZoneES strips control characters");
         }
 
         private static void TestScannerResolutionSyntheticAndLive()
@@ -115,6 +134,8 @@ namespace ComunicacionTacticaES.Tests
                     "AREAS\\AREA_MISSION_ROW_01.wav",
                     "AREAS\\AREA_GRANDE_SENORA_DESERT_01.wav",
                     "CAR_MODEL\\0x1234ABCD.wav",
+                    "CAR_MODEL\\POLICE_CAR_01.wav",
+                    "CAR_MODEL\\BF_INJECTION_01.wav",
                     "COLOUR\\COLOR_RED_01.wav",
                     "DIRECTION\\DIRECTION_HEADING_NORTH_01.wav",
                     "DIRECTION\\DIRECTION_HEADING_WEST_01.wav",
@@ -158,17 +179,26 @@ namespace ComunicacionTacticaES.Tests
                 AssertTrue(!string.IsNullOrEmpty(va.ModelWavPath), "Resolved hex model WAV");
                 AssertTrue(!string.IsNullOrEmpty(va.ColorWavPath) && va.ColorNameES == "rojo", "Resolved red color WAV");
 
+                Vehicle vNamed = new Vehicle();
+                vNamed.Model = new Model { Hash = 0xDEADBEEFu, Name = "police2" };
+                vNamed.PrimaryColor = System.Drawing.Color.FromArgb(200, 25, 30);
+                ResolvedVehicleAudio vaNamed = resolver.ResolveVehicle(vNamed);
+                AssertTrue(!string.IsNullOrEmpty(vaNamed.ModelWavPath) && vaNamed.ModelWavPath.EndsWith("POLICE_CAR_01.wav"), "Resolved police2 alias to POLICE_CAR_01.wav");
+                AssertTrue(!string.IsNullOrEmpty(resolver.ResolveVehicleModelName("bfinjection")), "Resolved compact model name bfinjection");
+                AssertTrue(resolver.ResolveVehicleModelName("nonexistent_model") == null, "Unknown model returns null safely");
+
                 AssertTrue(resolver.ResolveDirectionWav(0f).EndsWith("NORTH_01.wav"), "Dir 0 North");
                 AssertTrue(resolver.ResolveDirectionWav(90f).EndsWith("WEST_01.wav"), "Dir 90 West");
                 AssertTrue(resolver.ResolveDirectionWav(180f).EndsWith("SOUTH_01.wav"), "Dir 180 South");
                 AssertTrue(resolver.ResolveDirectionWav(270f).EndsWith("EAST_01.wav"), "Dir 270 East");
+                AssertTrue(resolver.ResolveDirectionWav(float.NaN) == null, "Dir NaN returns null safely");
             }
             finally
             {
                 Directory.Delete(tmp, true);
             }
 
-            // Si GTA V esta instalado localmente, validar resolucion contra los 309+ WAV reales de STREETS y AREAS
+            // Si GTA V esta instalado localmente, validar resolucion contra los WAV reales de STREETS, AREAS y CAR_MODEL
             string gtaDir = Environment.GetEnvironmentVariable("GTAV_DIR");
             if (string.IsNullOrEmpty(gtaDir))
             {
@@ -180,6 +210,7 @@ namespace ComunicacionTacticaES.Tests
                 LocationResolver liveRes = new LocationResolver(liveScanner);
                 string[] liveStreets = Directory.GetFiles(Path.Combine(liveScanner, "STREETS"), "*.wav");
                 int missed = 0;
+                int roundTripMissed = 0;
                 for (int i = 0; i < liveStreets.Length; i++)
                 {
                     string stem = Path.GetFileNameWithoutExtension(liveStreets[i]);
@@ -200,8 +231,66 @@ namespace ComunicacionTacticaES.Tests
                     {
                         missed++;
                     }
+                    string formattedEs = LocationResolver.FormatStreetES(stem);
+                    if (string.IsNullOrEmpty(liveRes.ResolveNames(formattedEs, string.Empty, string.Empty).StreetWavPath))
+                    {
+                        roundTripMissed++;
+                    }
                 }
                 AssertTrue(missed == 0, "Zero misses against all " + liveStreets.Length + " live GTA V STREETS WAVs (missed=" + missed + ")");
+                AssertTrue(roundTripMissed == 0, "Zero FormatStreetES round-trip misses across " + liveStreets.Length + " STREETS WAVs (missed=" + roundTripMissed + ")");
+
+                string[] spanishStreets = new string[]
+                {
+                    "Autopista de Del Perro",
+                    "Autopista de La Puerta",
+                    "Bulevar Vinewood",
+                    "Bulevar Del Perro",
+                    "Bulevar Eclipse Oeste",
+                    "Carretera del Gran Océano",
+                    "Carretera Joshua",
+                    "Camino O'Neil",
+                    "Camino Señora",
+                    "Túnel de Braddock",
+                    "Paseo de Rockford Norte",
+                    "Cañón Banham",
+                    "Vinewood Blvd / Alta St"
+                };
+                for (int i = 0; i < spanishStreets.Length; i++)
+                {
+                    ResolvedLocation esLoc = liveRes.ResolveNames(spanishStreets[i], string.Empty, string.Empty);
+                    AssertTrue(!string.IsNullOrEmpty(esLoc.StreetWavPath), "Resolved Spanish street: " + spanishStreets[i]);
+                }
+
+                string[] criticalZones = new string[]
+                {
+                    "Downtown Los Santos", "Alamo Sea", "Braddock Tunnel", "Calafia Bridge",
+                    "Redwood Lights Track", "Humane Labs and Research", "Los Santos International Airport",
+                    "Senora Way Wind Farm", "RON Alternates Wind Farm", "GWC and Golfing Society",
+                    "San Chianski Mountain Range", "Mar de Álamo", "Bahía de Paleto", "Centro de Vinewood"
+                };
+                for (int i = 0; i < criticalZones.Length; i++)
+                {
+                    ResolvedLocation zLoc = liveRes.ResolveNames(string.Empty, criticalZones[i], string.Empty);
+                    AssertTrue(!string.IsNullOrEmpty(zLoc.ZoneWavPath), "Resolved zone WAV without AudioName: " + criticalZones[i]);
+                }
+
+                if (Directory.Exists(Path.Combine(liveScanner, "CAR_MODEL")))
+                {
+                    string[] carModels = Directory.GetFiles(Path.Combine(liveScanner, "CAR_MODEL"), "*.wav");
+                    int carMissed = 0;
+                    for (int i = 0; i < carModels.Length; i++)
+                    {
+                        string cmStem = Path.GetFileNameWithoutExtension(carModels[i]);
+                        if (cmStem.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) continue;
+                        string rawName = Regex.Replace(cmStem, @"_0\d$", string.Empty);
+                        if (string.IsNullOrEmpty(liveRes.ResolveVehicleModelName(rawName)))
+                        {
+                            carMissed++;
+                        }
+                    }
+                    AssertTrue(carMissed == 0, "Zero CAR_MODEL name misses across live GTA V WAVs (missed=" + carMissed + ")");
+                }
             }
         }
 
@@ -262,6 +351,494 @@ namespace ComunicacionTacticaES.Tests
                 q.Enqueue(crit);
                 q.Dispose();
                 AssertTrue(!q.HasPendingOrPlaying, "Queue disposed cleanly");
+
+                // Pruebas deterministas de deferral (NotBeforeUtc) y ventana de silencio externo
+                bool fakeExtBusy = false;
+                AudioQueueManager q2 = new AudioQueueManager(
+                    delegate { return fakeExtBusy; },
+                    delegate { return true; },
+                    delegate { return 0.88f; },
+                    delegate { return 1600; });
+
+                DateTime t0 = DateTime.UtcNow;
+                RadioTransmission deferredHigh = new RadioTransmission(RadioPriority.High, 18);
+                deferredHigh.Add(Path.Combine(tmp, "PUR_START_UNIT_01.wav"), "deferred", 0, 1.0f);
+                q2.EnqueueDelayed(deferredHigh, 2500);
+
+                RadioTransmission readyLow = new RadioTransmission(RadioPriority.Low, 18);
+                readyLow.Add(Path.Combine(tmp, "TS_UNIT_INIT_01.wav"), "ready", 0, 1.0f);
+                q2.Enqueue(readyLow);
+
+                // Antes de 2500ms no debe elegirse deferredHigh; debe salir readyLow
+                RadioTransmission first = q2.DequeueNext(t0.AddMilliseconds(100));
+                AssertTrue(first == readyLow, "Deferred high priority waits until NotBeforeUtc");
+                AssertTrue(q2.PeekHighestReady(t0.AddMilliseconds(500)) == null, "Deferred item still hidden before NotBeforeUtc");
+                RadioTransmission second = q2.DequeueNext(t0.AddMilliseconds(2600));
+                AssertTrue(second == deferredHigh, "Deferred item becomes ready after NotBeforeUtc");
+
+                // Cooldown de silencio externo: debe seguir bloqueando 500ms despues de apagarse, y liberarse a los 1700ms
+                fakeExtBusy = true;
+                AssertTrue(q2.CheckExternalBusyOrCoolingDown(t0, true), "External busy active triggers gate");
+                fakeExtBusy = false;
+                AssertTrue(q2.CheckExternalBusyOrCoolingDown(t0.AddMilliseconds(500), true), "External quiet cooldown active at 500ms");
+                AssertTrue(!q2.CheckExternalBusyOrCoolingDown(t0.AddMilliseconds(1700), true), "External quiet cooldown clears at 1700ms");
+                q2.Dispose();
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private sealed class ConstantSampleProvider : ISampleProvider
+        {
+            private readonly WaveFormat _fmt = WaveFormat.CreateIeeeFloatWaveFormat(24000, 1);
+            private readonly float _value;
+            private int _remaining;
+
+            public ConstantSampleProvider(float value, int totalSamples)
+            {
+                _value = value;
+                _remaining = totalSamples;
+            }
+
+            public WaveFormat WaveFormat { get { return _fmt; } }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int n = Math.Min(count, _remaining);
+                for (int i = 0; i < n; i++) buffer[offset + i] = _value;
+                _remaining -= n;
+                return n;
+            }
+        }
+
+        private static void TestTypedEventBusCooldownAndTokenBucket()
+        {
+            long baseTicks = 1000000L;
+            long oneSecTicks = Stopwatch.Frequency;
+
+            CooldownMatrix matrix = new CooldownMatrix();
+            matrix.SetCooldown(RadioEventCategory.Pursuit, "Telemetry", 5000);
+
+            AssertTrue(matrix.TryEnter(RadioEventCategory.Pursuit, "Telemetry", baseTicks), "Cooldown initial pass");
+            AssertTrue(!matrix.TryEnter(RadioEventCategory.Pursuit, "Telemetry", baseTicks + oneSecTicks), "Cooldown suppresses at 1s");
+            AssertTrue(matrix.TryEnter(RadioEventCategory.Pursuit, "Telemetry", baseTicks + oneSecTicks * 6), "Cooldown passes after 6s");
+            matrix.Reset();
+            AssertTrue(matrix.TryEnter(RadioEventCategory.Pursuit, "Telemetry", baseTicks + oneSecTicks * 6), "Cooldown cleared after Reset");
+
+            TokenBucketLimiter bucket = new TokenBucketLimiter(3.0, 1.0, baseTicks);
+            AssertTrue(bucket.TryConsume(RadioPriority.Normal, baseTicks), "Token 1");
+            AssertTrue(bucket.TryConsume(RadioPriority.Normal, baseTicks), "Token 2");
+            AssertTrue(bucket.TryConsume(RadioPriority.Normal, baseTicks), "Token 3");
+            AssertTrue(!bucket.TryConsume(RadioPriority.Normal, baseTicks), "Token 4 suppressed at burst limit");
+            AssertTrue(bucket.TryConsume(RadioPriority.Critical, baseTicks), "Critical bypasses TokenBucket limit");
+            AssertTrue(bucket.TryConsume(RadioPriority.Normal, baseTicks + (long)(oneSecTicks * 1.1)), "Token refills after 1.1s");
+
+            CooldownMatrix busCooldown = new CooldownMatrix();
+            busCooldown.SetCooldown(RadioEventCategory.TrafficStop, "Approach", 4000);
+            TypedEventBus bus = new TypedEventBus(busCooldown, new TokenBucketLimiter(2.0, 0.5, baseTicks));
+
+            int received = 0;
+            bus.Subscribe<TrafficStopRadioEvent>(delegate(TrafficStopRadioEvent e)
+            {
+                if (e != null) received++;
+            });
+
+            AssertTrue(bus.TryPublish(new TrafficStopRadioEvent("Start", RadioPriority.High, null), baseTicks), "Bus delivers Start");
+            AssertTrue(bus.TryPublish(new TrafficStopRadioEvent("Approach", RadioPriority.Normal, null), baseTicks), "Bus delivers first Approach");
+            AssertTrue(!bus.TryPublish(new TrafficStopRadioEvent("Approach", RadioPriority.Normal, null), baseTicks + oneSecTicks), "Bus suppresses Approach inside cooldown");
+            AssertTrue(!bus.TryPublish(new TrafficStopRadioEvent("End", RadioPriority.Normal, null), baseTicks + oneSecTicks), "Bus suppresses End when bucket empty");
+            AssertTrue(bus.TryPublish(new TrafficStopRadioEvent("Urgent", RadioPriority.Critical, null), baseTicks + oneSecTicks), "Bus allows Critical even when bucket empty");
+
+            EventBusSnapshot snap = bus.GetSnapshot();
+            AssertTrue(received == 3 && snap.Delivered == 3, "Bus delivered count matches subscribers");
+            AssertTrue(snap.SuppressedCooldown == 1, "Bus cooldown counter accurate");
+            AssertTrue(snap.SuppressedRateLimit == 1, "Bus rate limit counter accurate");
+            AssertTrue(snap.Published == 5, "Bus published total accurate");
+        }
+
+        private static void TestSidechainDuckingAndStitchedSampleProvider()
+        {
+            SidechainDuckingProvider duck = new SidechainDuckingProvider(24000, -7.0f, 75.0f);
+            float expectedTarget = (float)Math.Pow(10.0, -7.0 / 20.0);
+            AssertTrue(Math.Abs(duck.TargetDuckGain - expectedTarget) < 0.001f, "Target duck gain matches -7 dB");
+            AssertTrue(Math.Abs(duck.CurrentDuckGain - 1.0f) < 0.001f, "Initial duck gain is 1.0");
+
+            // Alimentar senal continua Background + rafaga Priority de 150 ms (3600 muestras @ 24kHz)
+            duck.AddBackgroundInput(new ConstantSampleProvider(0.40f, 24000));
+            duck.AddPriorityInput(new ConstantSampleProvider(0.25f, 3600));
+
+            float[] buf = new float[1800]; // exactamente 75 ms @ 24000 Hz
+            duck.Read(buf, 0, buf.Length);
+            AssertTrue(Math.Abs(duck.CurrentDuckGain - expectedTarget) < 0.02f, "Sidechain ducks to -7 dB after 75 ms ramp");
+            AssertTrue(duck.ActiveBackgroundCount == 1, "Background remains connected (no cutoff)");
+
+            // Drenar resto de prioridad (1800 muestras + fin EOF) y luego 2400 muestras de liberacion (100 ms)
+            duck.Read(buf, 0, 1800);
+            duck.Read(buf, 0, 1800);
+            float[] rel = new float[2400];
+            duck.Read(rel, 0, rel.Length);
+            AssertTrue(duck.ActivePriorityCount == 0, "Priority lane cleared cleanly on completion");
+            AssertTrue(duck.CurrentDuckGain >= 0.98f, "Sidechain gain recovers smoothly back to 1.0");
+            duck.Dispose();
+
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_stitch_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                string w1 = Path.Combine(tmp, "a.wav");
+                string w2 = Path.Combine(tmp, "b.wav");
+                File.WriteAllBytes(w1, new byte[64]);
+                File.WriteAllBytes(w2, new byte[64]);
+
+                List<AudioSegment> segs = new List<AudioSegment>();
+                segs.Add(new AudioSegment(w1, "uno", 10, 1.0f)); // 10 ms gap = 240 samples @ 24k
+                segs.Add(new AudioSegment(w2, "dos", 0, 1.0f));
+
+                int cues = 0;
+                int finishedCount = 0;
+                StitchedGroupSampleProvider grp = new StitchedGroupSampleProvider(
+                    segs, 24000,
+                    delegate(SubtitleCue c) { if (c != null) cues++; },
+                    delegate { finishedCount++; });
+
+                float[] mixOut = new float[1024];
+                int totalSamples = 0;
+                while (true)
+                {
+                    int n = grp.Read(mixOut, 0, mixOut.Length);
+                    if (n <= 0) break;
+                    totalSamples += n;
+                }
+                AssertTrue(totalSamples == 2400 + 240 + 2400, "Stitched provider sample count exact with 10ms silence");
+                AssertTrue(cues == 2, "Stitched provider emitted subtitle cues for all segments");
+                AssertTrue(finishedCount == 1 && grp.IsFinished, "Stitched provider signalled completion cleanly");
+                grp.Dispose();
+
+                // Regresion [C-2]: lectura parcial (< count) en ultimo buffer dentro de SidechainDuckingProvider
+                SidechainDuckingProvider partialDuck = new SidechainDuckingProvider(24000, -7.0f, 75.0f);
+                List<AudioSegment> singleSeg = new List<AudioSegment>();
+                singleSeg.Add(new AudioSegment(w1, "uno", 0, 1.0f)); // 2400 muestras totales
+                StitchedGroupSampleProvider partialGrp = new StitchedGroupSampleProvider(singleSeg, 24000, null, null);
+                partialDuck.AddPriorityInput(partialGrp);
+                float[] chunk = new float[2048];
+                partialDuck.Read(chunk, 0, chunk.Length); // lee 2048
+                partialDuck.Read(chunk, 0, chunk.Length); // lee 352 (< 2048) -> MixingSampleProvider expulsa inmediatamente!
+                AssertTrue(partialGrp.IsFinished, "Partial EOF read (< count) marks StitchedGroup finished immediately");
+                AssertTrue(partialDuck.ActivePriorityCount == 0, "Partial EOF read clears ActivePriorityCount cleanly");
+                partialDuck.Read(chunk, 0, chunk.Length); // recuperacion >= 85 ms (> 75 ms rampa)
+                AssertTrue(partialDuck.CurrentDuckGain >= 0.98f, "Sidechain gain recovers cleanly after partial EOF read");
+                partialGrp.Dispose();
+                partialDuck.Dispose();
+
+                // Regresion calles en espanol (GTA V -uilanguage spanish)
+                AssertEqual(LocationResolver.NormalizeSpanishStreetKey("Autopista de Del Perro"), "DELPERROFREEWAY", "ES Autopista Del Perro");
+                AssertEqual(LocationResolver.NormalizeSpanishStreetKey("Autopista de La Puerta"), "LAPUERTAFREEWAY", "ES Autopista La Puerta");
+                AssertEqual(LocationResolver.NormalizeSpanishStreetKey("Bulevar Vinewood"), "VINEWOODBOULEVARD", "ES Bulevar Vinewood");
+
+                // Regresion StepPumpOnce: dual-lane + BypassSelfCooldown + WaveOutReconnections == 0
+                AudioQueueManager pumpMgr = new AudioQueueManager(
+                    delegate { return false; },
+                    delegate { return false; },
+                    delegate { return 0.88f; },
+                    delegate { return 1600; });
+                DateTime nowP = DateTime.UtcNow;
+                RadioTransmission txBg = new RadioTransmission(RadioPriority.Low, 20);
+                txBg.BypassSelfCooldown = true;
+                txBg.Add(w1, "bg", 0, 1.0f);
+                pumpMgr.Enqueue(txBg);
+                pumpMgr.StepPumpOnce(nowP);
+                AssertTrue(pumpMgr.WaveOutDeviceOpen && pumpMgr.WaveOutReconnections == 0, "StepPumpOnce opens persistent WaveOut once");
+                RadioTransmission txPri = new RadioTransmission(RadioPriority.Critical, 20);
+                txPri.Add(w2, "pri", 0, 1.0f);
+                pumpMgr.Enqueue(txPri);
+                pumpMgr.StepPumpOnce(nowP.AddMilliseconds(25));
+                AssertTrue(pumpMgr.ActiveBackgroundCount == 1 && pumpMgr.ActivePriorityCount == 1, "Priority lane starts concurrently for sidechain ducking");
+                pumpMgr.Dispose();
+
+                // Regresion: duracion de subtitulo cosido acumula segmentos sin texto propio y Downmix > 2 canales
+                List<AudioSegment> stitchedSub = new List<AudioSegment>();
+                stitchedSub.Add(new AudioSegment(w1, "Central en ruta a sector", 10, 1.0f));
+                stitchedSub.Add(new AudioSegment(w2, string.Empty, 10, 1.0f));
+                stitchedSub.Add(new AudioSegment(w1, string.Empty, 0, 1.0f));
+                int observedSubMs = 0;
+                StitchedGroupSampleProvider subGrp = new StitchedGroupSampleProvider(
+                    stitchedSub, 24000, delegate(SubtitleCue c) { observedSubMs = c.DurationMs; }, null);
+                float[] tmpBuf = new float[64];
+                subGrp.Read(tmpBuf, 0, tmpBuf.Length);
+                subGrp.Dispose();
+                AssertTrue(observedSubMs >= 3600 + 750, "Stitched subtitle sums full segment chain (observed=" + observedSubMs + " ms)");
+                AssertTrue(WaveFileReader.OpenCount == 0, "Zero WaveFileReader handle leaks after stitched group dispose");
+
+                // Regresion [R-1]: la duracion se calcula al construir el AudioSegment (hilo de juego),
+                // no abriendo todos los WAV restantes dentro de Read() en el hilo de audio.
+                AudioSegment cachedSeg = new AudioSegment(w1, string.Empty, 0, 1.0f);
+                AssertTrue(cachedSeg.DurationMs == 1200, "AudioSegment caches WAV duration at build");
+                string cachedPath = Path.Combine(tmp, "cache_probe.wav");
+                File.WriteAllBytes(cachedPath, new byte[64]);
+                int cachedMs = AudioDurationCache.GetMs(cachedPath);
+                File.Delete(cachedPath);
+                AssertTrue(cachedMs == 1200 && AudioDurationCache.GetMs(cachedPath) == cachedMs, "AudioDurationCache keeps cached duration after file removal");
+                AssertTrue(WaveFileReader.OpenCount == 0, "Duration caching leaves no open WaveFileReader");
+
+                ISampleProvider fourCh = new MultiChSampleProvider(0.8f, 4, 24000, 16);
+                ISampleProvider mono24k = SidechainDuckingProvider.EnsureMono24k(fourCh, 24000);
+                float[] downOut = new float[4];
+                int dr = mono24k.Read(downOut, 0, 4);
+                AssertTrue(dr == 4 && mono24k.WaveFormat.Channels == 1 && Math.Abs(downOut[0] - 0.8f) < 0.01f, "4-channel input downmixes cleanly to mono without ArgumentException");
+
+                // Regresion: Critical (10-33) no es abortado por audio externo LSPDFR y bloquea Turn 2 de ambiente
+                Functions.StubAudioBusy = false;
+                Game.SubtitleLog.Clear();
+                bool extFlag = false;
+                AudioQueueManager priMgr = new AudioQueueManager(
+                    delegate { return extFlag; },
+                    delegate { return true; },
+                    delegate { return 0.90f; },
+                    delegate { return 1600; });
+                DateTime tp = DateTime.UtcNow;
+                RadioTransmission twoTurnBg = new RadioTransmission(RadioPriority.Low, 20);
+                twoTurnBg.BypassSelfCooldown = true;
+                twoTurnBg.Add(w1, "BG1", 500, 1.0f);
+                twoTurnBg.Add(w2, "BG2", 0, 1.0f);
+                priMgr.Enqueue(twoTurnBg);
+                priMgr.StepPumpOnce(tp);
+
+                RadioTransmission crit1033 = new RadioTransmission(RadioPriority.Critical, 20);
+                crit1033.Add(w2, "CRIT-1033", 0, 1.0f);
+                priMgr.Enqueue(crit1033);
+                priMgr.StepPumpOnce(tp.AddMilliseconds(20));
+
+                extFlag = true;
+                priMgr.StepPumpOnce(tp.AddMilliseconds(40));
+                priMgr.StepPumpOnce(tp.AddMilliseconds(200)); // >= 100 ms: cede BG pero conserva Critical!
+                AssertTrue(priMgr.ActivePriorityCount == 1, "Critical 10-33 stays alive despite external audio");
+                AssertTrue(priMgr.ActiveBackgroundCount == 0 && priMgr.YieldedToLspdfR >= 1, "Background yields cleanly while external busy");
+                extFlag = false;
+                priMgr.ClearAllPending();
+                AssertTrue(!priMgr.HasPendingOrPlaying && WaveFileReader.OpenCount == 0, "ClearAllPending clears lanes and handles immediately");
+                priMgr.Dispose();
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private sealed class MultiChSampleProvider : ISampleProvider
+        {
+            private readonly WaveFormat _fmt;
+            private readonly float _val;
+            private int _frames;
+            public WaveFormat WaveFormat { get { return _fmt; } }
+
+            public MultiChSampleProvider(float val, int ch, int rate, int frames)
+            {
+                _val = val;
+                _fmt = WaveFormat.CreateIeeeFloatWaveFormat(rate, ch);
+                _frames = frames;
+            }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int ch = _fmt.Channels;
+                int maxFrames = Math.Min(_frames, count / ch);
+                int samples = maxFrames * ch;
+                for (int i = 0; i < samples; i++) buffer[offset + i] = _val;
+                _frames -= maxFrames;
+                return samples;
+            }
+        }
+
+        private static void TestPluginLifecycleInitializeAgainAndFallbacks()
+        {
+            // Verificar ciclo Initialize -> Finally -> InitializeAgain -> Finally sin fallo ni bloqueo
+            ComunicacionTacticaES.Main plugin = new ComunicacionTacticaES.Main();
+            plugin.Initialize();
+            ComunicacionTacticaES.Main.Command_TacticaStatus();
+            ComunicacionTacticaES.Main.Command_TacticaSilenciar();
+            plugin.Finally();
+            plugin.InitializeAgain();
+            ComunicacionTacticaES.Main.Command_TacticaTestAudio();
+            ComunicacionTacticaES.Main.Command_TacticaDumpMetrics();
+            plugin.Finally();
+            _passed += 2;
+
+            // Verificar fallbacks de Central en TransmissionLibrary sin StreetWavPath y espacio limpio en BuildVehicleLookupResult
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_fb_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                string[] dispFiles = new string[]
+                {
+                    "PUR_BAILOUT_UNIT_01.wav", "PUR_BAILOUT_DISP_OPEN.wav", "PUR_BAILOUT_DISP_CLOSER.wav", "PUR_BAILOUT_BACKUP_01.wav",
+                    "GUN_1033_UNIT_01.wav", "GUN_1033_DISP_OPEN.wav", "GUN_1033_DISP_CLOSER.wav", "GUN_1033_BACKUP_01.wav",
+                    "TS_PLATE_QUERY_UNIT_01.wav", "TS_PLATE_STOLEN_FULL.wav"
+                };
+                for (int i = 0; i < dispFiles.Length; i++) File.WriteAllBytes(Path.Combine(tmp, dispFiles[i]), new byte[32]);
+
+                TransmissionLibrary lib = new TransmissionLibrary(tmp);
+                TacticalConfig cfg = new TacticalConfig();
+                ResolvedLocation offRoad = new ResolvedLocation { StreetDisplayES = "zona rural", ZoneDisplayES = "Desierto", StreetWavPath = null };
+                RadioTransmission bail = lib.BuildPursuitBailout(cfg, offRoad);
+                AssertTrue(bail.Segments.Count >= 4, "Bailout still plays Dispatch confirmation when StreetWavPath is null");
+                RadioTransmission gun = lib.BuildGunfire1033Alert(cfg, offRoad);
+                AssertTrue(gun.Segments.Count >= 4, "10-33 still plays Dispatch alert when StreetWavPath is null");
+                RadioTransmission vehNoColor = lib.BuildVehicleLookupResult(cfg, null, true);
+                AssertTrue(!vehNoColor.Segments[1].Subtitle.Contains("  "), "BuildVehicleLookupResult avoids double space when color empty");
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private static void TestMetricsReporterJsonAndTelemetry()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_metrics_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            string jsonPath = Path.Combine(tmp, "tactica_metrics.json");
+            try
+            {
+                using (MetricsReporter rep = new MetricsReporter(jsonPath))
+                {
+                    TelemetrySnapshot s = new TelemetrySnapshot();
+                    s.Version = "0.3.0";
+                    s.UpdatedUtcIso = DateTime.UtcNow.ToString("o");
+                    s.PlayerCallsign = "1-Lincoln-18";
+                    s.OnDuty = true;
+                    s.WaveOutDeviceOpen = true;
+                    s.WaveOutReconnections = 0;
+                    s.CurrentDuckGain = 0.4467f;
+                    s.PublishedEvents = 12;
+                    s.DeliveredEvents = 10;
+                    s.SuppressedByCooldown = 1;
+                    s.SuppressedByRateLimit = 1;
+                    s.BucketTokens = 5.5;
+                    s.TransmissionsPlayed = 9;
+                    s.YieldedToLspdfR = 1;
+                    s.LastEventSummary = "Pursuit:Start (Critical)";
+                    s.LastEventUtcIso = s.UpdatedUtcIso;
+
+                    rep.EnqueueSnapshot(s);
+                    AssertTrue(rep.FlushSync(2000), "Async MetricsReporter flushes cleanly");
+                }
+
+                string raw = File.ReadAllText(jsonPath);
+                AssertTrue(raw.Contains("\"version\": \"0.3.0\""), "Metrics JSON includes v0.3.0");
+                AssertTrue(raw.Contains("\"waveOutReconnections\": 0"), "Metrics JSON records zero WaveOut reconnections");
+                AssertTrue(raw.Contains("\"publishedEvents\": 12"), "Metrics JSON includes event counters");
+                AssertTrue(raw.Contains("\"yieldedToLspdfR\": 1"), "Metrics JSON includes LSPDFR yield counter");
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private static void TestCooldownMatrixPurityAndWildcardPrefix()
+        {
+            long baseTicks = 1000000L;
+            long oneSec = Stopwatch.Frequency;
+
+            CooldownMatrix matrix = new CooldownMatrix();
+            matrix.SetCooldown(RadioEventCategory.Pursuit, "VisualLost", 4000);
+            AssertTrue(matrix.CanEnter(RadioEventCategory.Pursuit, "VisualLost", baseTicks), "CanEnter pure initial pass");
+            AssertTrue(matrix.CanEnter(RadioEventCategory.Pursuit, "VisualLost", baseTicks), "CanEnter must not consume cooldown");
+            matrix.Commit(RadioEventCategory.Pursuit, "VisualLost", baseTicks);
+            AssertTrue(!matrix.CanEnter(RadioEventCategory.Pursuit, "VisualLost", baseTicks + oneSec), "Commit seals cooldown");
+            AssertTrue(matrix.CanEnter(RadioEventCategory.Pursuit, "VisualLost", baseTicks + oneSec * 5), "Cooldown expires after 5s");
+
+            CooldownMatrix prefix = new CooldownMatrix();
+            prefix.SetCooldown(RadioEventCategory.EmsFire, "EmsDispatch*", 15000);
+            AssertTrue(prefix.CanEnter(RadioEventCategory.EmsFire, "EmsDispatchScan", baseTicks), "Prefix wildcard matches EmsDispatchScan");
+            prefix.Commit(RadioEventCategory.EmsFire, "EmsDispatchScan", baseTicks);
+            AssertTrue(!prefix.CanEnter(RadioEventCategory.EmsFire, "EmsDispatchScan", baseTicks + oneSec), "Prefix wildcard seals the matching subtype");
+            AssertTrue(prefix.CanEnter(RadioEventCategory.EmsFire, "FireDispatchScan", baseTicks + oneSec), "Prefix wildcard does not leak to another subtype");
+            AssertTrue(prefix.CanEnter(RadioEventCategory.EmsFire, "EmsDispatchScan", baseTicks + oneSec * 16), "Prefix wildcard cooldown expires");
+        }
+
+        private static void TestRateLimitRejectionKeepsCooldown()
+        {
+            long baseTicks = 1000000L;
+            long oneSec = Stopwatch.Frequency;
+
+            // Evento no critico: el Token Bucket puede rechazarlo (los Critical siempre pasan).
+            CooldownMatrix matrix = new CooldownMatrix();
+            matrix.SetCooldown(RadioEventCategory.TrafficStop, "Approach", 5000);
+            TypedEventBus bus = new TypedEventBus(matrix, new TokenBucketLimiter(1.0, 0.05, baseTicks));
+
+            AssertTrue(bus.TryPublish(new TrafficStopRadioEvent("Approach", RadioPriority.Normal, null), baseTicks), "Approach initial publish consumes token");
+            AssertTrue(!bus.TryPublish(new TrafficStopRadioEvent("Approach", RadioPriority.Normal, null), baseTicks + oneSec * 6), "Approach suppressed by Token Bucket (0.3 tokens)");
+            AssertTrue(matrix.CanEnter(RadioEventCategory.TrafficStop, "Approach", baseTicks + oneSec * 6), "Rate-limit rejection must not burn the cooldown");
+            AssertTrue(bus.TryPublish(new TrafficStopRadioEvent("Approach", RadioPriority.Normal, null), baseTicks + oneSec * 21), "Approach delivers after the bucket refills");
+            EventBusSnapshot snap = bus.GetSnapshot();
+            AssertTrue(snap.SuppressedRateLimit == 1 && snap.Delivered == 2, "Rate limit counters stay accurate");
+        }
+
+        private static void TestSpanishStreetRoundTripDeterministic()
+        {
+            AssertEqual(LocationResolver.NormalizeSpanishStreetKey("Autopista de La Puerta"), "LAPUERTAFREEWAY", "ES Autopista de La Puerta");
+            AssertEqual(LocationResolver.NormalizeSpanishStreetKey("Autopista de Del Perro"), "DELPERROFREEWAY", "ES Autopista de Del Perro");
+            AssertEqual(LocationResolver.FormatStreetES("DEL PERRO FREEWAY"), "Autopista DEL PERRO", "Format Del Perro Freeway");
+            AssertEqual(LocationResolver.FormatStreetES("IMAGINATION COURT"), "Pasaje IMAGINATION", "Format Imagination Court");
+            AssertEqual(LocationResolver.FormatStreetES("ROUTE 68 APPROACH"), "Acceso a ROUTE 68", "Format Route 68 Approach");
+
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_streets_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(tmp, "STREETS"));
+            try
+            {
+                string[] stems = new string[]
+                {
+                    "STREET_BOULEVARD_DEL_PERRO.wav", "STREET_DEL_PERRO_FREEWAY.wav",
+                    "STREET_IMAGINATION_COURT.wav", "STREET_INVENTION_COURT.wav",
+                    "STREET_ROUTE_68_APPROACH.wav", "STREET_SINNERS_PASSAGE.wav",
+                    "STREET_LA_PUERTA_FREEWAY.wav"
+                };
+                for (int i = 0; i < stems.Length; i++)
+                {
+                    File.WriteAllBytes(Path.Combine(tmp, "STREETS", stems[i]), new byte[32]);
+                }
+                LocationResolver res = new LocationResolver(tmp);
+                string[] raws = new string[]
+                {
+                    "BOULEVARD DEL PERRO", "DEL PERRO FREEWAY", "IMAGINATION COURT",
+                    "INVENTION COURT", "ROUTE 68 APPROACH", "SINNERS PASSAGE", "LA PUERTA FREEWAY"
+                };
+                for (int i = 0; i < raws.Length; i++)
+                {
+                    string es = LocationResolver.FormatStreetES(raws[i]);
+                    AssertTrue(!string.IsNullOrEmpty(res.ResolveNames(es, string.Empty, string.Empty).StreetWavPath), "Round-trip ES street: " + raws[i] + " -> " + es);
+                }
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private static void TestGunfireUnitLineSurvivesMissingVariant()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_gun_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                string[] files = new string[]
+                {
+                    "GUN_1033_UNIT_01.wav", "GUN_1033_DISP_OPEN.wav",
+                    "GUN_1033_DISP_CLOSER.wav", "GUN_1033_BACKUP_01.wav"
+                };
+                for (int i = 0; i < files.Length; i++) File.WriteAllBytes(Path.Combine(tmp, files[i]), new byte[32]);
+
+                TransmissionLibrary lib = new TransmissionLibrary(tmp);
+                ResolvedLocation offRoad = new ResolvedLocation { StreetDisplayES = "zona rural", ZoneDisplayES = "Desierto", StreetWavPath = null };
+                for (int i = 0; i < 24; i++)
+                {
+                    RadioTransmission gun = lib.BuildGunfire1033Alert(new TacticalConfig(), offRoad);
+                    AssertTrue(gun.Segments.Count == 4, "10-33 keeps unit + central + backup when only one unit variant exists");
+                    AssertTrue(Path.GetFileName(gun.Segments[0].WavPath) == "GUN_1033_UNIT_01.wav", "10-33 keeps the existing unit line");
+                }
             }
             finally
             {
@@ -276,6 +853,14 @@ namespace ComunicacionTacticaES.Tests
             TestFormatsAndZones();
             TestScannerResolutionSyntheticAndLive();
             TestTransmissionNullGuardsAndQueue();
+            TestTypedEventBusCooldownAndTokenBucket();
+            TestCooldownMatrixPurityAndWildcardPrefix();
+            TestRateLimitRejectionKeepsCooldown();
+            TestSpanishStreetRoundTripDeterministic();
+            TestGunfireUnitLineSurvivesMissingVariant();
+            TestSidechainDuckingAndStitchedSampleProvider();
+            TestPluginLifecycleInitializeAgainAndFallbacks();
+            TestMetricsReporterJsonAndTelemetry();
             Console.WriteLine("CSharp Tests PASSED: " + _passed + " assertions.");
             return 0;
         }
