@@ -1,10 +1,10 @@
 <div align="center">
 
-# LSPDFR Español Realista (`v0.3.0` → `v5.0.0`)
+# LSPDFR Español Realista (`v0.3.1` → `v5.0.0`)
 
-**Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico `ComunicacionTacticaES.dll` v0.3.0 (*EventBus + Sidechain Ducking -7 dB / 75 ms*)**
+**Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico `ComunicacionTacticaES.dll` v0.3.1 (*EventBus + Sidechain Ducking -7 dB / 75 ms*)**
 
-[![Release v0.2.2](https://img.shields.io/badge/release-v0.2.2-1f6feb?style=for-the-badge&logo=github)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.2.2)
+[![Release v0.3.1](https://img.shields.io/badge/release-v0.3.1-1f6feb?style=for-the-badge&logo=github)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.3.1)
 [![Wiki Oficial](https://img.shields.io/badge/Wiki-Documentación%20Completa-0969da?style=for-the-badge&logo=gitbook)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)
 [![CI Audit](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml/badge.svg?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
@@ -54,7 +54,7 @@ flowchart TB
         WORLD["Entorno y Unidades (polmav, Firetruck, Ambulance, Lluvia, Incendios)"]
     end
 
-    subgraph PLUGIN["ComunicacionTacticaES.dll v0.3.0 (C# 5 / .NET 4.7.2 x64)"]
+    subgraph PLUGIN["ComunicacionTacticaES.dll v0.3.1 (C# 5 / .NET 4.7.2 x64)"]
         MAIN["Main.cs + F4 Commands (Tactica_Status/Silenciar/TestAudio/DumpMetrics)"]
         BUS["TypedEventBus.cs (CooldownMatrix + TokenBucket Stopwatch)"]
         RES["LocationResolver.cs (309/309 Calles + Espanol, 101 Zonas, Color + Modelo)"]
@@ -65,7 +65,7 @@ flowchart TB
     subgraph AUDIO["Motor Neural + Cache DSP v3.5 (Python)"]
         EDGE["Edge Neural TTS (Español Neutro: Paloma, Alonso, Dalia, Gonzalo...)"]
         DSP["audio_dsp_v3.py + lspdfr_partners_cache_service.py (APCO P25/APX + SHA-256)"]
-        BANKS["3,008 WAVs Scanner/STP + 131 WAVs Tacticos + Partners Cache"]
+        BANKS["3,040 WAVs Scanner/STP + 147 WAVs Tacticos + Partners Cache"]
     end
 
     subgraph TEXTO["Localizacion y Voz de Plugins (XML / INI)"]
@@ -92,15 +92,16 @@ flowchart TB
 
 ## Características Principales y Protocolo Policial
 
-1. **`ComunicacionTacticaES.dll` v0.3.0 (100 % offline + `131` WAVs tácticos):**
+1. **`ComunicacionTacticaES.dll` v0.3.1 (100 % offline + `147` WAVs tácticos):**
    - **Bus de eventos + Mezclador continuo `NAudio` (`SidechainDuckingProvider`):** `WaveOutEvent` persistente (`0` reconexiones), *Sidechain Ducking* `-7 dB` en `75 ms` ante prioridad `Critical`/`High`, concatenación por muestras sin cortes, comandos `F4` (`Tactica_Status`, `Tactica_Silenciar`, `Tactica_TestAudio`, `Tactica_DumpMetrics`) y telemetría asíncrona `tactica_metrics.json`.
    - **Telemetría viva de persecuciones (`TickPursuitTelemetry`):** detecta salto a pie (*bailout*), actualiza velocidad real (`+115` / `+160 km/h`), rumbo cardinal, calle/zona exacta (`309/309` calles resueltas tras `ERR-01`), pérdida visual (`IsPedVisualLost`) y cesión aérea automática a **Ángel 1** al detectar `polmav` cercano (`< 420 m`).
    - **Consultas inteligentes en ordenador MDT:** verifica `IsStolen` empalmando color (`COLOUR\COLOR_*.wav`) y modelo real (`CAR_MODEL\0x*.wav`), y alerta por orden de captura vigente o licencia suspendida/vencida.
    - **Alerta prioritaria `10-33` (`55 m`):** detecta disparos o agente abatido en escena, activa respuesta Código 3 y pre-alerta a `Médico 12`.
    - **EMS vivo/DOA y Bomberos proactivos (`EmsFireMonitor.cs`):** seguimiento desde despacho hasta escena, solicitud proactiva de bomberos ante incendios activos (`World.GetAllFires()`) y distinción clínica al llegar EMS entre paciente trasladado o **fallecido en escena (`DOA`)** solicitando Medicina Forense.
-   - **Inicio de turno contextual + `14` charlas entre patrullas:** consciente de lluvia (`GET_RAIN_LEVEL`) y horario nocturno/diurno, boletines BOLO, K-9, SWAT y grúa.
+   - **Inicio de turno contextual + `22` charlas entre patrullas:** consciente de lluvia (`GET_RAIN_LEVEL`) y horario nocturno/diurno, boletines BOLO, K-9, SWAT y grúa.
+   - **Radio ↔ realidad (`RadioRealityBinder.cs`):** las líneas que anuncian una patrulla, Ángel 1, ambulancia o bomberos piden la unidad real en la posición exacta del servicio y, si LSPDFR la niega, el plugin crea una unidad de respaldo real en una calle cercana. Las charlas ambientales solo mencionan zonas, clima, K-9, SWAT, grúa o servicio EMS que existen en ese momento.
 2. **Motor DSP v3.5 (`audio_dsp_v3.py` + `redoblar_maestro_es.py`):**
-   - `3,008` WAVs del scanner + *StopThePed* re-renderizados bajo estándar **`0/0/0/0`** con variación determinista de micrófono por unidad, textura APCO P25/IMBE, MDC-1200, cama de rotor real y estricto español neutro (`12M + 4F` en unidades y voz única en piezas CAD de Central).
+   - `3,040` WAVs base del scanner + *StopThePed* y `250` variantes nuevas de cobertura (704 archivos finales en las 16 voces de oficial) bajo estándar **`0/0/0/0`**, con variación determinista de micrófono por unidad, textura APCO P25/IMBE, MDC-1200, cama de rotor real y estricto español neutro (`12M + 4F` en unidades y voz única en piezas CAD de Central).
 3. **Localización XML/INI y Reconocimiento de Voz:**
    - `191` frases únicas en `LSPDFRPartners\Radio\Custom\` (`0` colisiones), protección anti-`429` para Gemini TTS, reparación XML de `686Callouts` (`TerroristAttack.xml`), traducción de `ChillLSCallouts`, `PolicingRedefined`, `StopThePed`, `CompuLite`, `NPCIXML` (`6,107` respuestas) y `19` gramáticas de voz `GrammarPolice (es-ES)`.
    - Consulta el glosario completo de códigos (`10-4`, `10-33`, `Código 3/4`, `Señal 100`, OTAN/LAPD) en [`docs/GLOSARIO_CODIGOS_LSPD.md`](docs/GLOSARIO_CODIGOS_LSPD.md).
@@ -126,12 +127,13 @@ flowchart TB
 | :--- | :--- | :--- |
 | **🏠 Inicio de la Wiki** | Visión general, arquitectura y accesos directos | [Wiki: Home](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki) |
 | **📥 Instalación y Requisitos** | Instalador 1-clic, instalación manual, Steam/Epic/Rockstar y APIs | [Wiki: Instalación](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Instalacion-y-Requisitos) |
-| **📡 Plugin `ComunicacionTacticaES`** | Telemetría, MDT, `10-33`, `EmsFireMonitor`, INI y los `131` clips | [Wiki: Plugin C#](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Plugin-ComunicacionTacticaES) |
+| **📡 Plugin `ComunicacionTacticaES`** | Telemetría, MDT, `10-33`, `EmsFireMonitor`, INI y los `147` clips | [Wiki: Plugin C#](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Plugin-ComunicacionTacticaES) |
 | **🎛️ Motor Acústico DSP v3.5** | Perfiles P25/APX, tonos Motorola/LAPD, elenco neutro y regla `0/0/0/0` | [Wiki: DSP v3.5](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Motor-Audio-DSP-v3-5) |
 | **🗣️ Plugins, XML y Comandos de Voz** | Frases reales de micrófono `GrammarPolice es-ES`, `Partners` y fonética | [Wiki: Localización y Voz](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Localizacion-Plugins-y-Voz) |
 | **📻 Glosario de Códigos LSPD** | Códigos 10, Código 2/3/4/99, Señal 100 e indicativos | [`docs/GLOSARIO_CODIGOS_LSPD.md`](docs/GLOSARIO_CODIGOS_LSPD.md) |
 | **🔎 Auditoría y Correcciones** | Los `9` errores detectados (`167` calles → `0`), solución y estado | [`docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md`](docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md) · [Wiki: Auditoría](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Auditoria-y-Correcciones) |
-| **🛠️ Compilación, Tests y QA** | `dev.ps1`, `.vscode`, `61` aserciones C# + suite `unittest` + CI dual | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
+| **🛠️ Compilación, Tests y QA** | `dev.ps1`, `.vscode`, `509` aserciones C# + `37` tests `unittest` + CI | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
+| **🔬 Auditoría profunda 2026-12-04** | Cobertura de 704 voces, outfits, AAIC, XML stock y logs: todos los hallazgos con estado | [`docs/AUDITORIA_PROFUNDA_2026-12-04.md`](docs/AUDITORIA_PROFUNDA_2026-12-04.md) |
 | **🩹 Soporte y FAQ** | Error `HTTP 429`, colisiones XML, micrófono `es-ES`, `doctor.ps1` | [`SUPPORT.md`](SUPPORT.md) · [Wiki: FAQ](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ) |
 | **🗺️ Hoja de Ruta (`v0.2` → `v5.0`)** | 17 versiones en 4 fases hasta audio binaural 3D e IA ONNX offline | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
 
@@ -152,7 +154,7 @@ flowchart TB
 | `.\dev.ps1 test` | Ejecuta compilación Python, aserciones C# (`.NET x64`), build del DLL y toda la suite `unittest` (DSP, caché Partners, contratos, instaladores, higiene y GTA V QA). |
 | `.\dev.ps1 test-cs` | Compila y ejecuta únicamente las pruebas unitarias nativas C# con stubs RPH/NAudio. |
 | `.\dev.ps1 test-py` | Compilación sintáctica y suite `unittest` completa de Python. |
-| `.\dev.ps1 build` | Compila `src/ComunicacionTacticaES/` → `dist/ComunicacionTacticaES.dll` (`v0.3.0`). |
+| `.\dev.ps1 build` | Compila `src/ComunicacionTacticaES/` → `dist/ComunicacionTacticaES.dll` (`v0.3.1`). |
 | `.\dev.ps1 qa` | Ejecuta `auditoria_integral_final.py` y `verificar_realismo_final.py (0/0/0/0)`. |
 | `.\dev.ps1 doctor` | Lanza [`tools/doctor.ps1`](tools/doctor.ps1) sobre tu instalación GTA V. |
 | `.\dev.ps1 package` | Genera los `3` paquetes ZIP de Release + `SHA256SUMS.txt` en `dist/`. |
@@ -162,8 +164,8 @@ flowchart TB
 
 | Verificación | Resultado Medido | Herramienta / Alcance |
 | :--- | :---: | :--- |
-| **Scanner + StopThePed (`verificar_realismo_final.py`)** | **`3,101` WAVs — `0 / 0 / 0 / 0`** | Formato, RMS `3000–9000`, pico, silencios `4–120 ms` |
-| **Audio Táctico + Referencias C# (`auditoria_integral_final.py`)** | **`131 / 131` WAVs (`0` faltantes)** | `24000 Hz`, mono, PCM 16-bit + `144` XML + `191` Partners (`0` dup) |
+| **Scanner + StopThePed (`verificar_realismo_final.py`)** | **`3,101` WAVs — `0 / 0 / 0 / 0`** + **`704 / 704`** voces | Formato, RMS `3000–9000`, pico, silencios `4–120 ms`; cobertura de las 16 voces |
+| **Audio Táctico + Referencias C# (`auditoria_integral_final.py`)** | **`147 / 147` WAVs (`0` faltantes)** | `24000 Hz`, mono, PCM 16-bit + `144` XML + `191` Partners (`0` dup) |
 | **Limpieza Textual (`auditoria_integral_final.py`)** | **`9,086` etiquetas (`0` inglés)** | PolicingRedefined, StopThePed, NPCIXML, ChillLSCallouts |
 | **Pruebas C# + Suite Python + Sandbox Instalador** | **100+ aserciones C# + `31` Python (`OK`)** | Linux (`ubuntu-latest`) + Windows (`windows-latest`) en CI |
 

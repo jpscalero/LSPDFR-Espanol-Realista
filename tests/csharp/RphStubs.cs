@@ -36,6 +36,20 @@ namespace Rage
     {
         public uint Hash { get; set; }
         public string Name { get; set; }
+        public Model() { }
+        public Model(string name) { Name = name; }
+    }
+
+    public enum VehicleDrivingFlags
+    {
+        None = 0,
+        Emergency = 1
+    }
+
+    public class TaskInvoker
+    {
+        public void WarpIntoVehicle(Vehicle vehicle, int seatIndex) { }
+        public void DriveToPosition(Vector3 position, float speed, VehicleDrivingFlags flags) { }
     }
 
     public class Entity
@@ -45,12 +59,16 @@ namespace Rage
         public float Heading { get; set; }
         public float Speed { get; set; }
         public bool IsDead { get; set; }
+        public bool IsPersistent { get; set; }
+        public Model Model { get; set; }
         public virtual bool IsValid() { return true; }
+        public virtual void Delete() { }
     }
 
     public class Vehicle : Entity
     {
-        public Model Model { get; set; }
+        public Vehicle() { }
+        public Vehicle(Model model, Vector3 position) { Model = model; Position = position; }
         public System.Drawing.Color PrimaryColor { get; set; }
         public Ped Driver { get; set; }
         public bool IsSirenOn { get; set; }
@@ -69,12 +87,18 @@ namespace Rage
 
     public class Ped : Entity
     {
+        public Ped() { }
+        public Ped(Model model, Vector3 position) { Model = model; Position = position; }
+        public Ped(Model model, Vector3 position, float heading) { Model = model; Position = position; Heading = heading; }
         public int Health { get; set; }
         public bool IsInjured { get; set; }
         public bool IsOnFoot { get; set; }
         public bool IsShooting { get; set; }
         public Vehicle CurrentVehicle { get; set; }
         public PedInventory Inventory { get; set; }
+        private readonly TaskInvoker _tasks = new TaskInvoker();
+        public TaskInvoker Tasks { get { return _tasks; } }
+        public void WarpIntoVehicle(Vehicle vehicle, int seatIndex) { CurrentVehicle = vehicle; }
         public bool IsInAnyVehicle(bool atGetIn) { return CurrentVehicle != null; }
     }
 
@@ -90,6 +114,15 @@ namespace Rage
         public static Vehicle[] GetAllVehicles() { return new Vehicle[0]; }
         public static Ped[] GetAllPeds() { return new Ped[0]; }
         public static Fire[] GetAllFires() { return new Fire[0]; }
+        public static Func<Vector3, Vector3> StreetResolver { get; set; }
+        public static Vector3 GetNextPositionOnStreet(Vector3 pos)
+        {
+            Func<Vector3, Vector3> resolver = StreetResolver;
+            if (resolver != null) return resolver(pos);
+            return new Vector3(pos.X + 80f, pos.Y, pos.Z);
+        }
+        public static Vehicle CreateVehicle(Model model, Vector3 pos) { return new Vehicle { Model = model, Position = pos }; }
+        public static Ped CreatePed(Model model, Vector3 pos) { return new Ped { Model = model, Position = pos }; }
     }
 
     public static class Game
@@ -227,8 +260,19 @@ namespace Rage
 
 namespace LSPD_First_Response
 {
-    public enum EBackupResponseType { Code2 = 0, Code3 = 1 }
-    public enum EBackupUnitType { Ambulance = 0, Firetruck = 1 }
+    public enum EBackupResponseType { Code2 = 0, Code3 = 1, Pursuit = 2, SuspectTransporter = 3 }
+    public enum EBackupUnitType
+    {
+        LocalUnit = 0,
+        StateUnit = 1,
+        SwatTeam = 2,
+        NooseTeam = 3,
+        AirUnit = 4,
+        NooseAirUnit = 5,
+        Ambulance = 6,
+        Firetruck = 7,
+        PrisonerTransport = 8
+    }
 
     namespace Engine.Scripting
     {
@@ -268,6 +312,8 @@ namespace LSPD_First_Response
             public static bool StubAudioBusy = false;
             public static event Action<bool> OnOnDutyStateChanged { add { } remove { } }
             public static bool GetIsAudioEngineBusy() { return StubAudioBusy; }
+            public static Rage.Vehicle RequestBackup(Rage.Vector3 position, EBackupResponseType responseType, EBackupUnitType unitType) { return null; }
+            public static Rage.Vehicle RequestBackup(Rage.Vector3 position, EBackupResponseType responseType, EBackupUnitType unitType, string agencyScriptName, bool exactLocation, bool noResponseTask) { return null; }
             public static Engine.Scripting.WorldZone GetZoneAtPosition(Rage.Vector3 pos) { return StubZone; }
             public static bool IsCalloutRunning() { return false; }
             public static bool IsPlayerPerformingPullover() { return false; }

@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """Motor DSP v3 de radio policial, central, helicóptero y EMS/bomberos.
 
-Perfiles acústicos diferenciados:
+Perfiles acústicos diferenciados (cadena P25 calibrada contra grabaciones reales):
   - DISPATCH_PIECE / UNIT_PIECE: piezas concatenables SIN clic PTT ni cola squelch,
     recorte estricto de silencios (10-20 ms) para fluidez sin pausas entre palabras.
-  - DISPATCH_OPEN / DISPATCH_FULL: consola fija (250-3800 Hz), tono Motorola/LAPD
-    diferenciado por prioridad (rutina vs Código 3 / 10-99 / emergencia).
-  - UNIT_GROUND: radio portátil APX (350-3000 Hz, presencia +4 dB @ 1.9 kHz, compresión 4.5:1,
-    saturación suave de cápsula, PTT de entrada, chirp MDC-1200 y cola squelch real;
-    cama sutil de ambiente en clips de persecución/tiroteo).
-  - UNIT_AIR: radio portátil + modulación sutil de rotor de helicóptero ("Ángel").
-  - EMS_FIRE: canal médico/bomberos con tono bi-tonal de estación (659/988 Hz).
+  - DISPATCH_OPEN / DISPATCH_FULL: consola fija 500-3050 Hz, presencia +10 dB @ 2 kHz
+    (Q 1.6), corte 520 Hz -6 dB, realce 1.05 kHz +2 dB, corte 2.7 kHz -2 dB y µ-law 9 bits;
+    tono Motorola/LAPD diferenciado por prioridad (rutina vs Código 3 / 10-99 / emergencia).
+  - UNIT_GROUND: portátil APX 500-3050 Hz, presencia +10 dB @ 1.9-2.14 kHz, compresión 4:1,
+    saturación 1.12, PTT de entrada, chirp MDC-1200, cola squelch real y µ-law 8 bits;
+    cama sutil de ambiente en clips de persecución/tiroteo.
+  - UNIT_AIR: igual que UNIT_GROUND + modulación sutil de rotor de helicóptero ("Ángel").
+  - EMS_FIRE: canal médico/bomberos 500-3000 Hz, presencia +9.5 dB @ 1.95 kHz, µ-law 9 bits
+    y tono bi-tonal de estación (659/988 Hz).
 """
 import os
 import wave
@@ -79,9 +81,12 @@ def _filtro_banda(rate, low, high, pres_freq, pres_db):
     hi = min(float(high), nyq)
     lo = min(float(low), hi * 0.6)
     sos = sig.butter(4, [lo, hi], btype="bandpass", fs=rate, output="sos")
+    # RBJ peaking: A = 10^(dB/40) y la ganancia en el pico es A^2 = dB pedidos.
     a = 10 ** (pres_db / 40.0)
     w0 = 2 * np.pi * min(float(pres_freq), nyq * 0.9) / rate
-    alpha = np.sin(w0) / 2.2
+    # Q ~1.6: presencia concentrada en la banda de inteligibilidad 1.8-2.2 kHz
+    # (la Q anterior, ~1.1, derramaba demasiada energía hacia 2.5 kHz).
+    alpha = np.sin(w0) / 3.2
     b = np.array([1 + alpha * a, -2 * np.cos(w0), 1 - alpha * a])
     aa = np.array([1 + alpha / a, -2 * np.cos(w0), 1 - alpha / a])
     b, aa = b / aa[0], aa / aa[0]
@@ -94,6 +99,20 @@ def filtrar(a, rate, low=320.0, high=3300.0, pres_freq=2100.0, pres_db=3.0):
     a = sig.sosfilt(sos, a)
     a = sig.lfilter(b, aa, a)
     return a
+
+
+def realce_banda(a, rate, freq, ganancia_db, q=1.1):
+    """Filtro peaking RBJ para esculpir el canal de radio (p. ej. quitar barro a 500 Hz)."""
+    if not len(a) or abs(ganancia_db) < 0.05:
+        return a
+    f0 = min(float(freq), rate * 0.44)
+    A = 10 ** (ganancia_db / 40.0)
+    w0 = 2.0 * np.pi * f0 / rate
+    alpha = np.sin(w0) / (2.0 * float(q))
+    b = np.array([1 + alpha * A, -2 * np.cos(w0), 1 - alpha * A])
+    aa = np.array([1 + alpha / A, -2 * np.cos(w0), 1 - alpha / A])
+    b, aa = b / aa[0], aa / aa[0]
+    return sig.lfilter(b, aa, a)
 
 
 def comprimir(a, rate, umbral_db=-25.0, ratio=3.5, ataque=0.006, liberacion=0.110, makeup_db=2.2):
@@ -248,6 +267,31 @@ def squelch_cierre(rate, semilla):
     return w * np.exp(-np.linspace(0.0, 4.3, n))
 
 
+def canal_p25_estrecho(a, rate, bits=8):
+    """Emula el canal de voz APCO P25 real: 8 kHz, banda 300-3400 Hz y companding µ-law.
+
+    El audio de una radio portátil APX no es un WAV de 32 kHz: se muestrea a 8 kHz y se
+    comprime con µ-law de 8 bits, lo que aporta el ruido de cuantización y el timbre
+    "pared" característico del canal digital. Se aplica sobre la voz ya ecualizada y
+    se devuelve al sample rate de destino para no alterar el contrato de los WAV.
+    """
+    if not len(a):
+        return a
+    rate = int(rate)
+    if rate <= 8000:
+        return a
+    a8 = sig.resample_poly(a, 8000, rate)
+    sos = sig.butter(4, [300.0, 3400.0], btype="bandpass", fs=8000, output="sos")
+    a8 = sig.sosfilt(sos, a8)
+    mu = float((1 << int(bits)) - 1)
+    x = np.clip(a8 / 32768.0, -1.0, 1.0)
+    y = np.sign(x) * np.log1p(mu * np.abs(x)) / np.log1p(mu)
+    q = np.round(y * mu) / mu
+    xr = np.sign(q) * ((1.0 + mu) ** np.abs(q) - 1.0) / mu
+    a8 = xr * 32768.0
+    return sig.resample_poly(a8, rate, 8000)
+
+
 def imbe_p25_textura(a, rate, mezcla=0.055):
     """Sutil textura de vocoder digital APCO P25 (marco ~50 Hz + armónico de banda media)."""
     if not len(a) or mezcla <= 0.0:
@@ -257,7 +301,7 @@ def imbe_p25_textura(a, rate, mezcla=0.055):
     # Cuantización suave de envolvente sin distorsionar consonantes
     norm = np.maximum(np.max(np.abs(a)), 1.0)
     q = norm * np.round((a / norm) * 42.0) / 42.0
-    sos = sig.butter(2, [950.0, min(2950.0, rate * 0.43)], btype="bandpass", fs=rate, output="sos")
+    sos = sig.butter(2, [1100.0, min(2900.0, rate * 0.43)], btype="bandpass", fs=rate, output="sos")
     q_bp = sig.sosfilt(sos, q * shimmer)
     return (1.0 - mezcla) * a + mezcla * q_bp
 
@@ -341,32 +385,51 @@ def procesar_y_escribir(audio_raw, sr_raw, rate_obj, ch_obj, destino, perfil, re
     semilla = zlib.crc32(rel_key.encode("utf-8")) & 0xFFFFFFFF
 
     if perfil in ("DISPATCH_PIECE", "DISPATCH_OPEN", "DISPATCH_CLOSER", "DISPATCH_FULL", "DISPATCH_ALERT"):
-        a = filtrar(a, rate_obj, low=260.0, high=3750.0, pres_freq=2300.0, pres_db=2.5)
-        a = comprimir(a, rate_obj, umbral_db=-25.0, ratio=3.0, makeup_db=2.0)
-        a = saturar(a, drive=1.08)
-        a = reverb_corta(a, rate_obj, wet=0.045, ms=60.0)
+        # Consola de Central: canal 500-3050 Hz con presencia concentrada en 2 kHz.
+        # La cadena anterior oscurecía el habla (centroide ~530 Hz) y tenía exceso de 4-6 kHz.
+        a = filtrar(a, rate_obj, low=500.0, high=3050.0, pres_freq=2000.0, pres_db=10.0)
+        a = realce_banda(a, rate_obj, 520.0, -6.0, q=1.0)
+        a = realce_banda(a, rate_obj, 1050.0, 2.0, q=1.2)
+        a = realce_banda(a, rate_obj, 2700.0, -2.0, q=1.4)
+        a = comprimir(a, rate_obj, umbral_db=-24.0, ratio=3.2, makeup_db=2.4)
+        a = saturar(a, drive=1.12)
+        a = canal_p25_estrecho(a, rate_obj, bits=9)
+        a = reverb_corta(a, rate_obj, wet=0.035, ms=55.0)
     elif perfil == "EMS_FIRE":
-        a = filtrar(a, rate_obj, low=290.0, high=3350.0, pres_freq=2050.0, pres_db=3.0)
-        a = comprimir(a, rate_obj, umbral_db=-25.0, ratio=3.6, makeup_db=2.2)
-        a = saturar(a, drive=1.18)
-        a = reverb_corta(a, rate_obj, wet=0.065, ms=75.0)
+        a = filtrar(a, rate_obj, low=500.0, high=3000.0, pres_freq=1950.0, pres_db=9.5)
+        a = realce_banda(a, rate_obj, 520.0, -5.5, q=1.0)
+        a = realce_banda(a, rate_obj, 1050.0, 1.5, q=1.2)
+        a = realce_banda(a, rate_obj, 2700.0, -1.5, q=1.4)
+        a = comprimir(a, rate_obj, umbral_db=-24.0, ratio=3.4, makeup_db=2.3)
+        a = saturar(a, drive=1.14)
+        a = canal_p25_estrecho(a, rate_obj, bits=9)
+        a = reverb_corta(a, rate_obj, wet=0.055, ms=70.0)
     else:
-        # UNIT_PIECE, UNIT_GROUND, UNIT_AIR: ligera variación de micrófono real por unidad + textura digital P25
-        u_lo = 330.0 + (semilla % 5) * 16.0
-        u_hi = 2920.0 + ((semilla >> 3) % 5) * 75.0
-        u_pr = 1880.0 + ((semilla >> 6) % 5) * 60.0
-        a = filtrar(a, rate_obj, low=u_lo, high=u_hi, pres_freq=u_pr, pres_db=4.0)
-        a = comprimir(a, rate_obj, umbral_db=-26.0, ratio=4.6, makeup_db=2.7)
-        a = imbe_p25_textura(a, rate_obj, mezcla=0.055 if perfil != "UNIT_AIR" else 0.065)
-        a = saturar(a, drive=1.35)
-        a = reverb_corta(a, rate_obj, wet=0.075, ms=75.0)
+        # UNIT_PIECE, UNIT_GROUND, UNIT_AIR: variación de micrófono real por unidad,
+        # canal P25 de 8 bits (portátil APX) y textura IMBE muy sutil.
+        u_lo = 500.0 + (semilla % 5) * 12.0
+        u_hi = 2950.0 + ((semilla >> 3) % 5) * 40.0
+        u_pr = 1900.0 + ((semilla >> 6) % 5) * 60.0
+        a = filtrar(a, rate_obj, low=u_lo, high=u_hi, pres_freq=u_pr, pres_db=10.0)
+        a = realce_banda(a, rate_obj, 520.0, -6.0, q=1.0)
+        a = realce_banda(a, rate_obj, 1050.0, 2.0, q=1.2)
+        a = realce_banda(a, rate_obj, 2700.0, -2.0, q=1.4)
+        a = comprimir(a, rate_obj, umbral_db=-24.0, ratio=4.0, makeup_db=2.5)
+        a = saturar(a, drive=1.12)
+        a = canal_p25_estrecho(a, rate_obj, bits=8)
+        a = imbe_p25_textura(a, rate_obj, mezcla=0.03 if perfil != "UNIT_AIR" else 0.04)
+        a = reverb_corta(a, rate_obj, wet=0.05, ms=65.0)
 
     # Recortar ringing del filtro
     ini2, fin2 = extremos(a, 220.0)
     if fin2 > ini2:
         a = a[ini2:fin2]
 
-    a = normalizar(a, RMS_OBJETIVO)
+    # Nivel objetivo con variación sutil por unidad (realismo de micrófono/distancia)
+    objetivo = RMS_OBJETIVO
+    if perfil in ("UNIT_GROUND", "UNIT_AIR"):
+        objetivo = 6120.0 + (semilla % 7) * 80.0
+    a = normalizar(a, objetivo)
     a = micro_fade(a, rate_obj, ms=3.5)
 
     # Construir bloques previos (tono + PTT) y posteriores (MDC + squelch)

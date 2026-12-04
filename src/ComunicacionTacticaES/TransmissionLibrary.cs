@@ -16,6 +16,37 @@ namespace ComunicacionTacticaES
         }
     }
 
+    /// <summary>
+    /// Estado real del mundo que decide que conversaciones ambientales pueden sonar.
+    /// </summary>
+    internal sealed class AmbientChatterContext
+    {
+        public bool IsRaining;
+        public string ZoneKey = string.Empty;
+        public bool PoliceDogNearby;
+        public bool SwatNearby;
+        public bool TowTruckNearby;
+        public bool EmsRecentlyActive;
+        public bool HeavyTraffic;
+        public bool IsNight;
+        public bool PatrolNearby;
+
+        /// <summary>Solo para pruebas de audio: permite todas las lineas.</summary>
+        public static AmbientChatterContext Permissive()
+        {
+            AmbientChatterContext ctx = new AmbientChatterContext();
+            ctx.ZoneKey = "*";
+            ctx.PoliceDogNearby = true;
+            ctx.SwatNearby = true;
+            ctx.TowTruckNearby = true;
+            ctx.EmsRecentlyActive = true;
+            ctx.HeavyTraffic = true;
+            ctx.IsNight = true;
+            ctx.PatrolNearby = true;
+            return ctx;
+        }
+    }
+
     internal sealed class TransmissionLibrary
     {
         private readonly string _audioDir;
@@ -135,7 +166,7 @@ namespace ComunicacionTacticaES
             return tx;
         }
 
-        public RadioTransmission BuildCalloutAck(TacticalConfig cfg)
+        public RadioTransmission BuildCalloutAck(TacticalConfig cfg, bool includePartner)
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.High, 18);
             ClipSpec unit = PickNonRepeating("co_u", new ClipSpec[]
@@ -147,7 +178,7 @@ namespace ComunicacionTacticaES
             });
             tx.Add(ClipPath(unit.FileName), FormatCallsign(unit.Subtitle, cfg), 750, 0.95f);
 
-            if (NextPercent() < 68)
+            if (includePartner)
             {
                 ClipSpec partner = PickNonRepeating("co_p", new ClipSpec[]
                 {
@@ -209,8 +240,9 @@ namespace ComunicacionTacticaES
             return tx;
         }
 
-        public RadioTransmission BuildTrafficStopApproach(TacticalConfig cfg)
+        public RadioTransmission BuildTrafficStopApproach(TacticalConfig cfg, bool partnerNearby)
         {
+            if (!partnerNearby) return null;
             RadioTransmission tx = new RadioTransmission(RadioPriority.Normal, 14);
             ClipSpec p = PickNonRepeating("ts_p", new ClipSpec[]
             {
@@ -299,7 +331,7 @@ namespace ComunicacionTacticaES
             return null;
         }
 
-        public RadioTransmission BuildPursuitStart(TacticalConfig cfg, ResolvedLocation loc)
+        public RadioTransmission BuildPursuitStart(TacticalConfig cfg, ResolvedLocation loc, bool includeBackup)
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.Critical, 18);
             ClipSpec u = PickNonRepeating("pur_u", new ClipSpec[]
@@ -321,17 +353,20 @@ namespace ComunicacionTacticaES
                 tx.Add(ClipPath("PUR_START_DISP_01.wav"), dSub, 600, 1.0f);
             }
 
-            ClipSpec b = PickNonRepeating("pur_b", new ClipSpec[]
+            if (includeBackup)
             {
-                new ClipSpec("PUR_BACKUP_JOIN_01.wav", "~b~[2-Adam-12]~s~ 2-Adam-12 entrando como unidad secundaria detrás de {CALLSIGN}."),
-                new ClipSpec("PUR_BACKUP_JOIN_02.wav", "~b~[Sargento 14]~s~ Sargento 14 al habla, me integro para coordinar la persecución, reporten rumbo."),
-                new ClipSpec("PUR_BACKUP_JOIN_03.wav", "~b~[4-Adam-10]~s~ 4-Adam-10 cerrando intersecciones por delante de la ruta de fuga.")
-            });
-            tx.Add(ClipPath(b.FileName), FormatCallsign(b.Subtitle, cfg), 0, 0.96f);
+                ClipSpec b = PickNonRepeating("pur_b", new ClipSpec[]
+                {
+                    new ClipSpec("PUR_BACKUP_JOIN_01.wav", "~b~[2-Adam-12]~s~ 2-Adam-12 entrando como unidad secundaria detrás de {CALLSIGN}."),
+                    new ClipSpec("PUR_BACKUP_JOIN_02.wav", "~b~[Sargento 14]~s~ Sargento 14 al habla, me integro para coordinar la persecución, reporten rumbo."),
+                    new ClipSpec("PUR_BACKUP_JOIN_03.wav", "~b~[4-Adam-10]~s~ 4-Adam-10 cerrando intersecciones por delante de la ruta de fuga.")
+                });
+                tx.Add(ClipPath(b.FileName), FormatCallsign(b.Subtitle, cfg), 0, 0.96f);
+            }
             return tx;
         }
 
-        public RadioTransmission BuildPursuitBailout(TacticalConfig cfg, ResolvedLocation loc)
+        public RadioTransmission BuildPursuitBailout(TacticalConfig cfg, ResolvedLocation loc, bool includeBackup)
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.Critical, 15);
             tx.Add(ClipPath("PUR_BAILOUT_UNIT_01.wav"), FormatCallsign("~r~[{CALLSIGN}]~s~ ¡Central, sospechoso saltó del vehículo, iniciamos persecución a pie!", cfg), 500, 1.0f);
@@ -342,7 +377,10 @@ namespace ComunicacionTacticaES
             {
                 AppendStitchedLocation(tx, ClipPath("PUR_BAILOUT_DISP_OPEN.wav"), ClipPath("PUR_BAILOUT_DISP_CLOSER.wav"), null, loc, sub, 500, 1.0f);
             }
-            tx.Add(ClipPath("PUR_BAILOUT_BACKUP_01.wav"), "~b~[2-Adam-12]~s~ 2-Adam-12 en el punto, bajamos a pie por el flanco.", 0, 0.96f);
+            if (includeBackup)
+            {
+                tx.Add(ClipPath("PUR_BAILOUT_BACKUP_01.wav"), "~b~[2-Adam-12]~s~ 2-Adam-12 en el punto, bajamos a pie por el flanco.", 0, 0.96f);
+            }
             return tx;
         }
 
@@ -419,20 +457,24 @@ namespace ComunicacionTacticaES
             return tx;
         }
 
-        public RadioTransmission BuildPursuitEnd(TacticalConfig cfg)
+        public RadioTransmission BuildPursuitEnd(TacticalConfig cfg, bool suspectInCustody)
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.High, 20);
-            ClipSpec u = PickNonRepeating("pur_eu", new ClipSpec[]
+            // "Diez-quince" solo si el sospechoso esta realmente bajo custodia.
+            if (suspectInCustody)
             {
-                new ClipSpec("PUR_END_ARREST_UNIT_01.wav", "~b~[{CALLSIGN}]~s~ {CALLSIGN} a Central, persecución terminada, sospechoso diez-quince, cancelar Señal cien."),
-                new ClipSpec("PUR_END_ARREST_UNIT_02.wav", "~b~[{CALLSIGN}]~s~ Vehículo inmovilizado, sujeto asegurado diez-quince, Código cuatro en el punto.")
-            });
-            tx.Add(ClipPath(u.FileName), FormatCallsign(u.Subtitle, cfg), 650, 0.96f);
+                ClipSpec u = PickNonRepeating("pur_eu", new ClipSpec[]
+                {
+                    new ClipSpec("PUR_END_ARREST_UNIT_01.wav", "~b~[{CALLSIGN}]~s~ {CALLSIGN} a Central, persecución terminada, sospechoso diez-quince, cancelar Señal cien."),
+                    new ClipSpec("PUR_END_ARREST_UNIT_02.wav", "~b~[{CALLSIGN}]~s~ Vehículo inmovilizado, sujeto asegurado diez-quince, Código cuatro en el punto.")
+                });
+                tx.Add(ClipPath(u.FileName), FormatCallsign(u.Subtitle, cfg), 650, 0.96f);
+            }
             tx.Add(ClipPath("PUR_END_DISP_01.wav"), "~y~[Central]~s~ Central recibido, Señal cien cancelada, Código cuatro confirmado, buen trabajo unidades.", 0, 1.0f);
             return tx;
         }
 
-        public RadioTransmission BuildGunfire1033Alert(TacticalConfig cfg, ResolvedLocation loc)
+        public RadioTransmission BuildGunfire1033Alert(TacticalConfig cfg, ResolvedLocation loc, bool includeBackup, bool emsRequested)
         {
             RadioTransmission tx = new RadioTransmission(RadioPriority.Critical, 18);
             ClipSpec u = PickNonRepeating("gun_u", new ClipSpec[]
@@ -445,11 +487,15 @@ namespace ComunicacionTacticaES
             string gStreet = (loc != null && !string.IsNullOrEmpty(loc.StreetDisplayES)) ? loc.StreetDisplayES : "el sector";
             string gZone = (loc != null && !string.IsNullOrEmpty(loc.ZoneDisplayES)) ? loc.ZoneDisplayES : "Los Santos";
             string dSub = "~r~[Central - 10-33]~s~ ¡Disparos activos en " + gStreet + ", " + gZone + "! Unidades Código tres, Médico 12 en alerta perimetral.";
-            if (File.Exists(ClipPath("GUN_1033_DISP_OPEN.wav")) && File.Exists(ClipPath("GUN_1033_DISP_CLOSER.wav")))
+            // El despacho anuncia a Medico 12: solo suena si la ambulancia se pidio de verdad.
+            if (emsRequested && File.Exists(ClipPath("GUN_1033_DISP_OPEN.wav")) && File.Exists(ClipPath("GUN_1033_DISP_CLOSER.wav")))
             {
                 AppendStitchedLocation(tx, ClipPath("GUN_1033_DISP_OPEN.wav"), ClipPath("GUN_1033_DISP_CLOSER.wav"), null, loc, dSub, 550, 1.0f);
             }
-            tx.Add(ClipPath("GUN_1033_BACKUP_01.wav"), "~b~[2-Adam-12 / Sgt. 14]~s~ 2-Adam-12 y Sargento 14 convergiendo Código tres a toda velocidad.", 0, 0.98f);
+            if (includeBackup)
+            {
+                tx.Add(ClipPath("GUN_1033_BACKUP_01.wav"), "~b~[2-Adam-12 / Sgt. 14]~s~ 2-Adam-12 y Sargento 14 convergiendo Código tres a toda velocidad.", 0, 0.98f);
+            }
             return tx;
         }
 
@@ -589,7 +635,12 @@ namespace ComunicacionTacticaES
 
         public RadioTransmission BuildAmbientChatter()
         {
-            RadioTransmission tx = new RadioTransmission(RadioPriority.Low, 15);
+            // Solo para pruebas de audio; el juego usa el contexto real del mundo.
+            return BuildAmbientChatter(AmbientChatterContext.Permissive());
+        }
+
+        public RadioTransmission BuildAmbientChatter(AmbientChatterContext ctx)
+        {
             ClipSpec[][] pairs = new ClipSpec[][]
             {
                 new ClipSpec[]
@@ -661,21 +712,118 @@ namespace ComunicacionTacticaES
                 {
                     new ClipSpec("AMB_14_A.wav", "~b~[4-Adam-10]~s~ 4-Adam-10 a 2-Adam-12, ¿nos vemos diez-siete para café rápido en Vespucci?"),
                     new ClipSpec("AMB_14_B.wav", "~b~[2-Adam-12]~s~ Negativo por ahora compañero, acabo de ver un vehículo sospechoso sin luces.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_15_A.wav", "~y~[Central]~s~ Central a todas las unidades: identificarse con indicativo completo y código de respuesta en cada transmisión."),
+                    new ClipSpec("AMB_15_B.wav", "~b~[3-Lincoln-14]~s~ 3-Lincoln-14 copiado, identificaciones completas y canal despejado.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_16_A.wav", "~b~[Sargento 14]~s~ Sargento 14 a todas las unidades: antes de bajar del vehículo revisen chaleco, linterna y radio portátil."),
+                    new ClipSpec("AMB_16_B.wav", "~b~[2-Adam-21]~s~ 2-Adam-21 copiado, equipo completo y prueba de radio cinco por cinco.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_17_A.wav", "~b~[4-Adam-10]~s~ 4-Adam-10 a 2-Adam-12, si realizas un control en el sector te cubro desde la cuadra siguiente."),
+                    new ClipSpec("AMB_17_B.wav", "~b~[2-Adam-12]~s~ Copiado 4-Adam-10, te aviso por el canal antes de iniciar la parada.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_18_A.wav", "~b~[3-Lincoln-14]~s~ Central, 3-Lincoln-14, terminando el informe del último servicio antes de volver a patrullar."),
+                    new ClipSpec("AMB_18_B.wav", "~y~[Central]~s~ Recibido 3-Lincoln-14, sin prisa, avise cuando quede nuevamente diez-ocho.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_19_A.wav", "~b~[Motor 4]~s~ Motor 4 a Central, tráfico bastante cargado en el corredor, recomiendo paciencia y luces de emergencia si hay servicio."),
+                    new ClipSpec("AMB_19_B.wav", "~y~[Central]~s~ Recibido Motor 4, anotado flujo denso, unidades eviten maniobras bruscas.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_20_A.wav", "~b~[2-Adam-12]~s~ 2-Adam-12, está lloviendo fuerte en el sector, visibilidad reducida sobre la calzada."),
+                    new ClipSpec("AMB_20_B.wav", "~y~[Central]~s~ Recibido, precaución en calzadas mojadas, reduzcan velocidad en autopista.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_21_A.wav", "~b~[Sargento 14]~s~ Sargento 14, turno nocturno tranquilo por ahora, mantengan luces y vigilancia en callejones."),
+                    new ClipSpec("AMB_21_B.wav", "~b~[4-Adam-10]~s~ 4-Adam-10 copiado, patrullando con linterna y atención en comercios cerrados.")
+                },
+                new ClipSpec[]
+                {
+                    new ClipSpec("AMB_22_A.wav", "~b~[Sargento 14]~s~ Sargento 14: recuerden cerrar el perímetro antes de acercarse a un vehículo sospechoso."),
+                    new ClipSpec("AMB_22_B.wav", "~b~[2-Adam-21]~s~ 2-Adam-21 copiado, aproximación por el lado del copiloto y cobertura cruzada.")
                 }
             };
+            List<int> allowed = new List<int>();
+            for (int i = 0; i < pairs.Length; i++)
+            {
+                if (IsAmbientPairConsistentWithWorld(i, ctx)) allowed.Add(i);
+            }
+            if (allowed.Count == 0) return null;
+
             int idx;
             lock (_pickLock)
             {
                 int prev = -1;
                 _lastPick.TryGetValue("amb", out prev);
-                idx = _rng.Next(pairs.Length);
-                if (idx == prev) idx = (idx + 1) % pairs.Length;
+                int pick = _rng.Next(allowed.Count);
+                idx = allowed[pick];
+                if (allowed.Count > 1 && idx == prev)
+                {
+                    pick = (pick + 1) % allowed.Count;
+                    idx = allowed[pick];
+                }
                 _lastPick["amb"] = idx;
             }
 
+            RadioTransmission tx = new RadioTransmission(RadioPriority.Low, 15);
             tx.Add(ClipPath(pairs[idx][0].FileName), pairs[idx][0].Subtitle, 650, 0.88f);
             tx.Add(ClipPath(pairs[idx][1].FileName), pairs[idx][1].Subtitle, 0, 0.90f);
             return tx;
+        }
+
+        private static bool HasAmbientZone(AmbientChatterContext ctx, string zoneKey)
+        {
+            if (ctx == null || string.IsNullOrEmpty(ctx.ZoneKey)) return false;
+            if (ctx.ZoneKey == "*") return true;
+            return ctx.ZoneKey.IndexOf(zoneKey, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>
+        /// Solo permite una conversacion ambiental cuando lo que afirma es cierto en
+        /// el mundo real: zona actual, clima actual o una unidad/animal realmente presente.
+        /// </summary>
+        private static bool IsAmbientPairConsistentWithWorld(int index, AmbientChatterContext ctx)
+        {
+            if (ctx == null) return false;
+            switch (index)
+            {
+                case 0: return HasAmbientZone(ctx, "VINEWOOD");
+                case 1: return HasAmbientZone(ctx, "DELPERRO");
+                case 2: return !ctx.IsRaining;
+                case 3: return HasAmbientZone(ctx, "LAMESA");
+                case 4: return true; // Conversacion generica, sin afirmacion factual.
+                case 5: return HasAmbientZone(ctx, "SANDYSHORES");
+                case 6: return true; // Revision de turno, cierta estando en servicio 10-8.
+                case 7: return HasAmbientZone(ctx, "DAVIS");
+                case 8: return ctx.PoliceDogNearby;
+                case 9: return ctx.SwatNearby;
+                case 10: return ctx.TowTruckNearby;
+                case 11: return ctx.EmsRecentlyActive;
+                case 12:
+                    return !ctx.IsRaining &&
+                        (HasAmbientZone(ctx, "GREATOCEAN") || HasAmbientZone(ctx, "CHUMASH") || HasAmbientZone(ctx, "PACIFICBLUFFS"));
+                case 13: return HasAmbientZone(ctx, "VESPUCCI");
+                case 14: return true; // Disciplina de radio, cierta en todo momento.
+                case 15: return true; // Revision de seguridad del oficial.
+                case 16: return ctx.PatrolNearby; // "Te cubro" exige una patrulla real cerca.
+                case 17: return true; // Parte de novedades del servicio.
+                case 18: return ctx.HeavyTraffic;
+                case 19: return ctx.IsRaining;
+                case 20: return ctx.IsNight;
+                case 21: return true; // Perimetro y aproximacion segura.
+                default: return false;
+            }
         }
     }
 }

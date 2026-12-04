@@ -50,6 +50,7 @@ namespace ComunicacionTacticaES
     internal sealed class CalloutRadioEvent : RadioEventBase
     {
         public bool IsAccepted;
+        public bool IncludePartner;
 
         public CalloutRadioEvent(bool isAccepted)
             : base(RadioEventCategory.Callout, isAccepted ? "Accepted" : "Finished", isAccepted ? RadioPriority.High : RadioPriority.Normal)
@@ -76,6 +77,8 @@ namespace ComunicacionTacticaES
         public string DirectionEs;
         public float SpeedKmh;
         public bool HasAirUnit;
+        public bool BackupRequested;
+        public bool SuspectInCustody;
 
         public PursuitRadioEvent(string subtype, RadioPriority priority, ResolvedLocation loc)
             : base(RadioEventCategory.Pursuit, subtype, priority)
@@ -100,6 +103,8 @@ namespace ComunicacionTacticaES
     internal sealed class GunfireRadioEvent : RadioEventBase
     {
         public ResolvedLocation Location;
+        public bool BackupRequested;
+        public bool EmsRequested;
 
         public GunfireRadioEvent(ResolvedLocation loc)
             : base(RadioEventCategory.GunfireAlert, "10-33", RadioPriority.Critical)

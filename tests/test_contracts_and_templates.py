@@ -24,7 +24,7 @@ class TestContractsAndTemplates(unittest.TestCase):
                             clip_names.append(ast.literal_eval(fname_node))
 
         self.assertEqual(len(clip_names), len(set(clip_names)), "Hay WAV duplicados en CLIPS")
-        self.assertEqual(len(clip_names), 131)
+        self.assertEqual(len(clip_names), 147)
 
         tl_cs = os.path.join(ROOT, "src", "ComunicacionTacticaES", "TransmissionLibrary.cs")
         with open(tl_cs, encoding="utf-8") as fh:

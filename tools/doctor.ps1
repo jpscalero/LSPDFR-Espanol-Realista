@@ -66,8 +66,8 @@ if (Test-Path -LiteralPath $ini) { Check-Pass 'ComunicacionTacticaES.ini present
 $audioDir = Join-Path $GtaDir 'plugins\LSPDFR\ComunicacionTacticaES\Audio'
 if (Test-Path -LiteralPath $audioDir) {
     $nWav = (Get-ChildItem -LiteralPath $audioDir -Filter '*.wav' -File).Count
-    if ($nWav -ge 131) { Check-Pass "Banco tactico completo: $nWav / 131 WAVs." }
-    else { Check-Fail "Banco tactico incompleto: $nWav / 131 WAVs." }
+    if ($nWav -ge 147) { Check-Pass "Banco tactico completo: $nWav / 147 WAVs." }
+    else { Check-Fail "Banco tactico incompleto: $nWav / 147 WAVs." }
 } else {
     Check-Fail 'Falta carpeta plugins\LSPDFR\ComunicacionTacticaES\Audio.'
 }

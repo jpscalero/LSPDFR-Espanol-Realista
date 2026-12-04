@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
+using LSPD_First_Response;
 using LSPD_First_Response.Engine.Scripting;
 using LSPD_First_Response.Mod.API;
 using NAudio.Wave;
@@ -326,10 +327,10 @@ namespace ComunicacionTacticaES.Tests
 
                 // Ninguno debe lanzar NullReferenceException con loc == null (ERR-04)
                 AssertTrue(lib.BuildTrafficStopStart(cfg, null).Segments.Count >= 1, "TS null loc");
-                AssertTrue(lib.BuildPursuitStart(cfg, null).Segments.Count >= 2, "PursuitStart null loc");
-                AssertTrue(lib.BuildPursuitBailout(cfg, null).Segments.Count >= 2, "Bailout null loc");
+                AssertTrue(lib.BuildPursuitStart(cfg, null, true).Segments.Count >= 2, "PursuitStart null loc");
+                AssertTrue(lib.BuildPursuitBailout(cfg, null, true).Segments.Count >= 2, "Bailout null loc");
                 AssertTrue(lib.BuildPursuitVisualLost(cfg, null, null, "al norte").Segments.Count >= 1, "VisualLost null loc");
-                AssertTrue(lib.BuildGunfire1033Alert(cfg, null).Segments.Count >= 2, "1033 null loc");
+                AssertTrue(lib.BuildGunfire1033Alert(cfg, null, true, true).Segments.Count >= 2, "1033 null loc");
                 AssertTrue(lib.BuildEmsDispatched(null).Segments.Count >= 2, "EMS null loc");
                 AssertTrue(lib.BuildFireProactiveRequest(cfg, null).Segments.Count >= 2, "Fire proactive null loc");
                 AssertTrue(lib.BuildFireDispatched(true, cfg, null).Segments.Count >= 3, "Fire disp null loc");
@@ -681,9 +682,9 @@ namespace ComunicacionTacticaES.Tests
                 TransmissionLibrary lib = new TransmissionLibrary(tmp);
                 TacticalConfig cfg = new TacticalConfig();
                 ResolvedLocation offRoad = new ResolvedLocation { StreetDisplayES = "zona rural", ZoneDisplayES = "Desierto", StreetWavPath = null };
-                RadioTransmission bail = lib.BuildPursuitBailout(cfg, offRoad);
+                RadioTransmission bail = lib.BuildPursuitBailout(cfg, offRoad, true);
                 AssertTrue(bail.Segments.Count >= 4, "Bailout still plays Dispatch confirmation when StreetWavPath is null");
-                RadioTransmission gun = lib.BuildGunfire1033Alert(cfg, offRoad);
+                RadioTransmission gun = lib.BuildGunfire1033Alert(cfg, offRoad, true, true);
                 AssertTrue(gun.Segments.Count >= 4, "10-33 still plays Dispatch alert when StreetWavPath is null");
                 RadioTransmission vehNoColor = lib.BuildVehicleLookupResult(cfg, null, true);
                 AssertTrue(!vehNoColor.Segments[1].Subtitle.Contains("  "), "BuildVehicleLookupResult avoids double space when color empty");
@@ -835,10 +836,294 @@ namespace ComunicacionTacticaES.Tests
                 ResolvedLocation offRoad = new ResolvedLocation { StreetDisplayES = "zona rural", ZoneDisplayES = "Desierto", StreetWavPath = null };
                 for (int i = 0; i < 24; i++)
                 {
-                    RadioTransmission gun = lib.BuildGunfire1033Alert(new TacticalConfig(), offRoad);
+                    RadioTransmission gun = lib.BuildGunfire1033Alert(new TacticalConfig(), offRoad, true, true);
                     AssertTrue(gun.Segments.Count == 4, "10-33 keeps unit + central + backup when only one unit variant exists");
                     AssertTrue(Path.GetFileName(gun.Segments[0].WavPath) == "GUN_1033_UNIT_01.wav", "10-33 keeps the existing unit line");
                 }
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private static bool AnySubtitleContains(RadioTransmission tx, string needle)
+        {
+            if (tx == null) return false;
+            for (int i = 0; i < tx.Segments.Count; i++)
+            {
+                string s = tx.Segments[i].Subtitle;
+                if (!string.IsNullOrEmpty(s) && s.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+            return false;
+        }
+
+        private static void TestRadioRealityBinderRequestsRealUnits()
+        {
+            List<string> calls = new List<string>();
+            bool grant = true;
+            Vehicle grantedVehicle = new Vehicle();
+            RadioRealityBinder binder = new RadioRealityBinder(delegate(Vector3 pos, EBackupResponseType resp, EBackupUnitType unit)
+            {
+                calls.Add(resp.ToString() + "/" + unit.ToString());
+                return grant ? grantedVehicle : null;
+            });
+
+            AssertTrue(binder.Request(AnnouncedUnitKind.Patrol, Vector3.Zero, EBackupResponseType.Pursuit), "Patrulla concedida");
+            AssertTrue(calls[0] == "Pursuit/LocalUnit", "Patrulla -> LocalUnit con la respuesta pedida");
+            AssertTrue(binder.Request(AnnouncedUnitKind.Air, Vector3.Zero, EBackupResponseType.Code3), "Aire concedido");
+            AssertTrue(calls[1] == "Code3/AirUnit", "Aire -> AirUnit");
+            AssertTrue(binder.Request(AnnouncedUnitKind.Ems, Vector3.Zero, EBackupResponseType.Code3), "EMS concedido");
+            AssertTrue(calls[2] == "Code3/Ambulance", "EMS -> Ambulance");
+            AssertTrue(binder.Request(AnnouncedUnitKind.Fire, Vector3.Zero, EBackupResponseType.Code3), "Bomberos concedidos");
+            AssertTrue(calls[3] == "Code3/Firetruck", "Bomberos -> Firetruck");
+            AssertTrue(binder.WasGrantedWithin(AnnouncedUnitKind.Fire, 10.0), "Concesion registrada en el binder");
+
+            grant = false;
+            AssertTrue(!binder.Request(AnnouncedUnitKind.Patrol, Vector3.Zero, EBackupResponseType.Code3), "Peticion rechazada devuelve false");
+
+            RadioRealityBinder failing = new RadioRealityBinder(delegate(Vector3 p, EBackupResponseType r, EBackupUnitType u)
+            {
+                throw new InvalidOperationException("fallo simulado");
+            });
+            AssertTrue(!failing.Request(AnnouncedUnitKind.Patrol, Vector3.Zero, EBackupResponseType.Code3), "Excepcion de la API contenida");
+
+            bool fallbackUsed = false;
+            RadioRealityBinder fallback = new RadioRealityBinder(
+                delegate(Vector3 p, EBackupResponseType r, EBackupUnitType u) { return null; },
+                delegate(AnnouncedUnitKind k, Vector3 p, out string detail)
+                {
+                    fallbackUsed = true;
+                    detail = "stub";
+                    return k == AnnouncedUnitKind.Ems;
+                });
+            AssertTrue(fallback.Request(AnnouncedUnitKind.Ems, Vector3.Zero, EBackupResponseType.Code3),
+                "Sin LSPDFR, la unidad de respaldo mantiene la promesa");
+            AssertTrue(fallbackUsed, "Se uso el respaldo propio cuando la API no dio unidad");
+
+            RadioRealityBinder noUnit = new RadioRealityBinder(
+                delegate(Vector3 p, EBackupResponseType r, EBackupUnitType u) { return null; },
+                delegate(AnnouncedUnitKind k, Vector3 p, out string detail) { detail = "sin unidad"; return false; });
+            AssertTrue(!noUnit.Request(AnnouncedUnitKind.Fire, Vector3.Zero, EBackupResponseType.Code3),
+                "Sin LSPDFR ni respaldo no se anuncia nada");
+
+            RadioRealityBinder notified = new RadioRealityBinder(delegate(Vector3 p, EBackupResponseType r, EBackupUnitType u) { return null; });
+            notified.NotifyUnitCreated(AnnouncedUnitKind.Air);
+            AssertTrue(notified.WasGrantedWithin(AnnouncedUnitKind.Air, 30.0),
+                "El evento real de unidad creada confirma la concesion");
+
+            string detailOut;
+            AssertTrue(RadioUnitSpawner.TrySpawn(AnnouncedUnitKind.Patrol, Vector3.Zero, out detailOut),
+                "El respaldo propio crea una patrulla real en la calle");
+            AssertTrue(!RadioUnitSpawner.TrySpawn(AnnouncedUnitKind.Air, Vector3.Zero, out detailOut),
+                "El aire no se improvisa sin helicoptero real");
+        }
+
+        private static void TestBackupArrivalNeverOnTop()
+        {
+            Vector3 arrival;
+            // Sin calle: se usa el punto calculado por detras del agente.
+            AssertTrue(RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), 0f, null, out arrival),
+                "Existe punto de llegada por detras");
+            AssertTrue(arrival.Y <= -60f, "Norte: la unidad llega por detras (sur), no encima");
+            AssertTrue(Vector3.Distance(new Vector3(0f, 0f, 0f), arrival) >= RadioArrivalPoint.MinDistance,
+                "Punto de llegada fuera del radio minimo");
+
+            AssertTrue(RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), 180f, null, out arrival),
+                "Existe punto de llegada hacia el sur");
+            AssertTrue(arrival.Y >= 60f, "Sur: la unidad llega por detras (norte)");
+
+            AssertTrue(RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), 90f, null, out arrival),
+                "Existe punto de llegada hacia el oeste");
+            AssertTrue(arrival.X >= 60f, "Oeste: la unidad llega por detras (este)");
+
+            // Un heading invalido no rompe el calculo ni pega la unidad al agente.
+            AssertTrue(RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), float.NaN, null, out arrival),
+                "Heading NaN se trata como norte");
+            AssertTrue(Vector3.Distance(new Vector3(0f, 0f, 0f), arrival) >= RadioArrivalPoint.MinDistance,
+                "Heading NaN tampoco pega la unidad al agente");
+
+            // La calle que cae encima del agente se descarta.
+            Func<Vector3, Vector3> onTop = delegate(Vector3 p) { return new Vector3(0f, 0f, 0f); };
+            AssertTrue(!RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), 0f, onTop, out arrival),
+                "Una calle encima del agente se descarta");
+
+            // Con calle real (stub +80 m) la llegada queda lejos del agente.
+            Func<Vector3, Vector3> street = delegate(Vector3 p) { return new Vector3(p.X + 80f, p.Y, p.Z); };
+            AssertTrue(RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), 0f, street, out arrival),
+                "Con calle cercana hay punto de llegada");
+            AssertTrue(Vector3.Distance(new Vector3(0f, 0f, 0f), arrival) >= RadioArrivalPoint.MinDistance,
+                "La calle elegida queda fuera del radio del agente");
+
+            // Respaldo propio: si la unica calle esta encima del agente, no se crea la unidad.
+            string detail = string.Empty;
+            World.StreetResolver = delegate(Vector3 p) { return new Vector3(0f, 0f, 0f); };
+            try
+            {
+                AssertTrue(!RadioUnitSpawner.TrySpawn(AnnouncedUnitKind.Patrol, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), out detail),
+                    "El respaldo no crea la patrulla encima del agente");
+            }
+            finally
+            {
+                World.StreetResolver = null;
+            }
+        }
+
+        private static void TestAirAndFallbackUnitsBehaveRealistically()
+        {
+            // Las unidades terrestres se crean en el punto de llegada; el aire no se materializa encima.
+            AssertTrue(RadioRealityBinder.UseExactLocation(EBackupUnitType.LocalUnit),
+                "La patrulla se crea en el punto de llegada");
+            AssertTrue(RadioRealityBinder.UseExactLocation(EBackupUnitType.Ambulance),
+                "La ambulancia se crea en el punto de llegada");
+            AssertTrue(RadioRealityBinder.UseExactLocation(EBackupUnitType.Firetruck),
+                "El camion de bomberos se crea en el punto de llegada");
+            AssertTrue(!RadioRealityBinder.UseExactLocation(EBackupUnitType.AirUnit),
+                "El helicoptero despega de un helipuerto y vuela, no aparece encima");
+
+            DateTime now = DateTime.UtcNow;
+            AssertTrue(!RadioUnitSpawner.ShouldRetask(now.AddSeconds(-20), now.AddSeconds(-10), 30f, now),
+                "Una unidad ya cerca del agente no se reordena");
+            AssertTrue(!RadioUnitSpawner.ShouldRetask(now.AddSeconds(-20), now.AddSeconds(-2), 200f, now),
+                "No se reordena antes de 6 s");
+            AssertTrue(RadioUnitSpawner.ShouldRetask(now.AddSeconds(-20), now.AddSeconds(-10), 200f, now),
+                "Una unidad lejana vuelve a seguir la persecucion");
+            AssertTrue(!RadioUnitSpawner.ShouldRetask(now.AddSeconds(-200), now.AddSeconds(-10), 200f, now),
+                "Una unidad caducada no se reordena");
+        }
+
+        private static void TestRadioOnlyAnnouncesRealUnits()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_reality_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                string[] files = new string[]
+                {
+                    "CALLOUT_ACK_UNIT_01.wav", "CALLOUT_PARTNER_JOIN_01.wav", "CALLOUT_PARTNER_JOIN_02.wav", "CALLOUT_PARTNER_JOIN_03.wav",
+                    "PUR_START_UNIT_01.wav", "PUR_START_DISP_01.wav",
+                    "PUR_BACKUP_JOIN_01.wav", "PUR_BACKUP_JOIN_02.wav", "PUR_BACKUP_JOIN_03.wav",
+                    "PUR_END_ARREST_UNIT_01.wav", "PUR_END_DISP_01.wav",
+                    "GUN_1033_UNIT_01.wav", "GUN_1033_BACKUP_01.wav"
+                };
+                for (int i = 0; i < files.Length; i++) File.WriteAllBytes(Path.Combine(tmp, files[i]), new byte[32]);
+
+                TransmissionLibrary lib = new TransmissionLibrary(tmp);
+                TacticalConfig cfg = new TacticalConfig();
+
+                RadioTransmission noPartner = lib.BuildCalloutAck(cfg, false);
+                AssertTrue(!AnySubtitleContains(noPartner, "Adam-12") && !AnySubtitleContains(noPartner, "Lincoln-14") && !AnySubtitleContains(noPartner, "Adam-21"),
+                    "Sin patrulla real no se anuncia apoyo");
+
+                RadioTransmission withPartner = lib.BuildCalloutAck(cfg, true);
+                AssertTrue(AnySubtitleContains(withPartner, "Adam-12") || AnySubtitleContains(withPartner, "Lincoln-14") || AnySubtitleContains(withPartner, "Adam-21"),
+                    "Con patrulla real si se anuncia apoyo");
+
+                RadioTransmission pursuitNoBackup = lib.BuildPursuitStart(cfg, null, false);
+                AssertTrue(!AnySubtitleContains(pursuitNoBackup, "Adam-12") && !AnySubtitleContains(pursuitNoBackup, "Sargento 14"),
+                    "Persecucion sin refuerzo real no anuncia refuerzo");
+
+                RadioTransmission pursuitBackup = lib.BuildPursuitStart(cfg, null, true);
+                AssertTrue(pursuitBackup.Segments.Count == pursuitNoBackup.Segments.Count + 1,
+                    "Persecucion con refuerzo real anade la linea de unidad");
+
+                RadioTransmission endNoCustody = lib.BuildPursuitEnd(cfg, false);
+                AssertTrue(!AnySubtitleContains(endNoCustody, "diez-quince"), "Sin custodia real no se declara diez-quince");
+                RadioTransmission endCustody = lib.BuildPursuitEnd(cfg, true);
+                AssertTrue(AnySubtitleContains(endCustody, "diez-quince"), "Con custodia real si se declara diez-quince");
+
+                AssertTrue(lib.BuildTrafficStopApproach(cfg, false) == null, "Sin patrulla cercana no hay comentario de apoyo");
+                AssertTrue(lib.BuildTrafficStopApproach(cfg, true) != null, "Con patrulla cercana si hay comentario de apoyo");
+            }
+            finally
+            {
+                Directory.Delete(tmp, true);
+            }
+        }
+
+        private static void TestAmbientChatterRequiresRealWorldState()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "ct_ambient_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                for (int i = 1; i <= 22; i++)
+                {
+                    string stem = "AMB_" + (i < 10 ? "0" + i : i.ToString());
+                    File.WriteAllBytes(Path.Combine(tmp, stem + "_A.wav"), new byte[32]);
+                    File.WriteAllBytes(Path.Combine(tmp, stem + "_B.wav"), new byte[32]);
+                }
+                TransmissionLibrary lib = new TransmissionLibrary(tmp);
+
+                AmbientChatterContext desert = new AmbientChatterContext();
+                desert.ZoneKey = "DESIERTO";
+                for (int i = 0; i < 40; i++)
+                {
+                    RadioTransmission tx = lib.BuildAmbientChatter(desert);
+                    AssertTrue(tx != null, "Conversacion generica disponible en cualquier zona");
+                    AssertTrue(!AnySubtitleContains(tx, "Vinewood") && !AnySubtitleContains(tx, "Del Perro") &&
+                        !AnySubtitleContains(tx, "Sandy Shores") && !AnySubtitleContains(tx, "Davis") && !AnySubtitleContains(tx, "Vespucci"),
+                        "Fuera de zona no se nombra otra zona");
+                    AssertTrue(!AnySubtitleContains(tx, "K-9") && !AnySubtitleContains(tx, "SWAT") &&
+                        !AnySubtitleContains(tx, "grúa") && !AnySubtitleContains(tx, "Médico 12"),
+                        "Sin unidad real no se anuncia K-9, SWAT, grua ni Medico");
+                    AssertTrue(!AnySubtitleContains(tx, "tráfico bastante cargado") &&
+                        !AnySubtitleContains(tx, "lloviendo fuerte") && !AnySubtitleContains(tx, "turno nocturno"),
+                        "Charlas de trafico, lluvia o noche solo con ese estado real");
+                    AssertTrue(!AnySubtitleContains(tx, "te cubro"), "Nadie promete cobertura sin una patrulla cerca");
+                }
+
+                AmbientChatterContext rainy = new AmbientChatterContext();
+                rainy.ZoneKey = "DESIERTO";
+                rainy.IsRaining = true;
+                for (int i = 0; i < 20; i++)
+                {
+                    RadioTransmission tx = lib.BuildAmbientChatter(rainy);
+                    AssertTrue(tx != null, "Conversacion disponible con lluvia");
+                    AssertTrue(!AnySubtitleContains(tx, "cielo despejado") && !AnySubtitleContains(tx, "visibilidad despejada"),
+                        "Con lluvia no se anuncia cielo despejado");
+                }
+
+                AmbientChatterContext k9 = new AmbientChatterContext();
+                k9.ZoneKey = "DESIERTO";
+                k9.PoliceDogNearby = true;
+                bool sawK9 = false;
+                for (int i = 0; i < 60; i++)
+                {
+                    RadioTransmission tx = lib.BuildAmbientChatter(k9);
+                    if (AnySubtitleContains(tx, "K-9")) sawK9 = true;
+                }
+                AssertTrue(sawK9, "Con una unidad canina real si puede anunciarse la K-9");
+
+                AmbientChatterContext traffic = new AmbientChatterContext();
+                traffic.ZoneKey = "DESIERTO";
+                traffic.HeavyTraffic = true;
+                bool sawTraffic = false;
+                for (int i = 0; i < 60; i++)
+                {
+                    if (AnySubtitleContains(lib.BuildAmbientChatter(traffic), "tráfico bastante cargado")) sawTraffic = true;
+                }
+                AssertTrue(sawTraffic, "Con trafico denso real si puede anunciarse el flujo cargado");
+
+                AmbientChatterContext night = new AmbientChatterContext();
+                night.ZoneKey = "DESIERTO";
+                night.IsNight = true;
+                bool sawNight = false;
+                for (int i = 0; i < 60; i++)
+                {
+                    if (AnySubtitleContains(lib.BuildAmbientChatter(night), "turno nocturno")) sawNight = true;
+                }
+                AssertTrue(sawNight, "De noche si puede anunciarse el turno nocturno");
+
+                AmbientChatterContext cover = new AmbientChatterContext();
+                cover.ZoneKey = "DESIERTO";
+                cover.PatrolNearby = true;
+                bool sawCover = false;
+                for (int i = 0; i < 60; i++)
+                {
+                    if (AnySubtitleContains(lib.BuildAmbientChatter(cover), "te cubro")) sawCover = true;
+                }
+                AssertTrue(sawCover, "Con una patrulla real cerca si puede prometerse cobertura");
             }
             finally
             {
@@ -861,6 +1146,11 @@ namespace ComunicacionTacticaES.Tests
             TestSidechainDuckingAndStitchedSampleProvider();
             TestPluginLifecycleInitializeAgainAndFallbacks();
             TestMetricsReporterJsonAndTelemetry();
+            TestRadioRealityBinderRequestsRealUnits();
+            TestBackupArrivalNeverOnTop();
+            TestAirAndFallbackUnitsBehaveRealistically();
+            TestRadioOnlyAnnouncesRealUnits();
+            TestAmbientChatterRequiresRealWorldState();
             Console.WriteLine("CSharp Tests PASSED: " + _passed + " assertions.");
             return 0;
         }

@@ -46,7 +46,7 @@ try {
     New-Item -ItemType Directory -Force -Path $audioStage | Out-Null
     Set-Content -LiteralPath (Join-Path $stage1 'plugins\LSPDFR\ComunicacionTacticaES.dll') -Value 'MOCK_DLL_NEW' -Encoding ASCII
     Copy-Item -LiteralPath (Join-Path $repoRoot 'src\ComunicacionTacticaES\ComunicacionTacticaES.ini') -Destination (Join-Path $stage1 'plugins\LSPDFR\ComunicacionTacticaES.ini')
-    for ($i = 1; $i -le 131; $i++) {
+    for ($i = 1; $i -le 147; $i++) {
         Set-Content -LiteralPath (Join-Path $audioStage ("CLIP_{0:D3}.wav" -f $i)) -Value 'WAV' -Encoding ASCII
     }
     $z1 = Join-Path $assetsDir 'ComunicacionTacticaES-v0.3.0-win64.zip'

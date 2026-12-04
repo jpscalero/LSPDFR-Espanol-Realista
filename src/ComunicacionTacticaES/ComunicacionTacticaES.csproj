@@ -9,9 +9,9 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Deterministic>true</Deterministic>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>0.3.0</Version>
-    <AssemblyVersion>0.3.0.0</AssemblyVersion>
-    <FileVersion>0.3.0.0</FileVersion>
+    <Version>0.3.1</Version>
+    <AssemblyVersion>0.3.1.0</AssemblyVersion>
+    <FileVersion>0.3.1.0</FileVersion>
     <GtaVDir Condition="'$(GtaVDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V</GtaVDir>
     <RphSdkDll Condition="'$(RphSdkDll)' == ''">..\..\..\rph_sdk\lib\net472\RagePluginHook.dll</RphSdkDll>
   </PropertyGroup>
@@ -24,6 +24,9 @@
     <Compile Include="LocationResolver.cs" />
     <Compile Include="Main.cs" />
     <Compile Include="MetricsReporter.cs" />
+    <Compile Include="RadioArrivalPoint.cs" />
+    <Compile Include="RadioRealityBinder.cs" />
+    <Compile Include="RadioUnitSpawner.cs" />
     <Compile Include="SidechainDuckingProvider.cs" />
     <Compile Include="TransmissionLibrary.cs" />
     <Compile Include="TypedEventBus.cs" />

@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Verificacion final de TODOS los WAV: formato, niveles y silencios 4-120 ms."""
+"""Verifica los WAV con referencia inglesa: formato, niveles y silencios 4-120 ms.
+
+La cobertura completa de las 16 voces del scanner (704 archivos) se valida en
+``tests/test_gtav_integration.py::test_all_16_voice_sets_cover_scanner_union``.
+"""
 import os
 import sys
 import wave

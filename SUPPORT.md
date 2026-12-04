@@ -16,7 +16,7 @@ Abre PowerShell en la carpeta del proyecto (o desde la descarga de `Instalador-F
 
 El asistente comprobará automáticamente:
 - Presencia de `LSPD First Response.dll`, `RAGEPluginHook.exe` y `NAudio*.dll`.
-- `ComunicacionTacticaES.dll` y sus `131` clips `.wav`.
+- `ComunicacionTacticaES.dll` y sus `147` clips `.wav`.
 - Scanner base (`STREETS` / `AREAS`) y voces SAPI en español (`es-*`).
 - Conteo de entradas en `RagePluginHook.log`.
 

@@ -111,6 +111,31 @@ class TestAudioDspSynthetic(unittest.TestCase):
             with open(a1, "rb") as f1, open(a2, "rb") as f2:
                 self.assertEqual(f1.read(), f2.read(), "Salida DSP debe ser determinista para la misma clave")
 
+    def test_presence_boost_matches_requested_db(self):
+        # Regresión: el refuerzo de presencia debe aplicar los dB pedidos en 2 kHz,
+        # no la mitad (error que dejaba el habla apagada y sin inteligibilidad de radio).
+        rng = np.random.default_rng(7)
+        noise = rng.standard_normal(24000) * 4000.0
+        base = DSP.filtrar(noise, 24000, low=500.0, high=3050.0, pres_freq=2000.0, pres_db=0.0)
+        boost = DSP.filtrar(noise, 24000, low=500.0, high=3050.0, pres_freq=2000.0, pres_db=12.0)
+        from scipy import signal as sig
+        f0, p0 = sig.welch(base, fs=24000, nperseg=2048)
+        f1, p1 = sig.welch(boost, fs=24000, nperseg=2048)
+        i0 = int(np.argmin(np.abs(f0 - 2000.0)))
+        i1 = int(np.argmin(np.abs(f1 - 2000.0)))
+        delta_db = 10.0 * np.log10((p1[i1] + 1e-12) / (p0[i0] + 1e-12))
+        self.assertAlmostEqual(delta_db, 12.0, delta=2.0)
+
+    def test_narrowband_channel_rejects_high_frequencies(self):
+        rate = 32000
+        t = np.arange(rate) / float(rate)
+        tone = 12000.0 * np.sin(2 * np.pi * 6000.0 * t)
+        out = DSP.canal_p25_estrecho(tone, rate, bits=9)
+        self.assertEqual(len(out), len(tone))
+        rms_in = float(np.sqrt(np.mean(tone * tone)))
+        rms_out = float(np.sqrt(np.mean(out * out)))
+        self.assertLess(rms_out, rms_in * 0.05, "El canal P25 debe eliminar 6 kHz (banda 300-3400 Hz)")
+
     def test_rejects_digital_silence_and_normalizes_short_utterance(self):
         with tempfile.TemporaryDirectory() as tmp:
             silent_in = np.zeros(4000, dtype=np.float64)

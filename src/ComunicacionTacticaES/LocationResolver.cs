@@ -16,6 +16,7 @@ namespace ComunicacionTacticaES
         public string StreetWavPath;
         public string ZoneDisplayES;
         public string ZoneWavPath;
+        public string ZoneKey;
     }
 
     internal sealed class ResolvedVehicleAudio
@@ -862,6 +863,7 @@ namespace ComunicacionTacticaES
                 zk1 = zk1.Substring(4);
             }
             string zk2 = NormalizeKey(zoneName);
+            res.ZoneKey = zk2;
             string zwav = LookupAreaByKey(zk1);
             if (string.IsNullOrEmpty(zwav))
             {

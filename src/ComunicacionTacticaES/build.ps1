@@ -27,7 +27,7 @@ $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     "/out:$OutDll" `
     "$PSScriptRoot\AssemblyInfo.cs" "$PSScriptRoot\Config.cs" "$PSScriptRoot\LocationResolver.cs" "$PSScriptRoot\SidechainDuckingProvider.cs" `
     "$PSScriptRoot\AudioQueueManager.cs" "$PSScriptRoot\TypedEventBus.cs" "$PSScriptRoot\MetricsReporter.cs" `
-    "$PSScriptRoot\TransmissionLibrary.cs" "$PSScriptRoot\EmsFireMonitor.cs" "$PSScriptRoot\Main.cs"
+    "$PSScriptRoot\TransmissionLibrary.cs" "$PSScriptRoot\EmsFireMonitor.cs" "$PSScriptRoot\RadioRealityBinder.cs" "$PSScriptRoot\RadioUnitSpawner.cs" "$PSScriptRoot\RadioArrivalPoint.cs" "$PSScriptRoot\Main.cs"
 
 if ($LASTEXITCODE -ne 0) { throw "Error de compilacion (codigo $LASTEXITCODE)" }
 Get-Item -LiteralPath $OutDll | Select-Object FullName, Length, LastWriteTime

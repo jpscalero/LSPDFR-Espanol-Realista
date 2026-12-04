@@ -461,7 +461,9 @@ def format_from_backup(relposix, actual_path):
                     return DSP.rate_estandar(r), (1 if ch not in (1, 2) else ch), c
             except Exception:
                 pass
-    return 32000, 1, None
+    # Sin referencia inglesa ni archivo previo: el pack completo usa 24 kHz mono.
+    # (Antes devolvía 32000 y las variantes nuevas quedaban fuera de formato.)
+    return 24000, 1, None
 
 
 def collect_items(solo_set=None):

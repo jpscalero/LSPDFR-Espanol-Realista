@@ -2,7 +2,7 @@ param(
     [Parameter(Position = 0)]
     [ValidateSet('help', 'test', 'test-cs', 'test-py', 'build', 'qa', 'doctor', 'package', 'clean')]
     [string]$Task = 'help',
-    [string]$Version = '0.3.0'
+    [string]$Version = '0.3.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,7 +53,7 @@ import hashlib, os, re, zipfile
 
 REPO_DIR = os.getcwd()
 DIST_DIR = os.path.join(REPO_DIR, "dist")
-VER = os.environ.get("PKG_VERSION", "0.3.0")
+VER = os.environ.get("PKG_VERSION", "0.3.1")
 GTA = os.environ.get("GTAV_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V")
 LSPDFR = os.path.join(GTA, "plugins", "LSPDFR")
 os.makedirs(DIST_DIR, exist_ok=True)
@@ -74,14 +74,14 @@ dll_src = os.path.join(DIST_DIR, "ComunicacionTacticaES.dll")
 ini_src = os.path.join(REPO_DIR, "src", "ComunicacionTacticaES", "ComunicacionTacticaES.ini")
 audio_src_dir = os.path.join(LSPDFR, "ComunicacionTacticaES", "Audio")
 wavs = sorted(f for f in os.listdir(audio_src_dir) if f.lower().endswith(".wav"))
-assert len(wavs) == 131, f"Se esperaban 131 WAVs, encontrados {len(wavs)}"
+assert len(wavs) == 147, f"Se esperaban 147 WAVs, encontrados {len(wavs)}"
 
 with zipfile.ZipFile(os.path.join(DIST_DIR, zip1), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
     zf.write(dll_src, "plugins/LSPDFR/ComunicacionTacticaES.dll")
     zf.write(ini_src, "plugins/LSPDFR/ComunicacionTacticaES.ini")
     for w in wavs:
         zf.write(os.path.join(audio_src_dir, w), f"plugins/LSPDFR/ComunicacionTacticaES/Audio/{w}")
-    zf.writestr("LEEME_INSTALACION.txt", f"ComunicacionTacticaES v{VER} (DLL + 131 WAVs).\r\nExtrae 'plugins' en tu carpeta raiz de GTA V.\r\n".encode("utf-8"))
+    zf.writestr("LEEME_INSTALACION.txt", f"ComunicacionTacticaES v{VER} (DLL + 147 WAVs).\r\nExtrae 'plugins' en tu carpeta raiz de GTA V.\r\n".encode("utf-8"))
 
 rel_files = [
     r"PolicingRedefined\PatDownItems.xml", r"PolicingRedefined\VehicleSearchItems.xml",

@@ -35,6 +35,7 @@ namespace ComunicacionTacticaES
         private readonly TransmissionLibrary _library;
         private readonly LocationResolver _resolver;
         private readonly TypedEventBus _eventBus;
+        private readonly RadioRealityBinder _reality;
 
         private DateTime _lastScanUtc = DateTime.MinValue;
         private DateTime _lastEmsDispatchUtc = DateTime.MinValue;
@@ -48,12 +49,18 @@ namespace ComunicacionTacticaES
         }
 
         public EmsFireMonitor(TacticalConfig config, AudioQueueManager queue, TransmissionLibrary library, LocationResolver resolver, TypedEventBus eventBus)
+            : this(config, queue, library, resolver, eventBus, null)
+        {
+        }
+
+        public EmsFireMonitor(TacticalConfig config, AudioQueueManager queue, TransmissionLibrary library, LocationResolver resolver, TypedEventBus eventBus, RadioRealityBinder reality)
         {
             _config = config;
             _queue = queue;
             _library = library;
             _resolver = resolver;
             _eventBus = eventBus;
+            _reality = reality;
         }
 
         private bool CanEmitEmsFire(string subtype)
@@ -255,7 +262,20 @@ namespace ComunicacionTacticaES
                 if (nearFires >= 2 && CanEmitEmsFire("FireProactive"))
                 {
                     _lastProactiveFireUtc = now;
-                    EmitEmsFire("FireProactive", _library.BuildFireProactiveRequest(_config, _resolver.Resolve(firePos)), 0);
+                    // La maquina nunca aparece dentro de las llamas: se pide en una calle
+                    // a 70-130 m del fuego y desde ahi responde al servicio.
+                    Vector3 fireArrival;
+                    bool hasArrival = RadioArrivalPoint.TryCompute(
+                        firePos,
+                        0f,
+                        delegate(Vector3 p) { return World.GetNextPositionOnStreet(p); },
+                        out fireArrival);
+                    bool fireRequested = _reality == null
+                        || (hasArrival && _reality.Request(AnnouncedUnitKind.Fire, fireArrival, EBackupResponseType.Code3));
+                    if (fireRequested)
+                    {
+                        EmitEmsFire("FireProactive", _library.BuildFireProactiveRequest(_config, _resolver.Resolve(firePos)), 0);
+                    }
                 }
             }
 
@@ -304,7 +324,8 @@ namespace ComunicacionTacticaES
                             }
                             else
                             {
-                                sentWrap = EmitEmsFire(wrapSub, _library.BuildFireCleared(), 0);
+                                // "Foco extinguido" solo si de verdad no queda fuego cerca de la maquina.
+                                sentWrap = !HasFireNear(u.Vehicle.Position, 45f) && EmitEmsFire(wrapSub, _library.BuildFireCleared(), 0);
                             }
                             if (sentWrap)
                             {
@@ -322,6 +343,25 @@ namespace ComunicacionTacticaES
             {
                 _tracked.Remove(toRemove[i]);
             }
+        }
+
+        private static bool HasFireNear(Vector3 unitPos, float radius)
+        {
+            try
+            {
+                Fire[] fires = World.GetAllFires();
+                for (int i = 0; i < fires.Length; i++)
+                {
+                    try
+                    {
+                        Fire f = fires[i];
+                        if (f != null && f.IsValid() && Vector3.Distance(unitPos, f.Position) <= radius) return true;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return false;
         }
 
         private static bool CheckDeceasedPatientNear(Vector3 unitPos)
@@ -355,6 +395,16 @@ namespace ComunicacionTacticaES
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Indica si una ambulancia real fue despachada o detectada hace poco, para
+        /// que la radio solo hable de Medico cuando de verdad ha habido servicio EMS.
+        /// </summary>
+        public bool HasRecentEmsActivity(double seconds)
+        {
+            if (_lastEmsDispatchUtc == DateTime.MinValue) return false;
+            return (DateTime.UtcNow - _lastEmsDispatchUtc).TotalSeconds <= seconds;
         }
 
         public void Reset()

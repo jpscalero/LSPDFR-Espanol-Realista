@@ -29,6 +29,9 @@ try {
         "$srcDir\MetricsReporter.cs" `
         "$srcDir\TransmissionLibrary.cs" `
         "$srcDir\EmsFireMonitor.cs" `
+        "$srcDir\RadioRealityBinder.cs" `
+        "$srcDir\RadioUnitSpawner.cs" `
+        "$srcDir\RadioArrivalPoint.cs" `
         "$srcDir\Main.cs" `
         "$PSScriptRoot\ComunicacionTacticaES.Tests.cs"
 

@@ -14,7 +14,38 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ---
 
+## [0.3.1] — 2026-12-04
+
+### Radio ↔ realidad: lo anunciado ocurre y las unidades no aparecen encima
+- **Más conversación entre unidades:** `8` pares nuevos (`AMB_15`–`AMB_22`, `16` WAVs) elevan el banco a `22` conversaciones y `147` clips tácticos. Tráfico denso, lluvia y turno nocturno solo suenan si el mundo lo confirma.
+- **Nuevo [`RadioRealityBinder.cs`](src/ComunicacionTacticaES/RadioRealityBinder.cs):** cada transmisión que promete una unidad pide primero esa unidad real a LSPDFR (`LocalUnit`, `AirUnit`, `Ambulance`, `Firetruck`). Si la petición falla, la línea no se emite.
+- **La unidad aparece en el servicio:** la petición usa la sobrecarga con `exactLocation: true` y, si LSPDFR devuelve `null`, `RadioUnitSpawner` crea una patrulla, ambulancia o bomberos reales en una calle a 45–220 m, con sirena y conductor. Cada resultado queda en `RagePluginHook.log` como `Radio-realidad: …` para poder auditarlo.
+- **Corregido — las unidades ya no aparecen encima del agente:** `RequestBackup` recibía la posición exacta del jugador con `exactLocation: true`, así que la patrulla se materializaba sobre el coche durante una persecución. El nuevo [`RadioArrivalPoint.cs`](src/ComunicacionTacticaES/RadioArrivalPoint.cs) calcula un punto de llegada **detrás** del vehículo (70–130 m según el rumbo, 0 = norte) sobre una calle transitable y nunca a menos de `40 m`; `RadioUnitSpawner` aplica además una separación mínima de `35 m` respecto al agente. Si no hay calle válida, la línea no se emite en lugar de aparecer encima.
+- **Corregido — el helicóptero ya no se materializa a 0 m:** el log mostraba `AirUnit a 0 m`, es decir, un `polmav` creado sobre el agente. Las peticiones de `AirUnit` usan ahora `exactLocation: false` (`RadioRealityBinder.UseExactLocation`), de modo que el helicóptero despega de un helipuerto y vuela hasta el servicio. La línea de Ángel 1 sigue exigiendo un `polmav` real a menos de `420 m`.
+- **Corregido — los bomberos no aparecen dentro del fuego:** la petición proactiva pedía la máquina en la posición exacta del incendio (`Firetruck a 1 m` en el log). Ahora `RadioArrivalPoint` calcula una calle a 70–130 m del fuego y desde allí responde el camión; si no hay calle válida, no se anuncia.
+- **Corregido — las unidades de respaldo siguen la persecución:** `RadioUnitSpawner.Tick` vuelve a marcar destino a la posición viva del agente cada `6 s` si la unidad quedó a más de `60 m` (antes se aparcaban donde aparecían). La limpieza borra también al conductor, que antes quedaba suelto en la calle al retirar el vehículo, y ahora corre en cada tick: las unidades caducan a los `180 s` aunque no se pida otra (antes la limpieza solo ocurría al crear una nueva y quedaban patrullas viejas por la ciudad).
+- **DLL actualizada:** `157,184 B` (SHA-256 `079812f2…`), versión de ensamblado `0.3.1.0`.
+- **Paquetes de release:** `ComunicacionTacticaES-v0.3.1-win64.zip` (DLL + INI + `147` WAVs, `29,693,553 B`, SHA-256 `2991fdb9…`), `Localization-XML-Configs-v0.3.1.zip` (`309,710 B`, `894c6dc8…`) e `Instalador-Facil-LSPDFR-Espanol-v0.3.1.zip` (`10,733 B`, `c793a209…`), con `SHA256SUMS.txt`.
+- **Patrulla de apoyo:** el acompañante del callout, el refuerzo de persecución, el backup del *bailout* y el refuerzo del `10-33` solo suenan cuando la unidad existe de verdad.
+- **Ángel 1:** la línea aérea solo se reproduce con un `polmav` real a menos de `420 m`; si no hay, se solicita apoyo aéreo en silencio para que pueda incorporarse.
+- **Cierre de persecución:** el `10-15` solo se declara si el sospechoso está detenido o abatido; si escapó, solo se anuncia el Código 4.
+- **Bomberos proactivos:** antes de pedir una máquina por radio se solicita un `Firetruck` real; el `10-33` solo menciona a Médico 12 si la ambulancia se pidió correctamente.
+- **Control vehicular:** el comentario de unidad de apoyo solo suena si hay una patrulla real a menos de `150 m`.
+- **Charlas ambientales:** las `22` conversaciones se filtran por estado real del mundo (zona actual, lluvia, noche, tráfico denso, K-9/SWAT/grúa presentes y servicio EMS reciente). Si nada de lo que afirma la radio es cierto, no se emite.
+- **Regresiones:** `530` aserciones C# (antes `240`), con pruebas dedicadas al binder, al respaldo propio, al punto de llegada de las unidades, al aire sin materialización y a la persecución en movimiento.
+- **DLL:** `157,184 B` (SHA-256 `079812f2…`), desplegada en `plugins\LSPDFR\`; respaldo `ComunicacionTacticaES.dll.before-radio-reality-2026-12-04`. RPH mantiene la imagen anterior hasta reiniciar GTA V.
+- **Límite:** las líneas del scanner nativo de LSPDFR y de `AmbientAICallouts` no pasan por este binder. AAIC continúa fallando en su propia asignación (`No Units could be called`, `18` de `51` intentos en el log del 4/12).
+
 ## [0.3.0] — 2026-12-03
+
+### Recalibración acústica de voces (2026-12-04, misma versión)
+- **Re-render completo:** `3,008` WAVs del scanner/StopThePed y `131` clips tácticos regenerados con la cadena P25 refinada (paso alto 500 Hz, presencia 2 kHz +10 dB Q 1.6, corte 520 Hz −6 dB, realce 1.05 kHz +2 dB, corte 2.7 kHz −2 dB, companding µ-law 8/9 bits, compresión 3.2–4:1). **0 fallos de TTS/DSP.**
+- **Defecto acústico corregido:** la cadena anterior concentraba el `29.3 %` de la energía en 400 Hz (centroide 639 Hz) y apenas `2.1 %` en 2 kHz, lo que apagaba la voz y la hacía retumbar. Mediana sobre 160 WAVs: 400 Hz `3.3 %`, presencia 2 kHz `19.0 %`, 3 kHz `2.2 %` (referencia real: `2.1 %`) y centroide `1,409 Hz`.
+- **Cobertura de voz completa:** añadidas `32` variantes de `REPORT_SUSPECT_SPOTTED` y `HELI_APPROACHING_DISPATCH` y después `250` variantes más hasta cubrir la unión completa de `44` frases en las `16` voces de oficial (`704` archivos, `0` ausentes), eliminando el fallback a voz aleatoria de LSPDFR. Corregido el pipeline para no generar 32 kHz cuando falta referencia inglesa (24 kHz por defecto).
+- **Outfits:** añadidos `29` `ScriptName` en `outfits.xml` y `49` `ScriptName` + `47` `Gender` en `cop_presets_outfits.xml`; las `106` variaciones stock quedan con nombre y género, sin cambiar componentes.
+- **Auditoría profunda:** informe completo en [`docs/AUDITORIA_PROFUNDA_2026-12-04.md`](docs/AUDITORIA_PROFUNDA_2026-12-04.md).
+- **Regresiones nuevas:** ganancia de presencia en dB reales, rechazo de 6 kHz del canal P25, cobertura de las 16 voces y variaciones de outfit (`37` tests Python en verde; `530` aserciones C#).
+- **Sin cambios** de versión, DLL (`139,264 B`), nombres de archivo ni contrato `0/0/0/0`.
 
 ### Endurecimiento tras auditoría (2026-12-04)
 - **ALTO — `LocationResolver.FormatStreetES`:** el ida/vuelta español↔clave fallaba en 7 de 318 calles (`BOULEVARD DEL PERRO`, `DEL PERRO FREEWAY`, `IMAGINATION COURT`, `INVENTION COURT`, `ROUTE 68 APPROACH`, `SINNERS PASSAGE`, `AUTOPISTA LA PUERTA`). Se añadieron las reglas `pasaje`/`acceso a`/`camino de acceso`, se conserva el artículo (`de`/`del`/`de la`) y se normaliza `Autopista de La Puerta` → `LAPUERTAFREEWAY`. Regresión: `TestSpanishStreetRoundTripDeterministic` (318/318).

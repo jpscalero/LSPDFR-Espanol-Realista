@@ -196,6 +196,24 @@ CLIPS = [
     ("AMB_13_B.wav", "Recibido tres Lincoln catorce, continúe recorrido preventivo hacia el norte.", V_DISP, "DISPATCH_FULL", False),
     ("AMB_14_A.wav", "Cuatro Adam diez a dos Adam doce, nos vemos diez-siete para café rápido en Vespúchi.", V_4A10, "UNIT_GROUND", False),
     ("AMB_14_B.wav", "Negativo por ahora compañero, acabo de ver un vehículo sospechoso circulando sin luces.", V_2A12, "UNIT_GROUND", False),
+
+    # 8 conversaciones adicionales (22 en total)
+    ("AMB_15_A.wav", "Central a todas las unidades, recuerden identificarse con indicativo completo y código de respuesta en cada transmisión.", V_DISP, "DISPATCH_FULL", False),
+    ("AMB_15_B.wav", "Tres Lincoln catorce copiado, identificaciones completas y canal despejado.", V_3L14, "UNIT_GROUND", False),
+    ("AMB_16_A.wav", "Sargento catorce a todas las unidades, antes de bajar del vehículo revisen chaleco, linterna y radio portátil.", V_SGT, "UNIT_GROUND", False),
+    ("AMB_16_B.wav", "Dos Adam veintiuno copiado, equipo completo y prueba de radio cinco por cinco.", V_2A21, "UNIT_GROUND", False),
+    ("AMB_17_A.wav", "Cuatro Adam diez a dos Adam doce, si realizas un control en el sector te cubro desde la cuadra siguiente.", V_4A10, "UNIT_GROUND", False),
+    ("AMB_17_B.wav", "Copiado cuatro Adam diez, te aviso por el canal antes de iniciar la parada.", V_2A12, "UNIT_GROUND", False),
+    ("AMB_18_A.wav", "Central, tres Lincoln catorce, terminando el informe del último servicio antes de volver a patrullar.", V_3L14, "UNIT_GROUND", False),
+    ("AMB_18_B.wav", "Recibido tres Lincoln catorce, sin prisa, avise cuando quede nuevamente diez-ocho.", V_DISP, "DISPATCH_FULL", False),
+    ("AMB_19_A.wav", "Motor cuatro a Central, tráfico bastante cargado en el corredor, recomiendo paciencia y luces de emergencia si hay servicio.", V_MTR4, "UNIT_GROUND", False),
+    ("AMB_19_B.wav", "Recibido Motor cuatro, anotado flujo denso, unidades eviten maniobras bruscas.", V_DISP, "DISPATCH_FULL", False),
+    ("AMB_20_A.wav", "Dos Adam doce, está lloviendo fuerte en el sector, visibilidad reducida sobre la calzada.", V_2A12, "UNIT_GROUND", False),
+    ("AMB_20_B.wav", "Recibido, precaución en calzadas mojadas, reduzcan velocidad en autopista.", V_DISP, "DISPATCH_FULL", False),
+    ("AMB_21_A.wav", "Sargento catorce, turno nocturno tranquilo por ahora, mantengan luces y vigilancia en callejones.", V_SGT, "UNIT_GROUND", False),
+    ("AMB_21_B.wav", "Cuatro Adam diez copiado, patrullando con linterna y atención en comercios cerrados.", V_4A10, "UNIT_GROUND", False),
+    ("AMB_22_A.wav", "Sargento catorce, recuerden cerrar el perímetro antes de acercarse a un vehículo sospechoso.", V_SGT, "UNIT_GROUND", False),
+    ("AMB_22_B.wav", "Dos Adam veintiuno copiado, aproximación por el lado del copiloto y cobertura cruzada.", V_2A21, "UNIT_GROUND", False),
 ]
 
 
@@ -220,12 +238,27 @@ async def synth_all(tasks):
     return [r for r in res if r]
 
 
+def selected_clips(argv):
+    """Permite regenerar solo los clips indicados: --stems AMB_15,AMB_16"""
+    if "--stems" not in argv:
+        return CLIPS
+    idx = argv.index("--stems")
+    if idx + 1 >= len(argv):
+        raise SystemExit("--stems requiere una lista separada por comas")
+    wanted = [s.strip().upper() for s in argv[idx + 1].split(",") if s.strip()]
+    clips = [c for c in CLIPS if any(c[0].upper().startswith(s) for s in wanted)]
+    if not clips:
+        raise SystemExit("Ningún clip coincide con --stems")
+    return clips
+
+
 def main():
+    clips = selected_clips(sys.argv[1:])
     os.makedirs(OUT_DIR, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="tactica_v2_")
     tasks = []
     mp3s = []
-    for fname, texto, voz, _perfil, _st in CLIPS:
+    for fname, texto, voz, _perfil, _st in clips:
         mp3 = os.path.join(tmp, fname + ".mp3")
         mp3s.append(mp3)
         tasks.append((texto, voz, mp3))
@@ -236,7 +269,7 @@ def main():
         raise RuntimeError(f"Errores Edge TTS: {errs[:5]}")
 
     ok = 0
-    for (fname, _txt, _voz, perfil, estres), mp3 in zip(CLIPS, mp3s):
+    for (fname, _txt, _voz, perfil, estres), mp3 in zip(clips, mp3s):
         d = miniaudio.decode_file(mp3, output_format=miniaudio.SampleFormat.SIGNED16, nchannels=1)
         arr = np.frombuffer(d.samples, dtype="<i2").astype(np.float64)
         dest = os.path.join(OUT_DIR, fname)
@@ -248,7 +281,7 @@ def main():
             raise RuntimeError(f"Fallo DSP en {fname}")
 
     shutil.rmtree(tmp, ignore_errors=True)
-    print(f"Completado ComunicacionTacticaES Audio v2.0: {ok}/{len(CLIPS)} WAVs en {OUT_DIR}")
+    print(f"Completado ComunicacionTacticaES Audio v2.0: {ok}/{len(clips)} WAVs en {OUT_DIR}")
 
 
 if __name__ == "__main__":

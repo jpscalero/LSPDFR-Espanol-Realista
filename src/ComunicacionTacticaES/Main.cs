@@ -13,7 +13,7 @@ using Rage.Native;
 namespace ComunicacionTacticaES
 {
     /// <summary>
-    /// ComunicacionTacticaES v0.3.0 — Bus de eventos tipado, mezclador continuo NAudio
+    /// ComunicacionTacticaES v0.3.1 — Bus de eventos tipado, mezclador continuo NAudio
     /// con Sidechain Ducking (-7 dB / 75 ms), telemetría JSON asíncrona y comandos RPH F4.
     /// </summary>
     public class Main : Plugin
@@ -37,6 +37,7 @@ namespace ComunicacionTacticaES
         private TypedEventBus _eventBus;
         private MetricsReporter _metricsReporter;
         private EmsFireMonitor _emsFireMonitor;
+        private RadioRealityBinder _reality;
 
         private GameFiber _pumpFiber;
         private GameFiber _monitorFiber;
@@ -109,7 +110,11 @@ namespace ComunicacionTacticaES
                 {
                     _metricsReporter = new MetricsReporter(MetricsPath);
                 }
-                _emsFireMonitor = new EmsFireMonitor(_config, _audioQueue, _library, _locationResolver, _eventBus);
+                if (_reality == null)
+                {
+                    _reality = new RadioRealityBinder(RequestRealBackup, SpawnFallbackUnit, LogRadioReality);
+                }
+                _emsFireMonitor = new EmsFireMonitor(_config, _audioQueue, _library, _locationResolver, _eventBus, _reality);
 
                 _activeInstance = this;
                 if (!_consoleCommandsRegistered)
@@ -171,7 +176,7 @@ namespace ComunicacionTacticaES
             {
                 if (e.IsAccepted)
                 {
-                    _audioQueue.EnqueueDelayed(_library.BuildCalloutAck(_config), 6200);
+                    _audioQueue.EnqueueDelayed(_library.BuildCalloutAck(_config, e.IncludePartner), 6200);
                 }
                 else
                 {
@@ -187,7 +192,9 @@ namespace ComunicacionTacticaES
                 }
                 else if (e.Subtype == "Approach")
                 {
-                    _audioQueue.EnqueueDelayed(_library.BuildTrafficStopApproach(_config), 900);
+                    // La unidad de apoyo solo se menciona si hay una patrulla real cerca.
+                    RadioTransmission approach = _library.BuildTrafficStopApproach(_config, IsPatrolUnitNearby(150f));
+                    if (approach != null) _audioQueue.EnqueueDelayed(approach, 900);
                 }
                 else if (e.Subtype == "End")
                 {
@@ -216,11 +223,11 @@ namespace ComunicacionTacticaES
             {
                 if (e.Subtype == "Start")
                 {
-                    _audioQueue.EnqueueDelayed(_library.BuildPursuitStart(_config, e.Location), 1500);
+                    _audioQueue.EnqueueDelayed(_library.BuildPursuitStart(_config, e.Location, e.BackupRequested), 1500);
                 }
                 else if (e.Subtype == "Bailout")
                 {
-                    _audioQueue.Enqueue(_library.BuildPursuitBailout(_config, e.Location));
+                    _audioQueue.Enqueue(_library.BuildPursuitBailout(_config, e.Location, e.BackupRequested));
                 }
                 else if (e.Subtype == "VisualLost")
                 {
@@ -236,13 +243,13 @@ namespace ComunicacionTacticaES
                 }
                 else if (e.Subtype == "End")
                 {
-                    _audioQueue.EnqueueDelayed(_library.BuildPursuitEnd(_config), 1400);
+                    _audioQueue.EnqueueDelayed(_library.BuildPursuitEnd(_config, e.SuspectInCustody), 1400);
                 }
             });
 
             _eventBus.Subscribe<GunfireRadioEvent>(delegate(GunfireRadioEvent e)
             {
-                _audioQueue.Enqueue(_library.BuildGunfire1033Alert(_config, e.Location));
+                _audioQueue.Enqueue(_library.BuildGunfire1033Alert(_config, e.Location, e.BackupRequested, e.EmsRequested));
             });
 
             _eventBus.Subscribe<EmsFireRadioEvent>(delegate(EmsFireRadioEvent e)
@@ -253,7 +260,8 @@ namespace ComunicacionTacticaES
 
             _eventBus.Subscribe<AmbientRadioEvent>(delegate(AmbientRadioEvent e)
             {
-                _audioQueue.Enqueue(_library.BuildAmbientChatter());
+                RadioTransmission ambient = _library.BuildAmbientChatter(BuildAmbientContext());
+                if (ambient != null) _audioQueue.Enqueue(ambient);
             });
 
             _eventBus.Subscribe<SystemTestRadioEvent>(delegate(SystemTestRadioEvent e)
@@ -267,7 +275,7 @@ namespace ComunicacionTacticaES
                     bg.BypassSelfCooldown = true;
                     _audioQueue.Enqueue(bg);
                 }
-                RadioTransmission pri = _library.BuildCalloutAck(_config);
+                RadioTransmission pri = _library.BuildCalloutAck(_config, true);
                 if (pri != null)
                 {
                     pri.Priority = RadioPriority.Critical;
@@ -316,7 +324,7 @@ namespace ComunicacionTacticaES
             }
         }
 
-        [ConsoleCommand(Name = "Tactica_Status", Description = "Muestra estado de ComunicacionTacticaES v0.3.0, mezclador NAudio y EventBus.")]
+        [ConsoleCommand(Name = "Tactica_Status", Description = "Muestra estado de ComunicacionTacticaES v0.3.1, mezclador NAudio y EventBus.")]
         public static void Command_TacticaStatus()
         {
             Main inst = _activeInstance;
@@ -511,6 +519,9 @@ namespace ComunicacionTacticaES
                     }
 
                     _emsFireMonitor.Tick();
+                    bool pursuitActive = false;
+                    try { pursuitActive = Functions.GetActivePursuit() != null; } catch { }
+                    RadioUnitSpawner.Tick(GetPlayerPositionSafe(), pursuitActive);
                     TickPursuitTelemetry();
                     TickGunfireAndOfficerSafety();
 
@@ -624,6 +635,11 @@ namespace ComunicacionTacticaES
             {
                 _bailoutReportedThisPursuit = true;
                 PursuitRadioEvent bailEvt = new PursuitRadioEvent("Bailout", RadioPriority.Critical, _locationResolver.Resolve(primaryPos));
+                if (_reality != null)
+                {
+                    bailEvt.BackupRequested = _reality.WasGrantedWithin(AnnouncedUnitKind.Patrol, 45.0)
+                        || RequestArrivingUnit(AnnouncedUnitKind.Patrol, EBackupResponseType.Pursuit);
+                }
                 _eventBus.Publish(bailEvt);
                 return;
             }
@@ -784,7 +800,15 @@ namespace ComunicacionTacticaES
 
             if (alert)
             {
-                _eventBus.Publish(new GunfireRadioEvent(GetPlayerLocationSafe()));
+                GunfireRadioEvent gunEvt = new GunfireRadioEvent(GetPlayerLocationSafe());
+                if (_reality != null)
+                {
+                    // Refuerzos y Medico 12 se piden antes de anunciarlos por radio,
+                    // pero llegan por detras: nunca aparecen encima del agente.
+                    gunEvt.BackupRequested = RequestArrivingUnit(AnnouncedUnitKind.Patrol, EBackupResponseType.Code3);
+                    gunEvt.EmsRequested = RequestArrivingUnit(AnnouncedUnitKind.Ems, EBackupResponseType.Code3);
+                }
+                _eventBus.Publish(gunEvt);
             }
         }
 
@@ -808,17 +832,243 @@ namespace ComunicacionTacticaES
 
         private ResolvedLocation GetPlayerLocationSafe()
         {
-            Vector3 pos = Vector3.Zero;
+            return _locationResolver.Resolve(GetPlayerPositionSafe());
+        }
+
+        private static Vector3 GetPlayerPositionSafe()
+        {
             try
             {
                 Ped p = Game.LocalPlayer.Character;
                 if (p != null && p.IsValid())
                 {
-                    pos = p.Position;
+                    return p.Position;
                 }
             }
             catch { }
-            return _locationResolver.Resolve(pos);
+            return Vector3.Zero;
+        }
+
+        private static Vehicle RequestRealBackup(Vector3 position, EBackupResponseType responseType, EBackupUnitType unitType)
+        {
+            try
+            {
+                // exactLocation: la unidad terrestre aparece en el punto de llegada que calcula
+                // RadioArrivalPoint (calle a 70-130 m por detras), nunca encima del agente.
+                // El aire se pide sin posicion exacta: despega de un helipuerto y vuela al servicio.
+                bool exactLocation = RadioRealityBinder.UseExactLocation(unitType);
+                return Functions.RequestBackup(position, responseType, unitType, null, exactLocation, false);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Pide una unidad que llegue por detras del agente. Si no hay una calle
+        /// valida lejos del jugador, no se pide: preferimos no anunciarla antes que
+        /// materializarla encima de el.
+        /// </summary>
+        private bool RequestArrivingUnit(AnnouncedUnitKind kind, EBackupResponseType responseType)
+        {
+            if (_reality == null) return false;
+
+            Vector3 playerPos = GetPlayerPositionSafe();
+            Vector3 arrival;
+            if (!RadioArrivalPoint.TryCompute(playerPos, GetPlayerHeadingSafe(), SnapToStreet, out arrival))
+            {
+                LogRadioReality(kind + "/" + responseType + " -> sin calle a mas de " +
+                    RadioArrivalPoint.MinDistance.ToString("0", CultureInfo.InvariantCulture) +
+                    " m del agente; se omite para no aparecer encima.");
+                return false;
+            }
+            return _reality.Request(kind, arrival, responseType);
+        }
+
+        private static bool SpawnFallbackUnit(AnnouncedUnitKind kind, Vector3 position, out string detail)
+        {
+            return RadioUnitSpawner.TrySpawn(kind, position, GetPlayerPositionSafe(), out detail);
+        }
+
+        private static Vector3 SnapToStreet(Vector3 position)
+        {
+            return World.GetNextPositionOnStreet(position);
+        }
+
+        private static float GetPlayerHeadingSafe()
+        {
+            try
+            {
+                Ped p = Game.LocalPlayer.Character;
+                if (p == null || !p.IsValid()) return 0f;
+                Vehicle vehicle = p.CurrentVehicle;
+                if (vehicle != null && vehicle.IsValid()) return vehicle.Heading;
+                return p.Heading;
+            }
+            catch
+            {
+                return 0f;
+            }
+        }
+
+        private static void LogRadioReality(string message)
+        {
+            try { Game.LogTrivial("[ComunicacionTacticaES] Radio-realidad: " + message); } catch { }
+        }
+
+        private static bool IsPatrolUnitNearby(float maxDistance)
+        {
+            try
+            {
+                Ped player = Game.LocalPlayer.Character;
+                if (player == null || !player.IsValid()) return false;
+                Vector3 pos = player.Position;
+                Vehicle playerVehicle = player.CurrentVehicle;
+                Vehicle[] vehicles = World.GetAllVehicles();
+                for (int i = 0; i < vehicles.Length; i++)
+                {
+                    try
+                    {
+                        Vehicle v = vehicles[i];
+                        if (v == null || !v.IsValid() || v == playerVehicle) continue;
+                        if (Vector3.Distance(pos, v.Position) > maxDistance) continue;
+                        Ped driver = v.Driver;
+                        if (driver == null || !driver.IsValid() || driver.IsDead) continue;
+                        if (Functions.IsPedACop(driver)) return true;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static int CountVehiclesNearby(float maxDistance)
+        {
+            int count = 0;
+            try
+            {
+                Ped player = Game.LocalPlayer.Character;
+                if (player == null || !player.IsValid()) return 0;
+                Vector3 pos = player.Position;
+                Vehicle[] vehicles = World.GetAllVehicles();
+                for (int i = 0; i < vehicles.Length; i++)
+                {
+                    try
+                    {
+                        Vehicle v = vehicles[i];
+                        if (v == null || !v.IsValid()) continue;
+                        if (Vector3.Distance(pos, v.Position) <= maxDistance) count++;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return count;
+        }
+
+        private static bool IsPedModelNearby(string modelFragment, float maxDistance)
+        {
+            try
+            {
+                Ped player = Game.LocalPlayer.Character;
+                if (player == null || !player.IsValid()) return false;
+                Vector3 pos = player.Position;
+                Ped[] peds = World.GetAllPeds();
+                for (int i = 0; i < peds.Length; i++)
+                {
+                    try
+                    {
+                        Ped p = peds[i];
+                        if (p == null || !p.IsValid() || p == player) continue;
+                        if (Vector3.Distance(pos, p.Position) > maxDistance) continue;
+                        string name = string.Empty;
+                        try
+                        {
+                            string rawName = p.Model.Name;
+                            name = rawName != null ? rawName.ToLowerInvariant() : string.Empty;
+                        }
+                        catch { }
+                        if (name.IndexOf(modelFragment, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool IsVehicleModelNearby(float maxDistance, params string[] modelFragments)
+        {
+            try
+            {
+                Ped player = Game.LocalPlayer.Character;
+                if (player == null || !player.IsValid()) return false;
+                Vector3 pos = player.Position;
+                Vehicle[] vehicles = World.GetAllVehicles();
+                for (int i = 0; i < vehicles.Length; i++)
+                {
+                    try
+                    {
+                        Vehicle v = vehicles[i];
+                        if (v == null || !v.IsValid()) continue;
+                        if (Vector3.Distance(pos, v.Position) > maxDistance) continue;
+                        string name = string.Empty;
+                        try
+                        {
+                            string rawModel = v.Model.Name;
+                            name = rawModel != null ? rawModel.ToLowerInvariant() : string.Empty;
+                        }
+                        catch { }
+                        for (int m = 0; m < modelFragments.Length; m++)
+                        {
+                            if (name.IndexOf(modelFragments[m], StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                        }
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private AmbientChatterContext BuildAmbientContext()
+        {
+            AmbientChatterContext ctx = new AmbientChatterContext();
+            try { ctx.IsRaining = NativeFunction.Natives.GET_RAIN_LEVEL<float>() > 0.25f; } catch { }
+            ResolvedLocation loc = GetPlayerLocationSafe();
+            ctx.ZoneKey = loc != null && loc.ZoneKey != null ? loc.ZoneKey : string.Empty;
+            ctx.PoliceDogNearby = IsPedModelNearby("shepherd", 150f);
+            ctx.SwatNearby = IsVehicleModelNearby(160f, "riot", "fbi2");
+            ctx.TowTruckNearby = IsVehicleModelNearby(150f, "towtruck");
+            ctx.EmsRecentlyActive = _emsFireMonitor != null && _emsFireMonitor.HasRecentEmsActivity(300.0);
+            ctx.HeavyTraffic = CountVehiclesNearby(130f) >= 18;
+            ctx.PatrolNearby = IsPatrolUnitNearby(150f);
+            try { ctx.IsNight = World.TimeOfDay.Hours >= 20 || World.TimeOfDay.Hours < 6; } catch { }
+            return ctx;
+        }
+
+        private static bool IsPursuitInCustody(LHandle handle)
+        {
+            try
+            {
+                Ped[] peds = Functions.GetPursuitPeds(handle);
+                if (peds == null || peds.Length == 0) return false;
+                bool any = false;
+                for (int i = 0; i < peds.Length; i++)
+                {
+                    Ped p = peds[i];
+                    if (p == null || !p.IsValid()) continue;
+                    any = true;
+                    if (!Functions.IsPedArrested(p) && !p.IsDead) return false;
+                }
+                return any;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void HookLspdfrEvents()
@@ -860,7 +1110,15 @@ namespace ComunicacionTacticaES
         private void OnCalloutAccepted(LHandle handle)
         {
             if (!_config.EnableCalloutComms || !_onDuty) return;
-            _eventBus.Publish(new CalloutRadioEvent(true));
+            // La linea "en apoyo" solo suena si la patrulla se solicito y existe de verdad.
+            bool partnerRequested = false;
+            if (NextPercent() < 68 && _reality != null)
+            {
+                                    partnerRequested = RequestArrivingUnit(AnnouncedUnitKind.Patrol, EBackupResponseType.Code3);
+            }
+            CalloutRadioEvent evt = new CalloutRadioEvent(true);
+            evt.IncludePartner = partnerRequested;
+            _eventBus.Publish(evt);
         }
 
         private void OnCalloutFinished(LHandle handle)
@@ -943,15 +1201,27 @@ namespace ComunicacionTacticaES
             _eventBus.StampCooldown(RadioEventCategory.Pursuit, "Telemetry");
             _eventBus.StampCooldown(RadioEventCategory.Pursuit, "VisualLost");
             _eventBus.StampCooldown(RadioEventCategory.Pursuit, "AirVisual");
-            _eventBus.Publish(new PursuitRadioEvent("Start", RadioPriority.Critical, GetPlayerLocationSafe()));
+            Vector3 pursuitPos = GetPlayerPositionSafe();
+            PursuitRadioEvent startEvt = new PursuitRadioEvent("Start", RadioPriority.Critical, _locationResolver.Resolve(pursuitPos));
+            if (_reality != null)
+            {
+                startEvt.BackupRequested = RequestArrivingUnit(AnnouncedUnitKind.Patrol, EBackupResponseType.Pursuit);
+            }
+            _eventBus.Publish(startEvt);
         }
 
         private void OnPursuitVisualChanged(LHandle pursuit, Ped ped, bool hasVisual, bool playerHasVisual)
         {
             if (!_config.EnablePursuitComms || !_onDuty || !hasVisual) return;
-            if (_emsFireMonitor.IsAirUnitPresent || NextPercent() < 35)
+            // Angel 1 solo habla si el helicoptero existe de verdad. Si no esta, se
+            // solicita en silencio para que pueda incorporarse mas tarde.
+            if (_emsFireMonitor.IsAirUnitPresent)
             {
                 _eventBus.Publish(new PursuitRadioEvent("AirVisual", RadioPriority.High, null));
+            }
+            else if (_reality != null && !_reality.WasGrantedWithin(AnnouncedUnitKind.Air, 120.0) && NextPercent() < 35)
+            {
+                _reality.Request(AnnouncedUnitKind.Air, GetPlayerPositionSafe(), EBackupResponseType.Code3);
             }
         }
 
@@ -959,7 +1229,9 @@ namespace ComunicacionTacticaES
         {
             if (!_config.EnablePursuitComms || !_onDuty) return;
             ResetPursuitState();
-            _eventBus.Publish(new PursuitRadioEvent("End", RadioPriority.High, null));
+            PursuitRadioEvent endEvt = new PursuitRadioEvent("End", RadioPriority.High, null);
+            endEvt.SuspectInCustody = IsPursuitInCustody(handle);
+            _eventBus.Publish(endEvt);
             ScheduleNextAmbientChatter();
         }
 
@@ -976,11 +1248,31 @@ namespace ComunicacionTacticaES
             }
         }
 
+        private static AnnouncedUnitKind MapBackupUnitKind(EBackupUnitType unitType)
+        {
+            switch (unitType)
+            {
+                case EBackupUnitType.AirUnit:
+                case EBackupUnitType.NooseAirUnit:
+                    return AnnouncedUnitKind.Air;
+                case EBackupUnitType.Ambulance:
+                    return AnnouncedUnitKind.Ems;
+                case EBackupUnitType.Firetruck:
+                    return AnnouncedUnitKind.Fire;
+                default:
+                    return AnnouncedUnitKind.Patrol;
+            }
+        }
+
         private void OnBackupUnitCreated(Vehicle veh, Vector3 spawnPos, EBackupResponseType respType, EBackupUnitType unitType, string agencyScriptName)
         {
             if (!_onDuty || _emsFireMonitor == null) return;
             try
             {
+                if (_reality != null)
+                {
+                    _reality.NotifyUnitCreated(MapBackupUnitKind(unitType));
+                }
                 _emsFireMonitor.OnBackupCreated(veh, spawnPos, respType, unitType, agencyScriptName);
             }
             catch (Exception ex)
