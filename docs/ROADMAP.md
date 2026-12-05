@@ -227,6 +227,19 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Riesgos.** Duplicar audio al cruzar de agencia (se resuelve encolando una sola pieza de agencia por transmisión); latencia del crossfade (6 ms es imperceptible pero medible en test).
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño de contratos y criterios de aceptación | 2–3 |
+| `PhraseStitcherEngine` (crossfade Hann de 6 ms) | 5–7 |
+| `PhoneticLexicon` + `LicensePlateVocalizer` | 6–8 |
+| `IntersectionResolver` + `JurisdictionRouter` | 5–6 |
+| 95 micro-clips + 40 frases y QA `0/0/0/0` | 3–4 |
+| Pruebas C#/Python, INI y documentación | 3–4 |
+| Auditoría adversarial y correcciones | 2 |
+| **Total** | **26–34** |
+
 **Estimación.** 26–34 h.
 
 ---
@@ -266,6 +279,19 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Riesgos.** Rebotes por ruido en la velocidad (se suaviza con media móvil de 4 muestras); persecuciones múltiples simultáneas (se narra solo la del jugador).
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño de la FSM y de los umbrales | 3–4 |
+| `KinematicTelemetryAnalyzer` (PIT/TVI) | 7–9 |
+| `PursuitTacticalFSM` (7 estados, histéresis) | 6–8 |
+| `PursuitNarrator` + `CompanionTacticalSync` | 6–8 |
+| 60 clips + QA `0/0/0/0` | 3–4 |
+| Pruebas simuladas, INI y documentación | 3–4 |
+| Auditoría adversarial y correcciones | 2–3 |
+| **Total** | **30–40** |
+
 **Estimación.** 30–40 h.
 
 ---
@@ -300,6 +326,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 **Límites honestos.** GTA V no tiene un sistema de órdenes verbales; el mod narra y espera condiciones del mundo, no comprende al jugador. El expediente es local del jugador, no un CAD real.
 
 **Riesgos.** Escritura concurrente del libro de casos (cola de un solo escritor); expedientes huérfanos si se mata el proceso a mitad (se validan al cargar).
+
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del clasificador y del expediente | 2–3 |
+| `SceneRiskClassifier` (pesos y umbrales) | 4–5 |
+| `FelonyStopController` (pasos condicionados) | 5–6 |
+| `CaseLedger` (atómico, migración, corrupción) | 5–6 |
+| `IncidentNarrator` + grúa y traslado | 3–4 |
+| 40 clips + QA `0/0/0/0` | 2–3 |
+| Pruebas, INI y documentación | 2–3 |
+| Auditoría adversarial y correcciones | 1–2 |
+| **Total** | **24–32** |
 
 **Estimación.** 24–32 h.
 
@@ -338,6 +378,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Riesgos.** Exceso de líneas en incidentes grandes (prioridad y cooldown por rol); ambulancias que no llegan (se degrada a «en ruta» sin inventar escena).
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño NIMS/ICS y de triaje | 3–4 |
+| `NimsCommandController` (sectores y roles) | 7–9 |
+| `MedicalTriageEngine` (200 stubs) | 6–9 |
+| `HospitalRouter` + `IncidentRoleBoard` | 5–6 |
+| 55 clips + QA `0/0/0/0` | 3–4 |
+| Integración EMS/Fire + `RadioRealityBinder` | 3–4 |
+| Pruebas, INI y documentación | 3–4 |
+| Auditoría adversarial y correcciones | 2–4 |
+| **Total** | **32–44** |
+
 **Estimación.** 32–44 h.
 
 ---
@@ -373,6 +427,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Riesgos.** Coste de CPU en equipos modestos (perfil «ligero» en INI); doble procesado si el WAV ya viene procesado (el banco se regenera con perfil neutro).
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del modelo RF y calibración espectral | 4–5 |
+| `RfChannelProcessor` (biquads y compresor) | 8–11 |
+| `SignalPropagationModel` + `TunnelZones` | 7–9 |
+| `DopplerModel` + integración en el grafo | 4–5 |
+| Re-render de 437 WAV + QA `0/0/0/0` | 5–7 |
+| Pruebas espectrales, CPU y aliasing | 3–4 |
+| Documentación, INI y release | 1–2 |
+| Auditoría adversarial y correcciones | 2–3 |
+| **Total** | **34–46** |
+
 **Estimación.** 34–46 h.
 
 ---
@@ -398,6 +466,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 4. Fuga de entidades: 0 vehículos/peds del mod tras cerrar el turno.
 
 **Límites honestos.** No se puede garantizar el comportamiento de terceros (LSPDFR, DynamicDispatch); el watchdog solo protege el audio propio.
+
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del plan de soak y presupuestos | 2–3 |
+| `AudioBufferPool` y ruta cero allocations | 5–6 |
+| `HealthWatchdog` (reconexión y degradación) | 4–5 |
+| `CleanupRegistry` (unidades, peds y blips) | 3–4 |
+| Arnés de estrés y soak de 4 h | 4–5 |
+| Pruebas de regresión C#/Python | 2–3 |
+| Documentación e informe de soak | 1–2 |
+| Auditoría adversarial y correcciones | 1–2 |
+| **Total** | **22–30** |
 
 **Estimación.** 22–30 h.
 
@@ -503,6 +585,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Límites honestos.** Depende de las APIs de terceros; si un plugin cambia, el árbitro cae a modo conservador.
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del árbitro y del protocolo IPC | 3–4 |
+| `UnifiedPttArbiter` (prioridad y half-duplex) | 6–7 |
+| `IpcBridge` + `PluginPresence` (NamedPipe) | 6–7 |
+| Modo degradado por detección de actividad | 3–4 |
+| 15 clips de handoff + QA `0/0/0/0` | 1–2 |
+| Pruebas con 3 plugins y 500 pulsaciones | 3–4 |
+| Documentación e INI | 1–2 |
+| Auditoría adversarial y correcciones | 1–2 |
+| **Total** | **24–32** |
+
 **Estimación.** 24–32 h.
 
 ---
@@ -535,7 +631,21 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Riesgos.** Latencia en equipos modestos (frases cortas y caché); proceso huérfano al cerrar el juego (handshake de vida y cierre forzado).
 
-**Estimación.** 32–44 h.
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del demonio y del protocolo | 4–5 |
+| `TacticaVoiceDaemon` (ONNX en proceso aparte) | 12–16 |
+| `ProceduralRadioGrammar` y validación de huecos | 6–8 |
+| `VoiceDaemonClient` y fallback en cascada | 5–6 |
+| `SynthesisCache` SHA-256 y ciclo de vida | 3–4 |
+| 200 frases, latencia y QA de audio | 4–6 |
+| Documentación, licencias e INI | 3–4 |
+| Auditoría adversarial y correcciones | 3–5 |
+| **Total** | **40–54** |
+
+**Estimación.** 40–54 h.
 
 ---
 
@@ -565,6 +675,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Riesgos.** Falsos positivos (umbral alto y confirmación por radio); consumo de CPU (hilo propio con prioridad baja).
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del ASR y de las intenciones | 1–2 |
+| `AsrEngine` (faster-whisper o Vosk) | 5–7 |
+| `VoiceIntentParser` y gramática restringida | 4–5 |
+| `MicCapture` a 16 kHz + integración | 3–4 |
+| Endurecimiento del demonio (handshake y reinicio) | 3–4 |
+| 100 dictados y pruebas de umbral | 2–3 |
+| Documentación e INI | 1 |
+| Auditoría adversarial y correcciones | 1–2 |
+| **Total** | **20–28** |
+
 **Estimación.** 20–28 h.
 
 ---
@@ -584,7 +708,21 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Límites honestos.** No hay comprensión de lenguaje natural real; la «psicología» es un modelo de estado con reglas, no IA cognitiva.
 
-**Estimación.** 30–40 h.
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del modelo `PedMindState` | 3–4 |
+| `PedMindState` (vector, decaimiento, eventos) | 8–10 |
+| Detección de contradicciones con inventario | 5–6 |
+| 50 escenarios + ~120 clips de interrogatorio | 8–10 |
+| Integración con `CaseLedger` e interrogatorio | 4–5 |
+| Pruebas y coherencia tras reinicio | 3–4 |
+| Documentación e INI | 2–3 |
+| Auditoría adversarial y correcciones | 1–2 |
+| **Total** | **34–44** |
+
+**Estimación.** 34–44 h.
 
 ---
 
@@ -603,6 +741,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Límites honestos.** Dependencia nativa x64 (riesgo de despliegue); no hay sincronización entre PCs ni nube.
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño de canales y esquema SQLite | 4–5 |
+| `ScanListManager` (4 canales y priority scan) | 8–10 |
+| `CareerState.db`, migraciones y escritura dedicada | 9–12 |
+| Degradación a JSON y recuperación | 3–4 |
+| 30 clips + QA `0/0/0/0` | 2–3 |
+| 200 escrituras, 1 000 eventos y migración | 4–6 |
+| Documentación e INI | 2–3 |
+| Auditoría adversarial y correcciones | 2–3 |
+| **Total** | **34–46** |
+
 **Estimación.** 34–46 h.
 
 ---
@@ -618,6 +770,20 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 **Aceptación.** 5 incidentes conjuntos con 0 roles asignados a unidades inexistentes; handoff de mando en < 2 s; sin bucles de relevo.
 
 **Límites honestos.** AAIC sigue fallando en su propia asignación; el mod no puede arreglar su núcleo, solo no depender de él.
+
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del coordinador y de los roles | 3–4 |
+| `JointSceneCoordinator` (mando, perímetros, relevo) | 8–10 |
+| Integración K-9, SWAT y convoy | 5–7 |
+| Relevo y verificación de unidad real | 4–5 |
+| 45 clips + QA `0/0/0/0` | 2–3 |
+| Pruebas de 5 incidentes conjuntos | 3–4 |
+| Documentación e INI | 1–2 |
+| Auditoría adversarial y correcciones | 2–3 |
+| **Total** | **28–38** |
 
 **Estimación.** 28–38 h.
 
@@ -635,7 +801,21 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 **Límites honestos.** No es HRTF medida individual; es un modelo perceptual. La tablet es informativa, no un CAD conectado.
 
-**Estimación.** 44–60 h.
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño espacial, tablet y agencias | 5–7 |
+| `SpatialRadioEngine` (ITD/ILD y HRTF simplificada) | 13–17 |
+| `Tablet CAD` en DirectX (< 0,5 ms/frame) | 13–18 |
+| Costera, Guardabosques y NOOSE táctico | 10–12 |
+| 80 clips + QA `0/0/0/0` | 5–7 |
+| Pruebas A/B, 60 fps y agencias reales | 5–7 |
+| Documentación e INI | 2–3 |
+| Auditoría adversarial y correcciones | 2–4 |
+| **Total** | **55–75** |
+
+**Estimación.** 55–75 h.
 
 ---
 
@@ -660,6 +840,19 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 **Límites honestos.** No simula toda la ciudad, solo la capa de radio y despacho, y no inventa delitos que el juego no permita.
 
 **Riesgos.** Sobrecarga de audio ambiental (límite y cooldown); incoherencia con `AmbientAICallouts` (se ignoran sus incidentes si el mod no los conoce).
+
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño de curvas y tabla de zonas | 2–3 |
+| `CityDispatchDirector` + `ActivityCurves` | 7–8 |
+| Generador de incidentes y prioridad | 4–5 |
+| 25 clips + QA `0/0/0/0` | 1–2 |
+| Simulación de 100 días y determinismo | 2–3 |
+| Pruebas, INI y documentación | 1–2 |
+| Auditoría adversarial y correcciones | 1 |
+| **Total** | **18–24** |
 
 **Estimación.** 18–24 h.
 
@@ -686,6 +879,18 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 **Límites honestos.** La cola es perceptual: no simula un repetidor real ni prioridad de usuario.
 
 **Riesgos.** Colas que crecen sin límite (tope y descarte por antigüedad); silencios incómodos (dwell máximo).
+
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Diseño del regulador y de la coherencia | 1–2 |
+| `ChannelCongestionRegulator` (cola y dwell) | 4–5 |
+| `CoherenceChecker` | 3–4 |
+| Ampliación de `ScanListManager`/árbitro y métricas | 2–3 |
+| 15 clips + QA `0/0/0/0` | 1–2 |
+| Simulación de 24 h, pruebas y auditoría | 3–4 |
+| **Total** | **14–20** |
 
 **Estimación.** 14–20 h.
 
@@ -850,14 +1055,14 @@ Una versión está hecha cuando:
 | `v0.9.0` | 22–30 | 168–226 |
 | `v1.0.0` | 80–110 | 248–336 |
 | `v1.1.0` | 24–32 | 272–368 |
-| `v1.2.0` | 32–44 | 304–412 |
-| `v1.3.0` | 20–28 | 324–440 |
-| `v1.4.0` | 30–40 | 354–480 |
-| `v1.5.0` | 34–46 | 388–526 |
-| `v1.6.0` | 28–38 | 416–564 |
-| `v1.7.0` | 44–60 | 460–624 |
-| `v1.8.0` | 18–24 | 478–648 |
-| `v1.9.0` | 14–20 | 492–668 |
-| `v2.0.0` | 110–150 | 602–818 |
+| `v1.2.0` | 40–54 | 312–422 |
+| `v1.3.0` | 20–28 | 332–450 |
+| `v1.4.0` | 34–44 | 366–494 |
+| `v1.5.0` | 34–46 | 400–540 |
+| `v1.6.0` | 28–38 | 428–578 |
+| `v1.7.0` | 55–75 | 483–653 |
+| `v1.8.0` | 18–24 | 501–677 |
+| `v1.9.0` | 14–20 | 515–697 |
+| `v2.0.0` | 110–150 | 625–847 |
 
-Son horas de ingeniería reales, no de calendario ni de una única sesión de agente: incluyen diseño, código, audio, pruebas, documentación y auditoría en partida. Cada hito mayor trae su desglose por bloque para que la cifra se pueda auditar; `v1.0.0` y `v2.0.0` pueden ocupar varias sesiones y se retoman con `PROGRESO.md`. Publicar antes de cumplir el DoD sería repetir el error que esta hoja de ruta intenta evitar.
+Son horas de ingeniería reales, no de calendario ni de una única sesión de agente: incluyen diseño, código, audio, pruebas, documentación y auditoría en partida. Cada versión trae su desglose por bloque para que la cifra se pueda auditar; cualquier release puede ocupar varias sesiones y se retoma con `PROGRESO.md`. Publicar antes de cumplir el DoD sería repetir el error que esta hoja de ruta intenta evitar.

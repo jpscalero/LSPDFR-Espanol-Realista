@@ -1,6 +1,6 @@
 # PROMPT v1.6.0 — Operaciones conjuntas multi-patrulla y relevo AmbientAICallouts
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **70–85 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Esfuerzo estimado: **28–38 h de ingeniería** repartidas en varias sesiones; no cierres la versión hasta cumplir su DoD.
 
 ## Rol
 

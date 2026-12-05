@@ -1,6 +1,6 @@
 # PROMPT v0.6.0 — SceneRiskClassifier, Felony Stop y cadena de custodia (CaseLedger)
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **65–80 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Esfuerzo estimado: **24–32 h de ingeniería** repartidas en varias sesiones; no cierres la versión hasta cumplir su DoD.
 
 ## Rol
 

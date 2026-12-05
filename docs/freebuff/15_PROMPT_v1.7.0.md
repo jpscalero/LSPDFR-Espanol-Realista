@@ -1,6 +1,6 @@
 # PROMPT v1.7.0 — Audio espacial binaural 3D, Tablet CAD DirectX y multi-agencia especializada
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **110–140 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Esfuerzo estimado: **55–75 h de ingeniería** repartidas en varias sesiones; no cierres la versión hasta cumplir su DoD.
 
 ## Rol
 

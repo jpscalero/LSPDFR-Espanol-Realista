@@ -1,6 +1,6 @@
 # PROMPT v1.8.0 — Carga de ciudad (CityDispatchDirector: horas, zonas y clima)
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **50–65 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Esfuerzo estimado: **18–24 h de ingeniería** repartidas en varias sesiones; no cierres la versión hasta cumplir su DoD.
 
 ## Rol
 

@@ -110,7 +110,7 @@ Cada hallazgo se clasifica **CRÍTICO / ALTO / MEDIO / BAJO** con evidencia (com
 
 - Mantén `docs/freebuff/PROGRESO.md` con: versión en curso, paso del protocolo, tareas hechas/pendientes, comandos que fallaron, decisiones tomadas. **Actualízalo tras cada paso importante**, de modo que otro agente (o tú tras reiniciar) pueda retomar sin perder contexto.
 - Si te quedas sin cuota/contexto a mitad de versión: deja el repo **compilable y con los tests en el último estado conocido**, anota en `PROGRESO.md` el siguiente paso exacto y detente.
-- Las horas de `docs/ROADMAP.md` son esfuerzo de ingeniería real (diseño, código, audio, pruebas, documentación y auditoría en partida), no tiempo de pared de una sesión. `v1.0.0` y `v2.0.0` pueden ocupar varias sesiones: no las declares terminadas hasta cumplir su DoD y su desglose de esfuerzo.
+- Las horas de `docs/ROADMAP.md` son esfuerzo de ingeniería real (diseño, código, audio, pruebas, documentación y auditoría en partida), no tiempo de pared de una sesión. cada versión puede ocupar varias sesiones: no la declares terminada hasta cumplir su DoD y su desglose de esfuerzo.
 - Si algo es ambiguo, elige la opción más conservadora y segura, anótala como decisión, y continúa; no te bloquees esperando respuesta salvo riesgo de pérdida de datos.
 
 ## 10. Orden de ejecución de los prompts
