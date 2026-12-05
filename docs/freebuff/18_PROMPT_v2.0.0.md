@@ -1,14 +1,14 @@
-# PROMPT v5.0.0 — Suite autónoma «Los Santos en Español 5.0» (SDK abierto y Auto-Localizer Watchdog)
+# PROMPT v2.0.0 — Suite autónoma «Los Santos en Español 2.0» (SDK abierto y Auto-Localizer Watchdog)
 
 > **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **120–150 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v5.0.0`** sobre la base verde de la versión anterior (`v4.5.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v2.0.0`** sobre la base verde de la versión anterior (`v1.9.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v4.5.0` cerrada y verde.
+- `v1.9.0` cerrada y verde.
 - El addon `.awc/OpenIV` es **opcional, aislado y reversible**: si no puede hacerse de forma segura, entrégalo como paquete independiente y documentado sin tocar el núcleo.
 
 ## Objetivo
@@ -36,7 +36,7 @@ Cerrar el ciclo: una herramienta que localiza automáticamente nuevos callouts/p
 - SDK: packs válidos, inválidos, maliciosos (rutas relativas `..`, entidades XML externas, tamaños gigantes); restore del addon `.awc` en *mock*.
 - Suite completa del proyecto verde al 100 %, más las 3 auditorías adversarial finales.
 
-## Criterios de aceptación (Quality Gate de `v5.0.0`)
+## Criterios de aceptación (Quality Gate de `v2.0.0`)
 
 - E2E de un comando verde.
 - 0/0/0/0 en todo el audio generado.
@@ -64,4 +64,4 @@ Cerrar el ciclo: una herramienta que localiza automáticamente nuevos callouts/p
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v5.0.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v2.0.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

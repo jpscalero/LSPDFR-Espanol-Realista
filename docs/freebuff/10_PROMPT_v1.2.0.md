@@ -1,46 +1,47 @@
-# PROMPT v2.0.0 — Motor IA híbrido offline (TacticaVoiceDaemon: ONNX TTS + Whisper + NLG vivo)
+# PROMPT v1.2.0 — Motor TTS offline (TacticaVoiceDaemon: ONNX + gramática procedural)
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **110–140 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **70–95 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v2.0.0`** sobre la base verde de la versión anterior (`v1.5.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.2.0`** sobre la base verde de la versión anterior (`v1.1.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v1.5.0` cerrada y verde.
-- Verifica herramientas locales disponibles (Python, `onnxruntime`, modelos Piper/Kokoro, `faster-whisper`). **No descargues nada sin dejar claro origen/licencia**; si no hay red o modelos, implementa el demonio con un *backend simulado* y documenta cómo conectar el real.
+- `v1.1.0` cerrada y verde.
+- Verifica herramientas locales disponibles (Python, `onnxruntime`, modelos Piper/Kokoro). **No descargues nada sin dejar claro origen/licencia**; si no hay red o modelos, implementa el demonio con un *backend simulado* y documenta cómo conectar el real.
 
 ## Objetivo
 
-Añadir un demonio local independiente que sintetice voz neuronal offline en español neutro y, opcionalmente, reconozca voz, con *fallback* transparente al banco WAV y un motor generativo de frases (`ProceduralRadioGrammar`).
+Añadir un demonio local independiente que sintetice voz neuronal offline en español neutro, con *fallback* transparente al banco WAV y un motor de frases (`ProceduralRadioGrammar`) para lo que el banco no cubre.
 
 ## Entregables
 
-- `TacticaVoiceDaemon` (proceso local, Python/C++): TTS ONNX multi-locutor (Piper/Kokoro) + ASR `faster-whisper` opcional; comunicación por `NamedPipe` con *streaming* PCM hacia `RfChannelProcessor`.
+- `TacticaVoiceDaemon` (proceso local): TTS ONNX multi-locutor (Piper/Kokoro) y comunicación por `NamedPipe` con *streaming* PCM hacia `RfChannelProcessor`.
 - Cliente C# asíncrono con *watchdog* de latencia: si la inferencia supera `320 ms`, *fallback* automático al WAV pre-renderizado en `< 50 ms`, sin congelar el juego.
-- `ProceduralRadioGrammar`: vocaliza nombres completos de `Persona`, apellidos, alias de callout, modelos y cruces con entonación variada; sustituye definitivamente a las voces SAPI robóticas cuando el demonio esté disponible.
+- `ProceduralRadioGrammar`: huecos de unidad, calle, código y hora, con validación de cada hueco antes de sintetizar.
 - Caché LRU de audio generado (SHA-256) con límite de tamaño.
+- Ciclo de vida del proceso: arranque bajo demanda, handshake de vida y cierre al descargar el plugin.
 
 ## Pasos de implementación sugeridos
 
 1. Define el protocolo del pipe (peticiones, cancelación, *streaming*, errores) y pruébalo con un demonio simulado.
 2. Implementa el cliente con reintentos acotados, cancelación y aislamiento total del hilo de juego.
 3. Implementa el demonio real y el pipeline TTS → DSP (reutiliza perfiles de `audio_dsp_v3.py`) → streaming.
-4. Implementa la gramática procedural con semillas inyectables y diccionarios en español neutro; revisa fonética de nombres propios.
+4. Implementa la gramática procedural con semillas inyectables y revisa la fonética de nombres propios.
 
 ## Tests obligatorios
 
-- TTFB `< 220 ms` en caché frío y `< 12 ms` en LRU (medidos y reportados; si el hardware no lo permite, reporta cifras reales y no maquilles).
+- TTFB `< 220 ms` con caché frío y `< 12 ms` en LRU (cifras reales reportadas, sin maquillar).
 - Fallo simulado del demonio (kill, pipe roto, respuesta lenta, basura) recupera en `< 50 ms`.
 - Gramática: ≥10 000 frases generadas sin placeholders sin resolver, sin caracteres de control y sin repetición consecutiva.
 
-## Criterios de aceptación (Quality Gate de `v2.0.0`)
+## Criterios de aceptación (Quality Gate de `v1.2.0`)
 
 - TTFB cumplido o desviación documentada con evidencia.
 - Recuperación ante fallo `< 50 ms` sin cuelgue.
 - Consumo acotado (CPU/VRAM) documentado.
-- Cero crashes con demonio ausente (modo degradado = v1.x).
+- Cero crashes con el demonio ausente (modo degradado = banco WAV).
 
 ## Trampas y riesgos conocidos
 
@@ -63,4 +64,4 @@ Añadir un demonio local independiente que sintetice voz neuronal offline en esp
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v2.0.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.2.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

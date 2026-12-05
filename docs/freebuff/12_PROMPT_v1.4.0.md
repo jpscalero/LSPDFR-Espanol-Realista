@@ -1,14 +1,14 @@
-# PROMPT v2.5.0 — Simulador psicológico de sospechosos y testigos (PedMindState)
+# PROMPT v1.4.0 — Simulador psicológico de sospechosos y testigos (PedMindState)
 
 > **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **80–100 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v2.5.0`** sobre la base verde de la versión anterior (`v2.0.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.4.0`** sobre la base verde de la versión anterior (`v1.3.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v2.0.0` cerrada y verde.
+- `v1.3.0` cerrada y verde.
 - Puntos de integración con `StopThePed`, `PR` (Policing Redefined) y `NPCI` identificados leyendo sus APIs/INI reales.
 
 ## Objetivo
@@ -34,7 +34,7 @@ Dar a cada ped interactuado un estado psicológico persistente y detectar contra
 - Propiedades: ejes siempre en rango, determinismo con semilla, monotonía donde corresponda.
 - Fuzz del registro de hechos (≥200 000 secuencias aleatorias de declaraciones/hallazgos).
 
-## Criterios de aceptación (Quality Gate de `v2.5.0`)
+## Criterios de aceptación (Quality Gate de `v1.4.0`)
 
 - 0 incongruencias en 50 escenarios.
 - Motor puro sin dependencias de Rage.
@@ -61,4 +61,4 @@ Dar a cada ped interactuado un estado psicológico persistente y detectar contra
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v2.5.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.4.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

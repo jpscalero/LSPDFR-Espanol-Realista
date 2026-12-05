@@ -25,16 +25,22 @@
 | `v0.8.0` | pendiente | - | - |
 | `v0.9.0` | pendiente | - | - |
 | `v1.0.0` | pendiente | - | - |
-| `v1.5.0` | pendiente | - | - |
-| `v2.0.0` | pendiente | - | - |
-| `v2.5.0` | pendiente | - | - |
-| `v3.0.0` | pendiente | - | - |
-| `v3.5.0` | pendiente | - | - |
-| `v4.0.0` | pendiente | - | - |
-| `v4.5.0` | pendiente | - | - |
-| `v5.0.0` | pendiente | - | - |
+| `v1.1.0` | pendiente | - | PTT único + IPC |
+| `v1.2.0` | pendiente | - | TTS offline (ONNX) |
+| `v1.3.0` | pendiente | - | ASR opcional y demonio endurecido |
+| `v1.4.0` | pendiente | - | Psicología de sospechosos |
+| `v1.5.0` | pendiente | - | 4 canales P25 + carrera SQLite |
+| `v1.6.0` | pendiente | - | Operaciones conjuntas |
+| `v1.7.0` | pendiente | - | Binaural 3D + tablet CAD |
+| `v1.8.0` | pendiente | - | Director: carga de ciudad |
+| `v1.9.0` | pendiente | - | Director: congestión y coherencia |
+| `v2.0.0` | pendiente | - | Suite autónoma + SDK |
 
 ## Registro de decisiones y fallos
+
+- **2026-12-04 — Numeración de una en una desde `v1.0.0` hasta `v2.0.0`:** por indicación del usuario, la serie planificada deja atrás los saltos de medio punto y pasa a `v1.0.0` → `v1.1.0` → `v1.2.0` → … → `v1.9.0` → `v2.0.0`. Para llegar a `v2.0.0` sin perder contenido, se dividen dos releases ya previstas en dos cada una: el motor de voz (`v1.2.0` TTS y `v1.3.0` ASR/demonio endurecido) y el director de ciudad (`v1.8.0` carga por hora/zona/clima y `v1.9.0` congestión y coherencia). Actualizados `docs/ROADMAP.md` (17 releases, mermaid, presupuesto de audio, estimaciones), los `18` prompts de `docs/freebuff/`, sus índices, `CHANGELOG.md`, `README.md` y la plantilla de issues. Sin cambios en código, DLL ni audio.
+
+- **2026-12-04 — Hoja de ruta reescrita y ampliada:** `docs/ROADMAP.md` pasa de un listado de ideas a una especificación ejecutable de las `17` releases (`v0.4.0` → `v2.0.0`). Cada versión documenta objetivo, resultado perceptible, mecánica con APIs reales, entregables por fichero, clips nuevos, criterios de aceptación medibles, límites honestos, riesgos y horas de ingeniería. Se añaden la regla de oro ampliada (una afirmación, una consulta, un test), la matriz de verdad por tipo de anuncio, el presupuesto acumulado de audio, las `10` puertas de calidad y la definición de «hecho». No cambia código ni DLL: `v0.3.1` sigue siendo la versión publicada y `v0.4.0` continúa pendiente de su prompt.
 
 - **2026-12-04 — Aire y bomberos tampoco se materializan encima:** el log mostraba `AirUnit a 0 m` y `Firetruck a 1 m`. El aire se pide ahora con `exactLocation: false` (despega de helipuerto y vuela) y los bomberos se piden en una calle a 70–130 m del fuego. Las unidades de respaldo propio se reordenan cada 6 s hacia la persecución en movimiento y al limpiarse borran también al conductor. 530 aserciones C#; DLL `157.184 B` desplegada.
 

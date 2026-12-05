@@ -1,4 +1,4 @@
-# Prompts para Freebuff — LSPDFR Español Realista (`v0.3.0` → `v5.0.0`)
+# Prompts para Freebuff — LSPDFR Español Realista (`v0.3.0` → `v2.0.0`)
 
 Conjunto de prompts autocontenidos para que un agente de código autónomo (p. ej. Freebuff) continúe el proyecto **una versión cada vez** cuando se agote la cuota de otros asistentes.
 
@@ -20,13 +20,15 @@ Conjunto de prompts autocontenidos para que un agente de código autónomo (p. e
 | `v0.8.0` | Motor acústico DSP v4.0 en tiempo real (RF P25, túneles y Doppler) | [06_PROMPT_v0.8.0.md](06_PROMPT_v0.8.0.md) | 90–110 min |
 | `v0.9.0` | Endurecimiento de producción: soak 4 h, zero-allocation y watchdog | [07_PROMPT_v0.9.0.md](07_PROMPT_v0.9.0.md) | 60–75 min |
 | `v1.0.0` | Edición estable LTS «Patrulla Completa» (kernel hexagonal, menú RageNativeUI, CI) | [08_PROMPT_v1.0.0.md](08_PROMPT_v1.0.0.md) | 95–120 min |
-| `v1.5.0` | PTT único inteligente (UnifiedPTT) + bus IPC multi-plugin | [09_PROMPT_v1.5.0.md](09_PROMPT_v1.5.0.md) | 70–90 min |
-| `v2.0.0` | Motor IA híbrido offline (TacticaVoiceDaemon: ONNX TTS + Whisper + NLG vivo) | [10_PROMPT_v2.0.0.md](10_PROMPT_v2.0.0.md) | 110–140 min |
-| `v2.5.0` | Simulador psicológico de sospechosos y testigos (PedMindState) | [11_PROMPT_v2.5.0.md](11_PROMPT_v2.5.0.md) | 80–100 min |
-| `v3.0.0` | Radio multicanal P25 (Scan List) y persistencia de turno/carrera (SQLite) | [12_PROMPT_v3.0.0.md](12_PROMPT_v3.0.0.md) | 95–120 min |
-| `v3.5.0` | Operaciones conjuntas multi-patrulla y relevo AmbientAICallouts | [13_PROMPT_v3.5.0.md](13_PROMPT_v3.5.0.md) | 70–85 min |
-| `v4.0.0` | Audio espacial binaural 3D, Tablet CAD DirectX y multi-agencia especializada | [14_PROMPT_v4.0.0.md](14_PROMPT_v4.0.0.md) | 110–140 min |
-| `v4.5.0` | Cerebro sistémico de ciudad (CityDispatchDirector) | [15_PROMPT_v4.5.0.md](15_PROMPT_v4.5.0.md) | 85–105 min |
-| `v5.0.0` | Suite autónoma «Los Santos en Español 5.0» (SDK abierto y Auto-Localizer Watchdog) | [16_PROMPT_v5.0.0.md](16_PROMPT_v5.0.0.md) | 120–150 min |
+| `v1.1.0` | PTT único inteligente (UnifiedPTT) + bus IPC multi-plugin | [09_PROMPT_v1.1.0.md](09_PROMPT_v1.1.0.md) | 70–90 min |
+| `v1.2.0` | Motor TTS offline (TacticaVoiceDaemon: ONNX + gramática procedural) | [10_PROMPT_v1.2.0.md](10_PROMPT_v1.2.0.md) | 70–95 min |
+| `v1.3.0` | Comprensión de voz opcional (ASR) y demonio endurecido | [11_PROMPT_v1.3.0.md](11_PROMPT_v1.3.0.md) | 55–75 min |
+| `v1.4.0` | Simulador psicológico de sospechosos y testigos (PedMindState) | [12_PROMPT_v1.4.0.md](12_PROMPT_v1.4.0.md) | 80–100 min |
+| `v1.5.0` | Radio multicanal P25 (Scan List) y persistencia de turno/carrera (SQLite) | [13_PROMPT_v1.5.0.md](13_PROMPT_v1.5.0.md) | 95–120 min |
+| `v1.6.0` | Operaciones conjuntas multi-patrulla y relevo AmbientAICallouts | [14_PROMPT_v1.6.0.md](14_PROMPT_v1.6.0.md) | 70–85 min |
+| `v1.7.0` | Audio espacial binaural 3D, Tablet CAD DirectX y multi-agencia especializada | [15_PROMPT_v1.7.0.md](15_PROMPT_v1.7.0.md) | 110–140 min |
+| `v1.8.0` | Carga de ciudad (CityDispatchDirector: horas, zonas y clima) | [16_PROMPT_v1.8.0.md](16_PROMPT_v1.8.0.md) | 50–65 min |
+| `v1.9.0` | Congestión de canal y coherencia del director | [17_PROMPT_v1.9.0.md](17_PROMPT_v1.9.0.md) | 45–60 min |
+| `v2.0.0` | Suite autónoma «Los Santos en Español 2.0» (SDK abierto y Auto-Localizer Watchdog) | [18_PROMPT_v2.0.0.md](18_PROMPT_v2.0.0.md) | 120–150 min |
 
 Plan de producto de referencia: [`docs/ROADMAP.md`](../ROADMAP.md).

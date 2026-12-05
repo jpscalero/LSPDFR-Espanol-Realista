@@ -1,10 +1,10 @@
-# PROMPT v1.5.0 — PTT único inteligente (UnifiedPTT) + bus IPC multi-plugin
+# PROMPT v1.1.0 — PTT único inteligente (UnifiedPTT) + bus IPC multi-plugin
 
 > **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **70–90 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.5.0`** sobre la base verde de la versión anterior (`v1.0.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.1.0`** sobre la base verde de la versión anterior (`v1.0.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
@@ -35,7 +35,7 @@ Unificar el PTT en una sola tecla/botón con enclavamiento *half-duplex* real y 
 - 0 colisiones TX/RX bajo ≥100 000 pulsaciones aleatorias rápidas (simuladas).
 - IPC: mensajes corruptos, cliente que muere, doble servidor, versión incompatible.
 
-## Criterios de aceptación (Quality Gate de `v1.5.0`)
+## Criterios de aceptación (Quality Gate de `v1.1.0`)
 
 - Latencia PTT `< 25 ms`.
 - 0 colisiones de audio TX/RX.
@@ -63,4 +63,4 @@ Unificar el PTT en una sola tecla/botón con enclavamiento *half-duplex* real y 
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v1.5.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.1.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

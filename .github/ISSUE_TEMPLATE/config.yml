@@ -6,6 +6,6 @@ contact_links:
   - name: "Solución de Problemas (FAQ)"
     url: "https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ"
     about: "Soluciones rápidas para errores comunes (cuota Gemini 429, micrófono es-ES, NAudio, rutas Steam/Epic)."
-  - name: "Plan Maestro (v0.2.0 → v5.0.0)"
+  - name: "Plan Maestro (v0.3.1 → v2.0.0)"
     url: "https://github.com/jpscalero/LSPDFR-Espanol-Realista/blob/main/docs/ROADMAP.md"
     about: "Revisa si la función que deseas proponer ya está planificada en las próximas fases."

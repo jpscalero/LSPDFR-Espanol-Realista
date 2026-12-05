@@ -9,8 +9,9 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 ### Planificado (`v0.4.0`)
 - Motor concatenativo PCM *Overlap-Add* (`PhraseStitcherEngine : ISampleProvider`) con ventana de Hann (`6 ms`) sin cortes ni silencios rígidos entre palabras.
 - Sub-banco fonético OTAN/dígitos/agencias (~95 micro-clips) para vocalización real de matrículas y jurisdicciones (`LSPD`, `LSSD`, `SAHP`).
-- Detección geométrica de intersecciones viales (`±35 m`).
-- Consulta el desglose completo `v0.3.0` → `v5.0.0` en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- Lectura en vivo de `Vehicle.LicensePlate` (8 caracteres, corrección B/V, P/T, M/N, 3/Z, 5/S) y detección geométrica de intersecciones viales (`±35 m`, ángulo `55–125°`).
+- `JurisdictionRouter`: LSPD ciudad, LSSD condado, SAHP autopistas, con histéresis de `60 s` y anuncio de transferencia de mando.
+- **Hoja de ruta reescrita y ampliada:** [`docs/ROADMAP.md`](docs/ROADMAP.md) especifica las `17` releases (`v0.4.0` → `v2.0.0`, con numeración de una en una desde `v1.0.0`: `v1.1.0`, `v1.2.0`, … `v1.9.0`, `v2.0.0`) con mecánicas concretas, APIs reales, entregables por fichero, presupuesto de clips, criterios de aceptación medibles, límites honestos, riesgos y estimaciones en horas. Se añaden la regla de oro ampliada (una afirmación, una consulta, un test), la matriz de verdad por tipo de anuncio, las `10` puertas de calidad y la definición de «hecho».
 
 ---
 

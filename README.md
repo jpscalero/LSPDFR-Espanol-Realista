@@ -1,6 +1,6 @@
 <div align="center">
 
-# LSPDFR Español Realista (`v0.3.1` → `v5.0.0`)
+# LSPDFR Español Realista (`v0.3.1` → `v2.0.0`)
 
 **Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico `ComunicacionTacticaES.dll` v0.3.1 (*EventBus + Sidechain Ducking -7 dB / 75 ms*)**
 
@@ -12,7 +12,7 @@
 
 ---
 
-[Instalación en 1 Clic (Novatos)](#-instalación-fácil-para-jugadores-1-clic) · [Guía para Desarrolladores](#-entorno-completo-para-desarrolladores) · [Wiki Oficial](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki) · [Arquitectura](ARCHITECTURE.md) · [Roadmap v5.0.0](docs/ROADMAP.md) · [Soporte](SUPPORT.md)
+[Instalación en 1 Clic (Novatos)](#-instalación-fácil-para-jugadores-1-clic) · [Guía para Desarrolladores](#-entorno-completo-para-desarrolladores) · [Wiki Oficial](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki) · [Arquitectura](ARCHITECTURE.md) · [Roadmap v2.0.0](docs/ROADMAP.md) · [Soporte](SUPPORT.md)
 
 </div>
 
@@ -135,7 +135,7 @@ flowchart TB
 | **🛠️ Compilación, Tests y QA** | `dev.ps1`, `.vscode`, `509` aserciones C# + `37` tests `unittest` + CI | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
 | **🔬 Auditoría profunda 2026-12-04** | Cobertura de 704 voces, outfits, AAIC, XML stock y logs: todos los hallazgos con estado | [`docs/AUDITORIA_PROFUNDA_2026-12-04.md`](docs/AUDITORIA_PROFUNDA_2026-12-04.md) |
 | **🩹 Soporte y FAQ** | Error `HTTP 429`, colisiones XML, micrófono `es-ES`, `doctor.ps1` | [`SUPPORT.md`](SUPPORT.md) · [Wiki: FAQ](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ) |
-| **🗺️ Hoja de Ruta (`v0.2` → `v5.0`)** | 17 versiones en 4 fases hasta audio binaural 3D e IA ONNX offline | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
+| **🗺️ Hoja de Ruta (`v0.3.1` → `v2.0.0`)** | 17 versiones en 4 fases hasta audio binaural 3D e IA ONNX offline | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
 
 ---
 

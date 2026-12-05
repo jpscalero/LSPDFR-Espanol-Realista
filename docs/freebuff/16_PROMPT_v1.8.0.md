@@ -1,30 +1,33 @@
-# PROMPT v4.5.0 — Cerebro sistémico de ciudad (CityDispatchDirector)
+# PROMPT v1.8.0 — Carga de ciudad (CityDispatchDirector: horas, zonas y clima)
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **85–105 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **50–65 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v4.5.0`** sobre la base verde de la versión anterior (`v4.0.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.8.0`** sobre la base verde de la versión anterior (`v1.7.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v4.0.0` cerrada y verde.
+- `v1.7.0` cerrada y verde.
 
 ## Objetivo
 
-Simular olas de actividad policial coherentes con la hora, el clima y el barrio, regulando la congestión de canal y haciendo que lo que oyes corresponda con lo que encuentras.
+Simular olas de actividad policial coherentes con la hora, el clima y el barrio, de modo que lo que oyes corresponda con lo que encuentras.
 
 ## Entregables
 
 - `CityDispatchDirector`: generador de incidentes por franja horaria/clima/zona (carreras nocturnas en La Mesa, disturbios al cierre en Vinewood, colisiones con lluvia en autopistas…), con semillas y pesos configurables.
-- Regulador de congestión de canal (las unidades esperan turno realista) integrado en el árbitro/`ScanListManager`.
-- Vinculación con eventos reales de tráfico/patrulla para coherencia geográfica.
+- `ActivityCurves`: curvas de actividad puras, con reloj y clima inyectables.
+- Tabla de zonas reales del juego para ubicar cada incidente.
+- Prioridad absoluta de las emergencias reales (persecución/`10-33`) sobre el tráfico ambiental.
+- INI `[Director]`: `Actividad`, `Semilla`, `MaxIncidentesAmbientales`.
 
 ## Pasos de implementación sugeridos
 
 1. Modela las curvas de actividad y la cola de incidentes como lógica pura con reloj/clima inyectables.
-2. Implementa el regulador con límites (nunca más de 2 mensajes seguidos fuera de emergencia).
-3. Pruebas de carga y balance con simulaciones de 24 h de juego.
+2. Implementa el generador con pesos por franja, zona y clima.
+3. Añade la prioridad de emergencias reales y el límite de incidentes ambientales.
+4. Pruebas de balance con simulaciones de 24 h y de ≥100 días de juego.
 
 ## Tests obligatorios
 
@@ -32,11 +35,12 @@ Simular olas de actividad policial coherentes con la hora, el clima y el barrio,
 - Coherencia geográfica: todo incidente cae en zonas reales (tabla de zonas del juego).
 - Determinismo con semilla; sin crecimiento de memoria.
 
-## Criterios de aceptación (Quality Gate de `v4.5.0`)
+## Criterios de aceptación (Quality Gate de `v1.8.0`)
 
 - Curva de tráfico equilibrada (límite de 2 consecutivos).
 - Coherencia geográfica validada con zonas reales.
 - Sin crecimiento de memoria en simulación larga.
+- Emergencias reales siempre por delante del tráfico ambiental.
 
 ## Trampas y riesgos conocidos
 
@@ -59,4 +63,4 @@ Simular olas de actividad policial coherentes con la hora, el clima y el barrio,
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v4.5.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.8.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

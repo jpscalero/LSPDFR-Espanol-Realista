@@ -1,14 +1,14 @@
-# PROMPT v4.0.0 — Audio espacial binaural 3D, Tablet CAD DirectX y multi-agencia especializada
+# PROMPT v1.7.0 — Audio espacial binaural 3D, Tablet CAD DirectX y multi-agencia especializada
 
 > **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **110–140 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v4.0.0`** sobre la base verde de la versión anterior (`v3.5.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.7.0`** sobre la base verde de la versión anterior (`v1.6.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v3.5.0` cerrada y verde.
+- `v1.6.0` cerrada y verde.
 - Confirma el mecanismo de render superpuesto disponible en RPH (`Game.RawFrameRender`/`Graphics`) y su coste real en FPS.
 
 ## Objetivo
@@ -34,7 +34,7 @@ Posicionar la voz de radio en el espacio según la física del escenario, añadi
 - Coste de render del HUD `< 0.5 ms/frame` (medido o estimado con benchmark de la lógica de layout; di cuál).
 - Sin parpadeo: el layout es estable entre frames (test de idempotencia del layout).
 
-## Criterios de aceptación (Quality Gate de `v4.0.0`)
+## Criterios de aceptación (Quality Gate de `v1.7.0`)
 
 - Overhead de render `< 0.5 ms/frame`.
 - Zero flicker en 1080p/1440p/4K (por diseño y test de layout).
@@ -62,4 +62,4 @@ Posicionar la voz de radio en el espacio según la física del escenario, añadi
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v4.0.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.7.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

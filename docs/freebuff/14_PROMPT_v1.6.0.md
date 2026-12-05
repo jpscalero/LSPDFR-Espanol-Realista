@@ -1,14 +1,14 @@
-# PROMPT v3.5.0 — Operaciones conjuntas multi-patrulla y relevo AmbientAICallouts
+# PROMPT v1.6.0 — Operaciones conjuntas multi-patrulla y relevo AmbientAICallouts
 
 > **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **70–85 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v3.5.0`** sobre la base verde de la versión anterior (`v3.0.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.6.0`** sobre la base verde de la versión anterior (`v1.5.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v3.0.0` cerrada y verde.
+- `v1.5.0` cerrada y verde.
 - Lee los INI/DLL reales de `AmbientAICallouts` (carpeta `AAIC`) para saber cómo se detectan sus incidentes; no los modifiques sin copia.
 
 ## Objetivo
@@ -32,7 +32,7 @@ Detectar cuándo llegas a un incidente AI ya activo y ejecutar el protocolo form
 - 0 solapamientos con audios nativos de `AAIC\` (simulación de ocupación del motor de audio).
 - Entidades que desaparecen a mitad de relevo.
 
-## Criterios de aceptación (Quality Gate de `v3.5.0`)
+## Criterios de aceptación (Quality Gate de `v1.6.0`)
 
 - Protocolo completo verificado con 2+ patrullas.
 - 0 colisiones con AAIC.
@@ -59,4 +59,4 @@ Detectar cuándo llegas a un incidente AI ya activo y ejecutar el protocolo form
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v3.5.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.6.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.

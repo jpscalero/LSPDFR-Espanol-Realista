@@ -1,14 +1,14 @@
-# PROMPT v3.0.0 — Radio multicanal P25 (Scan List) y persistencia de turno/carrera (SQLite)
+# PROMPT v1.5.0 — Radio multicanal P25 (Scan List) y persistencia de turno/carrera (SQLite)
 
 > **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **95–120 min**.
 
 ## Rol
 
-Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v3.0.0`** sobre la base verde de la versión anterior (`v2.5.0`).
+Eres el ingeniero sénior autónomo del proyecto *LSPDFR Español Realista*. Tu tarea es **implementar, verificar y certificar la versión `v1.5.0`** sobre la base verde de la versión anterior (`v1.4.0`).
 
 ## Prerrequisitos (comprueba antes de programar)
 
-- `v2.5.0` cerrada y verde.
+- `v1.4.0` cerrada y verde.
 - Decide y documenta cómo obtener SQLite sin romper la instalación (`System.Data.SQLite` vs. almacenamiento alternativo); si añadir la dependencia no es viable en la carpeta de GTA V, implementa un repositorio con la **misma interfaz** sobre ficheros transaccionales y deja SQLite como backend opcional.
 
 ## Objetivo
@@ -34,7 +34,7 @@ Simular una radio de 4 canales con *priority scan* y dar memoria episódica entr
 - Latencia de escritura `< 3 ms` en hilo background (reportar p50/p99).
 - Priority scan: todas las combinaciones de canales y eventos; corrupción de BD simulada.
 
-## Criterios de aceptación (Quality Gate de `v3.0.0`)
+## Criterios de aceptación (Quality Gate de `v1.5.0`)
 
 - Migraciones idempotentes.
 - Escritura `< 3 ms`.
@@ -62,4 +62,4 @@ Simular una radio de 4 canales con *priority scan* y dar memoria episódica entr
 
 ## Instrucción final
 
-Ejecuta ahora la versión `v3.0.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
+Ejecuta ahora la versión `v1.5.0` de principio a fin sin pedir confirmaciones intermedias. Al terminar, entrega el informe y **detente**: no empieces la siguiente versión hasta recibir su prompt.
