@@ -398,7 +398,7 @@ try {
 
         # Persistir manifiesto limpio UTF-8 sin BOM
         $manObj = [ordered]@{
-            Version = '0.3.1'
+            Version = '0.3.2'
             BaselineBackupDir = $baselineBackupName
             CreatedFiles = @($createdFiles | Sort-Object)
         }

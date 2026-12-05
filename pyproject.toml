@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lspdfr-espanol-realista-tools"
-version = "0.3.1"
+version = "0.3.2"
 description = "Herramientas DSP v3.5, localizacion XML/INI y QA para LSPDFR (GTA V Legacy)"
 readme = "README.md"
 requires-python = ">=3.10"

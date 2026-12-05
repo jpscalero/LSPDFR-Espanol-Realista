@@ -1,11 +1,19 @@
 using System;
 using System.IO;
+using System.Text;
 using Rage;
 
 namespace ComunicacionTacticaES
 {
     internal sealed class TacticalConfig
     {
+        internal const string DefaultCallsign = "1-Lincoln-18";
+        private const int MaxCallsignLength = 32;
+        private const int AmbientMinFloor = 30;
+        private const int AmbientMinCeiling = 1800;
+        private const int AmbientMaxCeiling = 3600;
+        private const int AmbientGapSeconds = 15;
+
         public string PlayerCallsign { get; private set; }
         public bool EnableShiftGreeting { get; private set; }
         public bool EnableCalloutComms { get; private set; }
@@ -28,7 +36,7 @@ namespace ComunicacionTacticaES
 
         public TacticalConfig()
         {
-            PlayerCallsign = "1-Lincoln-18";
+            PlayerCallsign = DefaultCallsign;
             EnableShiftGreeting = true;
             EnableCalloutComms = true;
             EnableTrafficStopComms = true;
@@ -49,6 +57,37 @@ namespace ComunicacionTacticaES
             EmsFireScanDistance = 260;
         }
 
+        /// <summary>
+        /// Limpia el callsign del INI antes de usarlo en subtitulos, logs y metricas:
+        /// sin caracteres de control, con espacios colapsados y acotado a 32 caracteres.
+        /// </summary>
+        internal static string SanitizeCallsign(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return DefaultCallsign;
+            StringBuilder sb = new StringBuilder(raw.Length);
+            bool pendingSpace = false;
+            for (int i = 0; i < raw.Length && sb.Length < MaxCallsignLength; i++)
+            {
+                char c = raw[i];
+                if (char.IsControl(c)) continue;
+                if (char.IsWhiteSpace(c))
+                {
+                    if (sb.Length > 0) pendingSpace = true;
+                    continue;
+                }
+                if (pendingSpace)
+                {
+                    if (sb.Length + 1 >= MaxCallsignLength) break;
+                    sb.Append(' ');
+                    pendingSpace = false;
+                }
+                if (sb.Length >= MaxCallsignLength) break;
+                sb.Append(c);
+            }
+            string cleaned = sb.ToString().Trim();
+            return cleaned.Length == 0 ? DefaultCallsign : cleaned;
+        }
+
         public static TacticalConfig Load(string iniPath)
         {
             TacticalConfig cfg = new TacticalConfig();
@@ -60,10 +99,7 @@ namespace ComunicacionTacticaES
                 }
                 InitializationFile ini = new InitializationFile(iniPath);
                 string callsign = ini.ReadString("General", "PlayerCallsign", cfg.PlayerCallsign);
-                if (!string.IsNullOrWhiteSpace(callsign))
-                {
-                    cfg.PlayerCallsign = callsign.Trim();
-                }
+                cfg.PlayerCallsign = SanitizeCallsign(callsign);
                 cfg.EnableShiftGreeting = ini.ReadBoolean("Features", "EnableShiftGreeting", cfg.EnableShiftGreeting);
                 cfg.EnableCalloutComms = ini.ReadBoolean("Features", "EnableCalloutComms", cfg.EnableCalloutComms);
                 cfg.EnableTrafficStopComms = ini.ReadBoolean("Features", "EnableTrafficStopComms", cfg.EnableTrafficStopComms);
@@ -91,8 +127,10 @@ namespace ComunicacionTacticaES
 
                 int minSec = ini.ReadInt32("Ambient", "MinIntervalSeconds", cfg.AmbientMinSeconds);
                 int maxSec = ini.ReadInt32("Ambient", "MaxIntervalSeconds", cfg.AmbientMaxSeconds);
-                if (minSec < 30) minSec = 30;
-                if (maxSec < minSec + 15) maxSec = minSec + 15;
+                if (minSec < AmbientMinFloor) minSec = AmbientMinFloor;
+                if (minSec > AmbientMinCeiling) minSec = AmbientMinCeiling;
+                if (maxSec < minSec + AmbientGapSeconds) maxSec = minSec + AmbientGapSeconds;
+                if (maxSec > AmbientMaxCeiling) maxSec = AmbientMaxCeiling;
                 cfg.AmbientMinSeconds = minSec;
                 cfg.AmbientMaxSeconds = maxSec;
 

@@ -264,8 +264,8 @@ namespace ComunicacionTacticaES
                     _lastProactiveFireUtc = now;
                     // La maquina nunca aparece dentro de las llamas: se pide en una calle
                     // a 70-130 m del fuego y desde ahi responde al servicio.
-                    Vector3 fireArrival;
-                    bool hasArrival = RadioArrivalPoint.TryCompute(
+                    Vector3 fireArrival = firePos;
+                    bool hasArrival = RadioArrivalPoint.IsUsableOrigin(firePos) && RadioArrivalPoint.TryCompute(
                         firePos,
                         0f,
                         delegate(Vector3 p) { return World.GetNextPositionOnStreet(p); },

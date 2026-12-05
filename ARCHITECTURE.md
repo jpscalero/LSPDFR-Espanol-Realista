@@ -1,6 +1,6 @@
 # Arquitectura Técnica (`ARCHITECTURE.md`)
 
-Documento de referencia para desarrolladores que explora el diseño interno de **`ComunicacionTacticaES.dll` v0.3.1 (`C# 5 / .NET 4.7.2 x64`)**, el **bus tipado + mezclador continuo `NAudio` con *Sidechain Ducking***, el **pipeline de síntesis + caché DSP v3.5 (`Python`)** y el **sistema de calidad multi-capa (`C# + unittest + GTA V QA`)**.
+Documento de referencia para desarrolladores que explora el diseño interno de **`ComunicacionTacticaES.dll` v0.3.2 (`C# 5 / .NET 4.7.2 x64`)**, el **bus tipado + mezclador continuo `NAudio` con *Sidechain Ducking***, el **pipeline de síntesis + caché DSP v3.5 (`Python`)** y el **sistema de calidad multi-capa (`C# + unittest + GTA V QA`)**.
 
 ---
 
@@ -13,7 +13,7 @@ flowchart TB
         WRLD["GTA V World (Vehicles, Peds, Fires, RainLevel, TimeOfDay, Zones)"]
     end
 
-    subgraph TACTICA["ComunicacionTacticaES.dll v0.3.1 (.NET 4.7.2 x64)"]
+    subgraph TACTICA["ComunicacionTacticaES.dll v0.3.2 (.NET 4.7.2 x64)"]
         MAIN["Main.cs + F4 Commands\n(Telemetria, Silenciador GTA, TestAudio, DumpMetrics)"]
         BUS["TypedEventBus.cs\n(CooldownMatrix + TokenBucket Stopwatch)"]
         EMS["EmsFireMonitor.cs\n(Tick 1800ms, polmav 420m, Fires 65m, Vivo vs DOA 26m)"]
@@ -45,7 +45,7 @@ flowchart TB
 
 ---
 
-## 2. Secuencia en Tiempo Real: Mezclador Continuo y *Sidechain Ducking* (`v0.3.1`)
+## 2. Secuencia en Tiempo Real: Mezclador Continuo y *Sidechain Ducking* (`v0.3.2`)
 
 `TypedEventBus` filtra eventos por `CooldownMatrix` + `TokenBucketLimiter` y `AudioQueueManager` dirige los carriles `Background` (`Low`/`Normal`) y `Priority` (`High`/`Critical`) sobre un único `WaveOutEvent` persistente (`0` reconexiones) a `24000 Hz` mono:
 

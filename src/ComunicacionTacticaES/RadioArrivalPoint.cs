@@ -19,6 +19,18 @@ namespace ComunicacionTacticaES
         private static readonly float[] SideOffsets = new float[] { 45f, -45f };
 
         /// <summary>
+        /// (0,0,0) es el valor que devuelve Main cuando el ped local aun no es valido
+        /// (carga, transicion o muerte). No es una posicion de juego utilizable: pedir
+        /// una unidad ahi la crearia en mitad del oceano.
+        /// </summary>
+        internal static bool IsUsableOrigin(Vector3 origin)
+        {
+            if (float.IsNaN(origin.X) || float.IsNaN(origin.Y) || float.IsNaN(origin.Z)) return false;
+            if (float.IsInfinity(origin.X) || float.IsInfinity(origin.Y) || float.IsInfinity(origin.Z)) return false;
+            return origin.X != 0f || origin.Y != 0f || origin.Z != 0f;
+        }
+
+        /// <summary>
         /// Devuelve un punto de llegada valido para una unidad de apoyo.
         /// heading usa la convencion de GTA (0 = norte, 90 = oeste).
         /// </summary>

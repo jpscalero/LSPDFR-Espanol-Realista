@@ -4,18 +4,19 @@
 
 ## Estado actual
 
-- Versión en curso: `v0.3.1` — **publicada** (radio ↔ realidad y corrección de aparición de unidades).
+- Versión en curso: `v0.3.2` — **publicada** (parche de robustez: INI, callsign, posiciones inválidas, handles Rage y limpieza de spawns).
 - Paso del protocolo: 9 (informe y estado).
-- Última comprobación verde: 2026-12-04 — `dev.ps1 test` (100 % en verde), `qa` perfecta, `doctor` 0/0, fuzz 1.934.000 comprobaciones / 0 fallos, soak 62 s + 200 ciclos, mutación 11/12 (1 equivalente).
-- DLL desplegada: `157.184 B`, SHA-256 `079812f2863e7879e245d8fbc73b1e3e235fed99c4cc9015a8bddccf13262956` (idéntico en `dist/` e instalación; respaldo `.before-radio-reality-2026-12-04`).
-- Backup previo al despliegue: `%TEMP%\lspdfr_backup_20261204_114230` (DLL 119.808 B + INI + SHA256SUMS.txt).
+- Última comprobación: 2026-12-05 — build `0.3.2` OK; `544` aserciones C#; `37` tests Python ejecutados (`36` verdes; `1` integración pendiente de instalar el DLL); QA integral 0 fallos y QA de realismo 0/0/0/0 sobre la instalación actual.
+- DLL compilada: `dist/ComunicacionTacticaES.dll`, `158.208 B`, SHA-256 `fd8e60f35223da1a52c680848ab5ac990e6531e79b4e8527a3c0ce672d36fe28`. La copia instalada en GTA V sigue siendo `157.184 B` de `v0.3.1` hasta reemplazarla y reiniciar RPH.
+- Release: `v0.3.2` con el DLL en `dist/`; los paquetes ZIP no se regeneraron en este paso.
 
-- Release: `v0.3.1` con `ComunicacionTacticaES-v0.3.1-win64.zip`, `Localization-XML-Configs-v0.3.1.zip`, `Instalador-Facil-LSPDFR-Espanol-v0.3.1.zip` y `SHA256SUMS.txt` en `dist/`.
+> La diferencia entre `dist/` y la instalación es intencionada: no se escribe en la carpeta de GTA V sin autorización. El test Python de integración que compara ambos DLL queda pendiente hasta ese reemplazo.
 
 ## Versiones
 
 | Versión | Estado | Auditoría final | Notas |
 | :--- | :--- | :--- | :--- |
+| `v0.3.2` | publicada | 0 CRÍTICO/ALTO/MEDIO en auditoría de código | 544 aserciones C#, 37 tests Python (36 verdes + 1 integración pendiente de instalar), QA 0/0/0/0 |
 | `v0.3.1` | publicada | 0 CRÍTICO/ALTO/MEDIO tras correcciones | 530 aserciones C#, 37 tests Python, QA 0/0/0/0, doctor 0/0 |
 | `v0.3.0` | cerrada | 0 CRÍTICO/ALTO/MEDIO tras correcciones | 509 aserciones C#, 37 tests Python, QA 0/0/0/0, doctor 0/0 |
 | `v0.4.0` | pendiente | - | No iniciar hasta recibir su prompt |
@@ -37,6 +38,8 @@
 | `v2.0.0` | pendiente | - | Suite autónoma + SDK |
 
 ## Registro de decisiones y fallos
+
+- **2026-12-05 — Parche v0.3.2 (robustez):** auditoría de código sobre `Config`, `RadioArrivalPoint`, `RadioRealityBinder`, `RadioUnitSpawner`, `EmsFireMonitor` y `Main`. Corregidos: desbordamiento del intervalo ambiental con INI hostil; callsign con controles o longitud arbitraria; peticiones de unidad con posición `(0,0,0)`; excepción de `Vehicle.IsValid()` que escapaba del binder; vehículo/ped huérfanos si el spawn fallaba a medias; tope real de 6 unidades (antes 7). `14` aserciones nuevas (`544` total). DLL `158.208 B`. No se ejecutó GTA V/RPH con la nueva DLL y la instalación sigue en `v0.3.1` a propósito hasta autorización. Esfuerzo estimado `8 h` (normal); real no instrumentado.
 
 - **2026-12-05 — Presupuesto de parches:** los `X.Y.Z` se presupuestan por complejidad (4–6 h simple, 6–10 h normal, 10–16 h complejo) con desglose de diagnóstico, corrección, regresión, release y auditoría; más de 16 h o rediseño se convierte en menor. Cada parche anotará horas estimadas y reales. Los parches publicados antes de esta política (`v0.2.1`, `v0.2.2`, `v0.3.1`) no tienen horas medidas y no se reconstruyen a ojo. Sin cambios de código, DLL ni audio.
 

@@ -1,10 +1,10 @@
 <div align="center">
 
-# LSPDFR Español Realista (`v0.3.1` → `v2.0.0`)
+# LSPDFR Español Realista (`v0.3.2` → `v2.0.0`)
 
-**Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico `ComunicacionTacticaES.dll` v0.3.1 (*EventBus + Sidechain Ducking -7 dB / 75 ms*)**
+**Localización Integral al Español Neutro · Motor Acústico DSP v3.5 (APCO P25 / Motorola APX) · Plugin Táctico `ComunicacionTacticaES.dll` v0.3.2 (*EventBus + Sidechain Ducking -7 dB / 75 ms*)**
 
-[![Release v0.3.1](https://img.shields.io/badge/release-v0.3.1-1f6feb?style=for-the-badge&logo=github)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.3.1)
+[![Release v0.3.2](https://img.shields.io/badge/release-v0.3.2-1f6feb?style=for-the-badge&logo=github)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/releases/tag/v0.3.2)
 [![Wiki Oficial](https://img.shields.io/badge/Wiki-Documentación%20Completa-0969da?style=for-the-badge&logo=gitbook)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki)
 [![CI Audit](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml/badge.svg?style=for-the-badge)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci-audit.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
@@ -54,7 +54,7 @@ flowchart TB
         WORLD["Entorno y Unidades (polmav, Firetruck, Ambulance, Lluvia, Incendios)"]
     end
 
-    subgraph PLUGIN["ComunicacionTacticaES.dll v0.3.1 (C# 5 / .NET 4.7.2 x64)"]
+    subgraph PLUGIN["ComunicacionTacticaES.dll v0.3.2 (C# 5 / .NET 4.7.2 x64)"]
         MAIN["Main.cs + F4 Commands (Tactica_Status/Silenciar/TestAudio/DumpMetrics)"]
         BUS["TypedEventBus.cs (CooldownMatrix + TokenBucket Stopwatch)"]
         RES["LocationResolver.cs (309/309 Calles + Espanol, 101 Zonas, Color + Modelo)"]
@@ -92,7 +92,7 @@ flowchart TB
 
 ## Características Principales y Protocolo Policial
 
-1. **`ComunicacionTacticaES.dll` v0.3.1 (100 % offline + `147` WAVs tácticos):**
+1. **`ComunicacionTacticaES.dll` v0.3.2 (100 % offline + `147` WAVs tácticos):**
    - **Bus de eventos + Mezclador continuo `NAudio` (`SidechainDuckingProvider`):** `WaveOutEvent` persistente (`0` reconexiones), *Sidechain Ducking* `-7 dB` en `75 ms` ante prioridad `Critical`/`High`, concatenación por muestras sin cortes, comandos `F4` (`Tactica_Status`, `Tactica_Silenciar`, `Tactica_TestAudio`, `Tactica_DumpMetrics`) y telemetría asíncrona `tactica_metrics.json`.
    - **Telemetría viva de persecuciones (`TickPursuitTelemetry`):** detecta salto a pie (*bailout*), actualiza velocidad real (`+115` / `+160 km/h`), rumbo cardinal, calle/zona exacta (`309/309` calles resueltas tras `ERR-01`), pérdida visual (`IsPedVisualLost`) y cesión aérea automática a **Ángel 1** al detectar `polmav` cercano (`< 420 m`).
    - **Consultas inteligentes en ordenador MDT:** verifica `IsStolen` empalmando color (`COLOUR\COLOR_*.wav`) y modelo real (`CAR_MODEL\0x*.wav`), y alerta por orden de captura vigente o licencia suspendida/vencida.
@@ -132,10 +132,10 @@ flowchart TB
 | **🗣️ Plugins, XML y Comandos de Voz** | Frases reales de micrófono `GrammarPolice es-ES`, `Partners` y fonética | [Wiki: Localización y Voz](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Localizacion-Plugins-y-Voz) |
 | **📻 Glosario de Códigos LSPD** | Códigos 10, Código 2/3/4/99, Señal 100 e indicativos | [`docs/GLOSARIO_CODIGOS_LSPD.md`](docs/GLOSARIO_CODIGOS_LSPD.md) |
 | **🔎 Auditoría y Correcciones** | Los `9` errores detectados (`167` calles → `0`), solución y estado | [`docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md`](docs/AUDITORIA_Y_CORRECCIONES_v0.2.1.md) · [Wiki: Auditoría](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Auditoria-y-Correcciones) |
-| **🛠️ Compilación, Tests y QA** | `dev.ps1`, `.vscode`, `509` aserciones C# + `37` tests `unittest` + CI | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
+| **🛠️ Compilación, Tests y QA** | `dev.ps1`, `.vscode`, `544` aserciones C# + `37` tests `unittest` + CI | [Wiki: Compilación y QA](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Compilacion-y-Auditoria-QA) |
 | **🔬 Auditoría profunda 2026-12-04** | Cobertura de 704 voces, outfits, AAIC, XML stock y logs: todos los hallazgos con estado | [`docs/AUDITORIA_PROFUNDA_2026-12-04.md`](docs/AUDITORIA_PROFUNDA_2026-12-04.md) |
 | **🩹 Soporte y FAQ** | Error `HTTP 429`, colisiones XML, micrófono `es-ES`, `doctor.ps1` | [`SUPPORT.md`](SUPPORT.md) · [Wiki: FAQ](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Solucion-de-Problemas-FAQ) |
-| **🗺️ Hoja de Ruta (`v0.3.1` → `v2.0.0`)** | 17 versiones en 4 fases hasta audio binaural 3D e IA ONNX offline | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
+| **🗺️ Hoja de Ruta (`v0.3.2` → `v2.0.0`)** | 17 versiones en 4 fases hasta audio binaural 3D e IA ONNX offline | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [Wiki: Roadmap](https://github.com/jpscalero/LSPDFR-Espanol-Realista/wiki/Roadmap-Arquitectonico-v02-v50) |
 
 ---
 
@@ -154,7 +154,7 @@ flowchart TB
 | `.\dev.ps1 test` | Ejecuta compilación Python, aserciones C# (`.NET x64`), build del DLL y toda la suite `unittest` (DSP, caché Partners, contratos, instaladores, higiene y GTA V QA). |
 | `.\dev.ps1 test-cs` | Compila y ejecuta únicamente las pruebas unitarias nativas C# con stubs RPH/NAudio. |
 | `.\dev.ps1 test-py` | Compilación sintáctica y suite `unittest` completa de Python. |
-| `.\dev.ps1 build` | Compila `src/ComunicacionTacticaES/` → `dist/ComunicacionTacticaES.dll` (`v0.3.1`). |
+| `.\dev.ps1 build` | Compila `src/ComunicacionTacticaES/` → `dist/ComunicacionTacticaES.dll` (`v0.3.2`). |
 | `.\dev.ps1 qa` | Ejecuta `auditoria_integral_final.py` y `verificar_realismo_final.py (0/0/0/0)`. |
 | `.\dev.ps1 doctor` | Lanza [`tools/doctor.ps1`](tools/doctor.ps1) sobre tu instalación GTA V. |
 | `.\dev.ps1 package` | Genera los `3` paquetes ZIP de Release + `SHA256SUMS.txt` en `dist/`. |

@@ -13,7 +13,7 @@ using Rage.Native;
 namespace ComunicacionTacticaES
 {
     /// <summary>
-    /// ComunicacionTacticaES v0.3.1 — Bus de eventos tipado, mezclador continuo NAudio
+    /// ComunicacionTacticaES v0.3.2 — Bus de eventos tipado, mezclador continuo NAudio
     /// con Sidechain Ducking (-7 dB / 75 ms), telemetría JSON asíncrona y comandos RPH F4.
     /// </summary>
     public class Main : Plugin
@@ -324,7 +324,7 @@ namespace ComunicacionTacticaES
             }
         }
 
-        [ConsoleCommand(Name = "Tactica_Status", Description = "Muestra estado de ComunicacionTacticaES v0.3.1, mezclador NAudio y EventBus.")]
+        [ConsoleCommand(Name = "Tactica_Status", Description = "Muestra estado de ComunicacionTacticaES, mezclador NAudio y EventBus.")]
         public static void Command_TacticaStatus()
         {
             Main inst = _activeInstance;
@@ -814,10 +814,20 @@ namespace ComunicacionTacticaES
 
         private void ScheduleNextAmbientChatter()
         {
+            int minSec = _config.AmbientMinSeconds;
+            int maxSec = _config.AmbientMaxSeconds;
+            if (maxSec <= minSec)
+            {
+                // Defensa extra: nunca llamar a Random.Next con un rango invertido
+                // aunque una futura configuracion llegue sin validar.
+                _nextAmbientUtc = DateTime.UtcNow.AddSeconds(minSec);
+                return;
+            }
+            int upperExclusive = maxSec == int.MaxValue ? int.MaxValue : maxSec + 1;
             int waitSec;
             lock (_rngLock)
             {
-                waitSec = _rng.Next(_config.AmbientMinSeconds, _config.AmbientMaxSeconds + 1);
+                waitSec = _rng.Next(minSec, upperExclusive);
             }
             _nextAmbientUtc = DateTime.UtcNow.AddSeconds(waitSec);
         }
@@ -875,6 +885,11 @@ namespace ComunicacionTacticaES
             if (_reality == null) return false;
 
             Vector3 playerPos = GetPlayerPositionSafe();
+            if (!RadioArrivalPoint.IsUsableOrigin(playerPos))
+            {
+                LogRadioReality(kind + "/" + responseType + " -> posicion del agente no valida; se omite para no crear la unidad en el origen del mapa.");
+                return false;
+            }
             Vector3 arrival;
             if (!RadioArrivalPoint.TryCompute(playerPos, GetPlayerHeadingSafe(), SnapToStreet, out arrival))
             {
@@ -1221,7 +1236,11 @@ namespace ComunicacionTacticaES
             }
             else if (_reality != null && !_reality.WasGrantedWithin(AnnouncedUnitKind.Air, 120.0) && NextPercent() < 35)
             {
-                _reality.Request(AnnouncedUnitKind.Air, GetPlayerPositionSafe(), EBackupResponseType.Code3);
+                Vector3 airPos = GetPlayerPositionSafe();
+                if (RadioArrivalPoint.IsUsableOrigin(airPos))
+                {
+                    _reality.Request(AnnouncedUnitKind.Air, airPos, EBackupResponseType.Code3);
+                }
             }
         }
 

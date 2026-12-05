@@ -51,7 +51,19 @@ namespace ComunicacionTacticaES
                 Log(kind + "/" + responseType + " API: " + ex.Message);
             }
 
-            if (vehicle != null && vehicle.IsValid())
+            bool accepted = false;
+            try
+            {
+                // Un handle Rage caducado puede lanzar al consultar IsValid(); eso no
+                // debe escapar al evento de LSPDFR ni impedir el respaldo propio.
+                accepted = vehicle != null && vehicle.IsValid();
+            }
+            catch
+            {
+                accepted = false;
+            }
+
+            if (accepted)
             {
                 Log(kind + "/" + responseType + " -> LSPDFR " + unit + " a " + DistanceText(position, vehicle) + ".");
                 Mark(kind);

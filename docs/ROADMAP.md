@@ -1,8 +1,8 @@
-# Plan Maestro de Ingeniería y Producto: LSPDFR Español Realista (`v0.3.1` → `v2.0.0`)
+# Plan Maestro de Ingeniería y Producto: LSPDFR Español Realista (`v0.3.2` → `v2.0.0`)
 
 > Hoja de ruta técnica y de producto del mod, escrita para poder **implementar cada versión sin ambigüedad** y **auditarla contra el juego real**.
 >
-> Base de partida: `v0.3.1` publicada (147 clips tácticos, 530 aserciones C#, 37 tests Python, radio ↔ realidad con `RadioRealityBinder` + `RadioArrivalPoint`).
+> Base de partida: `v0.3.2` publicada (147 clips tácticos, 544 aserciones C#, 37 tests Python, radio ↔ realidad con `RadioRealityBinder` + `RadioArrivalPoint`).
 >
 > **Regla que gobierna todo el documento:** una versión solo se cierra cuando cada afirmación nueva de la radio tiene una consulta al mundo que la respalde y un test que la demuestre. Lo que no se pueda verificar, no se anuncia.
 
@@ -133,7 +133,7 @@ Regla de estilo: español neutro, sin modismos, frases de 4–12 palabras, sin n
 
 ---
 
-## 4. Mapa evolutivo (`v0.3.1` → `v2.0.0`, 17 releases)
+## 4. Mapa evolutivo (`v0.3.2` → `v2.0.0`, 17 releases)
 
 A partir de `v1.0.0` la numeración avanza **de una en una** (`v1.0.0` → `v1.1.0` → `v1.2.0` → … → `v1.9.0` → `v2.0.0`), sin saltos de medio punto. Los parches (`v0.4.1`, `v1.2.1`…) son correcciones puntuales: se publican cuando hacen falta y no alteran esta serie.
 
@@ -181,7 +181,7 @@ flowchart TD
 
 | Versión | Clips tácticos | Nuevos | Perfil |
 | :--- | ---: | ---: | :--- |
-| `v0.3.1` (base) | 147 | — | P25 v3.5, 24 kHz mono |
+| `v0.3.2` (base) | 147 | — | P25 v3.5, 24 kHz mono |
 | `v0.4.0` | 282 | +95 micro-clips, +40 frases | P25 v3.5 + concatenación exacta |
 | `v0.5.0` | 342 | +60 (persecución por estado) | P25 v3.5 |
 | `v0.6.0` | 382 | +40 (felony stop y custodia) | P25 v3.5 |

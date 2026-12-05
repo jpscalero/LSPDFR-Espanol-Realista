@@ -2,7 +2,7 @@ param(
     [Parameter(Position = 0)]
     [ValidateSet('help', 'test', 'test-cs', 'test-py', 'build', 'qa', 'doctor', 'package', 'clean')]
     [string]$Task = 'help',
-    [string]$Version = '0.3.1'
+    [string]$Version = '0.3.2'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,7 +53,7 @@ import hashlib, os, re, zipfile
 
 REPO_DIR = os.getcwd()
 DIST_DIR = os.path.join(REPO_DIR, "dist")
-VER = os.environ.get("PKG_VERSION", "0.3.1")
+VER = os.environ.get("PKG_VERSION", "0.3.2")
 GTA = os.environ.get("GTAV_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V")
 LSPDFR = os.path.join(GTA, "plugins", "LSPDFR")
 os.makedirs(DIST_DIR, exist_ok=True)

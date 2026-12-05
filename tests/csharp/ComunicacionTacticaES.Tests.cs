@@ -68,6 +68,20 @@ namespace ComunicacionTacticaES.Tests
                 File.WriteAllText(lowCdPath, "[Audio]\r\nExternalAudioCooldownMs=50\r\n");
                 TacticalConfig lowCdCfg = TacticalConfig.Load(lowCdPath);
                 AssertTrue(lowCdCfg.ExternalAudioCooldownMs == 400, "clamped min external cooldown");
+
+                // Un INI hostil con el intervalo maximo de int no debe desbordar
+                // min+15 ni llegar a Random.Next con un rango invertido.
+                string overflowPath = Path.Combine(tmp, "overflow.ini");
+                File.WriteAllText(overflowPath, "[Ambient]\r\nMinIntervalSeconds=2147483647\r\nMaxIntervalSeconds=2147483647\r\n");
+                TacticalConfig overflowCfg = TacticalConfig.Load(overflowPath);
+                AssertTrue(overflowCfg.AmbientMinSeconds <= 1800, "ambient min capped at 1800 s");
+                AssertTrue(overflowCfg.AmbientMaxSeconds <= 3600, "ambient max capped at 3600 s");
+                AssertTrue(overflowCfg.AmbientMaxSeconds >= overflowCfg.AmbientMinSeconds + 15,
+                    "ambient window remains valid after clamping");
+
+                AssertEqual(TacticalConfig.SanitizeCallsign("  2-Adam-12\u0001 "), "2-Adam-12", "callsign strips controls and spaces");
+                AssertEqual(TacticalConfig.SanitizeCallsign(new string('A', 80)), new string('A', 32), "callsign capped at 32 chars");
+                AssertEqual(TacticalConfig.SanitizeCallsign("   "), TacticalConfig.DefaultCallsign, "blank callsign falls back to default");
             }
             finally
             {
@@ -388,6 +402,14 @@ namespace ComunicacionTacticaES.Tests
             finally
             {
                 Directory.Delete(tmp, true);
+            }
+        }
+
+        private sealed class ThrowingVehicle : Vehicle
+        {
+            public override bool IsValid()
+            {
+                throw new InvalidOperationException("handle Rage caducado");
             }
         }
 
@@ -912,6 +934,14 @@ namespace ComunicacionTacticaES.Tests
             AssertTrue(notified.WasGrantedWithin(AnnouncedUnitKind.Air, 30.0),
                 "El evento real de unidad creada confirma la concesion");
 
+            // Un Vehicle de Rage cuyo IsValid() lanza no debe tumbar el evento ni
+            // impedir que entre el respaldo propio.
+            RadioRealityBinder throwingVehicle = new RadioRealityBinder(
+                delegate(Vector3 p, EBackupResponseType r, EBackupUnitType u) { return new ThrowingVehicle(); },
+                delegate(AnnouncedUnitKind k, Vector3 p, out string detail) { detail = "respaldo"; return true; });
+            AssertTrue(throwingVehicle.Request(AnnouncedUnitKind.Patrol, Vector3.Zero, EBackupResponseType.Code3),
+                "Un IsValid() que lanza no escapa: se usa el respaldo propio");
+
             string detailOut;
             AssertTrue(RadioUnitSpawner.TrySpawn(AnnouncedUnitKind.Patrol, Vector3.Zero, out detailOut),
                 "El respaldo propio crea una patrulla real en la calle");
@@ -921,6 +951,12 @@ namespace ComunicacionTacticaES.Tests
 
         private static void TestBackupArrivalNeverOnTop()
         {
+            // (0,0,0) es el centinela de "jugador no valido" de Main, no una posicion real.
+            AssertTrue(!RadioArrivalPoint.IsUsableOrigin(Vector3.Zero), "zero origin rejected");
+            AssertTrue(!RadioArrivalPoint.IsUsableOrigin(new Vector3(float.NaN, 0f, 0f)), "NaN origin rejected");
+            AssertTrue(!RadioArrivalPoint.IsUsableOrigin(new Vector3(0f, float.PositiveInfinity, 0f)), "infinite origin rejected");
+            AssertTrue(RadioArrivalPoint.IsUsableOrigin(new Vector3(100f, 200f, 30f)), "real origin accepted");
+
             Vector3 arrival;
             // Sin calle: se usa el punto calculado por detras del agente.
             AssertTrue(RadioArrivalPoint.TryCompute(new Vector3(0f, 0f, 0f), 0f, null, out arrival),
@@ -990,6 +1026,10 @@ namespace ComunicacionTacticaES.Tests
                 "Una unidad lejana vuelve a seguir la persecucion");
             AssertTrue(!RadioUnitSpawner.ShouldRetask(now.AddSeconds(-200), now.AddSeconds(-10), 200f, now),
                 "Una unidad caducada no se reordena");
+
+            AssertTrue(RadioUnitSpawner.ShouldTrimForCapacity(6, 0), "at the cap the oldest unit is trimmed");
+            AssertTrue(!RadioUnitSpawner.ShouldTrimForCapacity(5, 0), "below the cap nothing is trimmed");
+            AssertTrue(!RadioUnitSpawner.ShouldTrimForCapacity(6, 1), "only the oldest unit is trimmed");
         }
 
         private static void TestRadioOnlyAnnouncesRealUnits()

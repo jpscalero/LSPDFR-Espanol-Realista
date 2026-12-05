@@ -65,6 +65,8 @@ namespace ComunicacionTacticaES
                     break;
             }
 
+            Vehicle vehicle = null;
+            Ped driver = null;
             try
             {
                 Vector3 spawn;
@@ -74,17 +76,18 @@ namespace ComunicacionTacticaES
                     return false;
                 }
 
-                Vehicle vehicle = new Vehicle(new Model(vehicleModel), spawn);
+                vehicle = new Vehicle(new Model(vehicleModel), spawn);
                 if (vehicle == null || !vehicle.IsValid())
                 {
+                    DeleteIfValid(vehicle);
                     detail = "vehiculo no creado";
                     return false;
                 }
 
-                Ped driver = new Ped(new Model(pedModel), spawn, 0f);
+                driver = new Ped(new Model(pedModel), spawn, 0f);
                 if (driver == null || !driver.IsValid())
                 {
-                    try { vehicle.Delete(); } catch { }
+                    DeleteIfValid(vehicle);
                     detail = "conductor no creado";
                     return false;
                 }
@@ -112,9 +115,23 @@ namespace ComunicacionTacticaES
             }
             catch (Exception ex)
             {
+                // Si falla a mitad de la creacion, no dejar coche y conductor huerfanos
+                // en la calle: antes quedaban fuera de _units y sin forma de limpiarlos.
+                DeleteIfValid(driver);
+                DeleteIfValid(vehicle);
                 detail = ex.Message;
                 return false;
             }
+        }
+
+        private static void DeleteIfValid(Vehicle vehicle)
+        {
+            try { if (vehicle != null && vehicle.IsValid()) vehicle.Delete(); } catch { }
+        }
+
+        private static void DeleteIfValid(Ped ped)
+        {
+            try { if (ped != null && ped.IsValid()) ped.Delete(); } catch { }
         }
 
         private static bool TryFindStreetSpawn(Vector3 near, Vector3 avoid, out Vector3 spawn)
@@ -206,13 +223,22 @@ namespace ComunicacionTacticaES
             return (now - lastRetaskUtc).TotalSeconds >= 6.0;
         }
 
+        /// <summary>
+        /// Con el tope en 6, una septima unidad debe retirar la mas antigua antes de
+        /// anadirse. Antes se comprobaba con '>' y el tope real era 7.
+        /// </summary>
+        internal static bool ShouldTrimForCapacity(int count, int index)
+        {
+            return count >= MaxLiveUnits && index == 0;
+        }
+
         private static void CleanupLocked()
         {
             DateTime now = DateTime.UtcNow;
             for (int i = _units.Count - 1; i >= 0; i--)
             {
                 bool expired = (now - _units[i].CreatedUtc).TotalSeconds > MaxAgeSeconds;
-                bool tooMany = _units.Count > MaxLiveUnits && i == 0;
+                bool tooMany = ShouldTrimForCapacity(_units.Count, i);
                 if (!expired && !tooMany) continue;
                 try
                 {

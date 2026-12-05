@@ -18,6 +18,21 @@ Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en es
 
 ---
 
+## [0.3.2] — 2026-12-05
+
+### Parche de robustez (auditoría de código)
+- **Corregido — un INI hostil podía tumbar el hilo de eventos:** `[Ambient] MinIntervalSeconds`/`MaxIntervalSeconds` no tenían techo. Con `int.MaxValue`, `min + 15` desbordaba y `Random.Next(min, max + 1)` lanzaba `ArgumentOutOfRangeException` dentro de `OnOnDutyStateChanged`. Ahora se acotan a `30–1800 s` y `45–3600 s`, se garantiza `max >= min + 15` y `ScheduleNextAmbientChatter` añade una guarda extra para rangos invertidos. Regresión: `TestConfig` con `2147483647`.
+- **Corregido — callsign sin sanear:** un `PlayerCallsign` con saltos de línea, caracteres de control o longitud arbitraria se colaba en subtítulos, `RagePluginHook.log` y `tactica_metrics.json`. `TacticalConfig.SanitizeCallsign` colapsa espacios, elimina controles, acota a `32` caracteres y cae al valor por defecto si queda vacío. Regresión: controles, tope y fallback.
+- **Corregido — unidades en el origen del mapa:** si el ped local aún no era válido, `GetPlayerPositionSafe()` devolvía `(0,0,0)` y `RequestArrivingUnit` podía pedir una patrulla, ambulancia o bomberos en mitad del océano. `RadioArrivalPoint.IsUsableOrigin` rechaza cero/NaN/infinito y se aplica a peticiones terrestres, aire y bomberos proactivos. Regresión: `IsUsableOrigin`.
+- **Corregido — `Vehicle.IsValid()` podía escapar del binder:** un handle Rage caducado que lance al validar ya no propaga la excepción al evento de LSPDFR; se trata como no concedido y se intenta el respaldo propio. Regresión: `ThrowingVehicle`.
+- **Corregido — un spawn a medias dejaba coche/ped huérfanos:** si fallaba `new Ped`, `WarpIntoVehicle` o la tarea de conducción, el vehículo quedaba en la calle fuera de `_units`. El `catch` borra conductor y vehículo antes de devolver `false`.
+- **Corregido — el tope de 6 unidades permitía 7:** `CleanupLocked` usaba `_units.Count > MaxLiveUnits`; ahora retira la más antigua al llegar al tope (`>=`), verificado con `ShouldTrimForCapacity`.
+- **Higiene de versión:** `Tactica_Status` ya no lleva una versión hardcodeada; `Main` y el INI de ejemplo se alinean con `0.3.2`.
+- **DLL:** `158,208 B` (SHA-256 `fd8e60f3…`), ensamblado `0.3.2.0`.
+- **Regresiones:** `544` aserciones C# (antes `530`); `37` tests Python ejecutados, `36` verdes y `1` comprobación de integración pendiente de instalar el DLL (`test_compiled_dist_dll_matches_live_dll_when_present`).
+- **Esfuerzo:** parche normal, `8 h` estimadas; tiempo real no instrumentado en esta sesión.
+- **Límite:** no se ha ejecutado GTA V/RPH con esta DLL. La copia instalada en el juego sigue siendo `0.3.1` hasta reemplazarla y reiniciar; la diferencia de tamaño es la causa del único test Python no verde.
+
 ## [0.3.1] — 2026-12-04
 
 ### Radio ↔ realidad: lo anunciado ocurre y las unidades no aparecen encima
