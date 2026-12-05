@@ -26,6 +26,23 @@ Cada versión se especifica con la misma plantilla de nueve campos:
 
 Las estimaciones son de trabajo efectivo (diseño + código + audio + pruebas + auditoría en partida). No son promesas de calendario: sirven para decidir qué se puede meter en una release sin mentir en el changelog.
 
+### 0.1 Política de versiones
+
+El proyecto usa `MAJOR.MINOR.PATCH` ([Versionado Semántico](https://semver.org/lang/es/)) con tres niveles de esfuerzo:
+
+| Nivel | Formato | Cuándo se usa | Ejemplos |
+| :--- | :--- | :--- | :--- |
+| **Parche** | `X.Y.Z` (sube `Z`) | Corrección o actualización **simple, rápida o urgente**: un fallo concreto, un texto, un ajuste de audio, de INI o de log. Se publica **cuando el error aparece**, sin esperar a la siguiente release planificada. | `v0.3.1` |
+| **Menor** | `X.Y.0` (sube `Y`, `Z = 0`) | Actualización **algo importante**: una función o módulo nuevos, una tanda de clips o una mejora perceptible que no cambia la arquitectura ni el contrato del proyecto. | `v0.4.0` … `v0.9.0`, `v1.1.0` … `v1.9.0` |
+| **Mayor** | `X.0.0` (sube `X`, `Y = Z = 0`) | Hito **super importante**: cambio de arquitectura, edición estable/LTS o suite final que redefine el producto. | `v1.0.0`, `v2.0.0` |
+
+Reglas de convivencia con la hoja de ruta:
+
+1. **Los parches no ocupan hueco en la serie planificada.** La serie avanza de `0,1` en `0,1` (`v0.4.0` … `v2.0.0`); un `v0.3.2`, `v0.4.1` o `v1.2.1` puede publicarse entre dos hitos sin renumerar nada.
+2. **Un parche no mete funciones nuevas grandes.** Si la corrección exige rediseño, se convierte en la siguiente versión menor.
+3. **Los mayores están reservados.** `v1.0.0` (LTS «Patrulla Completa») y `v2.0.0` (suite autónoma) son los dos únicos hitos mayores de esta hoja de ruta; no se publica un `X.0.0` «de paso».
+4. **Una versión, un identificador.** `AssemblyInfo.cs`, `.csproj`, `CHANGELOG.md`, el tag de Git y los ZIP de release deben llevar exactamente la misma versión.
+
 ---
 
 ## 1. La regla de oro, ampliada: **una sola verdad**
@@ -98,7 +115,7 @@ Regla de estilo: español neutro, sin modismos, frases de 4–12 palabras, sin n
 
 ## 4. Mapa evolutivo (`v0.3.1` → `v2.0.0`, 17 releases)
 
-A partir de `v1.0.0` la numeración avanza **de una en una** (`v1.0.0` → `v1.1.0` → `v1.2.0` → … → `v1.9.0` → `v2.0.0`), sin saltos de medio punto.
+A partir de `v1.0.0` la numeración avanza **de una en una** (`v1.0.0` → `v1.1.0` → `v1.2.0` → … → `v1.9.0` → `v2.0.0`), sin saltos de medio punto. Los parches (`v0.4.1`, `v1.2.1`…) son correcciones puntuales: se publican cuando hacen falta y no alteran esta serie.
 
 ```mermaid
 flowchart TD

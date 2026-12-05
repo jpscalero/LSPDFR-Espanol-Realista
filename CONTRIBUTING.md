@@ -60,7 +60,19 @@ Todo Pull Request debe mantener:
 
 ---
 
-## 4. Estilo de Commits
+## 4. Política de Versiones
+
+El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/) con tres niveles (detalle completo en [`docs/ROADMAP.md`](docs/ROADMAP.md) § 0.1):
+
+| Nivel | Formato | Uso |
+| :--- | :--- | :--- |
+| **Parche** | `X.Y.Z` | Corrección o actualización simple, rápida o urgente, publicable en cuanto aparece el error. No ocupa hueco en la hoja de ruta. |
+| **Menor** | `X.Y.0` | Actualización algo importante: función, módulo o mejora perceptible sin cambio de arquitectura. |
+| **Mayor** | `X.0.0` | Hito super importante: arquitectura nueva, edición LTS o suite final. Reservados a `v1.0.0` y `v2.0.0`. |
+
+Cada release debe llevar la misma versión en `AssemblyInfo.cs`, el `.csproj`, `CHANGELOG.md`, el tag de Git y los ZIP de `dist/`.
+
+## 5. Estilo de Commits
 
 Se recomienda seguir [Conventional Commits](https://www.conventionalcommits.org/):
 - `feat(audio): añade soporte DSP para unidad portuaria`

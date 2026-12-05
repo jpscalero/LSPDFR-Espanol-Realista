@@ -2,6 +2,8 @@
 
 Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+> Niveles: `X.0.0` = hito mayor; `X.Y.0` = actualización importante; `X.Y.Z` = corrección puntual. Los parches pueden publicarse en cualquier momento sin alterar la numeración planificada.
+
 ---
 
 ## [Unreleased]
