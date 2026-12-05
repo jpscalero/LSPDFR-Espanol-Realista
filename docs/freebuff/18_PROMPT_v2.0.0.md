@@ -1,6 +1,6 @@
 # PROMPT v2.0.0 — Suite autónoma «Los Santos en Español 2.0» (SDK abierto, Auto-Localizer Watchdog y certificación final)
 
-> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Duración orientativa de la versión: **240–300 min**.
+> **Antes de empezar:** debes tener cargado el [Prompt Maestro](00_PROMPT_MAESTRO.md). Sigue su *Protocolo obligatorio* (pasos 0–9), sus *restricciones de toolchain* (C# 5) y su *Auditoría adversarial*. Esfuerzo estimado: **110–150 h de ingeniería** repartidas en varias sesiones; no cierres la versión hasta cumplir su DoD.
 
 ## Rol
 

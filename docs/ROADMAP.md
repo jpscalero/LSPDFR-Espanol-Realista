@@ -467,6 +467,21 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 | El paquete de soporte filtra rutas | Privacidad | Redacción + test de higiene sobre el ZIP generado |
 | El gobernador degrada de más | Radio apagada sin motivo | Umbrales conservadores, histéresis y registro de cada degradación |
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| Arquitectura y split de ensamblados | 14–18 |
+| Menú F7 (seis páginas, perfiles, teclado y mando) | 14–20 |
+| Configuración tipada, migración y presets | 10–14 |
+| Diagnóstico y paquete de soporte | 6–8 |
+| Modo seguro y gobernador de rendimiento | 6–8 |
+| Release engineering y CI | 8–10 |
+| Documentación (manual, arquitectura, README) | 6–8 |
+| Pruebas nuevas, fuzz y migración | 10–14 |
+| Soak de 4 h, auditoría adversarial y correcciones | 6–10 |
+| **Total** | **80–110** |
+
 **Estimación.** 80–110 h.
 
 ---
@@ -740,6 +755,22 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 | El addon `.awc` deja el juego inconsistente | Arranque roto | Paquete separado, confirmación explícita y restauración exacta |
 | El modelo de traducción no está disponible sin red | Watchdog inútil en offline | Cadena local (diccionario + plantillas) y modo «solo detectar» |
 
+**Desglose de esfuerzo.**
+
+| Bloque | Horas |
+| :--- | ---: |
+| SDK, esquema y catálogo | 16–22 |
+| Cargador seguro de packs | 12–16 |
+| Herramientas de pack | 8–10 |
+| Auto-Localizer Watchdog | 22–30 |
+| QA de localización | 8–10 |
+| Instalador 2.0 | 14–18 |
+| Addon `.awc` opcional | 6–8 |
+| Documentación (SDK, packs, manual) | 10–14 |
+| Pruebas E2E, packs hostiles y rollback | 10–14 |
+| Soak, auditoría adversarial y correcciones | 4–8 |
+| **Total** | **110–150** |
+
 **Estimación.** 110–150 h.
 
 ---
@@ -829,4 +860,4 @@ Una versión está hecha cuando:
 | `v1.9.0` | 14–20 | 492–668 |
 | `v2.0.0` | 110–150 | 602–818 |
 
-Son horas de ingeniería, no de calendario: incluyen diseño, audio, pruebas y auditoría en partida. Publicar antes de cumplir el DoD sería repetir el error que esta hoja de ruta intenta evitar.
+Son horas de ingeniería reales, no de calendario ni de una única sesión de agente: incluyen diseño, código, audio, pruebas, documentación y auditoría en partida. Cada hito mayor trae su desglose por bloque para que la cifra se pueda auditar; `v1.0.0` y `v2.0.0` pueden ocupar varias sesiones y se retoman con `PROGRESO.md`. Publicar antes de cumplir el DoD sería repetir el error que esta hoja de ruta intenta evitar.
