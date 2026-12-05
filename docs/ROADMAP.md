@@ -32,7 +32,7 @@ El proyecto usa `MAJOR.MINOR.PATCH` ([Versionado Semántico](https://semver.org/
 
 | Nivel | Formato | Cuándo se usa | Ejemplos |
 | :--- | :--- | :--- | :--- |
-| **Parche** | `X.Y.Z` (sube `Z`) | Corrección o actualización **simple, rápida o urgente**: un fallo concreto, un texto, un ajuste de audio, de INI o de log. Se publica **cuando el error aparece**, sin esperar a la siguiente release planificada. | `v0.3.1` |
+| **Parche** | `X.Y.Z` (sube `Z`) | Corrección o actualización **simple, rápida o urgente**: un fallo concreto, un texto, un ajuste de audio, de INI o de log. Se publica **cuando el error aparece**, sin esperar a la siguiente release planificada. Presupuesto cerrado de 4–16 h según complejidad (§ 0.2). | `v0.3.1` |
 | **Menor** | `X.Y.0` (sube `Y`, `Z = 0`) | Actualización **algo importante**: una función o módulo nuevos, una tanda de clips o una mejora perceptible que no cambia la arquitectura ni el contrato del proyecto. | `v0.4.0` … `v0.9.0`, `v1.1.0` … `v1.9.0` |
 | **Mayor** | `X.0.0` (sube `X`, `Y = Z = 0`) | Hito **super importante**: cambio de arquitectura, edición estable/LTS o suite final que redefine el producto. | `v1.0.0`, `v2.0.0` |
 
@@ -42,6 +42,26 @@ Reglas de convivencia con la hoja de ruta:
 2. **Un parche no mete funciones nuevas grandes.** Si la corrección exige rediseño, se convierte en la siguiente versión menor.
 3. **Los mayores están reservados.** `v1.0.0` (LTS «Patrulla Completa») y `v2.0.0` (suite autónoma) son los dos únicos hitos mayores de esta hoja de ruta; no se publica un `X.0.0` «de paso».
 4. **Una versión, un identificador.** `AssemblyInfo.cs`, `.csproj`, `CHANGELOG.md`, el tag de Git y los ZIP de release deben llevar exactamente la misma versión.
+
+### 0.2 Parches (`X.Y.Z`): presupuesto y desglose
+
+Los parches **no se planifican**: se publican cuando aparece un fallo y no consumen hueco en la serie. Para que su cifra también sea real, cada parche se presupuesta por complejidad y se cierra con el mismo tipo de desglose que las releases:
+
+| Tamaño | Cuándo se usa | Desglose (horas) | Total |
+| :--- | :--- | :--- | ---: |
+| **Simple** | Causa clara, 1 archivo, sin audio ni persistencia | Diagnóstico `0,5–1` · corrección `1,5–2` · regresión `1–1,5` · release `0,5–1` · auditoría `0,5` | **4–6** |
+| **Normal** | 2–4 archivos, o una regresión que toca audio/INI | Diagnóstico `1–1,5` · corrección `2,5–4` · regresión `1,5–2,5` · release `0,5–1` · auditoría `0,5–1` | **6–10** |
+| **Complejo** | Varios módulos, persistencia o DSP | Diagnóstico `1,5–2,5` · corrección `4–6` · regresión `2,5–4` · release `1–1,5` · auditoría `1–2` | **10–16** |
+
+Reglas:
+
+1. **Máximo 16 horas.** Si el fallo exige rediseño o más de 16 h, se convierte en la siguiente versión menor; no se disfraza de parche.
+2. **Ningún parche sin reproducción, prueba de regresión y las 10 puertas de calidad.** Si no se puede reproducir, no se parchea a ciegas: se documenta y se pide más evidencia.
+3. **El parche no renumera la hoja de ruta** ni crea sección nueva en este documento; se registra en `CHANGELOG.md` y en `PROGRESO.md` con su versión `X.Y.Z` (el `Y` no cambia).
+4. **Horas estimadas y reales.** Cada parche anota ambas en `PROGRESO.md`; si lo real supera lo estimado en más del 25 %, se explica la causa y se ajusta el presupuesto del siguiente.
+5. **Alcance cerrado.** Un parche corrige el fallo y su regresión; no aprovecha para meter funciones nuevas. Si aparece una mejora, va a la siguiente menor.
+
+**Parches ya publicados.** `v0.2.1`, `v0.2.2` y `v0.3.1` se publicaron antes de esta política y **no tienen horas medidas**: no se reconstruyen a ojo. La política se aplica desde el próximo parche; no se reescribe la historia.
 
 ---
 

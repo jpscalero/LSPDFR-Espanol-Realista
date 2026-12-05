@@ -72,6 +72,8 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/) con tres 
 
 Cada release debe llevar la misma versión en `AssemblyInfo.cs`, el `.csproj`, `CHANGELOG.md`, el tag de Git y los ZIP de `dist/`.
 
+Los **parches** tienen presupuesto cerrado: 4–6 h si son simples, 6–10 h si son normales y 10–16 h si son complejos. Si el fallo exige rediseño o más de 16 h, se convierte en la siguiente versión menor. Detalle y desglose en [`docs/ROADMAP.md`](docs/ROADMAP.md) § 0.2.
+
 ## 5. Estilo de Commits
 
 Se recomienda seguir [Conventional Commits](https://www.conventionalcommits.org/):

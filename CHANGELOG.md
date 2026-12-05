@@ -2,7 +2,7 @@
 
 Todos los cambios relevantes de **LSPDFR Español Realista** se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
-> Niveles: `X.0.0` = hito mayor; `X.Y.0` = actualización importante; `X.Y.Z` = corrección puntual. Los parches pueden publicarse en cualquier momento sin alterar la numeración planificada.
+> Niveles: `X.0.0` = hito mayor; `X.Y.0` = actualización importante; `X.Y.Z` = corrección puntual. Los parches pueden publicarse en cualquier momento sin alterar la numeración planificada. Presupuesto de un parche: 4–6 h simple, 6–10 h normal, 10–16 h complejo; más de 16 h se convierte en menor.
 
 ---
 

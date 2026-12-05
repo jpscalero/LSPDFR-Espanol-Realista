@@ -31,6 +31,6 @@ Conjunto de prompts autocontenidos para que un agente de código autónomo (p. e
 | `v1.9.0` | Congestión de canal y coherencia del director | [17_PROMPT_v1.9.0.md](17_PROMPT_v1.9.0.md) | 14–20 h |
 | `v2.0.0` | Suite autónoma «Los Santos en Español 2.0» (SDK abierto, Auto-Localizer Watchdog e instalador certificado) | [18_PROMPT_v2.0.0.md](18_PROMPT_v2.0.0.md) | 110–150 h |
 
-> Todas las horas de la tabla son esfuerzo de ingeniería real (diseño, código, audio, pruebas y auditoría en partida), no minutos de una única sesión: cada versión puede ocupar varias sesiones y se retoma con `PROGRESO.md` hasta cumplir el DoD. `v0.3.0` es solo el cierre de verificación.
+> Todas las horas de la tabla son esfuerzo de ingeniería real (diseño, código, audio, pruebas y auditoría en partida), no minutos de una única sesión: cada versión puede ocupar varias sesiones y se retoma con `PROGRESO.md` hasta cumplir el DoD. `v0.3.0` es solo el cierre de verificación. Los parches (`X.Y.Z`) no aparecen porque no se planifican: su presupuesto es de 4–16 h según complejidad (ver `docs/ROADMAP.md` § 0.2).
 
 Plan de producto de referencia: [`docs/ROADMAP.md`](../ROADMAP.md).
