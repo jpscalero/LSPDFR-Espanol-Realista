@@ -135,7 +135,7 @@ flowchart TD
     end
     subgraph F3["Fase 3 — Producto estable, voz y personas (v1.0.0 – v1.4.0)"]
         direction LR
-        V10["v1.0.0 LTS hexagonal + menú F7"]
+        V10["v1.0.0 LTS: kernel, menú F7\ny soporte"]
         V11["v1.1.0 PTT único + IPC"]
         V12["v1.2.0 TTS ONNX offline"]
         V13["v1.3.0 ASR y demonio endurecido"]
@@ -149,7 +149,7 @@ flowchart TD
         V17["v1.7.0 Binaural 3D + tablet CAD"]
         V18["v1.8.0 Director: carga de ciudad"]
         V19["v1.9.0 Director: congestión"]
-        V20["v2.0.0 Suite autónoma + SDK"]
+        V20["v2.0.0 SDK abierto\n+ auto-localizador"]
         V15 --> V16 --> V17 --> V18 --> V19 --> V20
     end
     F1 --> F2 --> F3 --> F4
@@ -403,32 +403,71 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 ---
 
-### `v1.0.0` — Edición LTS «Patrulla Completa» (arquitectura hexagonal, menú F7 y CI)
+### `v1.0.0` — Edición LTS «Patrulla Completa» (kernel hexagonal, menú F7, configuración tipada y release)
 
-**Objetivo.** Convertir el mod en una base mantenible y configurable sin editar INI a mano, con instalación y actualización seguras.
+**Objetivo.** Convertir el mod en una base **mantenible, configurable y soportable** sin editar INI a mano: tres ensamblados con dependencias en un solo sentido, menú in-game completo, configuración tipada con migración, diagnóstico exportable y una canalización de release repetible. Es el contrato estable sobre el que se construyen `v1.1.0`–`v2.0.0`.
 
 **Lo que se oye y se ve.**
-- Menú `F7` con todas las opciones (radio, audio, realismo, diagnóstico), cambios en vivo y botón de restauración.
-- Página de diagnóstico: clips cargados, última petición de unidad, latencia de audio, versión de DLL.
-- Actualización desde el instalador conservando la configuración del usuario.
+- Menú `F7` con seis páginas: **Estado** (versión, turno, cola, última unidad), **Radio** (agencias, densidad, silencio táctico), **Audio** (ganancias por bus, dispositivo, prueba de altavoces), **Realismo** (charlas, clima, tráfico, frecuencia de anuncios), **Agencias** (LSPD/LSSD/SAHP/EMS/FIRE) y **Diagnóstico** (clips, hashes, latencia, exportar soporte).
+- Cada ajuste se aplica **en vivo** o queda marcado «requiere reinicio»; perfiles `Silencioso` / `Realista` / `Operativo Intenso`, restauración por página y global.
+- Prueba de audio por bus: «Central, prueba de audio» / «Patrullas, prueba de audio» / «Ángel 1, prueba de audio».
+- Si el INI está corrupto, falta `RageNativeUI` o cae el dispositivo de audio, el plugin **sigue cargado** en modo seguro y explica el motivo en el log.
+- Actualización desde cualquier `0.x` conservando indicativo, claves y presets del usuario.
 
 **Mecánica y APIs.**
-- Separación en `TacticaES.Core.dll` (contratos, estado, casos), `TacticaES.Audio.dll` (grafo NAudio y DSP) y `ComunicacionTacticaES.dll` (puente RPH/LSPDFR), con API interna versionada.
-- `RageNativeUI` para el menú; persistencia con migración de INI `0.3.x` → esquema v2 sin perder claves.
-- CI: build `Release x64`, tests C#, Python, QA y empaquetado firmado por hash; publicación por tag.
-- Documentación de instalación/desinstalación y matriz de compatibilidad.
+- Tres ensamblados con dependencia en un solo sentido: `TacticaES.Core.dll` (contratos, estado, casos; **cero** referencias a `Rage.*` y a `NAudio`), `TacticaES.Audio.dll` (grafo NAudio y DSP; referencia solo a Core) y `ComunicacionTacticaES.dll` (adaptador RPH/LSPDFR; referencia a Core, Audio y Rage).
+- `RageNativeUI` como capa de menú, con adaptador propio y navegación por teclado y mando; todas las mutaciones se encolan y se aplican en `GameFiber`, nunca desde el hilo de UI.
+- `TacticaConfig` tipada: esquema con rangos, valores por defecto y validación; `ConfigMigrator` desde `0.3.x` y `0.9.x`; escritura atómica (temporal + reemplazo), copia previa y conservación de claves desconocidas.
+- Presets JSON exportables/importables (`presets/silencioso.json`, `realista.json`, `intenso.json`) para automatizar sin tocar la UI.
+- `SupportBundle`: ZIP local con INI redactado, últimas 500 líneas de `RagePluginHook.log`, SHA-256 de DLL y WAV, estadísticas de audio y versiones, sin rutas ni nombres de usuario.
+- `PerformanceGovernor`: presupuesto por tick, métricas y degradación conservadora (menos charlas ambientales, cola más corta) antes de tocar la radio táctica.
+- `release_build.ps1`: tests C# + Python, build `Release x64`, manifiesto SHA-256 de todos los WAV, `verificar_realismo_final.py` y `auditoria_integral_final.py`, empaquetado y `THIRD_PARTY_NOTICES.md`.
+- CI dual: Windows (C# + E2E instalador) y Linux (Python, DSP sintético, higiene y enlaces); publicación por tag con el mismo identificador en los tres ensamblados.
 
-**Audio.** +10 clips de menú/diagnóstico (disponibles, no invasivos).
+**Entregables.**
+
+| Bloque | Ficheros y responsabilidad |
+| :--- | :--- |
+| Arquitectura | `TacticaES.Core.csproj`, `TacticaES.Audio.csproj`, adaptador reescrito, `tests/csharp/ArchitectureTests.cs` (dirección de dependencias y ausencia de Rage/NAudio en Core) |
+| Menú | `MenuController.cs`, `MenuPages.cs`, `MenuState.cs`, `RageNativeUiAdapter.cs`, recursos de texto del menú |
+| Configuración | `TacticaConfig.cs`, `ConfigSchema.cs`, `ConfigMigrator.cs`, `ConfigStore.cs`, `presets/*.json` |
+| Diagnóstico | `DiagnosticsSnapshot.cs`, `SupportBundle.cs`, comando `Tactica_Support` |
+| Robustez | `SafeMode.cs`, `PerformanceGovernor.cs`, ampliación de `HealthWatchdog` |
+| Release y docs | `release_build.ps1`, `docs/MANUAL_USUARIO.md`, `THIRD_PARTY_NOTICES.md`, CI actualizada, README/ARCHITECTURE/CHANGELOG |
+| Pruebas | Migración `0.3.1`/`0.9.0`, fuzz de configuración, round-trip de menú, contenido del paquete de soporte, soak de 4 h |
+
+**Contrato de compatibilidad.** Desde `v1.0.0`, las claves del INI y los contratos internos de Core/Audio quedan congelados hasta `v2.0.0`: solo se añaden claves con valor por defecto; cualquier retirada exige una versión menor de aviso y migración automática. Esto es lo que hace que la edición sea «LTS» y no solo una release grande.
+
+**Audio.** +10 clips de menú/diagnóstico (mover, seleccionar, volver, error, restauración, exportar soporte y cuatro pruebas de bus). No se añaden líneas de radio nuevas; todo pasa por `AudioQueueManager` con el mismo perfil DSP y `0/0/0/0`.
 
 **Aceptación.**
-1. Instalación limpia + actualización desde 0.3.1: 0 claves perdidas, 0 WAV faltantes.
-2. Menú: todos los ajustes aplican en vivo salvo los que exigen reinicio (marcados en la UI).
-3. Build reproducible en tamaño y contenido; diferencia de hash PE documentada (MVID/timestamp).
-4. CI verde en Windows y Linux (parte Python/DSP).
 
-**Límites honestos.** Sigue siendo GTA V Legacy; no habrá versión Enhanced hasta que LSPDFR la soporte. La UI no sustituye al INI para automatización.
+| Criterio | Objetivo medible |
+| :--- | :--- |
+| Actualización desde `v0.3.1` y `v0.9.0` | 0 claves perdidas, 0 WAV faltantes, migración idempotente y con informe |
+| Menú | 100 % de ajustes en vivo o marcados «requiere reinicio»; 200 interacciones teclado+mando sin excepción |
+| Configuración | 200 000 entradas hostiles sin caída; escritura atómica; claves desconocidas conservadas |
+| Modo seguro | INI corrupto, `RageNativeUI` ausente y dispositivo caído → plugin cargado, radio degradada y motivo en el log |
+| Paquete de soporte | < 5 MB, sin rutas ni secretos, con log, versiones, hashes y estadísticas |
+| Rendimiento | tick p95 < 1,5 ms; memoria < 45 MB; 4 h con deriva < 2 MB |
+| Build | 0 warnings; dos builds con mismo tamaño y contenido, diferencia de hash PE documentada |
+| Pruebas | aserciones C# ≥ las de `v0.9.0` + las nuevas; 37+ tests Python; CI Windows y Linux en verde |
+| Documentación | manual de usuario, matriz de compatibilidad y 0 enlaces rotos |
 
-**Estimación.** 36–48 h.
+**Límites honestos.** Sigue siendo GTA V Legacy; no habrá versión Enhanced hasta que LSPDFR la soporte. El menú no sustituye al INI para automatización: para eso están los presets JSON. Los tres ensamblados aumentan el tamaño del paquete, no el consumo en ejecución. El paquete de soporte es local: no se sube nada a ningún servidor.
+
+**Riesgos.**
+
+| Riesgo | Impacto | Mitigación |
+| :--- | :--- | :--- |
+| `RageNativeUI` ausente o incompatible | El menú no carga | Detección al arranque, adaptador aislado y modo sin menú documentado |
+| El split de ensamblados rompe la carga de RPH | El plugin no arranca | Orden de dependencias documentado, prueba de carga E2E y versión sincronizada en los tres |
+| La migración de INI pierde claves | Configuración del usuario | Fixtures de `0.3.1`/`0.9.0`, copia previa, diff y claves desconocidas preservadas |
+| El menú muta estado desde otro hilo | Corrupción o crash | Cola de comandos aplicada en `GameFiber`; UI nunca toca el grafo de audio |
+| El paquete de soporte filtra rutas | Privacidad | Redacción + test de higiene sobre el ZIP generado |
+| El gobernador degrada de más | Radio apagada sin motivo | Umbrales conservadores, histéresis y registro de cada degradación |
+
+**Estimación.** 80–110 h.
 
 ---
 
@@ -637,17 +676,71 @@ Ninguna release re-renderiza el banco anterior sin motivo: los clips estables se
 
 ---
 
-### `v2.0.0` — Suite autónoma «Los Santos en Español 2.0» (SDK y `Auto-Localizer Watchdog`)
+### `v2.0.0` — Suite autónoma «Los Santos en Español 2.0» (SDK abierto, `Auto-Localizer Watchdog` y certificación final)
 
-**Objetivo.** Que el mod **se mantenga solo** ante callouts nuevos y que terceros puedan extenderlo sin recompilar.
+**Objetivo.** Cerrar el ciclo: que el mod **se mantenga solo** ante callouts y packs nuevos, que terceros lo extiendan **sin recompilar C#** y que instalar, reparar y desinstalar sea certificable. Es la release que convierte el proyecto en plataforma y deja la base congelada y documentada.
 
-**Mecánica y APIs.** `Auto-Localizer Watchdog` vigila `plugins\LSPDFR\`, detecta XML/voces en inglés, traduce con glosario, renderiza voz y valida `0/0/0/0`; SDK declarativo JSON/YAML (eventos, frases, condiciones) con validación de esquema; addon `.awc` opcional, reversible e independiente del núcleo.
+**Lo que se oye y se ve.**
+- Llega un callout nuevo en inglés: un solo comando lo detecta, traduce sus textos, genera las voces que falten, certifica `0/0/0/0` y lo deja listo; antes de aplicar nada se muestra el diff y se guarda copia.
+- Un pack de la comunidad (nueva agencia, flota, códigos o secuencias) se instala desde una carpeta o ZIP, aparece en el menú y se puede desactivar sin borrar nada.
+- El instalador 2.0 repara una instalación rota, migra desde cualquier `0.x`/`1.x` y desinstala dejando el juego **idéntico** (hashes verificados).
+- El addon `.awc` opcional sigue siendo una decisión explícita, separada y reversible.
 
-**Aceptación.** 10 callouts nuevos localizados sin tocar C#; 0 modificaciones al `.rpf` base; desinstalación que deja el juego idéntico (hash de archivos).
+**Mecánica y APIs.**
+- **SDK declarativo** (`TacticaES.Sdk.dll` + `docs/SDK.md`): manifiesto con `id`, versión, rango de compatibilidad y hash; catálogo de eventos LSPDFR, condiciones sobre el mundo, frases, referencias de audio, agencias, códigos y flotas. Sin evaluación de expresiones ni código embebido: solo datos validados contra esquema.
+- **Cargador de packs** aislado: rutas con `Path.GetFullPath` + prefijo permitido, sin entidades externas (`XmlResolver = null`), límites de tamaño/número de ficheros, carga tolerante (un pack inválido no tumba el resto), recarga en caliente y desactivación limpia.
+- **Herramientas de pack** (`tools/sdk/pack_tool.py`): `validate`, `build`, `sign`, `install`, `list`; ZIP determinista, SHA-256 reproducible y catálogo local.
+- **`Auto-Localizer Watchdog`**: vigila `Plugins\LSPDFR\`, detecta XML/INI/metadatos en inglés, traduce conservando tokens (`~r~`, `{0}`, `<tags>`, placeholders), aplica glosario policial en español neutro, sintetiza WAV faltantes con `phonetic_map_es` + DSP y exige certificado `0/0/0/0` antes de activar. `dry-run` por defecto, informe de diferencias, copia previa, rollback por hash, lista blanca/negra e idempotencia.
+- **QA de localización**: cobertura por plugin, detector de cadenas sin traducir, consistencia de terminología y filtro de falsos positivos sobre un corpus español; informe Markdown para CI.
+- **Instalador 2.0**: selección de componentes, detección de versiones previas, migración `0.x`/`1.x`, reparación, modo portable, desinstalación verificada por manifiesto de hashes y funcionamiento sin red.
+- **Addon `.awc` opcional**: paquete independiente, instalación con confirmación explícita, manifiesto de hashes y restauración exacta; nunca por defecto.
+- **Política de soporte y deprecación**: ventana LTS, compatibilidad de SDK, avisos de retirada con una menor de antelación y matriz Windows 10/11 x64.
 
-**Límites honestos.** La traducción automática requiere revisión humana para calidad; el watchdog no puede arreglar callouts cuyo código no expone texto.
+**Entregables.**
 
-**Estimación.** 50–70 h.
+| Bloque | Ficheros y responsabilidad |
+| :--- | :--- |
+| SDK | `TacticaES.Sdk.csproj`, `PackManifest.cs`, `PackValidator.cs`, `PackLoader.cs`, `EventCatalog.cs`, `docs/SDK.md` |
+| Esquema y catálogo | `schemas/pack-v1.json`, `schemas/events-v1.json`, `packs/ejemplo/` (pack de muestra) |
+| Herramientas | `tools/sdk/pack_tool.py`, `tools/sdk/schema_check.py`, plantilla `pack new`, catálogo local |
+| Watchdog | `AutoLocalizerWatchdog.cs`, `EnglishDetector.cs`, `TranslatedTokenGuard.cs`, `VoiceGapRenderer.cs`, `LocalizationQa.cs`, informes en `docs/` |
+| Instalador | `installers/Instalar-LSPDFR-Espanol-Realista.ps1` ampliado, `Desinstalar-y-Restaurar.ps1`, manifiesto de hashes, modo portable |
+| Addon | paquete `.awc` separado, `docs/ADDON_AWC.md`, script de instalación/restauración |
+| Release | `docs/MANUAL_USUARIO.md`, `docs/SDK.md`, `docs/PACKS.md`, `THIRD_PARTY_NOTICES.md`, `release_build.ps1` final, SBOM y `SHA256SUMS.txt` |
+| Pruebas | E2E de localización, packs hostiles, preservación de tokens, rollback, instalación/desinstalación por hash, soak con 20 packs |
+
+**Audio.** 0 clips fijos nuevos: el banco base se queda en `777`. Los packs del SDK pueden aportar audio propio y el watchdog genera solo las voces que falten, siempre con el perfil DSP existente, `24 000 Hz` mono 16-bit, RMS `3000–9000` y certificado `0/0/0/0`.
+
+**Aceptación.**
+
+| Criterio | Objetivo medible |
+| :--- | :--- |
+| Localización E2E | 10 callouts/packs nuevos localizados, doblados y activados con un comando y **0 cambios en C#** |
+| Preservación de tokens | 10 000 cadenas hostiles con `~r~`, `{0}`, `<tags>` y placeholders: 0 corrupciones |
+| Validación de packs | 40 válidos cargan, 10 inválidos se rechazan con error claro y 0 tumban el plugin |
+| Packs hostiles | `..`, rutas absolutas, XXE, *billion laughs*, ZIP de 100 MB y 10 000 ficheros: rechazados o limitados sin ejecución |
+| Watchdog | 100 % del inglés sembrado detectado; ≤ 2 % de falsos positivos sobre el corpus español; rollback restaura el SHA-256 de cada fichero tocado |
+| Instalador | Actualiza desde `v0.3.1`, `v0.9.0` y `v1.0.0`; desinstala con hashes idénticos salvo la configuración del usuario |
+| Addon `.awc` | Instalar/desinstalar deja hashes idénticos; nunca se activa por defecto |
+| Rendimiento | 4 h de soak con 20 packs: memoria < 45 MB, tick p95 < 1,5 ms, 0 fugas de handles |
+| Documentación | Guía del SDK con 3 ejemplos completos, catálogo de packs y 0 enlaces rotos |
+| Suite y auditoría | Todo verde + 3 rondas adversariales sin hallazgos CRÍTICO/ALTO/MEDIO |
+
+**Límites honestos.** La traducción automática necesita revisión humana para calidad editorial: el watchdog distingue packs «certificados» (revisados) de «automáticos». No puede arreglar callouts cuyo código no expone el texto. El SDK no permite código arbitrario ni comportamientos nativos nuevos: solo contenido y eventos declarativos. El addon `.awc` es opcional y nunca se instala solo. La ventana de soporte LTS se documenta y no es infinita.
+
+**Riesgos.**
+
+| Riesgo | Impacto | Mitigación |
+| :--- | :--- | :--- |
+| Pack malicioso | Ejecución o fuga de datos | Sin código, esquema estricto, rutas confinadas, sin entidades externas y límites de tamaño |
+| Traducción que rompe tokens o XML | Callout corrupto | Guardián de tokens, validación XML y certificado antes de activar |
+| El watchdog pisa ediciones del usuario | Pérdida de trabajo | `dry-run` por defecto, copia, diff y rollback por hash |
+| Deriva de compatibilidad del SDK | Packs viejos dejan de cargar | Rango de compatibilidad en el manifiesto y validación al cargar |
+| El instalador toca ficheros ajenos | Juego dañado | Manifiesto de hashes, copia previa y desinstalación verificada |
+| El addon `.awc` deja el juego inconsistente | Arranque roto | Paquete separado, confirmación explícita y restauración exacta |
+| El modelo de traducción no está disponible sin red | Watchdog inútil en offline | Cadena local (diccionario + plantillas) y modo «solo detectar» |
+
+**Estimación.** 110–150 h.
 
 ---
 
@@ -724,16 +817,16 @@ Una versión está hecha cuando:
 | `v0.7.0` | 32–44 | 112–150 |
 | `v0.8.0` | 34–46 | 146–196 |
 | `v0.9.0` | 22–30 | 168–226 |
-| `v1.0.0` | 36–48 | 204–274 |
-| `v1.1.0` | 24–32 | 228–306 |
-| `v1.2.0` | 32–44 | 260–350 |
-| `v1.3.0` | 20–28 | 280–378 |
-| `v1.4.0` | 30–40 | 310–418 |
-| `v1.5.0` | 34–46 | 344–464 |
-| `v1.6.0` | 28–38 | 372–502 |
-| `v1.7.0` | 44–60 | 416–562 |
-| `v1.8.0` | 18–24 | 434–586 |
-| `v1.9.0` | 14–20 | 448–606 |
-| `v2.0.0` | 50–70 | 498–676 |
+| `v1.0.0` | 80–110 | 248–336 |
+| `v1.1.0` | 24–32 | 272–368 |
+| `v1.2.0` | 32–44 | 304–412 |
+| `v1.3.0` | 20–28 | 324–440 |
+| `v1.4.0` | 30–40 | 354–480 |
+| `v1.5.0` | 34–46 | 388–526 |
+| `v1.6.0` | 28–38 | 416–564 |
+| `v1.7.0` | 44–60 | 460–624 |
+| `v1.8.0` | 18–24 | 478–648 |
+| `v1.9.0` | 14–20 | 492–668 |
+| `v2.0.0` | 110–150 | 602–818 |
 
 Son horas de ingeniería, no de calendario: incluyen diseño, audio, pruebas y auditoría en partida. Publicar antes de cumplir el DoD sería repetir el error que esta hoja de ruta intenta evitar.
