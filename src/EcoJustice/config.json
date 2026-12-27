@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "verdictDelaySeconds": 20,
+  "annulOnSeriousViolation": true,
+  "licenseSuspensionPoints": 12,
+  "defaultOfficer": "1-ADAM-12"
+}

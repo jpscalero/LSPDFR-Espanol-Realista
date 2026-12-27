@@ -1,0 +1,18 @@
+{
+  "profiles": {
+    "us_sa": [
+      { "code": "PC-459", "name": "Burglary (2nd degree)", "fine": 2500, "points": 4, "jailSeconds": 180, "bail": 15000, "class": "Felony" },
+      { "code": "VC-23152", "name": "Driving under the influence", "fine": 1800, "points": 2, "jailSeconds": 90, "bail": 5000, "class": "Misdemeanor" },
+      { "code": "PC-148", "name": "Resisting a peace officer", "fine": 1000, "points": 1, "jailSeconds": 45, "bail": 2500, "class": "Misdemeanor" },
+      { "code": "PC-487", "name": "Grand theft", "fine": 3000, "points": 3, "jailSeconds": 120, "bail": 10000, "class": "Wobbler" },
+      { "code": "PC-211", "name": "Robbery", "fine": 6000, "points": 6, "jailSeconds": 300, "bail": 50000, "class": "Felony" }
+    ],
+    "es": [
+      { "code": "CP-237", "name": "Robo con fuerza", "fine": 2400, "points": 4, "jailSeconds": 180, "bail": 12000, "class": "Delito grave" },
+      { "code": "CP-379", "name": "Conducción temeraria", "fine": 1200, "points": 2, "jailSeconds": 60, "bail": 3000, "class": "Delito leve" },
+      { "code": "CP-556", "name": "Desobediencia a la autoridad", "fine": 900, "points": 1, "jailSeconds": 30, "bail": 2000, "class": "Delito leve" },
+      { "code": "CP-234", "name": "Hurto", "fine": 600, "points": 1, "jailSeconds": 20, "bail": 1500, "class": "Falta" },
+      { "code": "CP-242", "name": "Detención ilegal", "fine": 5000, "points": 5, "jailSeconds": 240, "bail": 30000, "class": "Delito grave" }
+    ]
+  }
+}

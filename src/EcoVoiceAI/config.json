@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "mode": "offline",
+  "llmEndpoint": "",
+  "llmModel": "",
+  "llmApiFormat": "openai",
+  "timeoutMs": 4000,
+  "autoResetPanicSeconds": 20
+}

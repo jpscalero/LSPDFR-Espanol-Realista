@@ -1,0 +1,202 @@
+﻿param(
+    [string]$GtaDir = "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V",
+    [string]$Configuration = "Release",
+    [string]$NuGet = "nuget.exe",
+    [bool]$Backup = $true,
+    [switch]$IsolateExisting
+)
+
+$ErrorActionPreference = "Stop"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$solution = Join-Path $repoRoot "EcoSystem.sln"
+$pluginDir = Join-Path $GtaDir "plugins\LSPDFR"
+$resourcesRoot = Join-Path $pluginDir "EcoSystem\Resources"
+
+$resources = @(
+    @{ Name = "Dispatch"; Project = "EcoCore.Resources.Dispatch"; Dll = "EcoCore.Resources.Dispatch.dll" },
+    @{ Name = "PatrolStats"; Project = "EcoCore.Resources.PatrolStats"; Dll = "EcoCore.Resources.PatrolStats.dll" },
+    @{ Name = "EcoExampleCallout"; Project = "EcoCore.Resources.EcoExampleCallout"; Dll = "EcoCore.Resources.EcoExampleCallout.dll" },
+    @{ Name = "EcoRecords"; Project = "EcoRecords"; Dll = "EcoCore.Resources.EcoRecords.dll" },
+    @{ Name = "EcoRadio"; Project = "EcoRadio"; Dll = "EcoCore.Resources.EcoRadio.dll" },
+    @{ Name = "EcoTraffic"; Project = "EcoTraffic"; Dll = "EcoCore.Resources.EcoTraffic.dll" },
+    @{ Name = "EcoMDT.Web"; Project = "EcoMDT.Web"; Dll = "EcoCore.Resources.EcoMDT.Web.dll" },
+    @{ Name = "EcoJustice"; Project = "EcoJustice"; Dll = "EcoCore.Resources.EcoJustice.dll" },
+    @{ Name = "EcoSOP"; Project = "EcoSOP"; Dll = "EcoCore.Resources.EcoSOP.dll" },
+    @{ Name = "EcoEvidence"; Project = "EcoEvidence"; Dll = "EcoCore.Resources.EcoEvidence.dll" },
+    @{ Name = "EcoCam"; Project = "EcoCam"; Dll = "EcoCore.Resources.EcoCam.dll" },
+    @{ Name = "EcoVoiceAI"; Project = "EcoVoiceAI"; Dll = "EcoCore.Resources.EcoVoiceAI.dll" },
+    @{ Name = "EcoCareer"; Project = "EcoCareer"; Dll = "EcoCore.Resources.EcoCareer.dll" },
+    @{ Name = "EcoScene"; Project = "EcoScene"; Dll = "EcoCore.Resources.EcoScene.dll" },
+    @{ Name = "EcoCalloutsPack"; Project = "EcoCalloutsPack"; Dll = "EcoCore.Resources.EcoCalloutsPack.dll" },
+    @{ Name = "EcoStations"; Project = "EcoStations"; Dll = "EcoCore.Resources.EcoStations.dll" }
+)
+
+if (-not (Test-Path (Join-Path $GtaDir "plugins\LSPD First Response.dll"))) {
+    throw "No se encuentra 'plugins\LSPD First Response.dll' en '$GtaDir'. Pasa -GtaDir con la carpeta correcta de GTA V Legacy."
+}
+
+# Optional, only when explicitly requested: move the existing plugins\LSPDFR folder aside for a clean deploy.
+if ($IsolateExisting -and (Test-Path $pluginDir)) {
+    $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $isolatedDir = Join-Path (Split-Path -Parent $pluginDir) ("LSPDFR_backup_" + $stamp)
+    Rename-Item -Path $pluginDir -NewName ("LSPDFR_backup_" + $stamp)
+    Write-Host "Carpeta existente aislada en $isolatedDir"
+}
+
+$msbuildCandidates = @(
+    "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe",
+    "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe",
+    "C:\Program Files\Microsoft Visual Studio\2022\Professional\MSBuild\Current\Bin\MSBuild.exe",
+    "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\MSBuild.exe"
+)
+$msbuild = $msbuildCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $msbuild) {
+    $command = Get-Command msbuild.exe -ErrorAction SilentlyContinue
+    if ($command) { $msbuild = $command.Source }
+}
+if (-not $msbuild) { throw "No se encontro MSBuild de Visual Studio 2022." }
+
+# Before overwriting any DLL, copy the previous DLLs to EcoSystem\backups\deploy_yyyyMMdd_HHmmss.
+if ($Backup) {
+    $backupRoot = Join-Path $pluginDir ("EcoSystem\backups\deploy_" + (Get-Date -Format "yyyyMMdd_HHmmss"))
+    $backupDlls = @(
+        "EcoCore.Plugin.dll",
+        "EcoDevTools.dll",
+        "EcoCore.dll",
+        "EcoCore.API.dll",
+        "System.Data.SQLite.dll",
+        "x64\SQLite.Interop.dll"
+    )
+    foreach ($resource in $resources) {
+        $backupDlls += ("EcoSystem\Resources\" + $resource.Name + "\" + $resource.Dll)
+    }
+    $backedUp = 0
+    foreach ($relativeDll in $backupDlls) {
+        $existingDll = Join-Path $pluginDir $relativeDll
+        if (Test-Path $existingDll) {
+            New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
+            Copy-Item -Path $existingDll -Destination (Join-Path $backupRoot ([System.IO.Path]::GetFileName($relativeDll))) -Force
+            $backedUp++
+        }
+    }
+    if ($backedUp -gt 0) {
+        Write-Host "Copia de seguridad de $backedUp DLL(s) en $backupRoot"
+    }
+}
+
+Write-Host "Restaurando paquetes NuGet..."
+& $NuGet restore $solution -Source "https://api.nuget.org/v3/index.json"
+if ($LASTEXITCODE -ne 0) { throw "Fallo nuget restore." }
+
+Write-Host "Compilando $Configuration y desplegando en $pluginDir ..."
+& $msbuild $solution /p:Configuration=$Configuration /p:GtaDir="$GtaDir" /p:EcoPluginDir="$pluginDir" /m /v:minimal
+if ($LASTEXITCODE -ne 0) { throw "Fallo la compilacion." }
+
+New-Item -ItemType Directory -Force -Path $pluginDir | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "x64") | Out-Null
+New-Item -ItemType Directory -Force -Path $resourcesRoot | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\profiles") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\DevTools") | Out-Null
+
+function Copy-IfExists {
+    param(
+        [string]$Source,
+        [string]$DestinationFolder,
+        [string]$Label
+    )
+    if (Test-Path $Source) {
+        New-Item -ItemType Directory -Force -Path $DestinationFolder | Out-Null
+        Copy-Item -Path $Source -Destination $DestinationFolder -Force
+    } elseif ($Label) {
+        Write-Warning "No se encontro $Label ($Source)."
+    }
+}
+
+# Host plugin and runtime dependencies (including EcoDevTools.dll) next to EcoCore.Plugin.dll.
+$hostOut = Join-Path $repoRoot "src\EcoCore.Plugin\bin\$Configuration"
+$hostFiles = @("EcoCore.Plugin.dll", "EcoCore.dll", "EcoCore.API.dll", "EcoDevTools.dll", "System.Data.SQLite.dll")
+foreach ($file in $hostFiles) {
+    Copy-IfExists (Join-Path $hostOut $file) $pluginDir $file
+}
+Copy-IfExists (Join-Path $hostOut "x64\SQLite.Interop.dll") (Join-Path $pluginDir "x64") "x64\SQLite.Interop.dll"
+
+# EcoDevTools explicitly (it is a project of the solution, copied next to the host plugin).
+Copy-IfExists (Join-Path $repoRoot "src\EcoDevTools\bin\$Configuration\EcoDevTools.dll") $pluginDir "EcoDevTools.dll"
+Copy-IfExists (Join-Path $repoRoot "src\EcoDevTools\bin\$Configuration\EcoDevTools.pdb") $pluginDir $null
+
+# Regional profiles (us_sa.json / es.json) copied to EcoSystem\profiles when missing.
+$profilesSource = Join-Path $repoRoot "config\profiles"
+if (Test-Path $profilesSource) {
+    Get-ChildItem -Path $profilesSource -Filter "*.json" | ForEach-Object {
+        $targetProfile = Join-Path $pluginDir ("EcoSystem\profiles\" + $_.Name)
+        if (-not (Test-Path $targetProfile)) {
+            Copy-Item -Path $_.FullName -Destination $targetProfile -Force
+            Write-Host "Creado perfil regional $($_.Name)."
+        }
+    }
+}
+
+# EcoDevTools hotkey config (panelKey, default F9); never overwrite user config.
+$devToolsConfig = Join-Path $pluginDir "EcoSystem\DevTools\config.json"
+if (-not (Test-Path $devToolsConfig)) {
+    $devToolsSource = Join-Path $repoRoot "src\EcoDevTools\config.json"
+    if (Test-Path $devToolsSource) {
+        Copy-Item -Path $devToolsSource -Destination $devToolsConfig -Force
+        Write-Host "Creado EcoSystem\DevTools\config.json (panelKey)."
+    }
+}
+
+# Resources: DLLs, config.json (never overwrite user config) and data\*.json content.
+foreach ($resource in $resources) {
+    $targetDir = Join-Path $resourcesRoot $resource.Name
+    New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+
+    $projectDir = Join-Path $repoRoot ("src\" + $resource.Project)
+    $binDir = Join-Path $projectDir ("bin\" + $Configuration)
+    Copy-IfExists (Join-Path $binDir $resource.Dll) $targetDir $resource.Dll
+    $pdbName = [System.IO.Path]::ChangeExtension($resource.Dll, ".pdb")
+    Copy-IfExists (Join-Path $binDir $pdbName) $targetDir $null
+
+    $targetConfig = Join-Path $targetDir "config.json"
+    if (-not (Test-Path $targetConfig)) {
+        $sourceConfig = Join-Path $projectDir "config.json"
+        if (-not (Test-Path $sourceConfig)) { throw "No se encuentra el config.json de $($resource.Name): $sourceConfig" }
+        Copy-Item -Path $sourceConfig -Destination $targetConfig
+        Write-Host "Creado config.json para $($resource.Name)."
+    }
+
+    $sourceData = Join-Path $projectDir "data"
+    if (Test-Path $sourceData) {
+        $targetData = Join-Path $targetDir "data"
+        New-Item -ItemType Directory -Force -Path $targetData | Out-Null
+        Get-ChildItem -Path $sourceData -Filter "*.json" | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination (Join-Path $targetData $_.Name) -Force
+        }
+    }
+}
+
+# Verify the files required at runtime (user config.json and ecocore.db are never overwritten).
+$required = @(
+    (Join-Path $pluginDir "EcoCore.Plugin.dll"),
+    (Join-Path $pluginDir "EcoDevTools.dll"),
+    (Join-Path $pluginDir "EcoCore.dll"),
+    (Join-Path $pluginDir "EcoCore.API.dll"),
+    (Join-Path $pluginDir "System.Data.SQLite.dll"),
+    (Join-Path $pluginDir "x64\SQLite.Interop.dll"),
+    (Join-Path $pluginDir "EcoSystem\profiles\us_sa.json"),
+    (Join-Path $pluginDir "EcoSystem\profiles\es.json"),
+    (Join-Path $pluginDir "EcoSystem\DevTools\config.json")
+)
+foreach ($resource in $resources) {
+    $required += (Join-Path $resourcesRoot ($resource.Name + "\" + $resource.Dll))
+    $required += (Join-Path $resourcesRoot ($resource.Name + "\config.json"))
+}
+$missing = $required | Where-Object { -not (Test-Path $_) }
+if ($missing) { throw ("Faltan archivos desplegados: " + ($missing -join ", ")) }
+
+Write-Host "Listo. Desplegado en $pluginDir :"
+Write-Host "  EcoCore.Plugin.dll, EcoDevTools.dll y dependencias del host"
+Write-Host "  EcoSystem\profiles\ (us_sa.json, es.json)"
+foreach ($resource in $resources) {
+    Write-Host ("  EcoSystem\Resources\" + $resource.Name + "\ (" + $resource.Dll + " + config.json + data)")
+}

@@ -1,0 +1,12 @@
+{
+  "briefingTitle": "Briefing de turno",
+  "briefingTemplate": "{title}: {rank} {name} | Vehículo {vehicle}: {fuel}% combustible, {damage}% daños, {weapon} ({ammo}) | BOLOs activos: {bolos} | Órdenes activas: {warrants}",
+  "ranks": [
+    { "name": "Cadete", "minPoints": 0 },
+    { "name": "Agente", "minPoints": 50 },
+    { "name": "Oficial 1ª", "minPoints": 150 },
+    { "name": "Detective", "minPoints": 350 },
+    { "name": "Sargento", "minPoints": 700 },
+    { "name": "Teniente", "minPoints": 1200 }
+  ]
+}

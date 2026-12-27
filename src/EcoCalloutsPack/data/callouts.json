@@ -1,0 +1,34 @@
+{
+  "templates": {
+    "BoloVehicle": {
+      "name": "BOLO Vehicle",
+      "message": "BOLO: vehículo buscado {plate} ({model}) visto en {zone}. {description}",
+      "advisory": "Agencia {agency} | Zona {zone}",
+      "located": "Located: {plate}",
+      "timeout": "No response (timeout)"
+    },
+    "DomesticDisturbance": {
+      "name": "Domestic Disturbance",
+      "message": "Altercado doméstico en {location} ({zone}).",
+      "advisory": "Agencia {agency} | Zona {zone}",
+      "resolved": "Resolved (verbal de-escalation)",
+      "escalated": "Escalated - backup requested",
+      "timeout": "No response (timeout)"
+    },
+    "SuspectedDui": {
+      "name": "Suspected DUI",
+      "message": "Vehículo sospechoso de conducir bajo los efectos en {location} ({zone}).",
+      "advisory": "Agencia {agency} | Zona {zone}",
+      "arrest": "Arrest (DUI)",
+      "citation": "Citation (DUI)",
+      "timeout": "No response (timeout)"
+    },
+    "CrimeSceneEvidence": {
+      "name": "Crime Scene",
+      "message": "Escena criminal en {location} ({zone}); recoge pruebas y asegura el perímetro.",
+      "advisory": "Agencia {agency} | Zona {zone}",
+      "processed": "Scene processed and evidence logged",
+      "timeout": "No response (timeout)"
+    }
+  }
+}

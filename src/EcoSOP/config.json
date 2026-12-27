@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "requireBodycam": true,
+  "requireProbableCause": true,
+  "disciplinaryThreshold": 3,
+  "defaultOfficer": "1-ADAM-12"
+}

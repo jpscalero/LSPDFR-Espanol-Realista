@@ -1,0 +1,175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A1B2C3D4-0006-4A10-9E01-EC0C0A000006}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>EcoCore.Tests</RootNamespace>
+    <AssemblyName>EcoCore.Tests</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.SQLite">
+      <HintPath>..\..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\lib\net46\System.Data.SQLite.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="RagePluginHook">
+      <HintPath>..\..\packages\RagePluginHook.1.124.0\lib\net472\RagePluginHook.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="LSPD First Response">
+      <HintPath>$(GtaDir)\plugins\LSPD First Response.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="xunit.abstractions">
+      <HintPath>..\..\packages\xunit.abstractions.2.0.3\lib\netstandard2.0\xunit.abstractions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="xunit.assert">
+      <HintPath>..\..\packages\xunit.assert.2.9.3\lib\netstandard1.1\xunit.assert.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="xunit.core">
+      <HintPath>..\..\packages\xunit.extensibility.core.2.9.3\lib\net452\xunit.core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="xunit.execution.desktop">
+      <HintPath>..\..\packages\xunit.extensibility.execution.2.9.3\lib\net452\xunit.execution.desktop.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="TestHelpers\EcoTestSupport.cs" />
+    <Compile Include="TestHelpers\FakeResources.cs" />
+    <Compile Include="TestHelpers\TempDirectory.cs" />
+    <Compile Include="TestHelpers\TestEvents.cs" />
+    <Compile Include="TestHelpers\TestLogger.cs" />
+    <Compile Include="TestHelpers\TestPaths.cs" />
+    <Compile Include="CalloutIntegrationTests.cs" />
+    <Compile Include="CareerSceneCalloutsTests.cs" />
+    <Compile Include="ConfigManagerTests.cs" />
+    <Compile Include="ConfigServiceTests.cs" />
+    <Compile Include="DatabaseManagerTests.cs" />
+    <Compile Include="DatabaseTests.cs" />
+    <Compile Include="DiagnosticsTests.cs" />
+    <Compile Include="EventBusTests.cs" />
+    <Compile Include="ForensicsCamVoiceTests.cs" />
+    <Compile Include="GlobalConfigTests.cs" />
+    <Compile Include="HardeningTests.cs" />
+    <Compile Include="IniFileTests.cs" />
+    <Compile Include="MdtJusticeSopTests.cs" />
+    <Compile Include="KernelIntegrationTests.cs" />
+    <Compile Include="LspdfrBridgeTests.cs" />
+    <Compile Include="ResourceConfigTests.cs" />
+    <Compile Include="RealismTests.cs" />
+    <Compile Include="StationsTests.cs" />
+    <Compile Include="ResourceManagerTests.cs" />
+    <Compile Include="SimpleJsonTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EcoCore.API\EcoCore.API.csproj">
+      <Project>{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}</Project>
+      <Name>EcoCore.API</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoCore\EcoCore.csproj">
+      <Project>{A1B2C3D4-0002-4A10-9E01-EC0C0A000002}</Project>
+      <Name>EcoCore</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoCore.Resources.Dispatch\EcoCore.Resources.Dispatch.csproj">
+      <Project>{A1B2C3D4-0004-4A10-9E01-EC0C0A000004}</Project>
+      <Name>EcoCore.Resources.Dispatch</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoCore.Resources.PatrolStats\EcoCore.Resources.PatrolStats.csproj">
+      <Project>{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}</Project>
+      <Name>EcoCore.Resources.PatrolStats</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoRecords\EcoCore.Resources.EcoRecords.csproj">
+      <Project>{A1B2C3D4-0009-4A10-9E01-EC0C0A000009}</Project>
+      <Name>EcoCore.Resources.EcoRecords</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoRadio\EcoCore.Resources.EcoRadio.csproj">
+      <Project>{A1B2C3D4-0010-4A10-9E01-EC0C0A000010}</Project>
+      <Name>EcoCore.Resources.EcoRadio</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoTraffic\EcoCore.Resources.EcoTraffic.csproj">
+      <Project>{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}</Project>
+      <Name>EcoCore.Resources.EcoTraffic</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoMDT.Web\EcoCore.Resources.EcoMDT.Web.csproj">
+      <Project>{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}</Project>
+      <Name>EcoCore.Resources.EcoMDT.Web</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoJustice\EcoCore.Resources.EcoJustice.csproj">
+      <Project>{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}</Project>
+      <Name>EcoCore.Resources.EcoJustice</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoSOP\EcoCore.Resources.EcoSOP.csproj">
+      <Project>{A1B2C3D4-0014-4A10-9E01-EC0C0A000014}</Project>
+      <Name>EcoCore.Resources.EcoSOP</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoEvidence\EcoCore.Resources.EcoEvidence.csproj">
+      <Project>{A1B2C3D4-0015-4A10-9E01-EC0C0A000015}</Project>
+      <Name>EcoCore.Resources.EcoEvidence</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoCam\EcoCore.Resources.EcoCam.csproj">
+      <Project>{A1B2C3D4-0016-4A10-9E01-EC0C0A000016}</Project>
+      <Name>EcoCore.Resources.EcoCam</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoVoiceAI\EcoCore.Resources.EcoVoiceAI.csproj">
+      <Project>{A1B2C3D4-0017-4A10-9E01-EC0C0A000017}</Project>
+      <Name>EcoCore.Resources.EcoVoiceAI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoCareer\EcoCore.Resources.EcoCareer.csproj">
+      <Project>{A1B2C3D4-0018-4A10-9E01-EC0C0A000018}</Project>
+      <Name>EcoCore.Resources.EcoCareer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoScene\EcoCore.Resources.EcoScene.csproj">
+      <Project>{A1B2C3D4-0019-4A10-9E01-EC0C0A000019}</Project>
+      <Name>EcoCore.Resources.EcoScene</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoCalloutsPack\EcoCore.Resources.EcoCalloutsPack.csproj">
+      <Project>{A1B2C3D4-0020-4A10-9E01-EC0C0A000020}</Project>
+      <Name>EcoCore.Resources.EcoCalloutsPack</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\EcoStations\EcoCore.Resources.EcoStations.csproj">
+      <Project>{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}</Project>
+      <Name>EcoCore.Resources.EcoStations</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets" Condition="Exists('..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" />
+  <Import Project="..\..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets" Condition="Exists('..\..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets')" />
+  <Target Name="EnsureNuGetPackages" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" Text="Faltan los paquetes NuGet. Ejecuta: nuget restore EcoSystem.sln" />
+    <Error Condition="!Exists('..\..\packages\xunit.assert.2.9.3\lib\netstandard1.1\xunit.assert.dll')" Text="Faltan los paquetes NuGet. Ejecuta: nuget restore EcoSystem.sln" />
+  </Target>
+</Project>

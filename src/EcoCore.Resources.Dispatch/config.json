@@ -1,0 +1,33 @@
+{
+  "enabled": false,
+  "minSecondsBetweenCalls": 20,
+  "maxSecondsBetweenCalls": 45,
+  "maxActiveCalls": 3,
+  "autoCloseSeconds": 60,
+  "callTemplates": [
+    {
+      "title": "Traffic stop backup",
+      "description": "Unit requests backup for a traffic stop.",
+      "priority": "Code 2",
+      "location": "Vespucci Boulevard"
+    },
+    {
+      "title": "Silent alarm",
+      "description": "Silent alarm at a convenience store.",
+      "priority": "Code 3",
+      "location": "Innocence Boulevard"
+    },
+    {
+      "title": "Officer needs assistance",
+      "description": "An officer is requesting immediate assistance.",
+      "priority": "Code 3",
+      "location": "Strawberry Avenue"
+    },
+    {
+      "title": "Suspicious vehicle",
+      "description": "Report of a suspicious vehicle parked in an alley.",
+      "priority": "Code 2",
+      "location": "Del Perro Freeway"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "enabled": true,
+  "zones": ["Los Santos", "Vinewood", "Sandy Shores"],
+  "defaultAgency": "LSPD",
+  "spawnRadiusMeters": 350,
+  "completionRadiusMeters": 15,
+  "timeLimitSeconds": 240,
+  "domesticEscalationSeconds": 35,
+  "duiStopSeconds": 6,
+  "duiArrestChancePercent": 60,
+  "probabilities": {
+    "BoloVehicle": 35,
+    "DomesticDisturbance": 35,
+    "SuspectedDui": 35,
+    "CrimeSceneEvidence": 35
+  },
+  "models": {
+    "boloVehicle": "buffalo",
+    "domesticSuspect": "a_m_y_street_01",
+    "domesticVictim": "a_f_y_bevhills_01",
+    "duiVehicle": "sultan"
+  }
+}

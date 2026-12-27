@@ -1,0 +1,141 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.API", "src\EcoCore.API\EcoCore.API.csproj", "{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore", "src\EcoCore\EcoCore.csproj", "{A1B2C3D4-0002-4A10-9E01-EC0C0A000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Plugin", "src\EcoCore.Plugin\EcoCore.Plugin.csproj", "{A1B2C3D4-0003-4A10-9E01-EC0C0A000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.Dispatch", "src\EcoCore.Resources.Dispatch\EcoCore.Resources.Dispatch.csproj", "{A1B2C3D4-0004-4A10-9E01-EC0C0A000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.PatrolStats", "src\EcoCore.Resources.PatrolStats\EcoCore.Resources.PatrolStats.csproj", "{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Tests", "tests\EcoCore.Tests\EcoCore.Tests.csproj", "{A1B2C3D4-0006-4A10-9E01-EC0C0A000006}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoDevTools", "src\EcoDevTools\EcoDevTools.csproj", "{A1B2C3D4-0007-4A10-9E01-EC0C0A000007}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoExampleCallout", "src\EcoCore.Resources.EcoExampleCallout\EcoCore.Resources.EcoExampleCallout.csproj", "{A1B2C3D4-0008-4A10-9E01-EC0C0A000008}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoRecords", "src\EcoRecords\EcoCore.Resources.EcoRecords.csproj", "{A1B2C3D4-0009-4A10-9E01-EC0C0A000009}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoRadio", "src\EcoRadio\EcoCore.Resources.EcoRadio.csproj", "{A1B2C3D4-0010-4A10-9E01-EC0C0A000010}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoTraffic", "src\EcoTraffic\EcoCore.Resources.EcoTraffic.csproj", "{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoMDT.Web", "src\EcoMDT.Web\EcoCore.Resources.EcoMDT.Web.csproj", "{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoJustice", "src\EcoJustice\EcoCore.Resources.EcoJustice.csproj", "{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoSOP", "src\EcoSOP\EcoCore.Resources.EcoSOP.csproj", "{A1B2C3D4-0014-4A10-9E01-EC0C0A000014}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoEvidence", "src\EcoEvidence\EcoCore.Resources.EcoEvidence.csproj", "{A1B2C3D4-0015-4A10-9E01-EC0C0A000015}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoCam", "src\EcoCam\EcoCore.Resources.EcoCam.csproj", "{A1B2C3D4-0016-4A10-9E01-EC0C0A000016}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoVoiceAI", "src\EcoVoiceAI\EcoCore.Resources.EcoVoiceAI.csproj", "{A1B2C3D4-0017-4A10-9E01-EC0C0A000017}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoCareer", "src\EcoCareer\EcoCore.Resources.EcoCareer.csproj", "{A1B2C3D4-0018-4A10-9E01-EC0C0A000018}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoScene", "src\EcoScene\EcoCore.Resources.EcoScene.csproj", "{A1B2C3D4-0019-4A10-9E01-EC0C0A000019}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoCalloutsPack", "src\EcoCalloutsPack\EcoCore.Resources.EcoCalloutsPack.csproj", "{A1B2C3D4-0020-4A10-9E01-EC0C0A000020}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoStations", "src\EcoStations\EcoCore.Resources.EcoStations.csproj", "{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0002-4A10-9E01-EC0C0A000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0002-4A10-9E01-EC0C0A000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0002-4A10-9E01-EC0C0A000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0002-4A10-9E01-EC0C0A000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0003-4A10-9E01-EC0C0A000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0003-4A10-9E01-EC0C0A000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0003-4A10-9E01-EC0C0A000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0003-4A10-9E01-EC0C0A000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0004-4A10-9E01-EC0C0A000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0004-4A10-9E01-EC0C0A000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0004-4A10-9E01-EC0C0A000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0004-4A10-9E01-EC0C0A000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0006-4A10-9E01-EC0C0A000006}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0006-4A10-9E01-EC0C0A000006}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0006-4A10-9E01-EC0C0A000006}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0006-4A10-9E01-EC0C0A000006}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0007-4A10-9E01-EC0C0A000007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0007-4A10-9E01-EC0C0A000007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0007-4A10-9E01-EC0C0A000007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0007-4A10-9E01-EC0C0A000007}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0008-4A10-9E01-EC0C0A000008}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0008-4A10-9E01-EC0C0A000008}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0008-4A10-9E01-EC0C0A000008}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0008-4A10-9E01-EC0C0A000008}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0009-4A10-9E01-EC0C0A000009}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0009-4A10-9E01-EC0C0A000009}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0009-4A10-9E01-EC0C0A000009}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0009-4A10-9E01-EC0C0A000009}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0010-4A10-9E01-EC0C0A000010}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0010-4A10-9E01-EC0C0A000010}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0010-4A10-9E01-EC0C0A000010}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0010-4A10-9E01-EC0C0A000010}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0014-4A10-9E01-EC0C0A000014}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0014-4A10-9E01-EC0C0A000014}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0014-4A10-9E01-EC0C0A000014}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0014-4A10-9E01-EC0C0A000014}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0015-4A10-9E01-EC0C0A000015}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0015-4A10-9E01-EC0C0A000015}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0015-4A10-9E01-EC0C0A000015}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0015-4A10-9E01-EC0C0A000015}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0016-4A10-9E01-EC0C0A000016}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0016-4A10-9E01-EC0C0A000016}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0016-4A10-9E01-EC0C0A000016}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0016-4A10-9E01-EC0C0A000016}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0017-4A10-9E01-EC0C0A000017}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0017-4A10-9E01-EC0C0A000017}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0017-4A10-9E01-EC0C0A000017}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0017-4A10-9E01-EC0C0A000017}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0018-4A10-9E01-EC0C0A000018}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0018-4A10-9E01-EC0C0A000018}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0018-4A10-9E01-EC0C0A000018}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0018-4A10-9E01-EC0C0A000018}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0019-4A10-9E01-EC0C0A000019}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0019-4A10-9E01-EC0C0A000019}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0019-4A10-9E01-EC0C0A000019}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0019-4A10-9E01-EC0C0A000019}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0020-4A10-9E01-EC0C0A000020}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0020-4A10-9E01-EC0C0A000020}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0020-4A10-9E01-EC0C0A000020}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0020-4A10-9E01-EC0C0A000020}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

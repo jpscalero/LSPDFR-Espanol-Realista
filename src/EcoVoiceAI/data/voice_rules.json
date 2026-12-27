@@ -1,0 +1,26 @@
+{
+  "statusAliases": {
+    "Available": ["disponible", "available", "10-8", "libre"],
+    "Busy": ["ocupado", "busy", "10-6"],
+    "EnRoute": ["en ruta", "en camino", "en route", "responding", "10-97"],
+    "OnScene": ["en escena", "on scene", "llegado", "10-23"],
+    "Code4": ["codigo 4", "código 4", "code 4", "code4", "escena controlada", "10-4"],
+    "OnDuty": ["de servicio", "on duty", "10-41"],
+    "OffDuty": ["fuera de servicio", "off duty", "10-42"],
+    "Panic": ["panico", "pánico", "panic", "necesito ayuda", "officer down", "10-99"]
+  },
+  "suspectResponses": {
+    "es": {
+      "denial": ["No he hecho nada. No sé de qué me habla.", "Yo no fui. Estaba tranquilo."],
+      "excuse": ["Estaba en otro sitio, solo pasaba por allí.", "Todo fue un malentendido, no era mi intención."],
+      "contradiction": ["Eso no cuadra con las pruebas: hay {evidence} evidencia(s) y una orden activa ({warrants}).", "Su versión cambia con las pruebas ({evidence} evidencia(s))."],
+      "confession": ["Está bien... lo hice. Firmo la confesión.", "Tiene razón, yo lo hice. Ya está todo dicho."]
+    },
+    "en": {
+      "denial": ["I didn't do anything. I don't know what you're talking about.", "It wasn't me. I was just minding my own business."],
+      "excuse": ["I was somewhere else, I was just passing by.", "It was a misunderstanding, I didn't mean to."],
+      "contradiction": ["That doesn't match the evidence: there are {evidence} item(s) and an active warrant ({warrants}).", "Your story keeps changing with the evidence ({evidence} item(s))."],
+      "confession": ["Alright... I did it. I'll sign the confession.", "You're right, I did it. That's everything."]
+    }
+  }
+}

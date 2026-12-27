@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>EcoCore.API</RootNamespace>
+    <AssemblyName>EcoCore.API</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="EcoDatabaseExtensions.cs" />
+    <Compile Include="EcoJson.cs" />
+    <Compile Include="EcoMainThread.cs" />
+    <Compile Include="EcoOutput.cs" />
+    <Compile Include="EcoParams.cs" />
+    <Compile Include="EcoRow.cs" />
+    <Compile Include="Events\CalloutEvents.cs" />
+    <Compile Include="Events\CoreEvents.cs" />
+    <Compile Include="Events\DispatchEvents.cs" />
+    <Compile Include="Events\PlayerEvents.cs" />
+    <Compile Include="Events\RealismEvents.cs" />
+    <Compile Include="IEcoConfig.cs" />
+    <Compile Include="IEcoCore.cs" />
+    <Compile Include="IEcoProfile.cs" />
+    <Compile Include="VoiceContracts.cs" />
+    <Compile Include="IEcoDatabase.cs" />
+    <Compile Include="IEcoEvent.cs" />
+    <Compile Include="IEcoEventBus.cs" />
+    <Compile Include="IEcoLogger.cs" />
+    <Compile Include="IEcoResource.cs" />
+    <Compile Include="IEcoResourceRegistry.cs" />
+    <Compile Include="LspdfrBridge.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets" Condition="Exists('..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" />
+  <Target Name="EnsureNuGetPackages" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" Text="Faltan los paquetes NuGet. Ejecuta: nuget restore EcoSystem.sln" />
+  </Target>
+</Project>

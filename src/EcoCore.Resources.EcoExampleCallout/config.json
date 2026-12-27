@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "probability": 30,
+  "zone": "Del Perro",
+  "agency": "LSPD",
+  "spawnRadiusMeters": 150,
+  "completionRadiusMeters": 25,
+  "timeLimitSeconds": 300,
+  "calloutMessage": "Report of a suspicious vehicle parked in the area."
+}

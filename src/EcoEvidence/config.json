@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "defaultOfficer": "1-ADAM-12",
+  "autoSendToLab": true,
+  "fieldTestEnabled": true,
+  "labEnabled": true,
+  "labDelaySeconds": 30,
+  "seed": 1337,
+  "quickKey": "F11"
+}

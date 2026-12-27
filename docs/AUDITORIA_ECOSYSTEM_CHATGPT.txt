@@ -1,0 +1,473 @@
+================================================================================
+CONTEXTO Y REAUDITORÍA TÉCNICA INDEPENDIENTE — ECOSYSTEM (GTA V LEGACY + LSPDFR)
+Fecha de auditoría: 2026-12-22
+Modo de auditoría: READ-ONLY estricto (no se modificó código, configs ni GTA V)
+Objetivo para ChatGPT: Usa este documento como contexto verificado y actualizado
+para ayudar a diseñar, revisar o mejorar EcoSystem (arquitectura, EcoMDT.Web,
+MLOs, ELS V2, mods gratuitos e inmersión policial estadounidense).
+Restricciones fijas:
+  - Exclusivamente GTA V Legacy (NO Enhanced).
+  - Ambientación policial estadounidense (LSPD, LASD, CHP, SWAT).
+  - Presupuesto de mods: 0 € (SIN mods de pago ni Patreon early access).
+  - EXCLUIDOS expresamente: DriveV y QuantV.
+  - NO inventar APIs de RPH/LSPDFR/ELS V2 ni coordenadas de MLOs.
+  - NO recomendar borrar plugins únicamente porque su UI esté en español.
+  - Prioridad: 1. Integridad, 2. Estabilidad, 3. Seguridad, 4. Compatibilidad,
+    5. Rendimiento, 6. Funcionalidad, 7. Inmersión, 8. Estética.
+================================================================================
+
+NOTA DE TRANSPARENCIA SOBRE SQLITE
+La lectura de ecocore.db se realizó con ReadOnly=true, FailIfMissing=true y
+PRAGMA query_only = ON. Los archivos ecocore.db (4096 B @ 19:39:17.410) y
+ecocore.db-wal (2216592 B @ 20:05:14.015) mantuvieron tamaño y fecha idénticos.
+Solo el índice efímero ecocore.db-shm (32768 B) actualizó su marca temporal
+(20:23:52.721 -> 20:31:23.969) por el mapeo de memoria compartida WAL. No se
+modificó ninguna fila ni esquema.
+
+--------------------------------------------------------------------------------
+A. RESUMEN EJECUTIVO
+--------------------------------------------------------------------------------
+1. Estado real de EcoSystem (CONFIRMADO):
+   Solución .NET Framework 4.8 de 20 proyectos (15 recursos, EcoCore.API,
+   EcoCore, EcoCore.Plugin, EcoDevTools, EcoCore.Tests) en
+   C:\Users\jpsca\Desktop\freebuff\MODS\GTA V\LSPDFR\EcoSystem.sln.
+   NO existe repositorio .git.
+   En GTA V Legacy (1.0.3889.0) los 15 recursos cargan, pero el despliegue
+   instalado está DESFASADO respecto al repo (los parches posteriores a las
+   16:14 CET en EcoTraffic, EcoEvidence, Dispatch/config.json, LspdfrBridgeImpl
+   y EcoMDT.Web NO están desplegados en GTA V).
+
+2. Hallazgos más graves confirmados (CONFIRMADO):
+   - Concurrencia y seguridad en EcoMDT.Web (EcoMDTWebResource.cs):
+     Sin protección CSRF/Origin ni autenticación en modo loopback por defecto
+     (cualquier web abierta en el navegador puede lanzar POST), sin RBAC, sin
+     sesiones, sin auditoría, token aceptado en query string (?token=), sin
+     headers CSP/X-Frame-Options/Referrer-Policy, HTTP plano en modo LAN, y
+     publicación directa en EventBus desde el hilo HTTP en segundo plano
+     (puede ejecutar handlers fuera del hilo del juego).
+   - 4 mods en lml\ completamente INACTIVOS:
+     LivelyWorld, NextGenEuphoria, RealisticCarDamage y RealisticLawEnforcement
+     NO tienen install.xml, NO figuran en lml\mods.xml y tienen 0 coincidencias
+     en vfs.log.
+   - Audi RS7 (gl_rs7) configurado como patrulla LSPD:
+     vehicles.meta lo marca con FLAG_LAW_ENFORCEMENT, FLAG_EMERGENCY_SERVICE y
+     VC_EMERGENCY, y está inyectado en agency.xml, CustomRegions.xml y
+     DefaultRegions.xml (en logs se ve spawneado como CityPolice).
+   - Integridad de persistencia SQLite (ecocore.db):
+     0 claves foráneas (FK) declaradas en sus 36 tablas (PRAGMA foreign_keys=ON
+     no protege ninguna relación); sin migraciones versionadas para tablas de
+     recursos; los 15 recursos tienen unloaded_at_utc=NULL (GTA V se cerró sin
+     ejecutar Finally(), dejando ecocore.db-wal en 2.2 MB y sin crear backups\);
+     y las 49 filas de dispatch_calls / patrol_calls son 100 % sintéticas.
+   - Rotura en scripts\:
+     EnableAllinteriors.Class1 falla al iniciar por falta de iFruitAddon2.dll
+     (scripts\iFruitAddon2\ solo contiene config.ini).
+   - Colisiones reales de teclas no detectadas antes:
+     F9 (EcoDevTools vs PyroCommon), M (chillLScallouts vs Pullover+),
+     NumPad5 (consola SHVDN vs Pullover+), además de la colisión cuádruple en
+     F11 (LocalizadorCompuLiteES, EcoCareer, EcoScene, EcoEvidence).
+   - Limitación de input de EcoSystem:
+     LspdfrBridgeImpl.PollKeys() solo sondea F1-F12, impidiendo reasignar teclas
+     fuera de ese rango o usar modificadores (Ctrl/Shift/Alt).
+
+3. Calidad y deuda técnica (CONFIRMADO):
+   - 124 bloques catch {} vacíos en 72 archivos .cs.
+   - 0 atributos AssemblyVersion (FileVer=0.0.0.0 en los 4 DLLs de núcleo).
+   - 2 parsers JSON duplicados (SimpleJson en EcoCore y EcoJson en EcoCore.API).
+   - Carreras de hilos en EcoJustice (Task.Run sin CancellationToken) y EcoRadio
+     (lecturas fuera de _sync).
+   - Locks anidados sobre BD/EventBus en EcoCam, EcoEvidence y EcoSOP.
+   - Bug lógico en EcoSOP: RightsReadEvent con CaseNumber vacío añade "*" de
+     forma permanente y desactiva la auditoría Miranda toda la sesión.
+
+4. Viabilidad general:
+   Alta, siempre que se priorice P0 (Git, seguridad, concurrencia, SQLite v2 y
+   despliegue sincronizado) y P1 (LML, gl_rs7, iFruitAddon2, teclas y
+   duplicidades) antes de añadir EcoStations, ampliar EcoMDT.Web o migrar a
+   ELS V2.
+
+--------------------------------------------------------------------------------
+B. AUDITORÍA COMPARATIVA (AUDITORÍA ANTERIOR VS. REAUDITORÍA ACTUAL)
+--------------------------------------------------------------------------------
+- Versiones GTA V Legacy 1.0.3889.0, RPH 1.131.1424.17745, LSPDFR
+  0.4.9695.26411, ScriptHookV 3889.0.1158.13, SHVDN3 3.7.0.204, ELS 1.05,
+  EUPMenu 2.3.0.0 -> CONFIRMADO (NuGet RPH en repo es 1.124.1393.17586).
+- "15 GB RAM" -> AMPLIADO / CONFIRMADO:
+  1x16 GB Samsung DDR5-5600 (M425R2GA3EB0-CWMOD, single-channel, P0 CHANNEL B).
+  SO ve 15.02 GB útiles (~0.98 GB reservados por iGPU AMD Radeon 860M).
+  GPU dedicada: NVIDIA GeForce RTX 5060 Laptop GPU, 8151 MiB VRAM, driver 610.91.
+- LML presente, OpenIV.asi y mods\ ausentes -> CONFIRMADO (no bloquea mientras
+  se use formato LML válido, pero 4 mods en lml\ carecen de install.xml).
+- "LemonUI.SHVDN3.dll faltante" -> DESCARTADO: SÍ existe en scripts\
+  (v2.2.0.0, cargado en ScriptHookVDotNet.log).
+- "LivelyWorld/NextGenEuphoria/RealisticCarDamage/RealisticLawEnforcement
+  posiblemente activos" -> CORREGIDO / CONFIRMADO: están INACTIVOS (0 hits en
+  vfs.log, sin install.xml, fuera de mods.xml).
+- "Cambiar EcoRadio de F7 a F6" -> DESCARTADO (prematuro antes de inventario
+  completo y antes de ampliar PollKeys() más allá de F1-F12).
+- "Retirar ComunicacionTacticaES por idioma español" -> DESCARTADO el criterio;
+  evaluar estrictamente por duplicidad funcional y utilidad.
+- "98/98 tests xUnit pasan actualmente" -> NO VERIFICABLE en esta pasada
+  READ-ONLY (no se compiló ni ejecutó nada). Estáticamente hay 90 atributos
+  [Fact]/[Theory] en tests\.
+- "36 tablas SQLite, 49 llamadas sintéticas, 29 vacías" -> CONFIRMADO y
+  AMPLIADO (0 FKs declaradas, unloaded_at_utc=NULL en 15 recursos).
+- "EcoMDT.Web base funcional parcial" -> AMPLIADO: 11 GET + 5 POST (no 20
+  módulos) + fallos críticos de seguridad/concurrencia.
+- Miembros RPH Game.RawFrameRender / Vehicle.ForwardVector -> PARCIAL:
+  Confirmados en packages\RagePluginHook.1.124.0\lib\net472\RagePluginHook.xml:
+  E:Rage.Game.RawFrameRender, E:Rage.Game.FrameRender, P:Rage.Entity.ForwardVector,
+  P:Rage.Entity.RightVector, M:Rage.Object.#ctor, M:Rage.World.GetStreetName,
+  GetAllVehicles, EnumerateVehicles, GetEntities.
+  NO verificados aún en metadata: Rage.Graphics.*, IsPositionFrozen,
+  TaskInvoker.PlayAnimation y lista completa de Functions.* (solo se verificó
+  Functions.RegisterCallout por reflexión).
+- API pública de ELS V2 -> NO VERIFICABLE / no encontrada documentación oficial
+  de API/SDK C#, eventos ni exports.
+- MLOs gratuitos (Mission Row, Del Perro, Sandy, Paleto) -> PARCIAL: URLs
+  oficiales y autores confirmados; versiones exactas actuales, licencias,
+  conflictos con 1.0.3889.0 y rendimiento pendientes de comprobar al descargar.
+- AmbientAICallouts con InvalidHandleableException -> CONFIRMADO (L1232
+  Rage.AnimationTask y L1966 Rage.Vehicle en Fighting.cs:366).
+- Mojibake ("EspaÃ±a", "lÃ­mite") -> DESCARTADO como bug de datos: es UTF-8
+  válido; fue efecto de lectura ANSI en PowerShell 5.1.
+- Nuevos hallazgos confirmados: PyroCommon/F9, rotura EnableAllinteriors por
+  iFruitAddon2.dll, gl_rs7 como patrulla LSPD, colisión wecanx_shared.ytd y
+  ConsoleKey=F1 ignorado en RagePluginHook.ini.
+
+--------------------------------------------------------------------------------
+C. INVENTARIO TÉCNICO VERIFICADO
+--------------------------------------------------------------------------------
+C.1. Entorno base (C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V)
+- Windows 11 Pro (kernel 10.0.26300.0)
+- RAM: 1x16 GB Samsung DDR5-5600 single-channel (15.02 GB útiles)
+- GPU: NVIDIA GeForce RTX 5060 Laptop GPU (8151 MiB VRAM, driver 610.91) +
+  AMD Radeon 860M
+- GTA V Legacy: 1.0.3889.0 (Steam, Is enhanced version: False)
+- RAGE Plugin Hook: 1.131.1424.17745 (NuGet repo: 1.124.1393.17586)
+- LSPDFR: 0.4.9695.26411 (0.4.9)
+- ScriptHookV: 3889.0.1158.13
+- ScriptHookVDotNet: Loader 3.6.0.0 | v2 2.11.6 | v3 3.7.0.204
+- RAGENativeUI: 1.9.3.0 (raíz) | LemonUI.SHVDN3: 2.2.0.0 (scripts\)
+- Lenny's Mod Loader (vfs.dll): 0.4.9692.38474 (OpenIV.asi y mods\ ausentes)
+- Limit Adjusters: HeapAdjuster (HEAP_SIZE=1200, vanilla 478),
+  PackfileLimitAdjuster (packfile_list_size=7344),
+  SirenSetting_Limit_Adjuster (2.0.4.1), GameConfig_3889 (RDE 4.1.5)
+- Otros ASI raíz: dinput8.dll (1.0.0.1), DynamicPlateGenerator.asi (1.2.0.0),
+  ELS.asi (1.05, 2017-01-09)
+- Plugins raíz (plugins\): EUPMenu.dll (2.3.0.0), LSPD First Response.dll
+  (0.4.9), RealisticGoreV.dll (1.0.0.0)
+- EcoCore DLLs desplegadas: FileVer=0.0.0.0
+
+C.2. Estado real de LML (lml\mods.xml vs vfs.log)
+- Activos (Enabled=true y en vfs.log): GameConfig_3889, EUP Badges,
+  EUP_L&O_Public (v8.2, 4540 archivos), JedLSPD (v1.2.0), rabbitghost22charger
+  (v1.0.0), WecanX_2026_Charger (v1.0.0, RB), WecanX_2026_F250 (v1.0.0, RB),
+  GL_M3AdroDrag, GL_RS7 (VC_EMERGENCY erróneo), GL_Gemera, GL_Agera.
+- Deshabilitados en mods.xml: ArteX_LSPD, Preston_LSPD_Reflective.
+- Inactivos (sin install.xml, fuera de mods.xml, 0 hits en vfs.log):
+  LivelyWorld, NextGenEuphoria, RealisticCarDamage, RealisticLawEnforcement.
+- Avisos reales en logs:
+  * ModManager.log: WARN wecanx_shared.ytd duplicado.
+  * ELS.log: descarta LSPD.xml, LSPDEXP.xml, LSPDSS.xml, LSPDTHPPV.xml;
+    carga 47 modelos (ghost22charger + POLICE*/PORT* Sample VCF).
+  * ScriptHookVDotNet.log: ERROR EnableAllinteriors.Class1 (falta
+    iFruitAddon2.dll v2.1.0.0). CharlaLSAI.dll.disabled sigue presente con
+    qwen2.5-3b-instruct y vosk-es; NAudio*.dll carga desde scripts\.
+  * RagePluginHook.log: WARN GetOutfitVariation (mp_iaa, lspd_cop);
+    AmbientAICallouts InvalidHandleableException (L1232, L1966);
+    gl_rs7 creado como CityPolice (lspd); 5 NullReferenceException iniciales en
+    RegisterCallout (reintentadas OK).
+  * ecocore.log (build pre-parches 16:14): EcoTraffic 39 avisos (max 6.473 ms),
+    EcoEvidence 20 (max 2.517 ms), EcoCam 6 (max 3.465 ms), Dispatch 3 (max
+    4.392 ms), EcoRadio 1 (max 2.277 ms).
+  * DynamicPlateGenerator.log: placas cortas de unidad LSPDFR/AAIC (DC 12, O 1,
+    A 6, 2 A 4, V 13) protegidas en vehículos policiales.
+
+C.3. Solución EcoSystem (20 proyectos, net48, x64, LangVersion 7.3)
+- Núcleo: EcoCore.API (sin deps RAGE/LSPDFR) <- EcoCore (SQLite) <-
+  EcoDevTools (RPH, RAGENativeUI) <- EcoCore.Plugin (RPH, RAGENativeUI, LSPDFR,
+  SQLite, WinForms).
+- Recursos vía EcoResource.targets (12, sin refs cruzadas):
+  EcoRecords, EcoRadio, EcoTraffic, EcoMDT.Web, EcoJustice, EcoSOP, EcoEvidence,
+  EcoCam, EcoVoiceAI, EcoCareer, EcoScene, EcoCalloutsPack.
+- Recursos clásicos (3): Dispatch, PatrolStats, EcoExampleCallout.
+- Tests: EcoCore.Tests (xUnit, excluye EcoCore.Plugin/EcoDevTools/EcoExampleCallout).
+- Desfase Repo vs GTA V:
+  Repo Dispatch/config.json: "enabled": false | GTA V: "enabled": true.
+  Repo EcoTraffic/EcoEvidence DLL: 19:48 | GTA V: 16:14:21.
+
+C.4. Plugins externos en plugins\LSPDFR\ (14 DLLs no-Eco)
+686Callouts 2.1.2.0, AmbientAICallouts 0.9.9.02, chillLScallouts 1.5.2.5,
+CompuLite 1.5.2.8 (CourtCases.db 81920 B), ComunicacionTacticaES 0.4.0.0,
+DamageTrackerLib 1.0.1, LocalizadorCompuLiteES 1.1.0.0, Newtonsoft.Json
+13.0.3.27908, Pullover+ 2.2.1.0, PursuitPack2 1.0.0.0 (sin .ini), StopThePed
+4.9.5.4, SuperCallouts 4.0.1.0, System.Data.SQLite 1.0.119.0, UltimateBackup
+1.8.7.1 (sin .ini en disco; solo XMLs), WindowsInput 1.0.4.0.
+
+C.5. Inventario completo de teclas y colisiones
+- F1: declarada en RagePluginHook.ini [Variables], pero RPH la ignora y usa F4.
+- F2: chillLScallouts (CalloutMenuKey).
+- F4: RAGE Plugin Hook consola (efectiva).
+- F7: EcoRadio (toggleKey) | CharlaLSAI.ini (deshabilitado) | futuro editor ELS V2.
+- F8: EcoTraffic (toggleKey) | LCtrl+F8: AmbientAICallouts (Menu_Key).
+- F9: COLISIÓN ALTA (2-vía): EcoDevTools (panelKey) + PyroCommon (PluginManager).
+- F10: EcoCam (toggleKey).
+- F11: COLISIÓN CRÍTICA (4-vía): LocalizadorCompuLiteES + EcoCareer + EcoScene
+  + EcoEvidence.
+- NumPad5: COLISIÓN MEDIA (2-vía): SHVDN ConsoleKeyBinding + Pullover+
+  (MarkerResetKey).
+- M: COLISIÓN MEDIA/ALTA (2-vía): chillLScallouts (InteractKey) + Pullover+
+  (RepositionKey).
+- E: LSPDFR (múltiples acciones contextuales) + StopThePed (doble E) + CompuLite
+  (mantener en vehículo) | LShift+E: Pullover+ (StopKey).
+- H: StopThePed (ContextMenuKey).
+- Q: LSPDFR (PERFORM_FRISK / TOGGLE_POLICECOMPUTER).
+- Y: LSPDFR (ACCEPT_CALLOUT) + 686Callouts (PrimaryKey) + SuperCallouts (Interact).
+- N: LSPDFR (PURSUIT_MENU) | LShift+N: Pullover+ (SavePosition).
+- B: LSPDFR (BACKUP_MENU) (UltimateBackup usa B por defecto; sin .ini en disco).
+- U / D8 / Back / OemSemicolon / OemPlus: LSPDFR (U, ;) | StopThePed (D8, Back)
+  | EUPMenu (OemPlus).
+- PageDown: StopThePed (SearchKey) | LCtrl+PageDown: CompuLite (GiveCitation).
+- End: 686Callouts + chillLScallouts + SuperCallouts (finalizar callout).
+- LCtrl+X: AmbientAICallouts (RespondToAiCAsSecondary).
+- ELS.ini v1.05: J(74), K(75), L(76), [(219), ](221), \(220), G(71), I(73),
+  O(79), D1-D6(49-54), NumPad1(97), NumPad7(103), NumPad8(104), ~(192),
+  ScrollLock(145).
+
+C.6. Persistencia SQLite (ecocore.db)
+- integrity_check=ok | journal_mode=wal | page_size=4096 | FKs declaradas=0 |
+  Triggers=2 (ev_custody_chain_no_update, ev_custody_chain_no_delete).
+- eco_schema_migrations: solo v1 framework_schema.
+- Tablas con datos: dispatch_calls=49 (sintéticas, 18:39:23Z-19:05:14Z, todas
+  closed/Resolved: 13 Traffic stop backup, 12 Suspicious vehicle, 12 Silent
+  alarm, 12 Officer needs assistance), patrol_calls=49, eco_resources=15 (todas
+  unloaded_at_utc=NULL), career_officers=1 (1-ADAM-12, Jpscalero, Cadete, 0 pts),
+  career_fleet=1 (patrol-1, police, Combat Pistol), sqlite_sequence=4.
+- 29 tablas vacías y 20 tablas sin índices secundarios (Idx=0).
+
+C.7. Endpoints actuales de EcoMDT.Web (http://127.0.0.1:8787)
+- Estáticos GET: /, /index.html, /app.css, /app.js (embebidos, sin CDNs).
+- API GET (11): /api/status, /api/citizens, /api/vehicles, /api/calls,
+  /api/callouts, /api/penal-code, /api/reports, /api/evidence, /api/cases,
+  /api/bodycam, /api/events/stream.
+- API POST (5): /api/reports, /api/unit/status, /api/bolos, /api/warrants,
+  /api/evidence/collect.
+- Faltan: arrests, jail, GET /api/bolos, GET /api/warrants, citations,
+  accidents, personnel/career, fleet, sop, scenes, analytics, audit, voice/
+  interrogation, auth/sesiones/RBAC.
+
+C.8. Hallazgos principales de código y entorno
+- H-SEC-01 (Crítica, P0, EcoMDTWebResource.cs:241-282): Sin auth en loopback por
+  defecto, sin Origin/Referer/CSRF, ?token=, sin RBAC/sesiones/rate-limit/
+  auditoría, sin CSP/X-Frame-Options/Referrer-Policy, HTTP plano en LAN.
+- H-CONC-01 (Crítica, P0, EcoMDTWebResource.cs:427,448,457,468): Publicación en
+  EventBus desde hilo HTTP en segundo plano.
+- H-CONC-02 (Alta, P0, EcoJusticeResource.cs:227-244): Task.Run sin
+  CancellationToken; carrera en OnUnload()/Dispose().
+- H-CONC-03 (Alta, P0, EcoRadio/EcoCam/EcoEvidence/EcoSOP): Lecturas fuera de
+  _sync en EcoRadio; _sync retenido durante BD/EventBus.Publish en los otros 3.
+- H-DB-01 (Alta, P0): 0 FKs, tablas de recursos sin migraciones versionadas,
+  multi-escrituras sin transacción en EcoEvidence/EcoSOP, sin checkpoint WAL
+  al cierre forzado, 20 tablas sin índices.
+- H-DEP-01 (Alta, P0): Repo vs GTA V desfasado (Dispatch sigue activo en GTA V)
+  y sin .git en el repo.
+- H-PERF-01 (Alta, P0, EcoCamResource.cs:138, SqliteDatabase.cs:17-20): INSERT
+  cada 1 s en OnTick mientras graba; conexión serializada _gate compartida entre
+  juego, HTTP y Task.Run.
+- H-BUG-01 (Media, P0, EcoSOPResource.cs:131,152-156): RightsReadEvent sin
+  CaseNumber añade "*" permanente (anula auditoría Miranda toda la sesión).
+- H-BUG-02 (Media, P0, EcoEvidenceResource.cs:197,259): Semilla fija 1337 y lab
+  determinista desconectado de la verdad de campo.
+- H-BUG-03 (Media, P0, LspdfrBridgeImpl.cs:159,168,191-197,245-292):
+  ArePlayerVehicleLightsOn duplica IsSirenOn; GetCurrentAgencyZone() devuelve
+  calle en vez de zona; PollKeys() solo F1-F12; RenderHud() usa DisplayHelp.
+- H-BUG-04 (Media, P0, EcoMDTWebResource.cs:56,145-160,215-234,504):
+  ApplyConfig() no reinicia listener si cambia lanMode/bindAddress/authToken;
+  QueryList traga errores (200 []); loop HTTP monohilo bloqueable; BaseUrl
+  hardcoded 127.0.0.1.
+- H-HYG-01 (Media, P0): 124 catch {} vacíos, 0 AssemblyVersion (0.0.0.0),
+  SimpleJson+EcoJson duplicados, PluginPaths.cs:102 escribe en %TEMP%,
+  NativeSqlite.cs:31 ignora retorno LoadLibraryW, HttpLlmProvider.cs:44,63 usa
+  ?key= para Gemini sin exigir HTTPS.
+- H-MOD-01 (Alta, P1): 4 mods lml\ inactivos + WARN wecanx_shared.ytd.
+- H-MOD-02 (Alta, P1): Audi RS7 (gl_rs7) como patrulla LSPD.
+- H-MOD-03 (Alta, P1): EnableAllinteriors.Class1 falla sin iFruitAddon2.dll.
+- H-MOD-04 (Alta, P1): 4 XML huérfanos en ELS, errores en AmbientAICallouts y
+  colisiones F9, F11, M, NumPad5 y futura F7.
+
+--------------------------------------------------------------------------------
+D. ARQUITECTURA OBJETIVO (PROPIETARIO ÚNICO)
+--------------------------------------------------------------------------------
+- CAD/MDT/RMS/Arrestos/Pruebas/Juzgado/Flota/Carrera: EcoSystem (CompuLite se
+  conserva temporalmente en transición hasta paridad con StopThePed; luego
+  LocalizadorCompuLiteES se puede sustituir).
+- Interacciones a pie/cacheo/grúa/forense/transporte/conos: StopThePed (CONSERVAR).
+- Refuerzos físicos IA (K9, Felony Stop, SWAT, rappel): UltimateBackup (CONSERVAR).
+- Estado lógico 10-codes: EcoRadio (ComunicacionTacticaES es complementario/
+  opcional; no borrar por idioma).
+- Luces y sirenas físicas: ELS 1.05 hoy -> posible ELS V2 en P2 (único dueño).
+- Radar/ALPR: EcoTraffic | Parada a pie/reposicionamiento: Pullover+ (CONSERVAR
+  PARCIALMENTE; corregir M y NumPad5).
+- Callouts: 686Callouts + chillLScallouts + SuperCallouts + EcoCalloutsPack.
+  AmbientAICallouts es candidato a retirada reversible (P1) por excepciones y
+  spawn de gl_rs7. Dispatch (Eco) debe quedar disabled. PursuitPack2 pendiente
+  de prueba.
+- Uniformes: EUP + EUPMenu (IMPRESCINDIBLE). RealisticGoreV (OPCIONAL).
+- PyroCommon: CONSERVAR si lo requiere SuperCallouts; reasignar F9 -> RCtrl+F9.
+
+Reasignación de teclas (solo tras ampliar PollKeys() con modificadores):
+- F9: EcoDevTools se queda F9; PyroCommon -> RCtrl+F9.
+- F11: LocalizadorCompuLiteES mantiene F11; agrupar EcoCareer/EcoScene/
+  EcoEvidence en menú unificado o usar LAlt+F11 / LAlt+F10 / LAlt+F8.
+- M: reasignar Pullover+ RepositionKey -> OemComma o LAlt+M.
+- NumPad5: SHVDN ConsoleKeyBinding -> Insert/None (o Pullover+ -> NumPad0).
+- F7: dejar reservable para posible ELS V2 en P2.
+
+--------------------------------------------------------------------------------
+E. PLAN DE EVOLUCIÓN DE EcoMDT.Web (20 MÓDULOS INTEGRADOS + SEGURIDAD)
+--------------------------------------------------------------------------------
+- Correlación común: incident_id + case_number + officer_id + citizen_identifier
+  + plate. Reutilizar tablas existentes (migración v2 con FKs e índices) y
+  añadir solo: mdt_users, mdt_sessions, mdt_audit_log, arrests, jail_bookings,
+  traffic_citations, traffic_accidents, mdt_incidents (+ incident_units).
+- 20 módulos: Dashboard, CAD/911 Dispatch, Unidades/Estados, RMS Hub, Ciudadanos
+  y Vehículos 360°, Arrest Management, Jail Management, Evidence Management, Case
+  Management, Warrants, BOLOs, Traffic Division, Citations/Accidentes, Court/
+  Judicial, Personnel, Fleet, Bodycam, SOP, Analytics, Audit Logs.
+- UI 100 % offline (sin CDNs ni tiles externos): sidebar izquierda, tema oscuro
+  azul, Ctrl+K, drawer lateral, paginación server-side, gráficas Canvas/SVG
+  propias, mapa táctico local.
+- Seguridad obligatoria: loopback 127.0.0.1 por defecto (lanMode=false), login
+  PBKDF2 >=100k iteraciones + salt, cookie HttpOnly; SameSite=Strict (sin
+  ?token= ni sessionStorage), RBAC server-side ignorando role del cliente,
+  validación Origin/Referer + X-Eco-CSRF + Content-Type: application/json,
+  headers CSP/X-Frame-Options/Referrer-Policy, rate-limit, audit log, conexión
+  SQLite ReadOnly para GET, cola hacia hilo de juego para POST que publiquen
+  eventos.
+
+--------------------------------------------------------------------------------
+F. PLAN ELS V2
+--------------------------------------------------------------------------------
+- Fuente oficial: Emergency Lighting System V2 (Beta) por BC DESIGNS
+  https://www.lcpdfr.com/downloads/gta5mods/scripts/56001-emergency-lighting-system-v2-beta/
+  (gratuito; versión exacta actual NO VERIFICABLE sin descargar ficha;
+  referencia vista en búsqueda: v0.8.1).
+- Compatibilidad: SOLO GTA V Legacy (Enhanced NO soportado). Requiere
+  ScriptHookV y ScriptHookVDotNet 3. Obliga a retirar ELS.asi (prohibido
+  coexistir). Soporta VCF legacy (útil para JedLSPD/rabbitghost22charger), pero
+  WecanX es RB (non-ELS) y GL_RS7 es Glasslight. Editor in-game en F7.
+- API pública C# / SDK: NO encontrada / NO VERIFICABLE.
+- Integración segura: interfaz IEmergencyLightingAdapter con implementación nula
+  en EcoCore.API. EcoRadio es dueño único del estado lógico. Prohibido simular
+  teclas con SendKeys/WindowsInput como sustituto de una API. NO desinstalar
+  ELS.asi todavía (decisión P2 con backup).
+
+--------------------------------------------------------------------------------
+G. PLAN MLOs GRATUITOS Y FUTURAS EcoStations
+--------------------------------------------------------------------------------
+1. [MLO] Community Mission Row PD — SLB2k11
+   https://www.gta5-mods.com/maps/community-mission-row-pd
+2. [MLO] Del Perro PD — WolfCustoms
+   https://www.gta5-mods.com/maps/mlo-del-perro-pd-add-on-sp-alt-v-fivem
+3. [MLO] Extended Sandy PD — Bobo Boss
+   https://www.gta5-mods.com/maps/mlo-extended-sandy-pd-add-on-sp-fivem
+4. [MLO] Paleto Bay Sheriff's Office Extended Interior — matus77
+   https://www.gta5-mods.com/maps/paleto-bay-sheriff-s-office-extended-sp-and-fivem-mlo
+
+Todos son interiores con colisiones/salas accesibles, SIN lógica LSPDFR propia.
+No se inventan coordenadas ni se crea EcoStations todavía. En P3, tras elegir e
+inspeccionar 1-2 MLOs en 1.0.3889.0, las coordenadas se capturan in-game en
+stations.json para conectar vestuario->EcoCareer, garaje->flota, pruebas->
+EcoEvidence, interrogatorios->EcoVoiceAI+EcoSOP, calabozos->EcoJustice y MDT->
+EcoMDT.Web.
+
+--------------------------------------------------------------------------------
+H. PLAN DE INMERSIÓN (0 € — SIN DRIVEV NI QUANTV)
+--------------------------------------------------------------------------------
+- Gráficos base: VisualV (_CP_ y robi29, gratis, Legacy)
+  https://www.gta5-mods.com/misc/visualv
+- NVE (Razed, razedmods.com): builds recientes bajo Patreon de pago -> NO
+  recomendado en presupuesto 0 € salvo verificar build pública gratuita oficial.
+- Post-proceso: ReShade (https://reshade.me/) + Realistic Bodycam ReShade
+  Preset (GameOne O One, https://www.gta5-mods.com/misc/realistic-bodycam-reshade-preset).
+- Cámara: VIEWPOINT Lite (RusLanParty, lcpdfr.com, gratis) — dejar EcoCam solo
+  como metadatos para no duplicar HUD.
+- Audio sirenas: Modern Siren Pack (GravelRoadCop, lcpdfr.com, gratis).
+- Audio armas: Realistic Weapons Sounds (MvcGyver, Nexus Mods, v5.7+ — evitar
+  v5.6 outdated en gta5-mods).
+- Tráfico/IA: Real Traffic AI
+  https://www.lcpdfr.com/downloads/gta5mods/scripts/52903-real-traffic-ai/
+- MTFO: NO VERIFICABLE (no recomendar hasta confirmar fuente oficial).
+- Hardware (RTX 5060 Laptop 8 GB VRAM, 1920x1200, 1x16 GB RAM single-channel):
+  evitar packs 4K masivos; perfil equilibrado recomendado = VisualV + Shadows
+  High + Reflection High + Density 0.6-0.8 + ReShade ligero sin RTGI/SSR.
+- Antes de activar los 4 mods hoy inactivos en lml\: RealisticCarDamage y
+  LivelyWorld son alto riesgo en 1.0.3889.0; RealisticLawEnforcement puede alterar
+  IA frente a StopThePed/UB; NextGenEuphoria es bajo riesgo.
+
+--------------------------------------------------------------------------------
+I. ROADMAP P0–P7 Y TAREAS PARA FREEBUFF (T-00 A T-11)
+--------------------------------------------------------------------------------
+Metodología obligatoria por bloque:
+ANÁLISIS -> PLANIFICACIÓN -> EJECUCIÓN -> REVISIÓN -> AUDITORÍA -> VALIDACIÓN
+-> DOCUMENTACIÓN -> APROBACIÓN.
+
+- T-00 (P0): Inicializar Git + .gitignore y commit baseline.
+- T-01 (P0, requiere aprobación): IGameThreadDispatcher para EventBus desde
+  HTTP; seguridad real EcoMDT.Web (Origin/CSRF/PBKDF2/cookie HttpOnly/RBAC/
+  audit/headers/sin ?token=/ApplyConfig fix/ReadOnly SQLite para GET/bytes UTF-8).
+- T-02 (P0): CancellationToken en EcoJustice; locks limpios en EcoRadio/EcoCam/
+  EcoEvidence/EcoSOP; batching en EcoCam (sin INSERT cada 1 s en OnTick);
+  transacciones atómicas y RNG/lab coherente en EcoEvidence.
+- T-03 (P0): EcoSOP Miranda sin "*" permanente; ampliar PollKeys() con
+  modificadores; GetZoneName real; HttpLlmProvider con header y HTTPS;
+  AssemblyVersion != 0.0.0.0; unificar SimpleJson/EcoJson; limpiar catch {}.
+- T-04 (P0, requiere aprobación): Migración SQLite v2 con FKs, índices,
+  migraciones por recurso, bandera/archivo para 49 filas sintéticas y
+  wal_checkpoint en Shutdown() (backup verificado con integrity_check antes).
+- T-05 (P0, requiere aprobación): Sincronizar despliegue a GTA V con
+  deploy.ps1 -Backup:$true (Dispatch disabled).
+- T-06 (P1, requiere aprobación por ítem): Quitar gl_rs7 de flotas policiales,
+  reparar/retirar EnableAllinteriors (iFruitAddon2.dll), decidir sobre los 4
+  mods lml\ inactivos, limpiar XML huérfanos ELS, deduplicar wecanx_shared.ytd,
+  arreglar [Miscellaneous] ConsoleKey=F4, retirada reversible de
+  AmbientAICallouts (.disabled), aplicar mapa de teclas sin colisiones.
+- T-07 (P2, requiere aprobación para migrar): Interfaz IEmergencyLightingAdapter
+  nula + prueba aislada de ELS V2 retirando temporalmente ELS.asi.
+- T-08 (P3, requiere aprobación): Elegir 1-2 MLOs gratuitos, capturar coords
+  reales in-game y diseñar EcoStations data-driven (stations.json).
+- T-09 (P4, requiere aprobación): Implementar los 20 módulos integrados de
+  EcoMDT.Web con UI profesional 100 % offline.
+- T-10 (P5, requiere aprobación): Verificar firmas SDK reales (Rage.Graphics,
+  IsPositionFrozen) y mejorar HUD (RawFrameRender), props 3D con limpieza en
+  OnUnload, integración StopThePed y decisión real STT/TTS (EcoVoiceAI vs
+  CharlaLSAI).
+- T-11 (P6-P7, requiere aprobación por mod): Instalar VisualV, Modern Siren
+  Pack, Realistic Weapons Sounds v5.7+, Real Traffic AI (1 por vez) + sesión
+  prolongada de validación en GTA V (45-60 min) y documentación final.
+
+--------------------------------------------------------------------------------
+J. CRITERIOS DE APROBACIÓN FINAL Y RIESGOS CLAVE
+--------------------------------------------------------------------------------
+Riesgos críticos a vigilar:
+1. Corrupción de ecocore.db (WAL 2.2 MB sin checkpoint) -> backup verificado y
+   no borrar -wal a mano.
+2. CSRF/secuestro de EcoMDT.Web desde navegador -> T-01 obligatorio.
+3. Crash cross-thread RAGE/LSPDFR -> T-01 y T-02.
+4. Saturación 8 GB VRAM / single-channel RAM -> evitar packs 4K y medir con
+   nvidia-smi.
+5. Mezclar ELS 1.05 y ELS V2 -> prohibido coexistir.
+6. Falta de control de versiones -> T-00 inmediato.
+
+Criterios para dar por terminado el proyecto:
+- Git activo, backup y SQLite v2 con integrity_check=ok y foreign_key_check
+  vacío, unloaded_at_utc poblado al salir.
+- 0 publicaciones EventBus desde hilo HTTP, 0 deadlocks en reload, 0 errores en
+  SHVDN/ELS/ModManager logs.
+- CSRF/Origin/RBAC/audit verificados por tests, 0 CDNs externos, lanMode=false.
+- 0 colisiones de teclas, gl_rs7 fuera de patrullas, propietario único por
+  función, 0 APIs inventadas, 0 hacks SendKeys.
+- Flujo completo probado en GTA V Legacy 1.0.3889.0 durante >=45-60 min con
+  100 % mods gratuitos (0 €, sin DriveV ni QuantV).
+================================================================================

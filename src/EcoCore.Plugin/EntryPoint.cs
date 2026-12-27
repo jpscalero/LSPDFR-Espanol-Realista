@@ -1,0 +1,381 @@
+using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using EcoCore.API;
+using EcoCore.API.Events;
+using EcoDevTools;
+using LSPD_First_Response.Mod.API;
+using Rage;
+
+namespace EcoCore.Plugin
+{
+    /// <summary>
+    /// LSPDFR plugin entry point. LSPDFR creates this class and calls <see cref="Initialize"/>
+    /// when the plugin loads and <see cref="Finally"/> when it unloads. It starts the EcoCore
+    /// kernel, installs the LSPDFR bridge, registers the RPH console commands, ticks the kernel
+    /// and EcoDevTools once per frame in a dedicated GameFiber, displays NotificationEvent
+    /// notifications and publishes host events (player ready, wanted level, duty changes).
+    /// </summary>
+    public sealed class EntryPoint : LSPD_First_Response.Mod.API.Plugin
+    {
+        private sealed class GameThreadDispatcher : IEcoMainThreadDispatcher
+        {
+            private readonly ConcurrentQueue<Action> _queue = new ConcurrentQueue<Action>();
+            private readonly EcoKernel _owner;
+
+            public GameThreadDispatcher(EcoKernel owner) { _owner = owner; }
+
+            public void Post(Action action)
+            {
+                if (action != null) _queue.Enqueue(action);
+            }
+
+            public int Drain(int maxActions)
+            {
+                int count = 0;
+                Action action;
+                while (count < maxActions && _queue.TryDequeue(out action))
+                {
+                    count++;
+                    try { action(); }
+                    catch (Exception ex)
+                    {
+                        try { if (_owner != null) _owner.Log.Error("Error in a main-thread action.", ex); }
+                        catch { }
+                    }
+                }
+                return count;
+            }
+
+            public void Clear()
+            {
+                Action ignored;
+                while (_queue.TryDequeue(out ignored)) { }
+            }
+        }
+
+        private readonly ConcurrentQueue<string> _consoleLines = new ConcurrentQueue<string>();
+        private readonly ConcurrentQueue<string> _notificationLines = new ConcurrentQueue<string>();
+        private GameThreadDispatcher _gameThreadDispatcher;
+        private readonly object _shutdownLock = new object();
+        private volatile bool _stopping;
+        private EcoKernel _kernel;
+        private LspdfrBridgeImpl _bridge;
+        private DevTools _devTools;
+        private GameFiber _mainFiber;
+        private bool _playerReady;
+        private int _lastWantedLevel = -1;
+        private bool _dutySubscribed;
+        private bool _shutdownDone;
+
+        public override void Initialize()
+        {
+            try
+            {
+                string pluginDirectory = PluginPaths.PluginDirectory;
+                string dataDirectory = Path.Combine(pluginDirectory, "EcoSystem");
+                NativeSqlite.EnsureLoaded(pluginDirectory);
+
+                EcoKernelOptions options = new EcoKernelOptions();
+                options.DataDirectory = dataDirectory;
+                options.ConsoleSink = delegate(string line) { _consoleLines.Enqueue(line); };
+
+                _kernel = new EcoKernel(options);
+                _kernel.ResourceDisabled += OnResourceDisabled;
+
+                // The bridge is installed before the kernel starts so resources can register
+                // callouts or request backup during OnLoad.
+                _bridge = new LspdfrBridgeImpl(delegate(string line) { _consoleLines.Enqueue("[EcoCore] " + line); });
+                LspdfrBridge.Install(_bridge);
+
+                // Background threads (HTTP, timers) post work here so events and game calls run on the main fiber.
+                _gameThreadDispatcher = new GameThreadDispatcher(_kernel);
+                EcoMainThread.Install(_gameThreadDispatcher);
+
+                _kernel.Events.Subscribe<NotificationEvent>(OnNotification);
+
+                _devTools = new DevTools(_kernel, delegate(string line) { _consoleLines.Enqueue(line); });
+                RegisterConsoleCommands();
+
+                _kernel.Start();
+
+                Functions.OnOnDutyStateChanged += OnOnDutyStateChanged;
+                _dutySubscribed = true;
+
+                _mainFiber = GameFiber.StartNew(new ThreadStart(MainLoop), "EcoCore.MainLoop");
+
+                try
+                {
+                    Game.Console.Print("[EcoCore] Started with " + _kernel.Resources.Loaded.Count + " resource(s). Data: " + dataDirectory);
+                }
+                catch { }
+            }
+            catch (Exception ex)
+            {
+                try { Game.Console.Print("[EcoCore] Failed to start: " + ex); }
+                catch { }
+                try
+                {
+                    if (_kernel != null) _kernel.Log.Error("EcoCore failed to start.", ex);
+                }
+                catch { }
+                ShutdownCore();
+            }
+        }
+
+        public override void Finally()
+        {
+            ShutdownCore();
+        }
+
+        private void MainLoop()
+        {
+            try
+            {
+                while (!_stopping)
+                {
+                    GameFiber.Yield();
+                    if (_stopping) break;
+
+                    try
+                    {
+                        DrainConsole();
+                        PublishPlayerState();
+
+                        GameThreadDispatcher dispatcher = _gameThreadDispatcher;
+                        if (dispatcher != null)
+                        {
+                            EcoMainThread.SetMainThread(true);
+                            try { dispatcher.Drain(64); }
+                            finally { EcoMainThread.SetMainThread(false); }
+                        }
+
+                        LspdfrBridgeImpl bridge = _bridge;
+                        if (bridge != null) bridge.PollKeys();
+
+                        EcoKernel kernel = _kernel;
+                        if (kernel != null) kernel.Tick();
+
+                        DevTools devTools = _devTools;
+                        if (devTools != null) devTools.Tick();
+
+                        if (bridge != null) bridge.RenderHud();
+                    }
+                    catch (ThreadAbortException)
+                    {
+                        Thread.ResetAbort();
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        try
+                        {
+                            EcoKernel kernel = _kernel;
+                            if (kernel != null) kernel.Log.Error("Error in the EcoCore main loop.", ex);
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch (ThreadAbortException)
+            {
+                // LSPDFR or RAGE Plugin Hook aborts this fiber on unload.
+                Thread.ResetAbort();
+            }
+        }
+
+        private void RegisterConsoleCommands()
+        {
+            try
+            {
+                Game.AddConsoleCommands(new Type[] { typeof(EcoConsoleCommands) });
+            }
+            catch (Exception ex)
+            {
+                _consoleLines.Enqueue("[EcoCore] No se pudo registrar el comando de consola 'eco': " + ex.Message);
+            }
+            try
+            {
+                Game.AddConsoleCommands(new Type[] { typeof(EcoConsoleCommandsFallback) });
+            }
+            catch (Exception ex)
+            {
+                _consoleLines.Enqueue("[EcoCore] No se pudieron registrar los comandos alternativos de EcoDevTools: " + ex.Message);
+            }
+        }
+
+        private void OnNotification(NotificationEvent evt)
+        {
+            if (evt == null) return;
+
+            string line;
+            if (string.IsNullOrEmpty(evt.Title)) line = evt.Message ?? string.Empty;
+            else if (string.IsNullOrEmpty(evt.Message)) line = evt.Title;
+            else line = evt.Title + ": " + evt.Message;
+
+            _notificationLines.Enqueue(line);
+
+            EcoKernel kernel = _kernel;
+            if (kernel != null)
+            {
+                try { kernel.Log.Info("Notification [" + evt.Level + "]: " + line); }
+                catch { }
+            }
+        }
+
+        private void PublishPlayerState()
+        {
+            if (Game.IsLoading) return;
+
+            Player player = Game.LocalPlayer;
+            if (player == null) return;
+
+            Ped character = player.Character;
+            if (character == null) return;
+
+            bool alive;
+            try { alive = character.IsAlive; }
+            catch { return; }
+            if (!alive) return;
+
+            if (!_playerReady)
+            {
+                _playerReady = true;
+                _kernel.Events.Publish(new PlayerReadyEvent(player.Name) { Source = "EcoCore" });
+                _kernel.Log.Info("Player ready: " + player.Name);
+            }
+
+            int wanted = player.WantedLevel;
+            if (_lastWantedLevel < 0)
+            {
+                _lastWantedLevel = wanted;
+                return;
+            }
+            if (wanted != _lastWantedLevel)
+            {
+                int previous = _lastWantedLevel;
+                _lastWantedLevel = wanted;
+                _kernel.Events.Publish(new PlayerWantedLevelChangedEvent(previous, wanted) { Source = "EcoCore" });
+            }
+        }
+
+        private void OnOnDutyStateChanged(bool onDuty)
+        {
+            EcoKernel kernel = _kernel;
+            if (kernel == null) return;
+
+            try
+            {
+                kernel.Events.Publish(new PlayerOnDutyChangedEvent(onDuty) { Source = "EcoCore" });
+                kernel.Log.Info("LSPDFR duty state changed: " + (onDuty ? "on duty" : "off duty") + ".");
+            }
+            catch (Exception ex)
+            {
+                try { kernel.Log.Error("Could not publish PlayerOnDutyChangedEvent.", ex); }
+                catch { }
+            }
+        }
+
+        private void OnResourceDisabled(string message)
+        {
+            _consoleLines.Enqueue("[EcoCore] " + message);
+        }
+
+        private void DrainConsole()
+        {
+            string line;
+            while (_consoleLines.TryDequeue(out line))
+            {
+                try { Game.Console.Print(line); }
+                catch { }
+            }
+            while (_notificationLines.TryDequeue(out line))
+            {
+                try { Game.Console.Print("[EcoCore] Notificación: " + line); }
+                catch { }
+                try { Game.DisplayNotification(line); }
+                catch { }
+            }
+        }
+
+        private void ShutdownCore()
+        {
+            lock (_shutdownLock)
+            {
+                if (_shutdownDone) return;
+                _shutdownDone = true;
+            }
+
+            _stopping = true;
+
+            GameThreadDispatcher dispatcher = _gameThreadDispatcher;
+            _gameThreadDispatcher = null;
+            if (dispatcher != null)
+            {
+                EcoMainThread.Uninstall(dispatcher);
+                dispatcher.Clear();
+            }
+
+            GameFiber mainFiber = _mainFiber;
+            _mainFiber = null;
+            if (mainFiber != null)
+            {
+                try
+                {
+                    if (mainFiber.IsAlive) mainFiber.Abort();
+                }
+                catch (ThreadAbortException)
+                {
+                    Thread.ResetAbort();
+                }
+                catch (Exception ex)
+                {
+                    try
+                    {
+                        EcoKernel kernel = _kernel;
+                        if (kernel != null) kernel.Log.Warn("Could not abort the EcoCore main fiber: " + ex.Message);
+                    }
+                    catch { }
+                }
+            }
+
+            try
+            {
+                if (_dutySubscribed)
+                {
+                    Functions.OnOnDutyStateChanged -= OnOnDutyStateChanged;
+                    _dutySubscribed = false;
+                }
+            }
+            catch { }
+
+            DevTools devTools = _devTools;
+            _devTools = null;
+            if (devTools != null)
+            {
+                try { devTools.Dispose(); }
+                catch { }
+            }
+
+            LspdfrBridgeImpl bridge = _bridge;
+            _bridge = null;
+            try { LspdfrBridge.Uninstall(bridge); }
+            catch { }
+
+            EcoKernel kernelToStop = _kernel;
+            _kernel = null;
+            if (kernelToStop == null) return;
+
+            try { kernelToStop.Shutdown(); }
+            catch (Exception ex)
+            {
+                try { kernelToStop.Log.Error("Error while shutting down EcoCore.", ex); }
+                catch { }
+            }
+            try { kernelToStop.Dispose(); }
+            catch { }
+        }
+    }
+}

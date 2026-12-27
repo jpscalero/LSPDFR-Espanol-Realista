@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "unitId": "1-ADAM-12",
+  "initialStatus": "OffDuty",
+  "toggleKey": "F7",
+  "automaticSirenCutout": true,
+  "code4AutoAvailableSeconds": 3,
+  "panicAutoResetSeconds": 20
+}

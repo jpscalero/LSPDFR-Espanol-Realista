@@ -1,0 +1,11 @@
+{
+  "types": [
+    { "id": "shell_casing", "label": "Casquillo / Shell casing", "fieldTest": false, "falsePositiveRate": 0.0, "falseNegativeRate": 0.0, "labTest": "ballistics", "labDelaySeconds": 30 },
+    { "id": "blood_dna", "label": "Sangre / Blood DNA", "fieldTest": true, "falsePositiveRate": 0.02, "falseNegativeRate": 0.05, "labTest": "dna", "labDelaySeconds": 45 },
+    { "id": "gsr_swab", "label": "Hisopo GSR / GSR swab", "fieldTest": true, "falsePositiveRate": 0.05, "falseNegativeRate": 0.08, "labTest": "gsr", "labDelaySeconds": 25 },
+    { "id": "narcotics", "label": "Narcóticos / Narcotics", "fieldTest": true, "falsePositiveRate": 0.03, "falseNegativeRate": 0.04, "labTest": "toxicology", "labDelaySeconds": 20 },
+    { "id": "weapon", "label": "Arma / Weapon", "fieldTest": false, "falsePositiveRate": 0.0, "falseNegativeRate": 0.0, "labTest": "ballistics", "labDelaySeconds": 40 },
+    { "id": "document", "label": "Documento / Document", "fieldTest": false, "falsePositiveRate": 0.0, "falseNegativeRate": 0.0, "labTest": "documents", "labDelaySeconds": 15 },
+    { "id": "photo", "label": "Fotografía / Photo", "fieldTest": false, "falsePositiveRate": 0.0, "falseNegativeRate": 0.0, "labTest": "", "labDelaySeconds": 0 }
+  ]
+}

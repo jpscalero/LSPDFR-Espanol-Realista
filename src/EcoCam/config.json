@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "cameraId": "BC-01",
+  "officer": "1-ADAM-12",
+  "toggleKey": "F10",
+  "preEventBufferSeconds": 30,
+  "sampleIntervalMs": 1000,
+  "activateOnSiren": true,
+  "activateOnArmed": true,
+  "activateOnPanic": true,
+  "overlayEnabled": true
+}

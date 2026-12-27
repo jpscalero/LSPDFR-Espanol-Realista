@@ -1,0 +1,46 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# NuGet packages restored by nuget.exe
+packages/
+
+# Local staging output (override EcoPluginDir to deploy into the game)
+plugins/
+
+# SQLite databases (live data and WAL/SHM companions are never versioned)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs, temporary files and runtime dumps
+*.log
+logs/
+*.tmp
+*.dump
+
+# Local backups (deploy backups, DB backups)
+backups/
+EcoSystem/backups/
+
+# Local secrets and credentials (keep sanitized example files)
+.env
+.env.*
+!.env.example
+*.env
+*.pfx
+*.p12
+*.pem
+*.key
+secrets*.json
+
+# Freebuff Desktop local metadata
+.freebuff/

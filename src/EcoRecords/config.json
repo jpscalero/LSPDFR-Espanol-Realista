@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "seed": "EcoSystem-SA",
+  "suspensionPoints": 12,
+  "stolenChancePercent": 5,
+  "defaultAgency": "LSPD"
+}

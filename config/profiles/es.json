@@ -1,0 +1,46 @@
+{
+  "id": "es",
+  "regionName": "España",
+  "language": "es-ES",
+  "measurementSystem": "metric",
+  "speedUnit": "km/h",
+  "bacUnit": "mg/L",
+  "bacLimit": 0.5,
+  "currency": "EUR",
+  "currencySymbol": "€",
+  "agencies": ["CNP", "GC", "PL"],
+  "zoneAgencies": {
+    "Madrid": "CNP",
+    "Barcelona": "CNP",
+    "Sevilla": "CNP",
+    "Toledo": "GC",
+    "Huesca": "GC",
+    "Pueblo": "PL"
+  },
+  "texts": {
+    "rights": "Art. 520 LECrim",
+    "rightsText": "Toda persona detenida será informada de los hechos que se le imputan y de sus derechos conforme al artículo 520 de la LECrim.",
+    "probableCause": "Indicios racionales",
+    "booking": "Atestado",
+    "court": "Juzgado de lo Penal",
+    "verdictGuilty": "Culpable",
+    "verdictNotGuilty": "Absuelto",
+    "annulled": "Anulado (defecto de forma)",
+    "dismissedByProcedure": "Causa anulada por infracción grave del protocolo."
+  },
+  "legal": {
+    "courtName": "Juzgado de lo Penal",
+    "dismissalOnProcedureViolation": true,
+    "seriousViolations": ["art520", "bodycam", "probableCause"]
+  },
+  "dutyCodes": {
+    "OffDuty": "10-42",
+    "OnDuty": "10-41",
+    "Available": "10-8",
+    "Busy": "10-6",
+    "EnRoute": "10-97",
+    "OnScene": "10-23",
+    "Code4": "10-4",
+    "Panic": "10-99"
+  }
+}

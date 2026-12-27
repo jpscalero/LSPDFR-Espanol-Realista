@@ -1,0 +1,12 @@
+{
+  "alerts": {
+    "stolen": "Vehículo robado / Stolen vehicle",
+    "bolo": "BOLO activo / Active BOLO",
+    "warrant": "Orden de detención activa / Active warrant"
+  },
+  "sobrietyTests": [
+    { "id": "breath", "label": "Alcoholemia / Breathalyzer" },
+    { "id": "fst", "label": "Prueba de campo / Field sobriety test" },
+    { "id": "drug", "label": "Narcotest / Drug test" }
+  ]
+}

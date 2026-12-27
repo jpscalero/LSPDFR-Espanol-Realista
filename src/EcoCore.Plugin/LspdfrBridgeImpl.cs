@@ -1,0 +1,456 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using EcoCore.API;
+using LSPD_First_Response.Mod.API;
+using Rage;
+using System.Windows.Forms;
+
+namespace EcoCore.Plugin
+{
+    /// <summary>Real implementation of the LSPDFR/RAGE bridge installed by the host.</summary>
+    internal sealed class LspdfrBridgeImpl : ILspdfrBridge
+    {
+        private sealed class HudEntry
+        {
+            public string Text;
+            public DateTime ExpiresUtc;
+        }
+
+        private readonly object _sync = new object();
+        private readonly HashSet<Type> _registeredCallouts = new HashSet<Type>();
+        private readonly Action<string> _log;
+        private readonly GameAccessor _game = new GameAccessor();
+        private readonly WorldAccessor _world = new WorldAccessor();
+        private readonly PedAccessor _ped = new PedAccessor();
+        private readonly VehicleAccessor _vehicle = new VehicleAccessor();
+        private readonly ConcurrentDictionary<string, HudEntry> _hud = new ConcurrentDictionary<string, HudEntry>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _missingCues = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly bool[] _keyWasDown = new bool[13];
+        private readonly bool[] _keyPressed = new bool[13];
+        private DateTime _lastHudShowUtc = DateTime.MinValue;
+        private string _lastHudText = string.Empty;
+
+        public LspdfrBridgeImpl(Action<string> log) { _log = log; }
+
+        public ILspdfrGame Game { get { return _game; } }
+        public ILspdfrWorld World { get { return _world; } }
+        public ILspdfrPed Ped { get { return _ped; } }
+        public ILspdfrVehicle Vehicle { get { return _vehicle; } }
+
+        public bool RegisterCallout(Type calloutType)
+        {
+            if (calloutType == null) { Log("RegisterCallout: el tipo de callout es nulo."); return false; }
+            if (!typeof(LSPD_First_Response.Mod.Callouts.Callout).IsAssignableFrom(calloutType))
+            {
+                Log("RegisterCallout: '" + calloutType.FullName + "' no hereda de LSPD_First_Response.Mod.Callouts.Callout.");
+                return false;
+            }
+            lock (_sync)
+            {
+                if (_registeredCallouts.Contains(calloutType)) return true;
+                try
+                {
+                    Functions.RegisterCallout(calloutType);
+                    _registeredCallouts.Add(calloutType);
+                    Log("Callout registrado en LSPDFR: " + calloutType.FullName + ".");
+                    return true;
+                }
+                catch (NullReferenceException)
+                {
+                    Log("LSPDFR aún no está listo para registrar '" + calloutType.FullName + "'; se reintentará automáticamente.");
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    Log("No se pudo registrar el callout '" + calloutType.FullName + "': " + ex.Message);
+                    return false;
+                }
+            }
+        }
+
+        public bool RequestBackup(EcoVector3 position, EcoBackupResponseType responseType, EcoBackupUnitType unitType, out string error)
+        {
+            error = null;
+            try
+            {
+                LSPD_First_Response.EBackupResponseType response = MapResponseType(responseType);
+                LSPD_First_Response.EBackupUnitType unit = MapUnitType(unitType);
+                Vector3 ragePosition = new Vector3((float)position.X, (float)position.Y, (float)position.Z);
+                Rage.Vehicle vehicle = Functions.RequestBackup(ragePosition, response, unit);
+                if (vehicle == null)
+                {
+                    error = "LSPDFR no devolvió ninguna unidad de refuerzo.";
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                Log("RequestBackup falló: " + ex.Message);
+                return false;
+            }
+        }
+
+        public IReadOnlyList<EcoVehicleInfo> GetNearbyVehicles(float radius)
+        {
+            List<EcoVehicleInfo> result = new List<EcoVehicleInfo>();
+            try
+            {
+                if (radius <= 0f) return result;
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null) return result;
+                Vector3 center = ped.Position;
+                Rage.Vehicle playerVehicle = null;
+                try { playerVehicle = ped.CurrentVehicle; } catch { }
+                Entity[] entities = Rage.World.GetEntities(center, radius, Rage.GetEntitiesFlags.ConsiderAllVehicles);
+                if (entities == null) return result;
+                for (int i = 0; i < entities.Length; i++)
+                {
+                    Rage.Vehicle vehicle = entities[i] as Rage.Vehicle;
+                    if (vehicle == null) continue;
+                    try
+                    {
+                        string modelName = string.Empty;
+                        try { Model model = vehicle.Model; modelName = model.Name ?? string.Empty; } catch { }
+                        string plate = string.Empty;
+                        try { plate = vehicle.LicensePlate ?? string.Empty; } catch { }
+                        bool isPlayer = playerVehicle != null && vehicle.Handle == playerVehicle.Handle;
+                        result.Add(new EcoVehicleInfo(HandleToInt(vehicle.Handle), modelName, ToEcoVector3(vehicle.Position), vehicle.Speed, isPlayer, plate));
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return result;
+        }
+
+        public bool SetPlayerVehicleSirenSilent(bool silent)
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                Rage.Vehicle vehicle = ped != null ? ped.CurrentVehicle : null;
+                if (vehicle == null) return false;
+                vehicle.IsSirenSilent = silent;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool IsPlayerVehicleSirenOn
+        {
+            get
+            {
+                try
+                {
+                    Rage.Ped ped = PlayerCharacter();
+                    Rage.Vehicle vehicle = ped != null ? ped.CurrentVehicle : null;
+                    return vehicle != null && vehicle.IsSirenOn;
+                }
+                catch { return false; }
+            }
+        }
+
+        public bool ArePlayerVehicleLightsOn { get { return IsPlayerVehicleSirenOn; } }
+
+        public bool IsPlayerArmed
+        {
+            get
+            {
+                try
+                {
+                    Rage.Ped ped = PlayerCharacter();
+                    return ped != null && (ped.IsAiming || ped.IsInCombat);
+                }
+                catch { return false; }
+            }
+        }
+
+        public float GetPlayerVehicleSpeedMps()
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                Rage.Vehicle vehicle = ped != null ? ped.CurrentVehicle : null;
+                return vehicle != null ? vehicle.Speed : 0f;
+            }
+            catch { return 0f; }
+        }
+
+        public EcoVector3 GetPlayerForwardVector()
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null) return new EcoVector3(0d, 1d, 0d);
+                Rage.Vehicle vehicle = null;
+                try { vehicle = ped.CurrentVehicle; } catch { }
+                Vector3 forward = vehicle != null ? vehicle.ForwardVector : ped.ForwardVector;
+                return new EcoVector3(forward.X, forward.Y, forward.Z);
+            }
+            catch { return new EcoVector3(0d, 1d, 0d); }
+        }
+
+        public string GetCurrentZoneName()
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null) return string.Empty;
+                string street = Rage.World.GetStreetName(ped.Position);
+                return string.IsNullOrWhiteSpace(street) ? "San Andreas" : street;
+            }
+            catch { return string.Empty; }
+        }
+
+        public string GetCurrentAgencyZone() { return GetCurrentZoneName(); }
+
+        public bool PlayRadioAudioCue(string cueId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(cueId)) return false;
+                string safe = string.Empty;
+                for (int i = 0; i < cueId.Length; i++)
+                {
+                    char c = cueId[i];
+                    if (char.IsLetterOrDigit(c) || c == '_' || c == '-') safe += c;
+                }
+                if (safe.Length == 0) return false;
+                lock (_missingCues) { if (_missingCues.Contains(safe)) return false; }
+                string pluginDirectory = PluginPaths.PluginDirectory;
+                string path = Path.Combine(Path.Combine(Path.Combine(pluginDirectory, "EcoSystem"), "audio"), safe + ".wav");
+                if (!File.Exists(path))
+                {
+                    lock (_missingCues) { _missingCues.Add(safe); }
+                    return false;
+                }
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    try
+                    {
+                        using (System.Media.SoundPlayer player = new System.Media.SoundPlayer(path)) player.PlaySync();
+                    }
+                    catch { }
+                });
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool DrawHudText(string id, string text, float x, float y, float scale)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(id)) return false;
+                if (string.IsNullOrWhiteSpace(text)) { HudEntry removed; _hud.TryRemove(id, out removed); return true; }
+                _hud[id] = new HudEntry { Text = text, ExpiresUtc = DateTime.UtcNow.AddMilliseconds(1200) };
+                return true;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>Polls configured keys once per frame from the game fiber.</summary>
+        public void PollKeys()
+        {
+            try
+            {
+                for (int i = 1; i <= 12; i++)
+                {
+                    Keys key = Keys.F1 + (i - 1);
+                    bool down = false;
+                    try { down = Rage.Game.IsKeyDown(key); } catch { down = false; }
+                    if (down && !_keyWasDown[i]) _keyPressed[i] = true;
+                    _keyWasDown[i] = down;
+                }
+            }
+            catch { }
+        }
+
+        public bool IsKeyPressed(EcoKey key)
+        {
+            int index = (int)key;
+            if (index <= 0 || index >= _keyPressed.Length) return false;
+            bool pressed = _keyPressed[index];
+            _keyPressed[index] = false;
+            return pressed;
+        }
+
+        /// <summary>Renders queued HUD text lines into the game help box; called each frame from the game fiber.</summary>
+        public void RenderHud()
+        {
+            try
+            {
+                if (_hud.IsEmpty) return;
+                DateTime now = DateTime.UtcNow;
+                List<string> lines = new List<string>();
+                foreach (KeyValuePair<string, HudEntry> pair in _hud)
+                {
+                    HudEntry entry = pair.Value;
+                    if (entry == null || entry.ExpiresUtc <= now) { HudEntry removed; _hud.TryRemove(pair.Key, out removed); continue; }
+                    lines.Add(entry.Text);
+                }
+                if (lines.Count == 0) return;
+                string combined = string.Join("\n", lines.ToArray());
+                if (combined == _lastHudText && (now - _lastHudShowUtc).TotalMilliseconds < 300) return;
+                _lastHudText = combined;
+                _lastHudShowUtc = now;
+                Rage.Game.DisplayHelp(combined, 350);
+            }
+            catch { }
+        }
+
+        private static LSPD_First_Response.EBackupResponseType MapResponseType(EcoBackupResponseType value)
+        {
+            switch (value)
+            {
+                case EcoBackupResponseType.Code2: return LSPD_First_Response.EBackupResponseType.Code2;
+                case EcoBackupResponseType.Code3: return LSPD_First_Response.EBackupResponseType.Code3;
+                case EcoBackupResponseType.Pursuit: return LSPD_First_Response.EBackupResponseType.Pursuit;
+                case EcoBackupResponseType.SuspectTransporter: return LSPD_First_Response.EBackupResponseType.SuspectTransporter;
+                default: throw new ArgumentOutOfRangeException("value");
+            }
+        }
+
+        private static LSPD_First_Response.EBackupUnitType MapUnitType(EcoBackupUnitType value)
+        {
+            switch (value)
+            {
+                case EcoBackupUnitType.LocalUnit: return LSPD_First_Response.EBackupUnitType.LocalUnit;
+                case EcoBackupUnitType.StateUnit: return LSPD_First_Response.EBackupUnitType.StateUnit;
+                case EcoBackupUnitType.SwatTeam: return LSPD_First_Response.EBackupUnitType.SwatTeam;
+                case EcoBackupUnitType.NooseTeam: return LSPD_First_Response.EBackupUnitType.NooseTeam;
+                case EcoBackupUnitType.AirUnit: return LSPD_First_Response.EBackupUnitType.AirUnit;
+                case EcoBackupUnitType.NooseAirUnit: return LSPD_First_Response.EBackupUnitType.NooseAirUnit;
+                case EcoBackupUnitType.Ambulance: return LSPD_First_Response.EBackupUnitType.Ambulance;
+                case EcoBackupUnitType.Firetruck: return LSPD_First_Response.EBackupUnitType.Firetruck;
+                case EcoBackupUnitType.PrisonerTransport: return LSPD_First_Response.EBackupUnitType.PrisonerTransport;
+                default: throw new ArgumentOutOfRangeException("value");
+            }
+        }
+
+        private static Rage.Ped PlayerCharacter()
+        {
+            try
+            {
+                Rage.Player player = Rage.Game.LocalPlayer;
+                return player != null ? player.Character : null;
+            }
+            catch { return null; }
+        }
+
+        private static int HandleToInt(PoolHandle handle) { return unchecked((int)(uint)handle); }
+        private static EcoVector3 ToEcoVector3(Vector3 value) { return new EcoVector3(value.X, value.Y, value.Z); }
+
+        private void Log(string message)
+        {
+            Action<string> handler = _log;
+            if (handler == null) return;
+            try { handler(message); }
+            catch { }
+        }
+
+        private sealed class GameAccessor : ILspdfrGame
+        {
+            public bool IsLoading { get { try { return Rage.Game.IsLoading; } catch { return true; } } }
+            public bool IsPaused { get { try { return Rage.Game.IsPaused; } catch { return false; } } }
+            public string PlayerName
+            {
+                get
+                {
+                    try { Rage.Player player = Rage.Game.LocalPlayer; return player != null && player.Name != null ? player.Name : string.Empty; }
+                    catch { return string.Empty; }
+                }
+            }
+            public int PlayerWantedLevel
+            {
+                get { try { Rage.Player player = Rage.Game.LocalPlayer; return player != null ? player.WantedLevel : 0; } catch { return 0; } }
+                set
+                {
+                    try { if (value < 0) return; Rage.Player player = Rage.Game.LocalPlayer; if (player != null) player.WantedLevel = value; }
+                    catch { }
+                }
+            }
+            public void PrintToConsole(string message)
+            {
+                if (string.IsNullOrEmpty(message)) return;
+                try { Rage.Game.Console.Print(message); } catch { }
+            }
+            public void ShowNotification(string message)
+            {
+                if (string.IsNullOrEmpty(message)) return;
+                try { Rage.Game.DisplayNotification(message); } catch { }
+            }
+        }
+
+        private sealed class WorldAccessor : ILspdfrWorld
+        {
+            public bool IsPlayerInVehicle
+            {
+                get
+                {
+                    try { Rage.Ped ped = PlayerCharacter(); return ped != null && ped.CurrentVehicle != null; }
+                    catch { return false; }
+                }
+            }
+            public EcoVector3 GetPlayerPosition()
+            {
+                try { Rage.Ped ped = PlayerCharacter(); if (ped != null) return ToEcoVector3(ped.Position); }
+                catch { }
+                return new EcoVector3();
+            }
+            public EcoVector3 GetNextPositionOnStreet(EcoVector3 position)
+            {
+                try { return ToEcoVector3(Rage.World.GetNextPositionOnStreet(new Vector3((float)position.X, (float)position.Y, (float)position.Z))); }
+                catch { return position; }
+            }
+            public string GetStreetName(EcoVector3 position)
+            {
+                try { return Rage.World.GetStreetName(new Vector3((float)position.X, (float)position.Y, (float)position.Z)) ?? string.Empty; }
+                catch { return string.Empty; }
+            }
+        }
+
+        private sealed class PedAccessor : ILspdfrPed
+        {
+            public EcoPedInfo GetPlayerPed()
+            {
+                try
+                {
+                    Rage.Ped ped = PlayerCharacter();
+                    if (ped == null) return null;
+                    bool isAlive; try { isAlive = ped.IsAlive; } catch { isAlive = false; }
+                    int health; try { health = ped.Health; } catch { health = 0; }
+                    bool isInVehicle; try { isInVehicle = ped.CurrentVehicle != null; } catch { isInVehicle = false; }
+                    return new EcoPedInfo(HandleToInt(ped.Handle), isAlive, health, ToEcoVector3(ped.Position), isInVehicle);
+                }
+                catch { return null; }
+            }
+        }
+
+        private sealed class VehicleAccessor : ILspdfrVehicle
+        {
+            public EcoVehicleInfo GetPlayerVehicle()
+            {
+                try
+                {
+                    Rage.Ped ped = PlayerCharacter();
+                    if (ped == null) return null;
+                    Rage.Vehicle vehicle = ped.CurrentVehicle;
+                    if (vehicle == null) return null;
+                    string modelName = string.Empty;
+                    try { Model model = vehicle.Model; modelName = model.Name ?? string.Empty; } catch { }
+                    float speed = 0f; try { speed = vehicle.Speed; } catch { }
+                    string plate = string.Empty; try { plate = vehicle.LicensePlate ?? string.Empty; } catch { }
+                    return new EcoVehicleInfo(HandleToInt(vehicle.Handle), modelName, ToEcoVector3(vehicle.Position), speed, true, plate);
+                }
+                catch { return null; }
+            }
+        }
+    }
+}

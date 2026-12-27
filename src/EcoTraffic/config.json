@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "radarEnabled": true,
+  "toggleKey": "F8",
+  "speedLimitMph": 35,
+  "speedLimitKmh": 50,
+  "speedTolerance": 2.0,
+  "radarRadiusMeters": 60,
+  "beamAngleDegrees": 15,
+  "frontRadar": true,
+  "rearRadar": true,
+  "fastestLock": true,
+  "hudEnabled": true,
+  "alprEnabled": true,
+  "alprIntervalMs": 750,
+  "alprRadiusMeters": 25,
+  "alprCooldownSeconds": 30,
+  "lockCooldownSeconds": 10,
+  "defaultOfficer": "1-ADAM-12"
+}

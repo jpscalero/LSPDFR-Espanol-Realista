@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "officerId": "1-ADAM-12",
+  "officerName": "",
+  "startingRank": "Cadete",
+  "shiftCompletionPoints": 15,
+  "calloutCompletionPoints": 5,
+  "fatiguePerMinute": 1.0,
+  "quickKey": "F11",
+  "vehicleId": "patrol-1",
+  "vehicleModel": "police",
+  "fuel": 100,
+  "damage": 0,
+  "weapon": "Combat Pistol",
+  "ammo": 45
+}

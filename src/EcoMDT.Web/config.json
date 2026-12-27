@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "port": 8787,
+  "bindAddress": "127.0.0.1",
+  "lanMode": false,
+  "authToken": "",
+  "maxBodyBytes": 65536,
+  "eventsHistory": 200
+}

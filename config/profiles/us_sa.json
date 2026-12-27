@@ -1,0 +1,49 @@
+{
+  "id": "us_sa",
+  "regionName": "San Andreas (EE.UU.)",
+  "language": "en-US",
+  "measurementSystem": "imperial",
+  "speedUnit": "mph",
+  "bacUnit": "%",
+  "bacLimit": 0.08,
+  "currency": "USD",
+  "currencySymbol": "$",
+  "agencies": ["LSPD", "BCSO", "SAHP"],
+  "zoneAgencies": {
+    "Los Santos": "LSPD",
+    "Del Perro": "LSPD",
+    "Vinewood": "LSPD",
+    "Strawberry": "LSPD",
+    "Sandy Shores": "BCSO",
+    "Paleto Bay": "BCSO",
+    "Blaine County": "BCSO",
+    "Route 68": "SAHP",
+    "Freeway": "SAHP"
+  },
+  "texts": {
+    "rights": "Miranda",
+    "rightsText": "You have the right to remain silent. Anything you say can be used against you in court.",
+    "probableCause": "Probable cause",
+    "booking": "Booking",
+    "court": "Superior Court",
+    "verdictGuilty": "Guilty",
+    "verdictNotGuilty": "Not guilty",
+    "annulled": "Annulled (procedural defect)",
+    "dismissedByProcedure": "Case dismissed due to a serious SOP violation."
+  },
+  "legal": {
+    "courtName": "San Andreas Superior Court",
+    "dismissalOnProcedureViolation": true,
+    "seriousViolations": ["miranda", "bodycam", "probableCause"]
+  },
+  "dutyCodes": {
+    "OffDuty": "10-42",
+    "OnDuty": "10-41",
+    "Available": "10-8",
+    "Busy": "10-6",
+    "EnRoute": "10-97",
+    "OnScene": "10-23",
+    "Code4": "10-4",
+    "Panic": "10-99"
+  }
+}

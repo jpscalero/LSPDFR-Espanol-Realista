@@ -1,0 +1,6 @@
+{
+  "firstNames": ["James", "Maria", "Robert", "Elena", "Michael", "Sofia", "Daniel", "Laura", "Carlos", "Emily", "David", "Natalia"],
+  "lastNames": ["Carter", "Reyes", "Morgan", "Vega", "Bennett", "Castillo", "Hayes", "Morales", "Foster", "Navarro", "Brooks", "Delgado"],
+  "vehicleModels": ["buffalo", "sultan", "gauntlet", "premier", "primo", "elegy2", "fugitive", "stanier"],
+  "colors": ["black", "white", "silver", "blue", "red", "grey", "green"]
+}

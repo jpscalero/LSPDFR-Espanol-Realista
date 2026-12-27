@@ -1,0 +1,7 @@
+{
+  "recordWantedChanges": true,
+  "highWantedThreshold": 3,
+  "announceHighWanted": true,
+  "maxWantedLogRows": 500,
+  "recordNotifications": true
+}

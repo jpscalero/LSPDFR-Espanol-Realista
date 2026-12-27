@@ -1,0 +1,22 @@
+{
+  "profiles": {
+    "us_sa": {
+      "rightsKey": "miranda",
+      "rightsLabel": "Miranda",
+      "checklist": [
+        { "id": "rights", "label": "Miranda warning", "severity": "serious" },
+        { "id": "probableCause", "label": "Probable cause", "severity": "serious" },
+        { "id": "bodycam", "label": "Bodycam active", "severity": "serious" }
+      ]
+    },
+    "es": {
+      "rightsKey": "art520",
+      "rightsLabel": "Art. 520 LECrim",
+      "checklist": [
+        { "id": "rights", "label": "Art. 520 LECrim", "severity": "serious" },
+        { "id": "probableCause", "label": "Indicios racionales", "severity": "serious" },
+        { "id": "bodycam", "label": "Cámara corporal activa", "severity": "serious" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A1B2C3D4-0005-4A10-9E01-EC0C0A000005}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>EcoCore.Resources.PatrolStats</RootNamespace>
+    <AssemblyName>EcoCore.Resources.PatrolStats</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <LangVersion>7.3</LangVersion>
+    <EcoResourceName>PatrolStats</EcoResourceName>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="PatrolStatsResource.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EcoCore.API\EcoCore.API.csproj">
+      <Project>{A1B2C3D4-0001-4A10-9E01-EC0C0A000001}</Project>
+      <Name>EcoCore.API</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Schema.sql">
+      <LogicalName>EcoCore.Resources.PatrolStats.Schema.sql</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="config.json" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets" Condition="Exists('..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" />
+  <Target Name="EnsureNuGetPackages" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\..\packages\Microsoft.NETFramework.ReferenceAssemblies.net48.1.0.3\build\Microsoft.NETFramework.ReferenceAssemblies.net48.targets')" Text="Faltan los paquetes NuGet. Ejecuta: nuget restore EcoSystem.sln" />
+  </Target>
+  <!-- Copies the resource DLL and its default config.json to plugins\LSPDFR\EcoSystem\Resources\PatrolStats\ -->
+  <Target Name="CopyResourceToEcoSystem" AfterTargets="Build">
+    <PropertyGroup>
+      <EcoResourceFolder>$(EcoPluginDir)\EcoSystem\Resources\$(EcoResourceName)\</EcoResourceFolder>
+    </PropertyGroup>
+    <MakeDir Directories="$(EcoResourceFolder)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(EcoResourceFolder)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(EcoResourceFolder)" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    <Copy SourceFiles="config.json" DestinationFolder="$(EcoResourceFolder)" Condition="!Exists('$(EcoResourceFolder)config.json')" />
+  </Target>
+</Project>

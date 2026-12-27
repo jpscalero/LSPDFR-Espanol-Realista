@@ -1,0 +1,34 @@
+{
+  "stations": [
+    {
+      "id": "lspd-mission-row",
+      "agency": "LSPD",
+      "name": "Mission Row Police Department",
+      "zone": "Mission Row",
+      "enabled": true,
+      "points": [
+        { "type": "duty", "label": "Entrada principal / servicio", "x": 434.7, "y": -982.0, "z": 30.8, "radius": 2.5 }
+      ]
+    },
+    {
+      "id": "lspd-del-perro",
+      "agency": "LSPD",
+      "name": "Del Perro Police Department",
+      "zone": "Del Perro",
+      "enabled": true,
+      "points": [
+        { "type": "duty", "label": "Entrada principal / servicio", "x": -1625.71, "y": -996.89, "z": 19.32, "radius": 2.5 }
+      ]
+    },
+    {
+      "id": "bcso-paleto",
+      "agency": "BCSO",
+      "name": "Paleto Bay Sheriff's Office",
+      "zone": "Paleto Bay",
+      "enabled": true,
+      "points": [
+        { "type": "duty", "label": "Entrada principal / servicio", "x": -443.5, "y": 6016.3, "z": 32.0, "radius": 2.5 }
+      ]
+    }
+  ]
+}
