@@ -184,3 +184,4 @@ Backup: `...\Grand Theft Auto V\_backup_CharlaLSAI_pre_fix_20261227\` (fuentes, 
 - `build\deploy.ps1`: copia los modelos `tools\voice_gen\models\*.onnx*` a `EcoSystem\voice_models` (aditivo).
 - Tests nuevos en `tests\EcoCore.Tests\EmergencyPhase5Tests.cs`: todas las intenciones del banco, radio de policía/servicios y publicación desde EcoRadio.
 - Verificación: Debug RC=0 y Release RC=0 (0 errores/0 avisos); xUnit 125/125 en Debug y 125/125 en Release; parser PowerShell OK.
+- Despliegue (27-12-2026 23:13): backup `EcoSystem\backups\deploy_20261227_231306` (23 DLLs); DLLs de Plugin/API/Core/EcoRadio/EcoComms con hash igual al build Release; `Resources\EcoComms\config.json` con `dynamicTtsEnabled=true` (backup `config.json.bak_20261227_231346`); 6 archivos de modelos en `EcoSystem\voice_models`; banco 210/210 WAV presentes; `ecocore.db` sin cambios. Piper probado con el modelo desplegado (exit 0, 126 KB WAV en 1,5 s). Prueba de oído en partida pendiente.
