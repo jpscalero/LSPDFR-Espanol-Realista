@@ -95,8 +95,8 @@ namespace EcoCore.Resources.EcoScene
                 _backupUnits["police"] = new BackupMapping { Unit = EcoBackupUnitType.LocalUnit, Response = EcoBackupResponseType.Code3 };
                 _backupUnits["ems"] = new BackupMapping { Unit = EcoBackupUnitType.Ambulance, Response = EcoBackupResponseType.Code2 };
                 _backupUnits["fire"] = new BackupMapping { Unit = EcoBackupUnitType.Firetruck, Response = EcoBackupResponseType.Code3 };
-                _backupUnits["tow"] = new BackupMapping { Unit = EcoBackupUnitType.LocalUnit, Response = EcoBackupResponseType.Code2 };
-                _backupUnits["forensics"] = new BackupMapping { Unit = EcoBackupUnitType.LocalUnit, Response = EcoBackupResponseType.Code2 };
+                _backupUnits["tow"] = new BackupMapping { Unit = EcoBackupUnitType.Tow, Response = EcoBackupResponseType.Code2 };
+                _backupUnits["forensics"] = new BackupMapping { Unit = EcoBackupUnitType.Forensics, Response = EcoBackupResponseType.Code2 };
             }
         }
 

@@ -20,7 +20,7 @@ namespace EcoCore.API
     }
 
     public enum EcoBackupResponseType { Code2 = 0, Code3 = 1, Pursuit = 2, SuspectTransporter = 3 }
-    public enum EcoBackupUnitType { LocalUnit = 0, StateUnit = 1, SwatTeam = 2, NooseTeam = 3, AirUnit = 4, NooseAirUnit = 5, Ambulance = 6, Firetruck = 7, PrisonerTransport = 8 }
+    public enum EcoBackupUnitType { LocalUnit = 0, StateUnit = 1, SwatTeam = 2, NooseTeam = 3, AirUnit = 4, NooseAirUnit = 5, Ambulance = 6, Firetruck = 7, PrisonerTransport = 8, Tow = 9, Forensics = 10, Roadside = 11 }
 
     public sealed class EcoPedInfo
     {

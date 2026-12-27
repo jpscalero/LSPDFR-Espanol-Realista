@@ -35,6 +35,8 @@
     <Reference Include="System.Core" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AudioContracts.cs" />
+    <Compile Include="OperationsContracts.cs" />
     <Compile Include="EcoDatabaseExtensions.cs" />
     <Compile Include="EcoJson.cs" />
     <Compile Include="EcoMainThread.cs" />

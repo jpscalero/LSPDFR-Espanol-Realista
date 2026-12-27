@@ -1,13 +1,13 @@
 {
   "cycle": ["OnDuty", "Available", "Busy", "EnRoute", "OnScene", "Code4"],
   "statuses": [
-    { "id": "OffDuty", "label": "Fuera de servicio", "code": "10-42", "cue": "radio_10_42" },
-    { "id": "OnDuty", "label": "De servicio", "code": "10-41", "cue": "radio_10_41" },
-    { "id": "Available", "label": "Disponible", "code": "10-8", "cue": "radio_10_8" },
-    { "id": "Busy", "label": "Ocupado", "code": "10-6", "cue": "radio_10_6" },
-    { "id": "EnRoute", "label": "En ruta", "code": "10-97", "cue": "radio_10_97" },
-    { "id": "OnScene", "label": "En escena", "code": "10-23", "cue": "radio_10_23" },
-    { "id": "Code4", "label": "Código 4 (escena controlada)", "code": "10-4", "cue": "radio_10_4" },
-    { "id": "Panic", "label": "Pánico / oficial necesita ayuda", "code": "10-99", "cue": "radio_10_99" }
+    { "id": "OffDuty", "label": "Fuera de servicio", "code": "10-42", "cue": "radio_duty_off" },
+    { "id": "OnDuty", "label": "De servicio", "code": "10-41", "cue": "radio_duty_on" },
+    { "id": "Available", "label": "Disponible", "code": "10-8", "cue": "radio_available" },
+    { "id": "Busy", "label": "Ocupado", "code": "10-6", "cue": "radio_busy" },
+    { "id": "EnRoute", "label": "En ruta", "code": "10-97", "cue": "radio_enroute" },
+    { "id": "OnScene", "label": "En escena", "code": "10-23", "cue": "radio_onscene" },
+    { "id": "Code4", "label": "Código 4 (escena controlada)", "code": "10-4", "cue": "radio_clear" },
+    { "id": "Panic", "label": "Pánico / oficial necesita ayuda", "code": "10-99", "cue": "radio_panic" }
   ]
 }

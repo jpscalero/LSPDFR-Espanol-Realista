@@ -42,7 +42,7 @@ namespace EcoCore.Resources.EcoStations
         private IEcoCore _core;
         private IEcoConfig _config;
         private bool _enabled = true;
-        private EcoKey _quickKey = EcoKey.F7;
+        private EcoKey _quickKey = EcoKey.F6;
         private double _defaultRadius = 2.5d;
         private DateTime _lastScanUtc = DateTime.MinValue;
         private StationPoint _activePoint;
@@ -137,7 +137,7 @@ namespace EcoCore.Resources.EcoStations
         private void ApplyConfig()
         {
             _enabled = _config.GetBool("enabled", true);
-            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F7"), EcoKey.F7);
+            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F6"), EcoKey.F6);
             _defaultRadius = _config.GetDouble("defaultRadius", 2.5d, 1d, 10d);
         }
 

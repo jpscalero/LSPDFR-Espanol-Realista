@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using EcoCore.API;
+using EcoCore.Resources.EcoVoiceAI;
 
 namespace EcoCore.Resources.EcoVoiceAI
 {
@@ -20,6 +21,9 @@ namespace EcoCore.Resources.EcoVoiceAI
     {
         private readonly Dictionary<string, string> _aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Dictionary<string, List<string>>> _suspectResponses = new Dictionary<string, Dictionary<string, List<string>>>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object StaticRuleSync = new object();
+        private static Dictionary<string, Dictionary<string, List<string>>> _staticResponses;
+        private static readonly Dictionary<string, int> LastTemplateIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private static readonly Regex PlateRegex = new Regex(@"(?:matr[ií]cula|matricula|plate|placa)\s*[:\-]?\s*([A-Za-z0-9\-]{3,12})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public OfflineRuleProvider(string resourceDirectory = null)
@@ -99,7 +103,7 @@ namespace EcoCore.Resources.EcoVoiceAI
                 return intent;
             }
 
-            if (text.Contains("10-99") || text.Contains("panico") || text.Contains("panic") || text.Contains("officer down") || text.Contains("necesito ayuda"))
+            if (text.Contains("10-99") || text.Contains("panico") || text.Contains("panic") || text.Contains("officer down") || text.Contains("necesito ayuda") || text.Contains("apoyo urgente") || text.Contains("ayuda urgente"))
             {
                 intent.Type = "status"; intent.Argument = "Panic"; intent.Confidence = 0.95d;
                 intent.Response = "¡Unidad en pánico! Estado 10-99 confirmado, refuerzos en camino.";
@@ -181,14 +185,83 @@ namespace EcoCore.Resources.EcoVoiceAI
             return ParseIntent(last).Response;
         }
 
+        private static Dictionary<string, Dictionary<string, List<string>>> LoadStaticResponses()
+        {
+            lock (StaticRuleSync)
+            {
+                if (_staticResponses != null) return _staticResponses;
+                Dictionary<string, Dictionary<string, List<string>>> loaded = new Dictionary<string, Dictionary<string, List<string>>>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    object parsed = EcoContent.LoadJson(typeof(OfflineRuleProvider).Assembly, null, "data/voice_rules.json", "EcoCore.Resources.EcoVoiceAI.data.voice_rules.json");
+                    Dictionary<string, object> root = EcoJson.AsObject(parsed);
+                    object responsesValue;
+                    if (root.TryGetValue("suspectResponses", out responsesValue))
+                    {
+                        foreach (KeyValuePair<string, object> langPair in EcoJson.AsObject(responsesValue))
+                        {
+                            Dictionary<string, List<string>> phases = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                            foreach (KeyValuePair<string, object> phasePair in EcoJson.AsObject(langPair.Value))
+                            {
+                                List<string> list = new List<string>();
+                                foreach (object item in EcoJson.AsArray(phasePair.Value))
+                                {
+                                    string text = Convert.ToString(item, CultureInfo.InvariantCulture);
+                                    if (!string.IsNullOrWhiteSpace(text)) list.Add(text);
+                                }
+                                if (list.Count > 0) phases[phasePair.Key] = list;
+                            }
+                            loaded[langPair.Key] = phases;
+                        }
+                    }
+                }
+                catch { }
+                _staticResponses = loaded;
+                return _staticResponses;
+            }
+        }
+
+        /// <summary>Returns the variants configured in data/voice_rules.json for a language and phase.</summary>
+        public static IReadOnlyList<string> GetSuspectVariants(string language, string phaseKey)
+        {
+            Dictionary<string, Dictionary<string, List<string>>> rules = LoadStaticResponses();
+            Dictionary<string, List<string>> phases;
+            List<string> list;
+            if (rules.TryGetValue(string.IsNullOrEmpty(language) ? "es" : language, out phases) && phases.TryGetValue(phaseKey ?? "denial", out list))
+                return list;
+            return new string[0];
+        }
+
         public static string BuildSuspectResponse(int phase, string suspectId, string question, int evidenceCount, int warrantCount, int priorCount)
         {
             bool english = IsEnglish(question);
             string language = english ? "en" : "es";
-            string[] phases = phase <= 0 ? new[] { "denial" } : phase == 1 ? new[] { "excuse" } : phase == 2 ? new[] { "contradiction" } : new[] { "confession" };
-            string key = phases[0];
-            string[] fallback = BuildFallback(language, key);
-            string template = fallback[Math.Abs(StableHash((suspectId ?? string.Empty) + "|" + key)) % fallback.Length];
+            string key = phase <= 0 ? "denial" : phase == 1 ? "excuse" : phase == 2 ? "contradiction" : "confession";
+            Dictionary<string, Dictionary<string, List<string>>> rules = LoadStaticResponses();
+            Dictionary<string, List<string>> phases;
+            List<string> list = null;
+            if (rules.TryGetValue(language, out phases)) phases.TryGetValue(key, out list);
+            string template;
+            if (list != null && list.Count > 0)
+            {
+                // Varied selection with anti-repetition LRU (last index per suspect+phase).
+                string slot = (suspectId ?? string.Empty) + "|" + key;
+                int last;
+                int pick;
+                lock (StaticRuleSync)
+                {
+                    // First reply for a slot uses the canonical variant; later replies rotate with LRU.
+                    if (LastTemplateIndex.TryGetValue(slot, out last)) pick = (last + 1) % list.Count;
+                    else pick = 0;
+                    LastTemplateIndex[slot] = pick;
+                }
+                template = list[pick];
+            }
+            else
+            {
+                string[] fallback = BuildFallback(language, key);
+                template = fallback[Math.Abs(StableHash((suspectId ?? string.Empty) + "|" + key)) % fallback.Length];
+            }
             template = template.Replace("{evidence}", evidenceCount.ToString(CultureInfo.InvariantCulture)).Replace("{warrants}", warrantCount.ToString(CultureInfo.InvariantCulture));
             if (key == "denial" && warrantCount > 0)
                 template = english ? template + " (There is an active warrant, but I still didn't do it.)" : template + " (Hay una orden activa, pero sigo diciendo que no fui.)";

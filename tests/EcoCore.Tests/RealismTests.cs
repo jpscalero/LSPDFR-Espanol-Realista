@@ -159,7 +159,7 @@ namespace EcoCore.Tests
                     Assert.Equal("Busy", radio.CurrentStatus);
                     Assert.Equal("10-6", radio.CurrentStatusCode);
                     Assert.Equal(2, statuses.Count);
-                    Assert.Equal("radio_10_6", bridge.LastCue);
+                    Assert.Equal("radio_busy", bridge.LastCue);
 
                     h.Bus.Publish(new ConsoleCommandEvent("status", "10-41"));
                     Assert.Equal("OnDuty", radio.CurrentStatus);

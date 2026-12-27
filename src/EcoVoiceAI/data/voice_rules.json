@@ -1,26 +1,99 @@
 {
   "statusAliases": {
     "Available": ["disponible", "available", "10-8", "libre"],
-    "Busy": ["ocupado", "busy", "10-6"],
-    "EnRoute": ["en ruta", "en camino", "en route", "responding", "10-97"],
-    "OnScene": ["en escena", "on scene", "llegado", "10-23"],
-    "Code4": ["codigo 4", "código 4", "code 4", "code4", "escena controlada", "10-4"],
-    "OnDuty": ["de servicio", "on duty", "10-41"],
-    "OffDuty": ["fuera de servicio", "off duty", "10-42"],
-    "Panic": ["panico", "pánico", "panic", "necesito ayuda", "officer down", "10-99"]
+    "Busy": ["ocupado", "busy", "10-6", "en servicio"],
+    "EnRoute": ["en ruta", "en camino", "en route", "responding", "10-97", "en camino al lugar"],
+    "OnScene": ["en escena", "on scene", "llegado", "10-23", "en el lugar", "ya estoy en el sitio"],
+    "Code4": ["codigo 4", "código 4", "code 4", "code4", "escena controlada", "10-4", "controlado", "situacion controlada"],
+    "OnDuty": ["de servicio", "on duty", "10-41", "en servicio activo"],
+    "OffDuty": ["fuera de servicio", "off duty", "10-42", "libre de servicio"],
+    "Panic": ["panico", "pánico", "panic", "necesito ayuda", "officer down", "10-99", "apoyo urgente", "ayuda urgente", "oficial herido"],
+    "Detained": ["detenido", "retenido", "arrestado", "bajo custodia"]
   },
   "suspectResponses": {
     "es": {
-      "denial": ["No he hecho nada. No sé de qué me habla.", "Yo no fui. Estaba tranquilo."],
-      "excuse": ["Estaba en otro sitio, solo pasaba por allí.", "Todo fue un malentendido, no era mi intención."],
-      "contradiction": ["Eso no cuadra con las pruebas: hay {evidence} evidencia(s) y una orden activa ({warrants}).", "Su versión cambia con las pruebas ({evidence} evidencia(s))."],
-      "confession": ["Está bien... lo hice. Firmo la confesión.", "Tiene razón, yo lo hice. Ya está todo dicho."]
+      "denial": [
+        "No he hecho nada. No sé de qué me habla.",
+        "Yo no fui. Estaba tranquilo.",
+        "Se equivoca de persona, agente.",
+        "No tengo nada que ver con eso.",
+        "Ni siquiera estaba allí cuando pasó.",
+        "Me está confundiendo con otro.",
+        "No he tocado nada, se lo juro.",
+        "No sé de qué me acusa, no es justo."
+      ],
+      "excuse": [
+        "Estaba en otro sitio, solo pasaba por allí.",
+        "Todo fue un malentendido, no era mi intención.",
+        "Iba con prisa y no me di cuenta de nada.",
+        "Lo hice porque no tenía otra salida.",
+        "Me obligaron, yo no quería.",
+        "Pensaba que aquello era legal, de verdad.",
+        "Solo intentaba ayudar, no hacer daño.",
+        "Fue un error tonto, pero no fue para tanto."
+      ],
+      "contradiction": [
+        "Eso no cuadra con las pruebas: hay {evidence} evidencia(s) y una orden activa ({warrants}).",
+        "Su versión cambia con las pruebas ({evidence} evidencia(s)).",
+        "Vale, estuve cerca, pero las {evidence} pruebas no demuestran que fuera yo.",
+        "¿{evidence} evidencias? Eso lo puede decir cualquiera.",
+        "Si hay orden ({warrants}), será por algo, pero yo no fui.",
+        "Me está poniendo palabras en la boca, agente.",
+        "Eso no prueba nada, cualquiera pudo hacerlo.",
+        "Con {evidence} pruebas y una orden ({warrants}) quiere que confiese algo que no hice."
+      ],
+      "confession": [
+        "Está bien... lo hice. Firmo la confesión.",
+        "Tiene razón, yo lo hice. Ya está todo dicho.",
+        "Sí, fui yo. Quiero hablar con un abogado.",
+        "Vale, confieso. No quiero alargar esto más.",
+        "Lo hice, pero no fue como usted cree.",
+        "Ya está, me rindo. Diré la verdad.",
+        "Sí, participé. ¿Puedo firmar y acabar?",
+        "Tiene pruebas de sobra ({evidence}). Lo admito todo."
+      ]
     },
     "en": {
-      "denial": ["I didn't do anything. I don't know what you're talking about.", "It wasn't me. I was just minding my own business."],
-      "excuse": ["I was somewhere else, I was just passing by.", "It was a misunderstanding, I didn't mean to."],
-      "contradiction": ["That doesn't match the evidence: there are {evidence} item(s) and an active warrant ({warrants}).", "Your story keeps changing with the evidence ({evidence} item(s))."],
-      "confession": ["Alright... I did it. I'll sign the confession.", "You're right, I did it. That's everything."]
+      "denial": [
+        "I didn't do anything. I don't know what you're talking about.",
+        "It wasn't me. I was just minding my own business.",
+        "You've got the wrong person, officer.",
+        "I had nothing to do with that.",
+        "I wasn't even there when it happened.",
+        "You're confusing me with someone else.",
+        "I didn't touch anything, I swear.",
+        "I don't know what you're accusing me of."
+      ],
+      "excuse": [
+        "I was somewhere else, I was just passing by.",
+        "It was a misunderstanding, I didn't mean to.",
+        "I was in a hurry and didn't notice anything.",
+        "I did it because I had no other choice.",
+        "They forced me, I didn't want to.",
+        "I thought that was legal, honestly.",
+        "I was only trying to help, not hurt anyone.",
+        "It was a silly mistake, but not a big deal."
+      ],
+      "contradiction": [
+        "That doesn't match the evidence: there are {evidence} item(s) and an active warrant ({warrants}).",
+        "Your story keeps changing with the evidence ({evidence} item(s)).",
+        "Fine, I was nearby, but {evidence} piece(s) of evidence don't prove it was me.",
+        "{evidence} pieces of evidence? Anyone could have planted that.",
+        "If there is a warrant ({warrants}), there must be a reason, but it wasn't me.",
+        "You're putting words in my mouth, officer.",
+        "That proves nothing, anyone could have done it.",
+        "With {evidence} pieces of evidence and a warrant ({warrants}) you want me to confess something I didn't do."
+      ],
+      "confession": [
+        "Alright... I did it. I'll sign the confession.",
+        "You're right, I did it. That's everything.",
+        "Yes, it was me. I want to talk to a lawyer.",
+        "Okay, I confess. I don't want to drag this out.",
+        "I did it, but it wasn't like you think.",
+        "Fine, I give up. I'll tell the truth.",
+        "Yes, I was involved. Can I sign and finish this?",
+        "You have plenty of evidence ({evidence}). I admit it all."
+      ]
     }
   }
 }

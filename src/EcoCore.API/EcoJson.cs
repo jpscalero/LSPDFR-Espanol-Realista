@@ -363,21 +363,44 @@ namespace EcoCore.API
     }
 
     /// <summary>Configurationurable keyboard bindings. "None" disables the key.</summary>
+    [Flags]
     public enum EcoKey
     {
         None = 0,
-        F1 = 1, F2 = 2, F3 = 3, F4 = 4, F5 = 5, F6 = 6, F7 = 7, F8 = 8, F9 = 9, F10 = 10, F11 = 11, F12 = 12
+        F1 = 1, F2 = 2, F3 = 3, F4 = 4, F5 = 5, F6 = 6, F7 = 7, F8 = 8, F9 = 9, F10 = 10, F11 = 11, F12 = 12,
+        D0 = 0x30, D1 = 0x31, D2 = 0x32, D3 = 0x33, D4 = 0x34, D5 = 0x35, D6 = 0x36, D7 = 0x37, D8 = 0x38, D9 = 0x39,
+        A = 0x41, B = 0x42, C = 0x43, D = 0x44, E = 0x45, F = 0x46, G = 0x47, H = 0x48, I = 0x49, J = 0x4A, K = 0x4B, L = 0x4C, M = 0x4D,
+        N = 0x4E, O = 0x4F, P = 0x50, Q = 0x51, R = 0x52, S = 0x53, T = 0x54, U = 0x55, V = 0x56, W = 0x57, X = 0x58, Y = 0x59, Z = 0x5A,
+        Ctrl = 0x1000, Shift = 0x2000, Alt = 0x4000
     }
 
     public static class EcoKeys
     {
+        /// <summary>Returns the base key without modifier flags (1..12 for F-keys or ASCII for A-Z / 0-9).</summary>
+        public static int BaseKey(EcoKey key) { return ((int)key) & 0xFF; }
+
+        /// <summary>Returns the modifier flags (EcoKey.Ctrl, Shift, Alt) of a binding.</summary>
+        public static int Modifiers(EcoKey key) { return ((int)key) & 0xF000; }
+
         public static EcoKey Parse(string value, EcoKey fallback = EcoKey.None)
         {
             if (string.IsNullOrWhiteSpace(value)) return fallback;
             string text = value.Trim();
             if (string.Equals(text, "None", StringComparison.OrdinalIgnoreCase)) return EcoKey.None;
+            string[] parts = text.Split('+');
+            int modifiers = 0;
+            for (int i = 0; i < parts.Length - 1; i++)
+            {
+                string mod = parts[i].Trim();
+                if (string.Equals(mod, "Ctrl", StringComparison.OrdinalIgnoreCase) || string.Equals(mod, "Control", StringComparison.OrdinalIgnoreCase)) modifiers |= (int)EcoKey.Ctrl;
+                else if (string.Equals(mod, "Shift", StringComparison.OrdinalIgnoreCase)) modifiers |= (int)EcoKey.Shift;
+                else if (string.Equals(mod, "Alt", StringComparison.OrdinalIgnoreCase)) modifiers |= (int)EcoKey.Alt;
+                else return fallback;
+            }
+            string baseText = parts[parts.Length - 1].Trim();
             EcoKey key;
-            if (Enum.TryParse<EcoKey>(text, true, out key) && Enum.IsDefined(typeof(EcoKey), key)) return key;
+            if (Enum.TryParse<EcoKey>(baseText, true, out key) && Enum.IsDefined(typeof(EcoKey), key) && key != EcoKey.None && (int)key < 0x1000)
+                return (EcoKey)((int)key | modifiers);
             return fallback;
         }
     }

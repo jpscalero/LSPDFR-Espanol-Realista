@@ -67,8 +67,8 @@ namespace EcoCore.Resources.EcoVoiceAI
                     if (count > 0) return count;
                 }
                 catch { }
-                object all = _database.Scalar("SELECT COUNT(*) FROM ev_items");
-                return Convert.ToInt32(all);
+                // Never count evidence from other cases: no linked evidence means zero.
+                return 0;
             }
             catch { return 0; }
         }

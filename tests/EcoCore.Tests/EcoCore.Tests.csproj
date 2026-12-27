@@ -89,6 +89,10 @@
     <Compile Include="ResourceConfigTests.cs" />
     <Compile Include="RealismTests.cs" />
     <Compile Include="StationsTests.cs" />
+    <Compile Include="VoicesAudioPhaseTests.cs" />
+    <Compile Include="OperationsPhaseTests.cs" />
+    <Compile Include="PiperTtsTests.cs" />
+    <Compile Include="VoiceBankTests.cs" />
     <Compile Include="ResourceManagerTests.cs" />
     <Compile Include="SimpleJsonTests.cs" />
   </ItemGroup>

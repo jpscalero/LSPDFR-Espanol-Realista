@@ -153,7 +153,7 @@ namespace EcoCore.Plugin
                         }
 
                         LspdfrBridgeImpl bridge = _bridge;
-                        if (bridge != null) bridge.PollKeys();
+                        if (bridge != null) { bridge.PollKeys(); bridge.TickAudio(); }
 
                         EcoKernel kernel = _kernel;
                         if (kernel != null) kernel.Tick();

@@ -84,9 +84,16 @@ if ($Backup) {
     }
 }
 
-Write-Host "Restaurando paquetes NuGet..."
-& $NuGet restore $solution -Source "https://api.nuget.org/v3/index.json"
-if ($LASTEXITCODE -ne 0) { throw "Fallo nuget restore." }
+$nugetCmd = Get-Command $NuGet -ErrorAction SilentlyContinue
+if ($null -ne $nugetCmd) {
+    Write-Host "Restaurando paquetes NuGet..."
+    & $NuGet restore $solution -Source "https://api.nuget.org/v3/index.json"
+    if ($LASTEXITCODE -ne 0) { throw "Fallo nuget restore." }
+} elseif (Test-Path (Join-Path $repoRoot "packages")) {
+    Write-Host "nuget.exe no encontrado; se usan los paquetes ya restaurados en packages\."
+} else {
+    throw "nuget.exe no encontrado y no existe la carpeta packages\."
+}
 
 Write-Host "Compilando $Configuration y desplegando en $pluginDir ..."
 & $msbuild $solution /p:Configuration=$Configuration /p:GtaDir="$GtaDir" /p:EcoPluginDir="$pluginDir" /m /v:minimal
@@ -134,6 +141,34 @@ if (Test-Path $profilesSource) {
             Write-Host "Creado perfil regional $($_.Name)."
         }
     }
+}
+
+# Radio cue assets (EcoSystem\audio\*.wav); additive, never overwrite existing files.
+$audioSource = Join-Path $repoRoot "audio"
+if (Test-Path $audioSource) {
+    $audioTarget = Join-Path $pluginDir "EcoSystem\audio"
+    New-Item -ItemType Directory -Force -Path $audioTarget | Out-Null
+    Get-ChildItem -Path $audioSource -Filter "*.wav" | ForEach-Object {
+        $targetWav = Join-Path $audioTarget $_.Name
+        if (-not (Test-Path $targetWav)) {
+            Copy-Item -Path $_.FullName -Destination $targetWav -Force
+            Write-Host "Creado cue de audio $($_.Name)."
+        }
+    }
+    # Multivoice es_ES bank (210 WAVs + voices_manifest.json); additive for WAVs, manifest refreshed.
+    $bankSource = Join-Path $audioSource "voices_es_es"
+    if (Test-Path $bankSource) {
+        $bankTarget = Join-Path $audioTarget "voices_es_es"
+        New-Item -ItemType Directory -Force -Path $bankTarget | Out-Null
+        Get-ChildItem -Path $bankSource -Filter "*.wav" | ForEach-Object {
+            $targetWav = Join-Path $bankTarget $_.Name
+            if (-not (Test-Path $targetWav)) { Copy-Item -Path $_.FullName -Destination $targetWav -Force }
+        }
+        $manifestSource = Join-Path $bankSource "voices_manifest.json"
+        if (Test-Path $manifestSource) { Copy-Item -Path $manifestSource -Destination (Join-Path $bankTarget "voices_manifest.json") -Force }
+        Write-Host "Banco voices_es_es desplegado en EcoSystemudiooices_es_es."
+    }
+
 }
 
 # EcoDevTools hotkey config (panelKey, default F9); never overwrite user config.

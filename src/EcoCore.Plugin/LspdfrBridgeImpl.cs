@@ -31,10 +31,16 @@ namespace EcoCore.Plugin
         private readonly HashSet<string> _missingCues = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly bool[] _keyWasDown = new bool[13];
         private readonly bool[] _keyPressed = new bool[13];
+        private readonly Dictionary<int, bool> _extraKeyWasDown = new Dictionary<int, bool>();
+        private readonly EcoAudioMixer _mixer;
         private DateTime _lastHudShowUtc = DateTime.MinValue;
         private string _lastHudText = string.Empty;
 
-        public LspdfrBridgeImpl(Action<string> log) { _log = log; }
+        public LspdfrBridgeImpl(Action<string> log)
+        {
+            _log = log;
+            try { _mixer = new EcoAudioMixer(Path.Combine(Path.Combine(PluginPaths.PluginDirectory, "EcoSystem"), "audio"), Log); } catch { _mixer = null; }
+        }
 
         public ILspdfrGame Game { get { return _game; } }
         public ILspdfrWorld World { get { return _world; } }
@@ -77,6 +83,28 @@ namespace EcoCore.Plugin
             error = null;
             try
             {
+                // Services without an LSPDFR native unit: use verified StopThePed API methods by reflection.
+                if (unitType == EcoBackupUnitType.Tow || unitType == EcoBackupUnitType.Roadside || unitType == EcoBackupUnitType.Forensics)
+                {
+                    string method = unitType == EcoBackupUnitType.Forensics ? "callCoroner" : "callTowService";
+                    string invokeError;
+                    if (InvokeExternalApi("StopThePed", "StopThePed.API.Functions", method, out invokeError)) return true;
+                    error = "StopThePed.API.Functions." + method + " no disponible: " + invokeError;
+                    Log("RequestBackup " + unitType + " falló: " + error);
+                    return false;
+                }
+                // Ambulance/Firetruck: try UltimateBackup verified API first; fall back to native LSPDFR backup.
+                if (unitType == EcoBackupUnitType.Ambulance || unitType == EcoBackupUnitType.Firetruck)
+                {
+                    string ubMethod = unitType == EcoBackupUnitType.Ambulance ? "callAmbulance" : "callFireDepartment";
+                    string ubError;
+                    if (InvokeExternalApi("UltimateBackup", "UltimateBackup.API.Functions", ubMethod, out ubError))
+                    {
+                        Log("RequestBackup " + unitType + ": UltimateBackup.API.Functions." + ubMethod + "().");
+                        return true;
+                    }
+                    Log("RequestBackup " + unitType + ": UltimateBackup no disponible (" + ubError + "); uso LSPDFR nativo.");
+                }
                 LSPD_First_Response.EBackupResponseType response = MapResponseType(responseType);
                 LSPD_First_Response.EBackupUnitType unit = MapUnitType(unitType);
                 Vector3 ragePosition = new Vector3((float)position.X, (float)position.Y, (float)position.Z);
@@ -230,15 +258,8 @@ namespace EcoCore.Plugin
                     lock (_missingCues) { _missingCues.Add(safe); }
                     return false;
                 }
-                ThreadPool.QueueUserWorkItem(delegate
-                {
-                    try
-                    {
-                        using (System.Media.SoundPlayer player = new System.Media.SoundPlayer(path)) player.PlaySync();
-                    }
-                    catch { }
-                });
-                return true;
+                if (_mixer != null) return _mixer.PlayCue(safe, path, EcoAudioBus.Dispatch, 6000);
+                return false;
             }
             catch { return false; }
         }
@@ -275,10 +296,50 @@ namespace EcoCore.Plugin
         public bool IsKeyPressed(EcoKey key)
         {
             int index = (int)key;
-            if (index <= 0 || index >= _keyPressed.Length) return false;
-            bool pressed = _keyPressed[index];
-            _keyPressed[index] = false;
-            return pressed;
+            int baseKey = EcoKeys.BaseKey(key);
+            int modifiers = EcoKeys.Modifiers(key);
+            if (modifiers == 0 && baseKey >= 1 && baseKey <= 12)
+            {
+                bool pressed = _keyPressed[baseKey];
+                _keyPressed[baseKey] = false;
+                return pressed;
+            }
+            Keys mapped = MapKey(baseKey);
+            if (mapped == Keys.None) return false;
+            try
+            {
+                bool down = Rage.Game.IsKeyDown(mapped);
+                if (down && modifiers != 0)
+                {
+                    bool ctrl = Rage.Game.IsKeyDown(Keys.ControlKey);
+                    bool shift = Rage.Game.IsKeyDown(Keys.ShiftKey);
+                    bool alt = Rage.Game.IsKeyDown(Keys.Menu);
+                    if (((modifiers & (int)EcoKey.Ctrl) != 0) != ctrl) down = false;
+                    if (((modifiers & (int)EcoKey.Shift) != 0) != shift) down = false;
+                    if (((modifiers & (int)EcoKey.Alt) != 0) != alt) down = false;
+                }
+                bool wasDown;
+                lock (_extraKeyWasDown)
+                {
+                    _extraKeyWasDown.TryGetValue(index, out wasDown);
+                    _extraKeyWasDown[index] = down;
+                }
+                return down && !wasDown;
+            }
+            catch { return false; }
+        }
+
+        private static Keys MapKey(int baseKey)
+        {
+            if (baseKey >= 1 && baseKey <= 12) return Keys.F1 + (baseKey - 1);
+            if ((baseKey >= 'A' && baseKey <= 'Z') || (baseKey >= '0' && baseKey <= '9')) return (Keys)baseKey;
+            return Keys.None;
+        }
+
+        /// <summary>Main-thread housekeeping for the audio mixer (pause/ducking/cleanup).</summary>
+        public void TickAudio()
+        {
+            try { if (_mixer != null) _mixer.Tick(); } catch { }
         }
 
         /// <summary>Renders queued HUD text lines into the game help box; called each frame from the game fiber.</summary>
@@ -303,6 +364,32 @@ namespace EcoCore.Plugin
                 Rage.Game.DisplayHelp(combined, 350);
             }
             catch { }
+        }
+
+        private static bool InvokeExternalApi(string assemblySimpleName, string typeName, string methodName, out string error)
+        {
+            error = null;
+            try
+            {
+                Type type = null;
+                System.Reflection.Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < assemblies.Length && type == null; i++)
+                {
+                    System.Reflection.Assembly asm = assemblies[i];
+                    if (asm == null || !string.Equals(asm.GetName().Name, assemblySimpleName, StringComparison.OrdinalIgnoreCase)) continue;
+                    type = asm.GetType(typeName, false);
+                }
+                if (type == null) { error = "tipo no cargado"; return false; }
+                System.Reflection.MethodInfo method = type.GetMethod(methodName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static, null, Type.EmptyTypes, null);
+                if (method == null) { error = "método no encontrado"; return false; }
+                method.Invoke(null, null);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return false;
+            }
         }
 
         private static LSPD_First_Response.EBackupResponseType MapResponseType(EcoBackupResponseType value)
@@ -330,6 +417,10 @@ namespace EcoCore.Plugin
                 case EcoBackupUnitType.Ambulance: return LSPD_First_Response.EBackupUnitType.Ambulance;
                 case EcoBackupUnitType.Firetruck: return LSPD_First_Response.EBackupUnitType.Firetruck;
                 case EcoBackupUnitType.PrisonerTransport: return LSPD_First_Response.EBackupUnitType.PrisonerTransport;
+                // Ambulance and Firetruck are safe fallbacks for services without a native LSPDFR unit.
+                case EcoBackupUnitType.Tow: return LSPD_First_Response.EBackupUnitType.LocalUnit;
+                case EcoBackupUnitType.Forensics: return LSPD_First_Response.EBackupUnitType.LocalUnit;
+                case EcoBackupUnitType.Roadside: return LSPD_First_Response.EBackupUnitType.LocalUnit;
                 default: throw new ArgumentOutOfRangeException("value");
             }
         }

@@ -44,3 +44,13 @@ secrets*.json
 
 # Freebuff Desktop local metadata
 .freebuff/
+
+# Voice generation binaries/models (outside Git; see docs/VOCES_EMERGENCIAS_FASES.md)
+tools/voice_gen/bin/
+tools/voice_gen/models/
+tools/voice_gen/WinRtSynth.exe
+tools/voice_gen/__pycache__/
+audio/voices_es_es/
+audio/*.wav
+__pycache__/
+*.pyc

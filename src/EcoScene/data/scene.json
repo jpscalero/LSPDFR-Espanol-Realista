@@ -5,7 +5,7 @@
     "police": { "unit": "LocalUnit", "response": "Code3" },
     "ems": { "unit": "Ambulance", "response": "Code2" },
     "fire": { "unit": "Firetruck", "response": "Code3" },
-    "tow": { "unit": "LocalUnit", "response": "Code2" },
-    "forensics": { "unit": "LocalUnit", "response": "Code2" }
+    "tow": { "unit": "Tow", "response": "Code2" },
+    "forensics": { "unit": "Forensics", "response": "Code2" }
   }
 }

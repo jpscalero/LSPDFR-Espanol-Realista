@@ -1,0 +1,1056 @@
+{
+ "language": "es_ES",
+ "version": 2,
+ "phrases": [
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Central, Zeta-12, recibido el servicio, salgo para la zona."
+  },
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Central, Zeta-07, confirmo aviso, unidad en camino."
+  },
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Recibido, central, solicito descripción del sospechoso."
+  },
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Central, Zeta-23, copiado, activo prioritario y salgo."
+  },
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Zeta-15 a central, recibido, denme la dirección exacta."
+  },
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Central, Zeta-04, anotado, me dirijo al lugar sin demora."
+  },
+  {
+   "service": "police",
+   "intent": "dispatch",
+   "text": "Central, Zeta-31, servicio recibido, pido refuerzo preventivo."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Zeta-12 en camino, tráfico denso en la avenida principal."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Central, Zeta-07 en ruta, llegaré en unos cuatro minutos."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Zeta-23 en camino, mantengo prioridad media por ahora."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Central, Zeta-15 en marcha, confirmen si hay armas en la escena."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Zeta-04 en ruta, solicito cruce despejado en la rotonda."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Central, Zeta-31 en camino, llevo dos agentes a bordo."
+  },
+  {
+   "service": "police",
+   "intent": "enroute",
+   "text": "Zeta-18 en tránsito, informen de cambios en el aviso."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Zeta-12 en el lugar, escena asegurada, sin novedades de momento."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Central, Zeta-07 ha llegado, inicio inspección visual."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Zeta-23 en escena, contacto con el comunicante."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Central, Zeta-15 en el lugar, solicito antecedentes del implicado."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Zeta-04 llegada confirmada, acordono la zona."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Central, Zeta-31 en escena, nadie herido por ahora."
+  },
+  {
+   "service": "police",
+   "intent": "arrive",
+   "text": "Zeta-18 en el lugar, empiezo a tomar declaración."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Zeta-12, persecución en curso, el turismo gira a la izquierda."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Central, sospechoso a pie, cruza hacia el parque."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Zeta-07, vehículo huye a gran velocidad, pido apoyo urgente."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Central, el conductor no se detiene, mantengo distancia de seguridad."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Zeta-23, sospechoso detenido, soliciten traslado policial."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Central, persecución controlada, cierren el cruce norte."
+  },
+  {
+   "service": "police",
+   "intent": "pursuit",
+   "text": "Zeta-15, pierdo de vista al sospechoso, pido refuerzos."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Zeta-12, parada de tráfico en el arcón, compruebo matrícula."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Central, vehículo detenido, solicito consulta de matrícula."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Zeta-07, conductor colabora, pido prueba de alcoholemia."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Central, turismo sin seguro, preparo propuesta de sanción."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Zeta-23, parada finalizada, sin incidencias."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Central, vehículo mal estacionado, solicito grúa urbana."
+  },
+  {
+   "service": "police",
+   "intent": "trafficStop",
+   "text": "Zeta-15, documentación en regla, libero al conductor."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "Queda detenido conforme al artículo quinientos veinte de la Lecrim."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "Le informo de sus derechos, puede guardar silencio."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "Tiene derecho a asistencia letrada y a un intérprete si lo necesita."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "Le leo los hechos que se le imputan antes de continuar."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "La detención queda registrada para el juzgado de guardia."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "Puede comunicar su detención a una persona de su confianza."
+  },
+  {
+   "service": "police",
+   "intent": "rights",
+   "text": "Queda informado de sus derechos y de las pruebas existentes."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Central, Zeta-12, servicio controlado, quedo disponible."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Zeta-07, intervención cerrada, vuelvo a patrulla preventiva."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Central, Zeta-23, escena liberada, sin más requerimientos."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Zeta-15, informe enviado, unidad libre para servicio."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Central, Zeta-04, controlado, reanudo ronda ordinaria."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Zeta-31, servicio terminado, paso novedades a la siguiente unidad."
+  },
+  {
+   "service": "police",
+   "intent": "clear",
+   "text": "Central, Zeta-18, todo en orden, desconecto del canal."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Central, Bomba-07, recibido, salimos con dotación completa."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Bomba-03 a central, aviso confirmado, salgo con seis bomberos."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Central, Bomba-12, copiado, pido segunda dotación preventiva."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Bomba-07, recibido el incendio, salimos con prioridad alta."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Central, Bomba-05, en marcha, indíquennos accesos y plantas."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Bomba-03, salgo para el aviso, activo señal luminosa."
+  },
+  {
+   "service": "fire",
+   "intent": "dispatch",
+   "text": "Central, Bomba-12, servicio aceptado, llegada estimada en cinco minutos."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Bomba-07 en camino, soliciten paso libre en la calle mayor."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Central, Bomba-03 en ruta, hay humo visible desde lejos."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Bomba-12 en marcha, coordinamos con policía local."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Central, Bomba-05 en camino, indiquen si hay personas dentro."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Bomba-07 en ruta, pedimos ambulancia preventiva en la zona."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Central, Bomba-03 aproximándome, preparo línea de agua."
+  },
+  {
+   "service": "fire",
+   "intent": "enroute",
+   "text": "Bomba-12 en tránsito, el viento sopla hacia el este."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Bomba-07 en el lugar, vivienda de dos plantas con fuego en cocina."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Central, Bomba-03 llegada confirmada, inicio reconocimiento."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Bomba-12 en escena, acordonamos la fachada principal."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Central, Bomba-05 en el lugar, valorando el alcance del incendio."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Bomba-07 en escena, no hay personas atrapadas por ahora."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Central, Bomba-03 ya está en el lugar, solicito hidrante operativo."
+  },
+  {
+   "service": "fire",
+   "intent": "arrive",
+   "text": "Bomba-12 en la zona, derramamos mangueras de primera intervención."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Bomba-07, fuego activo en planta baja, montamos línea de agua."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Central, Bomba-03, fuego controlado, vamos a ventilar el edificio."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Bomba-12, persona atrapada en el primer piso, pido excarcelación."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Central, Bomba-05, incendio en el garaje, uso espuma."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Bomba-07, foco principal extinguido, revisamos huecos."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Central, Bomba-03, techo afectado, pido autoescalera."
+  },
+  {
+   "service": "fire",
+   "intent": "fire",
+   "text": "Bomba-12, fuego propagado al patio, refuerzo de agua solicitado."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Bomba-07, incendio extinguido, zona segura, retiramos dotación."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Central, Bomba-03, servicio terminado, avisamos a la central."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Bomba-12, después del rebase, edificio asegurado."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Central, Bomba-05, retirada en marcha, dejamos policía en el lugar."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Bomba-07, extinción confirmada, sin heridos entre los bomberos."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Central, Bomba-03, libre del servicio, disponible para otro aviso."
+  },
+  {
+   "service": "fire",
+   "intent": "clear",
+   "text": "Bomba-12, controlado el fuego, pasamos informe a mando."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "Central sanitaria, SVA-01, recibido, salgo con médico y enfermero."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "SVA-04 a central, aviso aceptado, unidad en camino."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "Central, SVB-07, salgo para el servicio, indiquen edad y lesiones."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "SVA-01, recibido el colapso, prioridad alta, en marcha."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "Central, SVB-02, confirmo salida, llevamos camilla y oxígeno."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "SVA-04, copiado el accidente, pido ubicación exacta."
+  },
+  {
+   "service": "ems",
+   "intent": "dispatch",
+   "text": "Central, SVB-07, servicio recibido, salgo sin demora."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "SVA-01 en camino, indiquen número de heridos."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "Central, SVB-07 en ruta, llegaré en seis minutos."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "SVA-04 en marcha, soliciten policía para asegurar la zona."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "Central, SVB-02 en camino, el paciente respira con dificultad."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "SVA-01 en tránsito, preparando material de reanimación."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "Central, SVB-07 en ruta, tráfico lento en la entrada de la ciudad."
+  },
+  {
+   "service": "ems",
+   "intent": "enroute",
+   "text": "SVA-04 en camino, pido que nadie mueva al herido."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "SVA-01 en el lugar, inicio triaje."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "Central, SVB-07 llegada confirmada, contacto con el paciente."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "SVA-04 en escena, herido consciente y orientado."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "Central, SVB-02 en el lugar, empiezo valoración inicial."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "SVA-01 en escena, paciente con dolor torácico."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "Central, SVB-07 ya estamos con el herido, tomo constantes."
+  },
+  {
+   "service": "ems",
+   "intent": "arrive",
+   "text": "SVA-04 en el lugar, coordinamos con bomberos."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "SVA-01, herido leve, consciente y orientado."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "Central, SVB-07, herido grave, estabilizo y pido traslado urgente."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "SVA-04, parada cardiorrespiratoria, inicio reanimación."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "Central, SVB-02, paciente estable, traslado diferido."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "SVA-01, traumatismo craneal, coloco collarín."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "Central, SVB-07, dos heridos leves, uno grave."
+  },
+  {
+   "service": "ems",
+   "intent": "triage",
+   "text": "SVA-04, vía aérea permeable, ventilación asistida."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "Central, SVA-01, solicito ambulancia de refuerzo para dos heridos."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "SVB-07, hay múltiples víctimas, pido otra unidad."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "Central, SVA-04, refuerzo sanitario en camino, confirmen cupo."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "SVB-02, necesito apoyo de SVA para valoración médica."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "Central, SVA-01, ambulancia duplicada innecesaria, llegamos nosotros."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "SVB-07, pido traslado a centro de referencia."
+  },
+  {
+   "service": "ems",
+   "intent": "ambulance",
+   "text": "Central, SVA-04, una unidad adicional cubre el segundo paciente."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "Central, SVA-01, confirmo fallecimiento, avisen a la funeraria."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "SVB-07, paciente sin signos vitales, certifico defunción."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "Central, SVA-04, exitus confirmado, no reanimo más."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "SVB-02, cuerpo sin vida, pedimos levantamiento forense."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "Central, SVA-01, fallecido en el lugar, aviso al juzgado."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "SVB-07, hace más de veinte minutos sin pulso."
+  },
+  {
+   "service": "ems",
+   "intent": "deceased",
+   "text": "Central, SVA-04, paciente fallecido, solicito funeraria."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "Central, SVA-01, servicio terminado, unidad disponible."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "SVB-07, traslado iniciado hacia el hospital de referencia."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "Central, SVA-04, paciente entregado en urgencias."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "SVB-02, retirada del domicilio, sin incidencias."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "Central, SVA-01, libre del servicio, repongo material."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "SVB-07, servicio sanitario cerrado, disponible para otro aviso."
+  },
+  {
+   "service": "ems",
+   "intent": "clear",
+   "text": "Central, SVA-04, fin de intervención, informo al médico coordinador."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Funeraria, recibido el aviso, salimos sin sirena."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Central, Funeraria-02, aceptamos traslado mortuorio."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Funeraria-01, copiado, pido hora estimada de levantamiento."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Central, Funeraria-02, salgo con vehículo funerario autorizado."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Funeraria-01, confirmo servicio, avisen al juez de guardia."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Central, Funeraria-02, en marcha, indiquen acceso al lugar."
+  },
+  {
+   "service": "forensics",
+   "intent": "dispatch",
+   "text": "Funeraria-01, recibido, llegaré en unos doce minutos."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Funeraria-01, equipo de levantamiento en camino."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Central, Funeraria-02 en ruta, sin sirena, tráfico tranquilo."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Funeraria-01 en marcha, confirmen si hay policía en la escena."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Central, Funeraria-02 en tránsito, llevo camilla rígida."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Funeraria-01, aproximándome, pido que no muevan el cuerpo."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Central, Funeraria-02, llegada estimada en cinco minutos."
+  },
+  {
+   "service": "forensics",
+   "intent": "enroute",
+   "text": "Funeraria-01, en camino, solicito identificación del comunicante."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Funeraria-01 en el lugar, inicio acta de levantamiento."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Central, Funeraria-02 llegada confirmada, hablo con el instructor."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Funeraria-01 en escena, respetamos la cadena de custodia."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Central, Funeraria-02 en el lugar, fotografía del cuerpo realizada."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Funeraria-01, en escena, espero autorización judicial."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Central, Funeraria-02, acceso despejado, preparamos camilla."
+  },
+  {
+   "service": "forensics",
+   "intent": "arrive",
+   "text": "Funeraria-01, ya estamos en el lugar, localizo al familiar."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Central, Funeraria-01, levantamiento autorizado por el juez."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Funeraria-02, documentando la posición del cuerpo."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Central, Funeraria-01, retiramos el cuerpo con autorización judicial."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Funeraria-02, muestras biológicas recogidas y etiquetadas."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Central, Funeraria-01, perito forense presente en la escena."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Funeraria-02, traslado mortuorio preparado para el depósito."
+  },
+  {
+   "service": "forensics",
+   "intent": "forensics",
+   "text": "Central, Funeraria-01, cadáver identificado, avisamos a familia."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Funeraria-01, cerrando bolsa mortuoria y precinto."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Central, Funeraria-02, cargando el cuerpo en el vehículo."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Funeraria-01, levantamiento en curso, diez minutos."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Central, Funeraria-02, reviso pertenencias antes de salir."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Funeraria-01, coordinando horario con el juzgado de guardia."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Central, Funeraria-02, traslado autorizado al depósito municipal."
+  },
+  {
+   "service": "forensics",
+   "intent": "working",
+   "text": "Funeraria-01, terminando el acta de intervención."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Funeraria-01, levantamiento cerrado, avisamos al juzgado de guardia."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Central, Funeraria-02, retirada completada, escena limpia."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Funeraria-01, salimos del lugar sin incidencias."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Central, Funeraria-02, cuerpo entregado en el depósito."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Funeraria-01, servicio funerario terminado, disponible."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Central, Funeraria-02, informe de levantamiento enviado."
+  },
+  {
+   "service": "forensics",
+   "intent": "clear",
+   "text": "Funeraria-01, fin de intervención, cierro servicio."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Grúa, recibido, salgo sin sirena."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Central, Grúa-03, servicio aceptado, voy para la zona."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Grúa-01, copiado el aviso, indiquen modelo del vehículo."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Central, Grúa-05, salgo con plataforma ligera."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Grúa-03, confirmo salida, llegaré en diez minutos."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Central, Grúa-01, en marcha, necesito acceso libre al arcén."
+  },
+  {
+   "service": "tow",
+   "intent": "dispatch",
+   "text": "Grúa-05, recibido, avisen si el coche está accidentado."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Grúa-01, operario en camino, indiquen modelo y estado."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Central, Grúa-03 en ruta, tráfico fluido por la variante."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Grúa-01 en marcha, llevo balizas y conos."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Central, Grúa-05 en camino, pido policía si hay tráfico."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Grúa-03, aproximándome, preparen el vehículo para enganche."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Central, Grúa-01, llegaré en cuatro minutos."
+  },
+  {
+   "service": "tow",
+   "intent": "enroute",
+   "text": "Grúa-05, en ruta, confirmen si las ruedas giran."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Grúa-01 en el lugar, valoro cómo enganchar el vehículo."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Central, Grúa-03 llegada confirmada, coloco conos."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Grúa-01 en escena, el coche está en el carril derecho."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Central, Grúa-05 en el lugar, vehículo con daño frontal."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Grúa-03, en escena, pido que corten el tráfico un minuto."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Central, Grúa-01, ya estoy en la zona, preparo eslinga."
+  },
+  {
+   "service": "tow",
+   "intent": "arrive",
+   "text": "Grúa-05, en el lugar, el conductor ya ha salido."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Grúa-01, necesito plataforma pesada para el vehículo siniestrado."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Central, Grúa-03, coche bloquea dos carriles, pido apoyo."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Grúa-01, engancho el coche y despejo la calzada."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Central, Grúa-05, carga completada, aseguro con cadenas."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Grúa-03, camión pesado inmovilizado, solicito plataforma mayor."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Central, Grúa-01, traslado el vehículo al depósito municipal."
+  },
+  {
+   "service": "tow",
+   "intent": "heavy",
+   "text": "Grúa-05, vía despejada, reanudo la circulación."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Grúa-01, vía despejada, traslado el vehículo al depósito."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Central, Grúa-03, servicio terminado, quedo disponible."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Grúa-01, vehículo entregado en el depósito, sin incidencias."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Central, Grúa-05, retirada completada, arcén libre."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Grúa-03, salgo de la zona, aviso a central."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Central, Grúa-01, libre del servicio, vuelvo a base."
+  },
+  {
+   "service": "tow",
+   "intent": "clear",
+   "text": "Grúa-05, fin de asistencia, cierro parte de trabajo."
+  }
+ ]
+}

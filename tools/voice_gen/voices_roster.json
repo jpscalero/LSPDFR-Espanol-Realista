@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "sample_rate": 24000,
+  "bits": 16,
+  "channels": 1,
+  "target_rms_dbfs": -15.2,
+  "peak_ceiling_dbfs": -1.0,
+  "backends": {
+    "offline_bank": "piper",
+    "dynamic": "piper",
+    "fallback": "winrt_onecore"
+  },
+  "voices": [
+    {
+      "speaker_id": "pol_central_f",
+      "service": "police",
+      "role": "central dia",
+      "gender": "F",
+      "engine": "piper",
+      "model": "es_ES-sharvard-medium",
+      "speaker": 1,
+      "rate": 1.0,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_central_m",
+      "service": "police",
+      "role": "central noche",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-sharvard-medium",
+      "speaker": 0,
+      "rate": 0.97,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_patrol_m",
+      "service": "police",
+      "role": "patrulla 1",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-davefx-medium",
+      "speaker": 0,
+      "rate": 1.0,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_patrol_f",
+      "service": "police",
+      "role": "patrulla 2",
+      "gender": "F",
+      "engine": "piper",
+      "model": "es_ES-sharvard-medium",
+      "speaker": 1,
+      "rate": 1.03,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_traffic_m",
+      "service": "police",
+      "role": "trafico/motor",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-carlfm-x_low",
+      "speaker": 0,
+      "rate": 1.04,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_command_m",
+      "service": "police",
+      "role": "mando/sargento",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-davefx-medium",
+      "speaker": 0,
+      "rate": 0.94,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_air_f",
+      "service": "police",
+      "role": "apoyo aereo",
+      "gender": "F",
+      "engine": "piper",
+      "model": "es_ES-sharvard-medium",
+      "speaker": 1,
+      "rate": 0.98,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "pol_tactical_m",
+      "service": "police",
+      "role": "UIP/tactico",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-davefx-medium",
+      "speaker": 0,
+      "rate": 1.0,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "fire_central_f",
+      "service": "fire",
+      "role": "central bomberos",
+      "gender": "F",
+      "engine": "winrt",
+      "voice": "Laura",
+      "rate": 1.0,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "fire_command_m",
+      "service": "fire",
+      "role": "jefe de guardia Bomba-07",
+      "gender": "M",
+      "engine": "winrt",
+      "voice": "Pablo",
+      "rate": 0.95,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "fire_crew_m",
+      "service": "fire",
+      "role": "dotacion/rescate",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-carlfm-x_low",
+      "speaker": 0,
+      "rate": 1.02,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "ems_central_f",
+      "service": "ems",
+      "role": "central sanitaria 112",
+      "gender": "F",
+      "engine": "winrt",
+      "voice": "Helena",
+      "rate": 1.0,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "ems_doctor_f",
+      "service": "ems",
+      "role": "medico SVA",
+      "gender": "F",
+      "engine": "winrt",
+      "voice": "Laura",
+      "rate": 0.96,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "ems_tech1_m",
+      "service": "ems",
+      "role": "TES/SVB 1",
+      "gender": "M",
+      "engine": "winrt",
+      "voice": "Pablo",
+      "rate": 1.03,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "ems_tech2_f",
+      "service": "ems",
+      "role": "TES/SVB 2",
+      "gender": "F",
+      "engine": "piper",
+      "model": "es_ES-sharvard-medium",
+      "speaker": 1,
+      "rate": 1.05,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "forensic_doctor_m",
+      "service": "forensics",
+      "role": "medico forense",
+      "gender": "M",
+      "engine": "winrt",
+      "voice": "Pablo",
+      "rate": 0.9,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "forensic_team_f",
+      "service": "forensics",
+      "role": "levantamiento/funeraria",
+      "gender": "F",
+      "engine": "winrt",
+      "voice": "Laura",
+      "rate": 0.9,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "forensic_driver_m",
+      "service": "forensics",
+      "role": "operador funerario",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-davefx-medium",
+      "speaker": 0,
+      "rate": 0.88,
+      "gender_verified": "acoustic_f0"
+    },
+    {
+      "speaker_id": "tow_central_f",
+      "service": "tow",
+      "role": "central asistencia",
+      "gender": "F",
+      "engine": "winrt",
+      "voice": "Helena",
+      "rate": 1.02,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "tow_driver_m",
+      "service": "tow",
+      "role": "grua urbana",
+      "gender": "M",
+      "engine": "winrt",
+      "voice": "Pablo",
+      "rate": 1.0,
+      "gender_verified": "winrt_voice_gender"
+    },
+    {
+      "speaker_id": "tow_heavy_m",
+      "service": "tow",
+      "role": "grua pesada/plataforma",
+      "gender": "M",
+      "engine": "piper",
+      "model": "es_ES-sharvard-medium",
+      "speaker": 0,
+      "rate": 0.94,
+      "gender_verified": "acoustic_f0"
+    }
+  ],
+  "dsp": {
+    "police_room": {
+      "low_hz": 350,
+      "high_hz": 3600
+    },
+    "police_patrol": {
+      "low_hz": 300,
+      "high_hz": 3200,
+      "ptt_click": true
+    },
+    "fire_radio": {
+      "low_hz": 280,
+      "high_hz": 3100
+    },
+    "ems_dispatch": {
+      "low_hz": 320,
+      "high_hz": 3400
+    },
+    "forensics_phone": {
+      "low_hz": 300,
+      "high_hz": 3400,
+      "beeps": false
+    },
+    "tow_commercial": {
+      "low_hz": 300,
+      "high_hz": 3400,
+      "beeps": false
+    },
+    "civilian": {
+      "low_hz": 0,
+      "high_hz": 0,
+      "spatial": true
+    }
+  }
+}
