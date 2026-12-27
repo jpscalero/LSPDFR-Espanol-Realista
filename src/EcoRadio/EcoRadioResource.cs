@@ -246,9 +246,26 @@ namespace EcoCore.Resources.EcoRadio
                 _core.Events.Publish(new UnitStatusChangedEvent(_unitId, def.Id, code, previous));
                 _core.Log.Info("Unidad " + _unitId + ": " + previous + " -> " + def.Id + " (" + code + ")" + (string.IsNullOrWhiteSpace(reason) ? string.Empty : " [" + reason + "]"));
             }
+            string radioAction = null;
+            if (string.Equals(def.Id, "EnRoute", StringComparison.OrdinalIgnoreCase)) radioAction = "enroute";
+            else if (string.Equals(def.Id, "OnScene", StringComparison.OrdinalIgnoreCase)) radioAction = "arrive";
+            else if (string.Equals(def.Id, "Code4", StringComparison.OrdinalIgnoreCase)) radioAction = "clear";
+            else if (string.Equals(def.Id, "Panic", StringComparison.OrdinalIgnoreCase)) radioAction = "panic";
+            if (radioAction != null) PublishRadio(radioAction, string.Equals(radioAction, "panic", StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrWhiteSpace(def.Cue)) LspdfrBridge.PlayRadioAudioCue(def.Cue);
             if (LspdfrBridge.IsInstalled) EcoOutput.Notify("~b~[EcoRadio]~w~ " + _unitId + " " + code + " - " + def.Id);
             return true;
+        }
+
+        private void PublishRadio(string action, bool panic)
+        {
+            if (_core == null || string.IsNullOrWhiteSpace(action)) return;
+            try
+            {
+                EcoVector3 position = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();
+                _core.Events.Publish(new EmergencyRadioEvent(0, "police", action, panic, 0d, false, false, false, position, false));
+            }
+            catch { }
         }
 
         private void UpdateTimedTransitions()

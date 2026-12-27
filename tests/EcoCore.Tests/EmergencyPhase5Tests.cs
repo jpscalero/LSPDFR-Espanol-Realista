@@ -7,6 +7,7 @@ using EcoCore.API;
 using EcoCore.API.Events;
 using EcoCore.Resources.EcoComms;
 using EcoCore.Resources.EcoEmergencyDispatch;
+using EcoCore.Resources.EcoRadio;
 using EcoCore.Resources.EcoScene;
 using EcoCore.Resources.EcoVoiceAI;
 using Xunit;
@@ -252,6 +253,85 @@ namespace EcoCore.Tests
                     // EcoScene did not call the bridge directly; the dispatch resource made the single backup call.
                     Assert.Equal(backupBefore + 1, bridge.BackupCalls);
                     Assert.Equal(EcoBackupUnitType.Ambulance, bridge.LastBackupUnit);
+                }
+            }
+            finally { LspdfrBridge.Uninstall(); }
+        }
+
+        [Fact]
+        public void Comms_AllBankIntentsReachable_AndRadioPhrasesPlayForPoliceAndServices()
+        {
+            TestBridge bridge = new TestBridge();
+            LspdfrBridge.Install(bridge);
+            try
+            {
+                string bank = FindBankDir();
+                using (EcoTestHarness h = new EcoTestHarness(TestProfile.Es()))
+                {
+                    string cfg = "{\"enabled\":true,\"voiceBankPath\":\"" + bank.Replace("\\", "/") + "\",\"dynamicTtsEnabled\":false,\"pttClick\":true,\"cooldownSeconds\":0}";
+                    EcoCommsResource comms = new EcoCommsResource();
+                    h.Load(comms, h.PrepareDirectory("EcoComms", cfg));
+                    EcoVector3 pos = new EcoVector3(10, 10, 0);
+
+                    EcoCommsDirector director = new EcoCommsDirector();
+                    string[] actions = { "dispatch", "enroute", "arrive", "pursuit", "trafficStop", "rights", "clear", "fire", "triage", "ambulance", "deceased", "forensics", "working", "heavy" };
+                    foreach (string action in actions)
+                    {
+                        CommsContext ctx = new CommsContext { DistanceMeters = 5d, PedIsDead = true, MultipleCasualties = true, HasAmbulanceEnRoute = false };
+                        Assert.False(string.IsNullOrEmpty(director.Compose("police", 1, action, string.Empty, ctx)), "intent sin frase: " + action);
+                    }
+
+                    h.Bus.Publish(new EmergencyRadioEvent(1, "police", "dispatch", false, 0d, false, false, false, pos, false));
+                    Assert.Single(bridge.AudioState.Cues);
+                    Assert.Contains("police_dispatch_", Path.GetFileName(bridge.AudioState.Paths[0]));
+                    h.Bus.Publish(new EmergencyRadioEvent(2, "police", "pursuit", false, 0d, false, false, false, pos, false));
+                    Assert.Equal(2, bridge.AudioState.Cues.Count);
+                    Assert.Contains("police_pursuit_", Path.GetFileName(bridge.AudioState.Paths[1]));
+
+                    int before = bridge.AudioState.Cues.Count;
+                    h.Bus.Publish(new EmergencyDispatchEvent(3, EmergencyService.Fire, EmergencyState.Working, "BOM-3", 5d, false, pos));
+                    h.Bus.Publish(new EmergencyDispatchEvent(4, EmergencyService.Ems, EmergencyState.Working, "SVA-4", 5d, false, pos));
+                    Assert.Equal(before + 2, bridge.AudioState.Cues.Count);
+                    Assert.Contains("fire_fire_", Path.GetFileName(bridge.AudioState.Paths[before]));
+                    Assert.Contains("ems_triage_", Path.GetFileName(bridge.AudioState.Paths[before + 1]));
+
+                    before = bridge.AudioState.Cues.Count;
+                    h.Bus.Publish(new TrafficStopStartedEvent("ABC123", "Calle", "OFF-1"));
+                    h.Bus.Publish(new RightsReadEvent("OFF-1", "SUBJ", "Miranda", "CASE-1"));
+                    Assert.Equal(before + 2, bridge.AudioState.Cues.Count);
+                    Assert.Contains("police_trafficStop_", Path.GetFileName(bridge.AudioState.Paths[before]));
+                    Assert.Contains("police_rights_", Path.GetFileName(bridge.AudioState.Paths[before + 1]));
+
+                    h.Manager.UnloadAll();
+                    Assert.Equal(0, h.Bus.CountSubscribers<TrafficStopStartedEvent>());
+                    Assert.Equal(0, h.Bus.CountSubscribers<RightsReadEvent>());
+                }
+            }
+            finally { LspdfrBridge.Uninstall(); }
+        }
+
+        [Fact]
+        public void RadioStatusChangesPublishEmergencyRadioEvents()
+        {
+            TestBridge bridge = new TestBridge();
+            LspdfrBridge.Install(bridge);
+            try
+            {
+                using (EcoTestHarness h = new EcoTestHarness(TestProfile.UsSa()))
+                {
+                    string dir = h.PrepareDirectory("EcoRadio", "{\"enabled\":true,\"unitId\":\"1-ADAM-12\",\"initialStatus\":\"OffDuty\",\"toggleKey\":\"None\",\"automaticSirenCutout\":false,\"code4AutoAvailableSeconds\":0}");
+                    List<EmergencyRadioEvent> radio = new List<EmergencyRadioEvent>();
+                    h.Bus.Subscribe<EmergencyRadioEvent>(delegate(EmergencyRadioEvent e) { radio.Add(e); });
+                    h.Load(new EcoRadioResource(), dir);
+
+                    h.Bus.Publish(new ConsoleCommandEvent("status", "enroute"));
+                    Assert.Contains(radio, e => e.Service == "police" && e.Action == "enroute" && !e.Panic);
+                    h.Bus.Publish(new ConsoleCommandEvent("status", "onscene"));
+                    Assert.Contains(radio, e => e.Service == "police" && e.Action == "arrive");
+                    h.Bus.Publish(new ConsoleCommandEvent("status", "10-4"));
+                    Assert.Contains(radio, e => e.Service == "police" && e.Action == "clear");
+                    h.Bus.Publish(new ConsoleCommandEvent("status", "panic"));
+                    Assert.Contains(radio, e => e.Service == "police" && e.Action == "panic" && e.Panic);
                 }
             }
             finally { LspdfrBridge.Uninstall(); }

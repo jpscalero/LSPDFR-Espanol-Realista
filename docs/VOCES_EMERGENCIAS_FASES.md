@@ -167,3 +167,20 @@ Backup: `...\Grand Theft Auto V\_backup_CharlaLSAI_pre_fix_20261227\` (fuentes, 
 - Cambiar `RegionProfile=es_es` en `ecocore.ini` real (hoy `us_sa`).
 - Habilitar `scripts\CharlaLSAI.dll.disabled` (renombrar a `.dll`) y retirar `ComunicacionTacticaES.dll` cuando se valide el reemplazo.
 - Verificar firmas reales de UltimateBackup/StopThePed en runtime (reflexión) y los modelos de vehículo `firetruk`, `ambulance`, `towtruck`, `romero`, `speedo` en la build Legacy 1.0.3889.0.
+
+## Corrección tras prueba en GTA V (27-12-2026)
+
+### Diagnóstico de la sesión real (22:42–22:58, 17 recursos)
+- Arranque sin errores: `EcoComms` cargó 210 entradas de banco (`dynamicTts=False`), `EcoVoiceAI` en modo offline y `EcoEmergencyDispatch` listo. `EcoMDT.Web` ya no aparece.
+- En 15 minutos de partida (callouts aceptados de SuperCallouts/AmbientAICallouts/chillLScallouts y radio de `ComunicacionTacticaES`) no se publicó ningún evento para `EcoComms` ni `EcoEmergencyDispatch`: ambos logs solo tenían la línea de carga. `EmergencyRadioEvent` no se publicaba en ningún recurso.
+- Huecos encontrados: el banco de policía (49 frases) no tenía disparador; las intenciones `pursuit`, `trafficStop`, `rights`, `triage`, `fire`, `heavy`, `ambulance` no se podían componer; `Fire`/`Ems`/`Tow` en `Working` quedaban en silencio; el fallback Piper estaba desactivado y los modelos `.onnx` no estaban en `EcoSystem\voice_models`.
+
+### Corrección aplicada
+- `src\EcoCore.Plugin\EntryPoint.cs`: suscripción a eventos LSPDFR (`OnCalloutAccepted`, `OnCalloutFinished`, `OnPursuitStarted`, `OnPursuitEnded`, `OnPulloverStarted`) que publican `EmergencyRadioEvent` de policía (`dispatch` salvo callouts propios de EcoCore, `clear`, `pursuit`, `trafficStop`); baja limpia en `ShutdownCore()`.
+- `src\EcoRadio\EcoRadioResource.cs`: al cambiar estado publica `EmergencyRadioEvent` (`EnRoute`→`enroute`, `OnScene`→`arrive`, `Code4`→`clear`, `Panic`→`panic`).
+- `src\EcoComms\EcoCommsResource.cs`: `Working` usa la intención del servicio (`Fire`→`fire`, `Ems`→`triage`/`deceased`, `Tow`→`heavy`, `Forensics`→`forensics`/`working`); consume `TrafficStopStartedEvent` y `RightsReadEvent`; registra en `EcoComms.log` cada cue reproducido y cada TTS dinámico listo.
+- `src\EcoCore.API\OperationsContracts.cs`: `EcoCommsDirector` admite `pursuit`, `trafficStop`, `rights`, `triage`, `heavy`; `triage`/`fire`/`heavy` exigen ≤25 m igual que `arrive`/`working`.
+- `src\EcoComms\config.json`: `dynamicTtsEnabled=true`.
+- `build\deploy.ps1`: copia los modelos `tools\voice_gen\models\*.onnx*` a `EcoSystem\voice_models` (aditivo).
+- Tests nuevos en `tests\EcoCore.Tests\EmergencyPhase5Tests.cs`: todas las intenciones del banco, radio de policía/servicios y publicación desde EcoRadio.
+- Verificación: Debug RC=0 y Release RC=0 (0 errores/0 avisos); xUnit 125/125 en Debug y 125/125 en Release; parser PowerShell OK.

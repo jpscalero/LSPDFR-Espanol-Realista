@@ -68,6 +68,7 @@ namespace EcoCore.Plugin
         private bool _playerReady;
         private int _lastWantedLevel = -1;
         private bool _dutySubscribed;
+        private bool _lspdfrEventsSubscribed;
         private bool _shutdownDone;
 
         public override void Initialize()
@@ -103,6 +104,7 @@ namespace EcoCore.Plugin
 
                 Functions.OnOnDutyStateChanged += OnOnDutyStateChanged;
                 _dutySubscribed = true;
+                SubscribeLspdfrRadioEvents();
 
                 _mainFiber = GameFiber.StartNew(new ThreadStart(MainLoop), "EcoCore.MainLoop");
 
@@ -278,6 +280,59 @@ namespace EcoCore.Plugin
             }
         }
 
+        private static readonly string[] EcoCalloutNames = { "BoloVehicleCallout", "DomesticDisturbanceCallout", "SuspectedDuiCallout", "CrimeSceneEvidenceCallout", "SuspiciousVehicleCallout" };
+
+        private void SubscribeLspdfrRadioEvents()
+        {
+            try
+            {
+                LSPD_First_Response.Mod.API.Events.OnCalloutAccepted += OnLspdfrCalloutAccepted;
+                LSPD_First_Response.Mod.API.Events.OnCalloutFinished += OnLspdfrCalloutFinished;
+                LSPD_First_Response.Mod.API.Events.OnPursuitStarted += OnLspdfrPursuitStarted;
+                LSPD_First_Response.Mod.API.Events.OnPursuitEnded += OnLspdfrPursuitEnded;
+                LSPD_First_Response.Mod.API.Events.OnPulloverStarted += OnLspdfrPulloverStarted;
+                _lspdfrEventsSubscribed = true;
+            }
+            catch (Exception ex)
+            {
+                try { if (_kernel != null) _kernel.Log.Warn("No se pudieron suscribir los eventos de radio de LSPDFR: " + ex.Message); } catch { }
+            }
+        }
+
+        private void OnLspdfrCalloutAccepted(LHandle handle)
+        {
+            try
+            {
+                string name = string.Empty;
+                try { name = Functions.GetCalloutName(handle) ?? string.Empty; } catch { }
+                if (name.IndexOf("EcoCore", StringComparison.OrdinalIgnoreCase) >= 0) return;
+                for (int i = 0; i < EcoCalloutNames.Length; i++)
+                    if (name.IndexOf(EcoCalloutNames[i], StringComparison.OrdinalIgnoreCase) >= 0) return;
+                PublishPoliceRadio("dispatch", false);
+            }
+            catch { }
+        }
+
+        private void OnLspdfrCalloutFinished(LHandle handle) { PublishPoliceRadio("clear", false); }
+        private void OnLspdfrPursuitStarted(LHandle handle) { PublishPoliceRadio("pursuit", false); }
+        private void OnLspdfrPursuitEnded(LHandle handle) { PublishPoliceRadio("clear", false); }
+        private void OnLspdfrPulloverStarted(LHandle handle) { PublishPoliceRadio("trafficStop", false); }
+
+        private void PublishPoliceRadio(string action, bool panic)
+        {
+            EcoKernel kernel = _kernel;
+            if (kernel == null || _stopping) return;
+            try
+            {
+                EcoVector3 position = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();
+                kernel.Events.Publish(new EmergencyRadioEvent(0, "police", action, panic, 0d, false, false, false, position, false) { Source = "LSPDFR" });
+            }
+            catch (Exception ex)
+            {
+                try { kernel.Log.Warn("No se pudo publicar el evento de radio LSPDFR '" + action + "': " + ex.Message); } catch { }
+            }
+        }
+
         private void OnResourceDisabled(string message)
         {
             _consoleLines.Enqueue("[EcoCore] " + message);
@@ -347,6 +402,20 @@ namespace EcoCore.Plugin
                 {
                     Functions.OnOnDutyStateChanged -= OnOnDutyStateChanged;
                     _dutySubscribed = false;
+                }
+            }
+            catch { }
+
+            try
+            {
+                if (_lspdfrEventsSubscribed)
+                {
+                    LSPD_First_Response.Mod.API.Events.OnCalloutAccepted -= OnLspdfrCalloutAccepted;
+                    LSPD_First_Response.Mod.API.Events.OnCalloutFinished -= OnLspdfrCalloutFinished;
+                    LSPD_First_Response.Mod.API.Events.OnPursuitStarted -= OnLspdfrPursuitStarted;
+                    LSPD_First_Response.Mod.API.Events.OnPursuitEnded -= OnLspdfrPursuitEnded;
+                    LSPD_First_Response.Mod.API.Events.OnPulloverStarted -= OnLspdfrPulloverStarted;
+                    _lspdfrEventsSubscribed = false;
                 }
             }
             catch { }

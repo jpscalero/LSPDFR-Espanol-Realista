@@ -2,7 +2,7 @@
   "enabled": true,
   "voiceBankPath": "audio/voices_es_es",
   "manifestFile": "voices_manifest.json",
-  "dynamicTtsEnabled": false,
+  "dynamicTtsEnabled": true,
   "pythonExe": "python",
   "modelsDir": "voice_models",
   "cacheDir": "cache/tts",

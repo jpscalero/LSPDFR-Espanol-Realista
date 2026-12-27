@@ -170,6 +170,20 @@ if (Test-Path $audioSource) {
         Write-Host "Banco voices_es_es desplegado en EcoSystem\audio\voices_es_es."
     }
 
+    # Dynamic Piper fallback models (tools\voice_gen\models -> EcoSystem\voice_models); additive.
+    $modelsSource = Join-Path $repoRoot "tools\voice_gen\models"
+    if (Test-Path $modelsSource) {
+        $modelsTarget = Join-Path $pluginDir "EcoSystem\voice_models"
+        New-Item -ItemType Directory -Force -Path $modelsTarget | Out-Null
+        Get-ChildItem -Path $modelsSource -File | Where-Object { $_.Name -like "*.onnx" -or $_.Name -like "*.onnx.json" } | ForEach-Object {
+            $targetModel = Join-Path $modelsTarget $_.Name
+            if (-not (Test-Path $targetModel)) {
+                Copy-Item -Path $_.FullName -Destination $targetModel -Force
+                Write-Host "Creado modelo de voz $($_.Name)."
+            }
+        }
+    }
+
 }
 
 # EcoDevTools hotkey config (panelKey, default F9); never overwrite user config.

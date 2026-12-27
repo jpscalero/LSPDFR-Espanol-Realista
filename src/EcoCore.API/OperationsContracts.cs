@@ -33,7 +33,12 @@ namespace EcoCore.API
             { "fire", "solicito dotación de bomberos" },
             { "tow", "solicito grúa para retirar el vehículo" },
             { "forensics", "solicito equipo de levantamiento" },
-            { "clear", "servicio controlado y vía libre" }
+            { "clear", "servicio controlado y vía libre" },
+            { "pursuit", "persecución en curso" },
+            { "trafficStop", "parada de tráfico en curso" },
+            { "rights", "lectura de derechos realizada" },
+            { "triage", "herido leve, consciente y orientado" },
+            { "heavy", "solicito plataforma pesada" }
         };
         private static readonly Dictionary<string, string> CallSigns = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -56,7 +61,8 @@ namespace EcoCore.API
         {
             if (string.IsNullOrWhiteSpace(action)) return false;
             CommsContext c = ctx ?? new CommsContext();
-            if (string.Equals(action, "arrive", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "working", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(action, "arrive", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "working", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(action, "triage", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "fire", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "heavy", StringComparison.OrdinalIgnoreCase))
                 return c.DistanceMeters <= 25d;
             if (string.Equals(action, "deceased", StringComparison.OrdinalIgnoreCase)) return c.PedIsDead;
             if (string.Equals(action, "ambulance", StringComparison.OrdinalIgnoreCase))

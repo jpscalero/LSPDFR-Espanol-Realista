@@ -80,6 +80,8 @@ namespace EcoCore.Resources.EcoComms
             _config.Reloaded += OnConfigReloaded;
             _subscriptions.Add(core.Events.Subscribe<EmergencyDispatchEvent>(OnDispatchEvent));
             _subscriptions.Add(core.Events.Subscribe<EmergencyRadioEvent>(OnRadioEvent));
+            _subscriptions.Add(core.Events.Subscribe<TrafficStopStartedEvent>(OnTrafficStopStarted));
+            _subscriptions.Add(core.Events.Subscribe<RightsReadEvent>(OnRightsRead));
             ApplyAudioFlags();
             core.Log.Info("EcoComms ready (" + _entries.Count + " entradas de banco, dynamicTts=" + _dynamicTtsEnabled + ").");
         }
@@ -209,7 +211,9 @@ namespace EcoCore.Resources.EcoComms
                 case EmergencyState.Arrived: return "arrive";
                 case EmergencyState.Working:
                     if (service == EmergencyService.Forensics) return pedIsDead ? "forensics" : "working";
-                    if (service == EmergencyService.Ems && pedIsDead) return "deceased";
+                    if (service == EmergencyService.Ems) return pedIsDead ? "deceased" : "triage";
+                    if (service == EmergencyService.Fire) return "fire";
+                    if (service == EmergencyService.Tow) return "heavy";
                     return "working";
                 case EmergencyState.Departing: return "clear";
                 case EmergencyState.Completed: return "clear";
@@ -286,6 +290,31 @@ namespace EcoCore.Resources.EcoComms
             catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms radio event: " + ex.Message); }
         }
 
+        private void OnTrafficStopStarted(TrafficStopStartedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            PlayRadioPhrase("police", "trafficStop");
+        }
+
+        private void OnRightsRead(RightsReadEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            PlayRadioPhrase("police", "rights");
+        }
+
+        private void PlayRadioPhrase(string service, string action)
+        {
+            try
+            {
+                CommsContext ctx = new CommsContext();
+                if (!EcoCommsDirector.IsCoherent(action, ctx)) return;
+                string phrase = _director.Compose(service, 0, action, string.Empty, ctx);
+                if (string.IsNullOrEmpty(phrase)) return;
+                Speak(service, 0, action, phrase, new EcoVector3(), false, false, "Dispatch");
+            }
+            catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms radio phrase: " + ex.Message); }
+        }
+
         private void Speak(string service, long incidentId, string action, string phrase, EcoVector3 position, bool hasPosition, bool scene3D, string busName)
         {
             DateTime now = DateTime.UtcNow;
@@ -349,6 +378,7 @@ namespace EcoCore.Resources.EcoComms
                 if (audio == null) return;
                 string path = Path.Combine(_bankPath, chosen.File);
                 if (!File.Exists(path)) { if (_core != null) _core.Log.Warn("EcoComms: falta WAV " + path); return; }
+                if (_core != null) _core.Log.Info("EcoComms: " + service + "/" + action + " -> " + chosen.File + " [" + busName + "]");
                 string id = Path.GetFileNameWithoutExtension(chosen.File);
                 int duration = Math.Max(200, chosen.DurationMs);
                 if (string.Equals(busName, "Scene3D", StringComparison.OrdinalIgnoreCase))
@@ -386,6 +416,7 @@ namespace EcoCore.Resources.EcoComms
                         return;
                     }
                     if (_unloaded || generation != Volatile.Read(ref _generation)) return;
+                    if (_core != null) _core.Log.Info("EcoComms: TTS dinámico listo (" + req.Id + ").");
                     req.Path = wav; req.Generation = generation;
                     _ready.Enqueue(req);
                 }
