@@ -160,6 +160,61 @@ namespace EcoCore.Tests
         public bool PlayRadioAudioCue(string cueId) { LastCue = cueId; return true; }
         public bool DrawHudText(string id, string text, float x, float y, float scale) { LastHudText = text; return true; }
 
+        public List<string> AudioCalls = new List<string>();
+        public string LastAudioPath;
+        public bool SpawnResult = true;
+        public string SpawnError;
+        public int SpawnCalls;
+        public int LastSpawnHandle;
+        public bool SpawnerModelAvailable = true;
+        public readonly Dictionary<int, EcoVector3> EntityPositions = new Dictionary<int, EcoVector3>();
+        public readonly Dictionary<int, double> EntitySpeeds = new Dictionary<int, double>();
+        public bool EntityDead;
+        public int DismissCalls;
+        private readonly TestAudioBridge _audio = new TestAudioBridge();
+        public TestAudioBridge AudioState { get { return _audio; } }
+        public IEcoAudioBridge Audio { get { return _audio; } }
+        public bool SpawnEmergencyUnit(EmergencyService service, string[] modelCandidates, EcoVector3 spawnPos, EcoVector3 targetPos, out int handle, out string error)
+        {
+            SpawnCalls++; error = SpawnError; handle = 0;
+            if (!SpawnResult) return false;
+            handle = 700 + SpawnCalls; LastSpawnHandle = handle;
+            EntityPositions[handle] = spawnPos; EntitySpeeds[handle] = 0d;
+            return true;
+        }
+        public bool GetEntityState(int handle, out EcoVector3 pos, out double speedMps, out bool isValid)
+        {
+            pos = new EcoVector3(); speedMps = 0d; isValid = EntityPositions.ContainsKey(handle);
+            if (!isValid) return false;
+            pos = EntityPositions[handle]; EntitySpeeds.TryGetValue(handle, out speedMps); return true;
+        }
+        public bool TaskUnitDriveTo(int handle, EcoVector3 targetPos, double speedMps) { return EntityPositions.ContainsKey(handle); }
+        public bool DismissEmergencyUnit(int handle) { DismissCalls++; return EntityPositions.Remove(handle); }
+        public bool IsModelAvailable(string modelName) { return SpawnerModelAvailable; }
+        public bool IsPedDead(int handle) { return EntityDead; }
+
+        public sealed class TestAudioBridge : IEcoAudioBridge
+        {
+            public readonly List<string> Cues = new List<string>();
+            public readonly List<string> Paths = new List<string>();
+            public bool LastPttClick;
+            public bool AvoidOverlap;
+            public bool PushToTalk;
+            public bool Scene3DCalled;
+            public string LastBus;
+            public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick = false)
+            {
+                Cues.Add(id); Paths.Add(path); LastPttClick = pttClick; LastBus = bus.ToString(); return true;
+            }
+            public bool PlayCue3D(string id, string path, EcoVector3 sourcePos, float maxDistance, int ttlMs, int durationHintMs = 1200)
+            {
+                Cues.Add(id); Paths.Add(path); Scene3DCalled = true; LastBus = "Scene3D"; return true;
+            }
+            public void SetAvoidOverlap(bool enabled) { AvoidOverlap = enabled; }
+            public void SetPushToTalk(bool active) { PushToTalk = active; }
+            public bool IsBusActive(EcoAudioBus bus) { return false; }
+        }
+
         public bool IsKeyPressed(EcoKey key)
         {
             int count;

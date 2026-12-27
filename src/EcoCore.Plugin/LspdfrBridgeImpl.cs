@@ -33,6 +33,8 @@ namespace EcoCore.Plugin
         private readonly bool[] _keyPressed = new bool[13];
         private readonly Dictionary<int, bool> _extraKeyWasDown = new Dictionary<int, bool>();
         private readonly EcoAudioMixer _mixer;
+        private readonly IEcoAudioBridge _audio;
+        private readonly Dictionary<int, Rage.Vehicle> _spawnedUnits = new Dictionary<int, Rage.Vehicle>();
         private DateTime _lastHudShowUtc = DateTime.MinValue;
         private string _lastHudText = string.Empty;
 
@@ -40,7 +42,10 @@ namespace EcoCore.Plugin
         {
             _log = log;
             try { _mixer = new EcoAudioMixer(Path.Combine(Path.Combine(PluginPaths.PluginDirectory, "EcoSystem"), "audio"), Log); } catch { _mixer = null; }
+            _audio = new AudioBridge(this);
         }
+
+        public IEcoAudioBridge Audio { get { return _audio; } }
 
         public ILspdfrGame Game { get { return _game; } }
         public ILspdfrWorld World { get { return _world; } }
@@ -264,6 +269,170 @@ namespace EcoCore.Plugin
             catch { return false; }
         }
 
+        private static bool EnsureModelLoaded(Rage.Model model)
+        {
+            try
+            {
+                if (model.IsLoaded) return true;
+                System.Reflection.MethodInfo[] methods = model.GetType().GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                for (int i = 0; i < methods.Length; i++)
+                {
+                    System.Reflection.MethodInfo m = methods[i];
+                    if (!string.Equals(m.Name, "Load", StringComparison.OrdinalIgnoreCase) && !string.Equals(m.Name, "Request", StringComparison.OrdinalIgnoreCase)) continue;
+                    System.Reflection.ParameterInfo[] ps = m.GetParameters();
+                    try
+                    {
+                        if (ps.Length == 0) m.Invoke(model, null);
+                        else if (ps.Length == 1 && ps[0].ParameterType == typeof(int)) m.Invoke(model, new object[] { 1500 });
+                        else continue;
+                    }
+                    catch { }
+                    if (model.IsLoaded) return true;
+                }
+            }
+            catch { }
+            return model.IsLoaded;
+        }
+
+        private static bool TryDriveTo(Rage.Ped driver, Vector3 target, float speed)
+        {
+            try
+            {
+                object tasks = driver.Tasks;
+                if (tasks == null) return false;
+                System.Reflection.MethodInfo[] methods = tasks.GetType().GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                for (int i = 0; i < methods.Length; i++)
+                {
+                    System.Reflection.MethodInfo m = methods[i];
+                    if (!string.Equals(m.Name, "DriveToPosition", StringComparison.OrdinalIgnoreCase)) continue;
+                    System.Reflection.ParameterInfo[] ps = m.GetParameters();
+                    object[] args = new object[ps.Length];
+                    bool ok = true;
+                    for (int j = 0; j < ps.Length; j++)
+                    {
+                        Type t = ps[j].ParameterType;
+                        string pn = (ps[j].Name ?? string.Empty).ToLowerInvariant();
+                        if (t == typeof(Vector3)) args[j] = target;
+                        else if (t == typeof(float) || t == typeof(double)) args[j] = pn.Contains("speed") ? (object)speed : (t == typeof(float) ? (object)10f : (object)10d);
+                        else if (t.IsEnum) args[j] = Enum.ToObject(t, 0);
+                        else if (t == typeof(bool)) args[j] = pn.Contains("straight") ? (object)false : (object)true;
+                        else if (t == typeof(int)) args[j] = 0;
+                        else { ok = false; break; }
+                    }
+                    if (!ok) continue;
+                    try { m.Invoke(tasks, args); return true; } catch { }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        public bool IsModelAvailable(string modelName)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(modelName)) return false;
+                Rage.Model model = new Rage.Model(modelName.Trim());
+                return model.IsInCdImage && model.IsValid;
+            }
+            catch { return false; }
+        }
+
+        public bool SpawnEmergencyUnit(EmergencyService service, string[] modelCandidates, EcoVector3 spawnPos, EcoVector3 targetPos, out int handle, out string error)
+        {
+            handle = 0; error = null;
+            try
+            {
+                if (modelCandidates == null || modelCandidates.Length == 0) { error = "sin modelos candidatos"; return false; }
+                Rage.Model chosen = default(Rage.Model);
+                string chosenName = null;
+                for (int i = 0; i < modelCandidates.Length; i++)
+                {
+                    string name = modelCandidates[i];
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    Rage.Model candidate = new Rage.Model(name.Trim());
+                    if (!candidate.IsInCdImage || !candidate.IsValid) continue;
+                    chosen = candidate; chosenName = name.Trim(); break;
+                }
+                if (chosenName == null) { error = "ningún modelo disponible en el juego"; return false; }
+                if (!EnsureModelLoaded(chosen)) { error = "modelo no cargado: " + chosenName; return false; }
+                Vector3 sp = new Vector3((float)spawnPos.X, (float)spawnPos.Y, (float)spawnPos.Z);
+                Vector3 tp = new Vector3((float)targetPos.X, (float)targetPos.Y, (float)targetPos.Z);
+                Vector3 forward = tp - sp;
+                float heading = (float)(Math.Atan2(-forward.X, forward.Y) * 180.0 / Math.PI);
+                Rage.Vehicle vehicle = new Rage.Vehicle(chosen, sp, heading);
+                if (vehicle == null || !vehicle.IsValid()) { error = "no se pudo crear el vehículo " + chosenName; return false; }
+                try { vehicle.IsPersistent = true; } catch { }
+                Rage.Ped driver = null;
+                try { driver = vehicle.CreateRandomDriver(); } catch { }
+                if (driver == null) { try { vehicle.Delete(); } catch { } error = "no se pudo crear el conductor"; return false; }
+                try { driver.IsPersistent = true; } catch { }
+                handle = HandleToInt(vehicle.Handle);
+                _spawnedUnits[handle] = vehicle;
+                TaskUnitDriveTo(handle, targetPos, 14d);
+                Log("Unidad " + service + " creada con modelo " + chosenName + " (handle " + handle + ").");
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; Log("SpawnEmergencyUnit falló: " + ex.Message); return false; }
+        }
+
+        public bool GetEntityState(int handle, out EcoVector3 pos, out double speedMps, out bool isValid)
+        {
+            pos = new EcoVector3(); speedMps = 0d; isValid = false;
+            try
+            {
+                Rage.Vehicle vehicle;
+                if (!_spawnedUnits.TryGetValue(handle, out vehicle) || vehicle == null) return false;
+                if (!vehicle.IsValid()) { _spawnedUnits.Remove(handle); return false; }
+                pos = ToEcoVector3(vehicle.Position); speedMps = vehicle.Speed; isValid = true; return true;
+            }
+            catch { return false; }
+        }
+
+        public bool TaskUnitDriveTo(int handle, EcoVector3 targetPos, double speedMps)
+        {
+            try
+            {
+                Rage.Vehicle vehicle;
+                if (!_spawnedUnits.TryGetValue(handle, out vehicle) || vehicle == null || !vehicle.IsValid()) return false;
+                Rage.Ped driver = null;
+                try { driver = vehicle.Driver; } catch { }
+                if (driver == null) return false;
+                Vector3 tp = new Vector3((float)targetPos.X, (float)targetPos.Y, (float)targetPos.Z);
+                return TryDriveTo(driver, tp, (float)Math.Max(5d, speedMps));
+            }
+            catch { return false; }
+        }
+
+        public bool DismissEmergencyUnit(int handle)
+        {
+            try
+            {
+                Rage.Vehicle vehicle;
+                if (!_spawnedUnits.TryGetValue(handle, out vehicle)) return false;
+                _spawnedUnits.Remove(handle);
+                if (vehicle != null && vehicle.IsValid())
+                {
+                    try { if (vehicle.Driver != null) vehicle.Driver.Delete(); } catch { }
+                    vehicle.Delete();
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool IsPedDead(int handle)
+        {
+            try
+            {
+                Rage.Vehicle vehicle;
+                if (!_spawnedUnits.TryGetValue(handle, out vehicle) || vehicle == null || !vehicle.IsValid()) return false;
+                Rage.Ped driver = vehicle.Driver;
+                return driver != null && driver.IsDead;
+            }
+            catch { return false; }
+        }
+
         public bool DrawHudText(string id, string text, float x, float y, float scale)
         {
             try
@@ -444,6 +613,29 @@ namespace EcoCore.Plugin
             if (handler == null) return;
             try { handler(message); }
             catch { }
+        }
+
+        private sealed class AudioBridge : IEcoAudioBridge
+        {
+            private readonly LspdfrBridgeImpl _owner;
+            public AudioBridge(LspdfrBridgeImpl owner) { _owner = owner; }
+            public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick = false)
+            {
+                try { return _owner._mixer != null && _owner._mixer.PlayCue(id, path, bus, ttlMs, durationHintMs, pttClick); }
+                catch { return false; }
+            }
+            public bool PlayCue3D(string id, string path, EcoVector3 sourcePos, float maxDistance, int ttlMs, int durationHintMs = 1200)
+            {
+                try
+                {
+                    if (_owner._mixer == null) return false;
+                    return _owner._mixer.PlayCue3D(id, path, sourcePos, _owner._world.GetPlayerPosition(), _owner.GetPlayerForwardVector(), maxDistance, ttlMs, durationHintMs);
+                }
+                catch { return false; }
+            }
+            public void SetAvoidOverlap(bool enabled) { try { if (_owner._mixer != null) _owner._mixer.Scheduler.AvoidOverlap = enabled; } catch { } }
+            public void SetPushToTalk(bool active) { try { if (_owner._mixer != null) _owner._mixer.Scheduler.PushToTalk = active; } catch { } }
+            public bool IsBusActive(EcoAudioBus bus) { try { return _owner._mixer != null && _owner._mixer.Scheduler.IsBusActive(bus); } catch { return false; } }
         }
 
         private sealed class GameAccessor : ILspdfrGame

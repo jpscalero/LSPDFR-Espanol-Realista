@@ -20,15 +20,19 @@ namespace EcoCore.Resources.EcoVoiceAI
         private readonly string _cacheDir;
         private readonly long _maxCacheBytes;
         private readonly int _timeoutMs;
+        private readonly string _pythonExe;
         private readonly object _sync = new object();
 
-        public PiperTtsProvider(string modelsDir, string cacheDir, long maxCacheBytes = 200L * 1024 * 1024, int timeoutMs = 12000)
+        public PiperTtsProvider(string modelsDir, string cacheDir, long maxCacheBytes = 200L * 1024 * 1024, int timeoutMs = 12000, string pythonExe = "python")
         {
             _modelsDir = modelsDir ?? string.Empty;
             _cacheDir = cacheDir ?? string.Empty;
             _maxCacheBytes = Math.Max(1024 * 64, maxCacheBytes);
             _timeoutMs = Math.Max(1000, timeoutMs);
+            _pythonExe = string.IsNullOrWhiteSpace(pythonExe) ? "python" : pythonExe.Trim();
         }
+
+        public string PythonExecutable { get { return _pythonExe; } }
 
         /// <summary>Optional test hook: (model, speaker, rate, text, outputPath) -> error message or null on success.</summary>
         public Func<string, int, double, string, string, string> SynthOverride { get; set; }
@@ -100,7 +104,7 @@ namespace EcoCore.Resources.EcoVoiceAI
             string modelPath = Path.IsPathRooted(model) ? model : Path.Combine(_modelsDir, model + ".onnx");
             if (!File.Exists(modelPath)) return "modelo no encontrado: " + modelPath;
             ProcessStartInfo psi = new ProcessStartInfo();
-            psi.FileName = "python";
+            psi.FileName = _pythonExe;
             psi.Arguments = string.Format(CultureInfo.InvariantCulture,
                 "-m piper -m \"{0}\" -s {1} -f \"{2}\" --length-scale {3:0.###}", modelPath, speaker, outPath, 1.0 / Math.Max(0.1, rate));
             psi.UseShellExecute = false;
@@ -113,7 +117,7 @@ namespace EcoCore.Resources.EcoVoiceAI
             using (Process p = new Process())
             {
                 p.StartInfo = psi;
-                if (!p.Start()) return "no se pudo iniciar python -m piper";
+                if (!p.Start()) return "no se pudo iniciar " + _pythonExe + " -m piper";
                 System.Threading.Tasks.Task<string> errTask = p.StandardError.ReadToEndAsync();
                 try
                 {

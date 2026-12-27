@@ -27,6 +27,8 @@ $resources = @(
     @{ Name = "EcoVoiceAI"; Project = "EcoVoiceAI"; Dll = "EcoCore.Resources.EcoVoiceAI.dll" },
     @{ Name = "EcoCareer"; Project = "EcoCareer"; Dll = "EcoCore.Resources.EcoCareer.dll" },
     @{ Name = "EcoScene"; Project = "EcoScene"; Dll = "EcoCore.Resources.EcoScene.dll" },
+    @{ Name = "EcoComms"; Project = "EcoComms"; Dll = "EcoCore.Resources.EcoComms.dll" },
+    @{ Name = "EcoEmergencyDispatch"; Project = "EcoEmergencyDispatch"; Dll = "EcoCore.Resources.EcoEmergencyDispatch.dll" },
     @{ Name = "EcoCalloutsPack"; Project = "EcoCalloutsPack"; Dll = "EcoCore.Resources.EcoCalloutsPack.dll" },
     @{ Name = "EcoStations"; Project = "EcoStations"; Dll = "EcoCore.Resources.EcoStations.dll" }
 )
@@ -166,7 +168,7 @@ if (Test-Path $audioSource) {
         }
         $manifestSource = Join-Path $bankSource "voices_manifest.json"
         if (Test-Path $manifestSource) { Copy-Item -Path $manifestSource -Destination (Join-Path $bankTarget "voices_manifest.json") -Force }
-        Write-Host "Banco voices_es_es desplegado en EcoSystemudiooices_es_es."
+        Write-Host "Banco voices_es_es desplegado en EcoSystem\audio\voices_es_es."
     }
 
 }

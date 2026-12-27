@@ -93,6 +93,7 @@
     <Compile Include="OperationsPhaseTests.cs" />
     <Compile Include="PiperTtsTests.cs" />
     <Compile Include="VoiceBankTests.cs" />
+    <Compile Include="EmergencyPhase5Tests.cs" />
     <Compile Include="ResourceManagerTests.cs" />
     <Compile Include="SimpleJsonTests.cs" />
   </ItemGroup>
@@ -165,6 +166,15 @@
       <Project>{A1B2C3D4-0021-4A10-9E01-EC0C0A000021}</Project>
       <Name>EcoCore.Resources.EcoStations</Name>
     </ProjectReference>
+
+  <ProjectReference Include="..\..\src\EcoComms\EcoCore.Resources.EcoComms.csproj">
+    <Project>{A1B2C3D4-0022-4A10-9E01-EC0C0A000022}</Project>
+    <Name>EcoCore.Resources.EcoComms</Name>
+  </ProjectReference>
+  <ProjectReference Include="..\..\src\EcoEmergencyDispatch\EcoCore.Resources.EcoEmergencyDispatch.csproj">
+    <Project>{A1B2C3D4-0023-4A10-9E01-EC0C0A000023}</Project>
+    <Name>EcoCore.Resources.EcoEmergencyDispatch</Name>
+  </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

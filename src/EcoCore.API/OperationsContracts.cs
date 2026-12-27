@@ -154,6 +154,7 @@ namespace EcoCore.API
         private int _peds;
 
         public int ActiveCount { get { lock (_sync) return _active.Count; } }
+        public List<EmergencyIncident> GetActiveSnapshot() { lock (_sync) return new List<EmergencyIncident>(_active.Values); }
         public int HistoryCount { get { lock (_sync) return _history.Count; } }
         public int UsedVehicles { get { lock (_sync) return _vehicles; } }
         public int UsedPeds { get { lock (_sync) return _peds; } }

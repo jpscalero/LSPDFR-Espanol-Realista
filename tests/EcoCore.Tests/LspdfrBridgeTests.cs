@@ -80,6 +80,15 @@ namespace EcoCore.Tests
                 PressedKeys = new HashSet<EcoKey>();
             }
 
+            public IEcoAudioBridge Audio { get { return null; } }
+            public bool SpawnEmergencyUnit(EmergencyService service, string[] modelCandidates, EcoVector3 spawnPos, EcoVector3 targetPos, out int handle, out string error)
+            { handle = 0; error = "fake"; return false; }
+            public bool GetEntityState(int handle, out EcoVector3 pos, out double speedMps, out bool isValid)
+            { pos = new EcoVector3(); speedMps = 0d; isValid = false; return false; }
+            public bool TaskUnitDriveTo(int handle, EcoVector3 targetPos, double speedMps) { return false; }
+            public bool DismissEmergencyUnit(int handle) { return false; }
+            public bool IsModelAvailable(string modelName) { return false; }
+            public bool IsPedDead(int handle) { return false; }
             public IReadOnlyList<EcoVehicleInfo> GetNearbyVehicles(float radius) { return NearbyVehicles; }
             public bool SetPlayerVehicleSirenSilent(bool silent) { SirenSilent = silent; return true; }
             public bool IsPlayerVehicleSirenOn { get { return SirenOn; } }

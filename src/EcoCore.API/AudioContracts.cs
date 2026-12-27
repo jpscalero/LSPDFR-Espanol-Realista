@@ -18,6 +18,16 @@ namespace EcoCore.API
         public float Pan;
     }
 
+    /// <summary>Engine-independent audio playback contract implemented by the host (no NAudio/RAGE types here).</summary>
+    public interface IEcoAudioBridge
+    {
+        bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick = false);
+        bool PlayCue3D(string id, string path, EcoVector3 sourcePos, float maxDistance, int ttlMs, int durationHintMs = 1200);
+        void SetAvoidOverlap(bool enabled);
+        void SetPushToTalk(bool active);
+        bool IsBusActive(EcoAudioBus bus);
+    }
+
     /// <summary>Engine-independent 3D audio math: distance attenuation and stereo pan from listener forward.</summary>
     public static class AudioSpatial
     {
@@ -73,6 +83,15 @@ namespace EcoCore.API
         {
             for (int i = 0; i < 4; i++) _queues[i] = new Queue<Item>();
         }
+
+        /// <summary>Adds a short 25 ms PTT/squelch click before the next Dispatch/Critical cue (optional).</summary>
+        public void MarkPttClick(string id) { if (string.IsNullOrEmpty(id)) return; lock (_sync) { if (!_pttClickIds.Contains(id)) _pttClickIds.Add(id); } }
+        public bool ConsumePttClick(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            lock (_sync) return _pttClickIds.Remove(id);
+        }
+        private readonly HashSet<string> _pttClickIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>When true, Dispatch cues are suppressed if another Dispatch cue is active or queued.</summary>
         public bool AvoidOverlap { get { lock (_sync) return _avoidOverlap; } set { lock (_sync) _avoidOverlap = value; } }

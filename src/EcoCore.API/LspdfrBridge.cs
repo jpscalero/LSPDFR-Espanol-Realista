@@ -93,6 +93,17 @@ namespace EcoCore.API
         /// <summary>Plays an optional WAV cue from EcoSystem\audio. Returns false silently when the asset is missing.</summary>
         bool PlayRadioAudioCue(string cueId);
 
+        /// <summary>Audio mixer contract (buses, DSP, 3D). Implemented by the plugin host.</summary>
+        IEcoAudioBridge Audio { get; }
+
+        /// <summary>Emergency spawner contract. All calls run on the main thread / GameFiber.</summary>
+        bool SpawnEmergencyUnit(EmergencyService service, string[] modelCandidates, EcoVector3 spawnPos, EcoVector3 targetPos, out int handle, out string error);
+        bool GetEntityState(int handle, out EcoVector3 pos, out double speedMps, out bool isValid);
+        bool TaskUnitDriveTo(int handle, EcoVector3 targetPos, double speedMps);
+        bool DismissEmergencyUnit(int handle);
+        bool IsModelAvailable(string modelName);
+        bool IsPedDead(int handle);
+
         /// <summary>Queues a HUD text overlay rendered by the host on the game fiber (expires after a short time).</summary>
         bool DrawHudText(string id, string text, float x, float y, float scale);
 
@@ -233,6 +244,61 @@ namespace EcoCore.API
             ILspdfrBridge bridge = Current;
             if (bridge == null || string.IsNullOrWhiteSpace(cueId)) return false;
             try { return bridge.PlayRadioAudioCue(cueId); }
+            catch { return false; }
+        }
+
+        public static IEcoAudioBridge Audio
+        {
+            get { ILspdfrBridge bridge = Current; if (bridge == null) return null; try { return bridge.Audio; } catch { return null; } }
+        }
+
+        public static bool SpawnEmergencyUnit(EmergencyService service, string[] modelCandidates, EcoVector3 spawnPos, EcoVector3 targetPos, out int handle, out string error)
+        {
+            handle = 0; error = "LspdfrBridge no instalado";
+            ILspdfrBridge bridge = Current;
+            if (bridge == null) return false;
+            try { return bridge.SpawnEmergencyUnit(service, modelCandidates, spawnPos, targetPos, out handle, out error); }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        public static bool GetEntityState(int handle, out EcoVector3 pos, out double speedMps, out bool isValid)
+        {
+            pos = new EcoVector3(); speedMps = 0d; isValid = false;
+            ILspdfrBridge bridge = Current;
+            if (bridge == null || handle == 0) return false;
+            try { return bridge.GetEntityState(handle, out pos, out speedMps, out isValid); }
+            catch { return false; }
+        }
+
+        public static bool TaskUnitDriveTo(int handle, EcoVector3 targetPos, double speedMps)
+        {
+            ILspdfrBridge bridge = Current;
+            if (bridge == null || handle == 0) return false;
+            try { return bridge.TaskUnitDriveTo(handle, targetPos, speedMps); }
+            catch { return false; }
+        }
+
+        public static bool DismissEmergencyUnit(int handle)
+        {
+            ILspdfrBridge bridge = Current;
+            if (bridge == null || handle == 0) return false;
+            try { return bridge.DismissEmergencyUnit(handle); }
+            catch { return false; }
+        }
+
+        public static bool IsModelAvailable(string modelName)
+        {
+            ILspdfrBridge bridge = Current;
+            if (bridge == null || string.IsNullOrWhiteSpace(modelName)) return false;
+            try { return bridge.IsModelAvailable(modelName); }
+            catch { return false; }
+        }
+
+        public static bool IsPedDead(int handle)
+        {
+            ILspdfrBridge bridge = Current;
+            if (bridge == null) return false;
+            try { return bridge.IsPedDead(handle); }
             catch { return false; }
         }
 

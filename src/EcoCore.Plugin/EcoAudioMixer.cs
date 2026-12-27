@@ -11,9 +11,8 @@ using NAudio.Wave.SampleProviders;
 namespace EcoCore.Plugin
 {
     /// <summary>
-    /// Single-output NAudio mixer with 4 buses, DSP band-pass per bus, 3D panning, ducking, TTL and anti-overlap.
-    /// The audio callback (CueProvider.Read) NEVER takes locks or opens files: it only enqueues the ended cue.
-    /// All file I/O and AddMixerInput happen in Tick() on the game fiber (A-01/A-02/A-10).
+    /// Single-output NAudio mixer with 4 buses, DSP band-pass per bus, 3D panning, ducking, TTL, anti-overlap
+    /// and optional PTT click. The audio callback NEVER takes locks or opens files (A-01/A-02/A-10).
     /// </summary>
     internal sealed class EcoAudioMixer : IDisposable
     {
@@ -52,6 +51,32 @@ namespace EcoCore.Plugin
             }
         }
 
+        /// <summary>Plays a short click first, then the cue; both inputs share the same wave format.</summary>
+        private sealed class PrefixSampleProvider : ISampleProvider
+        {
+            private readonly ISampleProvider _prefix;
+            private readonly ISampleProvider _source;
+            private bool _prefixDone;
+
+            public PrefixSampleProvider(ISampleProvider prefix, ISampleProvider source)
+            {
+                _prefix = prefix; _source = source; WaveFormat = source.WaveFormat;
+            }
+
+            public WaveFormat WaveFormat { get; private set; }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                if (!_prefixDone)
+                {
+                    int read = _prefix.Read(buffer, offset, count);
+                    if (read > 0) return read;
+                    _prefixDone = true;
+                }
+                return _source.Read(buffer, offset, count);
+            }
+        }
+
         private sealed class CueProvider : ISampleProvider
         {
             private readonly ISampleProvider _inner;
@@ -79,7 +104,7 @@ namespace EcoCore.Plugin
         private sealed class CueEntry
         {
             public CueProvider Provider;
-            public WaveFileReader Reader;
+            public List<IDisposable> Readers = new List<IDisposable>();
             public VolumeSampleProvider Volume;
             public EcoAudioBus Bus;
             public string Id;
@@ -91,9 +116,11 @@ namespace EcoCore.Plugin
         private readonly ConcurrentQueue<CueProvider> _endedQueue = new ConcurrentQueue<CueProvider>();
         private readonly Dictionary<CueProvider, CueEntry> _playing = new Dictionary<CueProvider, CueEntry>();
         private readonly Dictionary<string, AudioSpatialResult> _pending3D = new Dictionary<string, AudioSpatialResult>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _pendingPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly string _audioDirectory;
         private readonly Action<string> _log;
         private readonly WaveFormat _format = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
+        private readonly byte[] _pttClickWav;
         private WaveOutEvent _output;
         private MixingSampleProvider _mixer;
         private bool _pausedOutput;
@@ -103,6 +130,7 @@ namespace EcoCore.Plugin
         {
             _audioDirectory = audioDirectory;
             _log = log;
+            _pttClickWav = BuildPttClickWav();
             try
             {
                 _mixer = new MixingSampleProvider(_format);
@@ -121,13 +149,46 @@ namespace EcoCore.Plugin
 
         public EcoAudioScheduler Scheduler { get { return _scheduler; } }
 
+        private static byte[] BuildPttClickWav()
+        {
+            const int rate = 48000;
+            int samples = rate * 25 / 1000; // 25 ms
+            using (MemoryStream ms = new MemoryStream())
+            {
+                using (BinaryWriter w = new BinaryWriter(ms, System.Text.Encoding.ASCII, true))
+                {
+                    int dataBytes = samples * 2;
+                    w.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+                    w.Write(36 + dataBytes);
+                    w.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+                    w.Write(16); w.Write((short)1); w.Write((short)1);
+                    w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
+                    w.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+                    w.Write(dataBytes);
+                    for (int i = 0; i < samples; i++)
+                    {
+                        double t = (double)i / rate;
+                        double env = Math.Min(1.0, Math.Min(i / 48.0, (samples - 1 - i) / 96.0));
+                        double sample = 0.35 * env * Math.Sin(2.0 * Math.PI * 1250.0 * t);
+                        w.Write((short)(sample * 32767.0));
+                    }
+                }
+                return ms.ToArray();
+            }
+        }
+
         /// <summary>Queues a WAV cue. The real provider starts on the next Tick() (main thread).</summary>
-        public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs = 1200)
+        public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs = 1200, bool pttClick = false)
         {
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(path)) return false;
             if (!File.Exists(path)) { _scheduler.MarkMissing(id); return false; }
             if (_mixer == null || _output == null) return false;
-            return _scheduler.Enqueue(id, bus, durationHintMs, ttlMs, DateTime.UtcNow);
+            lock (_sync)
+            {
+                _pendingPaths[id] = path;
+                if (pttClick && (bus == EcoAudioBus.Dispatch || bus == EcoAudioBus.Critical)) _scheduler.MarkPttClick(id);
+                return _scheduler.Enqueue(id, bus, durationHintMs, ttlMs, DateTime.UtcNow);
+            }
         }
 
         /// <summary>Queues a 3D-scene cue with distance attenuation and stereo pan from the listener forward.</summary>
@@ -138,9 +199,13 @@ namespace EcoCore.Plugin
             if (_mixer == null || _output == null) return false;
             AudioSpatialResult spatial = AudioSpatial.Compute3D(source, listener, forward, maxDistance);
             if (spatial.Gain <= 0.001f) return false;
-            if (!_scheduler.Enqueue(id, EcoAudioBus.Scene3D, durationHintMs, ttlMs, DateTime.UtcNow)) return false;
-            _pending3D[id] = spatial;
-            return true;
+            lock (_sync)
+            {
+                if (!_scheduler.Enqueue(id, EcoAudioBus.Scene3D, durationHintMs, ttlMs, DateTime.UtcNow)) return false;
+                _pendingPaths[id] = path;
+                _pending3D[id] = spatial;
+                return true;
+            }
         }
 
         private static void GetDsp(EcoAudioBus bus, out int low, out int high)
@@ -153,34 +218,51 @@ namespace EcoCore.Plugin
 
         private void StartProviderLocked(AudioCueStart start, DateTime nowUtc)
         {
-            string path = Path.Combine(_audioDirectory, start.Id + ".wav");
-            if (!File.Exists(path)) { _scheduler.MarkMissing(start.Id); _scheduler.OnEnded(start.Bus, nowUtc); return; }
+            string path;
+            if (!_pendingPaths.TryGetValue(start.Id, out path) || string.IsNullOrWhiteSpace(path))
+                path = Path.Combine(_audioDirectory, start.Id + ".wav");
+            if (!File.Exists(path))
+            {
+                _pendingPaths.Remove(start.Id);
+                _scheduler.MarkMissing(start.Id);
+                _scheduler.OnEnded(start.Bus, nowUtc);
+                return;
+            }
             WaveFileReader reader = null;
+            WaveFileReader clickReader = null;
             try
             {
                 reader = new WaveFileReader(path);
                 ISampleProvider sp = reader.ToSampleProvider();
                 int sourceChannels = reader.WaveFormat.Channels;
                 int sourceRate = reader.WaveFormat.SampleRate;
-                int durationMs = (int)reader.TotalTime.TotalMilliseconds;
                 AudioSpatialResult spatial = new AudioSpatialResult();
-                bool spatial3D = start.Bus == EcoAudioBus.Scene3D && _pending3D.TryGetValue(start.Id, out spatial);
-                if (spatial3D)
+                bool spatial3D = false;
+                if (start.Bus == EcoAudioBus.Scene3D)
                 {
-                    if (sourceChannels != 1) sp = new MonoToStereoSampleProvider(sp); // keep format predictable before panning
-                    // PanningSampleProvider needs mono; only 3D cues are mono WAVs in our bank.
-                    if (sourceChannels == 1)
+                    spatial3D = _pending3D.TryGetValue(start.Id, out spatial);
+                    if (spatial3D)
                     {
+                        if (sourceChannels == 2) sp = new StereoToMonoSampleProvider(sp);
+                        else if (sourceChannels != 1) sp = new StereoToMonoSampleProvider(new MonoToStereoSampleProvider(sp));
                         PanningSampleProvider pan = new PanningSampleProvider(sp);
                         pan.Pan = spatial.Pan;
                         sp = pan;
                     }
+                    else if (sourceChannels == 1) sp = new MonoToStereoSampleProvider(sp);
                 }
                 else if (sourceChannels == 1)
                 {
                     sp = new MonoToStereoSampleProvider(sp);
                 }
                 if (sourceRate != 48000) sp = new WdlResamplingSampleProvider(sp, 48000);
+                bool pttClick = _scheduler.ConsumePttClick(start.Id);
+                if (pttClick)
+                {
+                    clickReader = new WaveFileReader(new MemoryStream(_pttClickWav));
+                    ISampleProvider click = new MonoToStereoSampleProvider(clickReader.ToSampleProvider());
+                    sp = new PrefixSampleProvider(click, sp);
+                }
                 int low, high;
                 GetDsp(start.Bus, out low, out high);
                 if (low > 0 && high > low) sp = new DspSampleProvider(sp, low, high);
@@ -188,16 +270,31 @@ namespace EcoCore.Plugin
                 float spatialGain = spatial3D ? spatial.Gain : 1f;
                 volume.Volume = spatialGain * _scheduler.GetBusGain(start.Bus);
                 CueProvider cue = new CueProvider(volume, _format, start.Bus, start.Id, _endedQueue);
-                _playing[cue] = new CueEntry { Provider = cue, Reader = reader, Volume = volume, Bus = start.Bus, Id = start.Id, SpatialGain = spatialGain };
-                reader = null; // owned by CueEntry now
+                CueEntry entry = new CueEntry { Provider = cue, Volume = volume, Bus = start.Bus, Id = start.Id, SpatialGain = spatialGain };
+                entry.Readers.Add(reader);
+                if (clickReader != null) entry.Readers.Add(clickReader);
+                _playing[cue] = entry;
+                _pending3D.Remove(start.Id);
+                reader = null;
+                clickReader = null; // owned by CueEntry now
                 _mixer.AddMixerInput(cue);
             }
             catch (Exception ex)
             {
                 if (reader != null) { try { reader.Dispose(); } catch { } }
+                if (clickReader != null) { try { clickReader.Dispose(); } catch { } }
+                _pending3D.Remove(start.Id);
+                _pendingPaths.Remove(start.Id);
                 if (_log != null) _log("EcoAudioMixer: no se pudo iniciar " + start.Id + ": " + ex.Message);
                 _scheduler.OnEnded(start.Bus, nowUtc);
             }
+        }
+
+        private void DisposeEntryLocked(CueEntry entry)
+        {
+            for (int i = 0; i < entry.Readers.Count; i++) { try { entry.Readers[i].Dispose(); } catch { } }
+            _pending3D.Remove(entry.Id);
+            _pendingPaths.Remove(entry.Id);
         }
 
         /// <summary>Main-thread housekeeping: drains ended cues, disposes readers, starts promoted cues, updates gains/pause.</summary>
@@ -214,8 +311,7 @@ namespace EcoCore.Plugin
                     CueEntry entry;
                     if (!_playing.TryGetValue(ended, out entry)) continue;
                     _playing.Remove(ended);
-                    try { entry.Reader.Dispose(); } catch { }
-                    _pending3D.Remove(entry.Id);
+                    DisposeEntryLocked(entry);
                     if (string.Equals(_scheduler.ActiveCueId(entry.Bus), entry.Id, StringComparison.OrdinalIgnoreCase))
                         _scheduler.OnEnded(entry.Bus, now);
                 }
@@ -251,10 +347,13 @@ namespace EcoCore.Plugin
                 _mixer = null;
                 entries = new List<CueEntry>(_playing.Values);
                 _playing.Clear();
+                _pending3D.Clear();
+                _pendingPaths.Clear();
             }
             // Stop/dispose outside any lock the audio callback can wait for.
             try { if (output != null) { output.Stop(); output.Dispose(); } } catch { }
-            for (int i = 0; i < entries.Count; i++) { try { entries[i].Reader.Dispose(); } catch { } }
+            for (int i = 0; i < entries.Count; i++)
+                for (int j = 0; j < entries[i].Readers.Count; j++) { try { entries[i].Readers[j].Dispose(); } catch { } }
             CueProvider ignored;
             while (_endedQueue.TryDequeue(out ignored)) { }
         }

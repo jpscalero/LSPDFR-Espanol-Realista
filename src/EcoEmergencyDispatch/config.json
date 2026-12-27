@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "watchdogIntervalMs": 500,
+  "maxVehicles": 6,
+  "maxPeds": 14,
+  "allowFallbackSpawner": true,
+  "departTimeoutSeconds": 90,
+  "enRouteTimeoutSeconds": 120,
+  "workSeconds": 15,
+  "spawnOffsetMeters": 80
+}

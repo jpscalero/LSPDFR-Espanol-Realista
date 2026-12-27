@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "voiceBankPath": "audio/voices_es_es",
+  "manifestFile": "voices_manifest.json",
+  "dynamicTtsEnabled": false,
+  "pythonExe": "python",
+  "modelsDir": "voice_models",
+  "cacheDir": "cache/tts",
+  "avoidOverlap": false,
+  "cooldownSeconds": 3,
+  "pttClick": true,
+  "ttsModel": "es_ES-sharvard-medium",
+  "ttsSpeaker": 0
+}

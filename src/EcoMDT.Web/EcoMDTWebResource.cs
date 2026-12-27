@@ -409,6 +409,9 @@ namespace EcoCore.Resources.EcoMDT.Web
                 case "/api/bodycam":
                     WriteJson(context, 200, Data("recordings", QueryList("SELECT id, camera_id, officer, reason, status, pre_buffer_seconds, started_at_utc, ended_at_utc FROM cam_recordings ORDER BY id DESC LIMIT 50")));
                     return;
+                case "/api/emergency/incidents":
+                    WriteJson(context, 200, Data("incidents", QueryList("SELECT id, ref_id, service, state, unit_id, distance_m, ped_is_dead, pos_x, pos_y, pos_z, reason, created_at_utc, updated_at_utc FROM emergency_incidents ORDER BY id DESC LIMIT 50")));
+                    return;
                 case "/api/events/stream":
                     HandleEventsStream(context);
                     return;
@@ -450,6 +453,8 @@ namespace EcoCore.Resources.EcoMDT.Web
                 case "/api/bolos": PostBolo(context, body); return;
                 case "/api/warrants": PostWarrant(context, body); return;
                 case "/api/evidence/collect": PostEvidenceCollect(context, body); return;
+                case "/api/emergency/request": PostEmergencyRequest(context, body); return;
+                case "/api/emergency/cancel": PostEmergencyCancel(context, body); return;
                 default:
                     WriteJson(context, 404, Data("ok", false, "error", "Ruta no encontrada.", "code", "not_found"));
                     return;
@@ -548,6 +553,45 @@ namespace EcoCore.Resources.EcoMDT.Web
             IEcoEventBus warrantEvents = _core.Events;
             EcoMainThread.Post(delegate { warrantEvents.Publish(new WarrantIssuedEvent(identifier, subjectName, charge, warrantAgency, caseNumber)); });
             WriteJson(context, 201, Data("ok", true));
+        }
+
+        private void PostEmergencyRequest(HttpListenerContext context, Dictionary<string, object> body)
+        {
+            string serviceText = Limit(EcoJson.GetString(body, "service"), 20).Trim();
+            EmergencyService service;
+            if (string.IsNullOrEmpty(serviceText) || !Enum.TryParse<EmergencyService>(serviceText, true, out service))
+                throw new ApiException(400, "invalid_service", "Servicio no válido. Usa police, fire, ems, forensics o tow.");
+            string reason = Limit(EcoJson.GetString(body, "reason"), 200);
+            bool pedIsDead = string.Equals(Limit(EcoJson.GetString(body, "pedIsDead", "false"), 10), "true", StringComparison.OrdinalIgnoreCase);
+            bool multiple = string.Equals(Limit(EcoJson.GetString(body, "multipleCasualties", "false"), 10), "true", StringComparison.OrdinalIgnoreCase);
+            EcoVector3 position = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();
+            object v;
+            double x, y, z;
+            if (body.TryGetValue("x", out v) && v != null && double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out x)
+                && body.TryGetValue("y", out v) && v != null && double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out y))
+            {
+                z = position.Z;
+                if (body.TryGetValue("z", out v) && v != null) double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out z);
+                position = new EcoVector3(x, y, z);
+            }
+            IEcoEventBus events = _core.Events;
+            EmergencyServiceRequestedEvent evt = new EmergencyServiceRequestedEvent(service, reason, position, pedIsDead, multiple);
+            EcoMainThread.Post(delegate { events.Publish(evt); });
+            WriteJson(context, 202, Data("ok", true, "queued", true, "service", service.ToString()));
+        }
+
+        private void PostEmergencyCancel(HttpListenerContext context, Dictionary<string, object> body)
+        {
+            object raw;
+            long incidentId = 0;
+            if (!body.TryGetValue("incidentId", out raw) || raw == null
+                || !long.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out incidentId) || incidentId <= 0)
+                throw new ApiException(400, "invalid_incident", "incidentId numérico obligatorio.");
+            string reason = Limit(EcoJson.GetString(body, "reason", "mdt"), 200);
+            IEcoEventBus events = _core.Events;
+            EmergencyServiceCancelledEvent evt = new EmergencyServiceCancelledEvent(incidentId, reason);
+            EcoMainThread.Post(delegate { events.Publish(evt); });
+            WriteJson(context, 200, Data("ok", true, "queued", true, "incidentId", incidentId));
         }
 
         private void PostEvidenceCollect(HttpListenerContext context, Dictionary<string, object> body)

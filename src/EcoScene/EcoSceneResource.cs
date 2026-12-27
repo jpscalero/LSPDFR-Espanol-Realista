@@ -242,6 +242,15 @@ namespace EcoCore.Resources.EcoScene
                 return;
             }
             EcoVector3 position = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();
+            EmergencyService dispatchService;
+            bool dispatchable = key == "ems" || key == "fire" || key == "tow" || key == "forensics";
+            if (dispatchable && Enum.TryParse<EmergencyService>(key, true, out dispatchService) && _core.Events.CountSubscribers<EmergencyServiceRequestedEvent>() > 0)
+            {
+                _core.Events.Publish(new EmergencyServiceRequestedEvent(dispatchService, "EcoScene backup " + key, position));
+                _core.Log.Info("Refuerzo '" + key + "' publicado en EventBus para EcoEmergencyDispatch.");
+                EcoOutput.Print("[EcoScene] Refuerzo '" + key + "' solicitado a EcoEmergencyDispatch.");
+                return;
+            }
             string error;
             bool ok = LspdfrBridge.RequestBackup(position, mapping.Response, mapping.Unit, out error);
             long sceneId = 0;
