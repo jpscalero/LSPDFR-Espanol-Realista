@@ -82,10 +82,10 @@ Todos derivan de `EcoEventBase` (propiedades `EventName`, `Timestamp`, `Source`)
 |---|---|---|---|
 | `IdentityQueriedEvent` | `records.identityQueried` | `Identifier`, `FullName`, `FoundInRecords`, `PriorCount` | `EcoRecords` |
 | `PlateQueriedEvent` | `records.plateQueried` | `Plate`, `OwnerIdentifier`, `Model`, `Status`, `FoundInRecords` | `EcoRecords` |
-| `WarrantIssuedEvent` | `records.warrantIssued` | `Identifier`, `SubjectName`, `Charge`, `Agency`, `CaseNumber` | `EcoMDT.Web`, `EcoJustice` o cualquier recurso; `EcoRecords` lo persiste |
-| `BoloCreatedEvent` | `records.boloCreated` | `Kind`, `Subject`, `Plate`, `Description`, `Agency`, `Zone`, `Priority` | `EcoMDT.Web` o cualquier recurso; `EcoRecords` lo persiste |
+| `WarrantIssuedEvent` | `records.warrantIssued` | `Identifier`, `SubjectName`, `Charge`, `Agency`, `CaseNumber` | `EcoJustice` o cualquier recurso; `EcoRecords` lo persiste |
+| `BoloCreatedEvent` | `records.boloCreated` | `Kind`, `Subject`, `Plate`, `Description`, `Agency`, `Zone`, `Priority` | Cualquier recurso; `EcoRecords` lo persiste |
 | `BoloClearedEvent` | `records.boloCleared` | `BoloId`, `Reason` | Cualquier recurso; `EcoRecords` lo cierra |
-| `UnitStatusChangedEvent` | `radio.unitStatusChanged` | `UnitId`, `Status`, `StatusCode`, `PreviousStatus` | `EcoRadio`, `EcoMDT.Web` |
+| `UnitStatusChangedEvent` | `radio.unitStatusChanged` | `UnitId`, `Status`, `StatusCode`, `PreviousStatus` | `EcoRadio` |
 | `AlprAlertEvent` | `traffic.alprAlert` | `Plate`, `AlertType` (`stolen`/`warrant`/`bolo`), `Detail`, `OwnerIdentifier`, `Model` | `EcoTraffic` |
 | `RadarSpeedLockedEvent` | `traffic.radarSpeedLocked` | `Plate`, `Model`, `Speed`, `Limit`, `SpeedUnit`, `Excess`, `Front` | `EcoTraffic` |
 | `SobrietyTestCompletedEvent` | `traffic.sobrietyTestCompleted` | `TestType` (`breath`/`fst`/`drug`), `Value`, `Unit`, `Passed`, `Subject` | `EcoTraffic` |

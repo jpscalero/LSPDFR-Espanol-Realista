@@ -1,6 +1,6 @@
 # EcoSystem — Framework modular de recursos para LSPDFR
 
-Framework tipo FiveM (QBCore / ox) para **GTA V Legacy + LSPDFR 0.4.9+ + RAGE Plugin Hook**, escrito en **C# / .NET Framework 4.8**. Incluye un núcleo de recursos, RMS persistente, radio con 10-codes, radar/ALPR, MDT web, justicia, SOP, forense, bodycam, IA local por voz, carrera, escenas y 4 callouts jugables.
+Framework tipo FiveM (QBCore / ox) para **GTA V Legacy + LSPDFR 0.4.9+ + RAGE Plugin Hook**, escrito en **C# / .NET Framework 4.8**. Incluye un núcleo de recursos, RMS persistente, radio con 10-codes, radar/ALPR, justicia, SOP, forense, bodycam, IA local por voz, carrera, escenas y 4 callouts jugables.
 
 Los recursos son DLLs independientes que se cargan en tiempo de ejecución. Se comunican con un **bus de eventos tipado**, comparten datos en **SQLite** (`ecocore.db`) y tienen su propio **`config.json` con recarga en caliente**. El núcleo (`EcoCore`) los descubre, los carga, los ejecuta en cada tick y los descarga de forma ordenada. Ningún recurso referencia a otro recurso.
 
@@ -18,7 +18,6 @@ Los recursos son DLLs independientes que se cargan en tiempo de ejecución. Se c
 | `src/EcoRecords` | Recurso | RMS persistente: ciudadanos, vehículos, antecedentes, órdenes y BOLOs (`rms_*`), reincidencia y puntos de licencia. |
 | `src/EcoRadio` | Recurso | Máquina de estados 10-code (`10-42`, `10-41`, `10-8`, `10-6`, `10-97`, `10-23`, `10-4`, `10-99`), sirena automática (`AutomaticSirenCutout`), cues WAV opcionales, tecla `F7`. |
 | `src/EcoTraffic` | Recurso | Radar dual con *fastest lock*, ALPR periódico con cooldown, alcoholemia (`%` / `mg/L`), FST y narcotest; overlay con tecla `F8`. |
-| `src/EcoMDT.Web` | Recurso | CAD/MDT web con `HttpListener` en `http://127.0.0.1:8787`, API REST/JSON y UI HTML/CSS/JS embebida (tema Toughbook oscuro). |
 | `src/EcoJustice` | Recurso | Booking → juicio diferido → veredicto (`justice_*`), anulación de forma por infracción grave de SOP, actualización de antecedentes. |
 | `src/EcoSOP` | Recurso | Auditoría de uso de la fuerza, checklists (*Miranda* / *Art. 520 LECrim*), expedientes disciplinarios acumulativos (`sop_*`). |
 | `src/EcoEvidence` | Recurso | Cadena de custodia inmutable por triggers SQLite, test de campo con tasas de falso positivo/negativo, laboratorio persistente (`ev_*`). |
@@ -27,7 +26,7 @@ Los recursos son DLLs independientes que se cargan en tiempo de ejecución. Se c
 | `src/EcoCareer` | Recurso | Turnos, briefing, flota/combustible/daños/armamento persistentes, fatiga y ascensos (`career_*`). |
 | `src/EcoScene` | Recurso | Agencia por zona y perfil (`LSPD`/`BCSO`/`SAHP` o `CNP`/`GC`/`PL`), refuerzos vía `LspdfrBridge.RequestBackup`, props y eventos de escena. |
 | `src/EcoCalloutsPack` | Recurso (LSPDFR) | 4 callouts reales: `BoloVehicleCallout`, `DomesticDisturbanceCallout`, `SuspectedDuiCallout`, `CrimeSceneEvidenceCallout`. |
-| `tests/EcoCore.Tests` | Pruebas xUnit (net48, x64) | Pruebas unitarias y de integración de todas las fases, incluido servidor HTTP real en puerto efímero. |
+| `tests/EcoCore.Tests` | Pruebas xUnit (net48, x64) | Pruebas unitarias y de integración de todas las fases. |
 | `sql/schema.sql` | SQL | Esquema del framework (`eco_resources`, `eco_kv`). |
 | `config/ecocore.ini`, `config/profiles/*.json` | Configuración | Referencia global y perfiles regionales `us_sa.json` / `es.json`. |
 
@@ -102,7 +101,7 @@ En la consola de RAGE Plugin Hook se escriben sin barra inicial:
 | `eco status <estado\|código>` | Estado de unidad: `disponible`, `10-8`, `en ruta`, `10-97`, `code4`, `10-99`, `ocupado`, `fuera de servicio`... |
 | `eco plate <matrícula>` | Consulta/genera matrícula en `EcoRecords`. |
 | `eco id <documento>` | Consulta/genera identidad en `EcoRecords`. |
-| `eco bolo ...` / `eco warrant ...` | Crear BOLO u orden (vía MDT o eventos; `eco bolo` queda enrutado al bus). |
+| `eco bolo ...` / `eco warrant ...` | Crear BOLO u orden (vía eventos; `eco bolo` queda enrutado al bus). |
 | `eco radar` / `eco alpr` | Estado de radar/ALPR de `EcoTraffic`. |
 | `eco bac <valor> [sujeto]` | Alcoholemia (`%` en `us_sa`, `mg/L` en `es`). |
 | `eco fst <pass\|fail>` / `eco drugtest <positive\|negative>` | Pruebas de campo y narcotest. |
@@ -119,16 +118,10 @@ En la consola de RAGE Plugin Hook se escriben sin barra inicial:
 | `eco help` | Ayuda de subcomandos. |
 | `eco_diag`, `eco_reload <Recurso>`, `eco_panel` | Alias alternativos si RPH no acepta argumentos en `eco`. |
 
-## EcoMDT.Web (2º monitor / tablet)
-
-- URL local: **http://127.0.0.1:8787** (puerto configurable en `EcoMDT.Web/config.json`).
-- Endpoints: `GET /api/status`, `/api/citizens?q=`, `/api/vehicles?plate=`, `/api/calls`, `/api/callouts`, `/api/penal-code`, `/api/reports`, `/api/evidence`, `/api/cases`, `/api/bodycam`, `/api/events/stream?since=N`; `POST /api/reports`, `/api/unit/status`, `/api/bolos`, `/api/warrants`, `/api/evidence/collect`.
-- Por defecto escucha solo en `127.0.0.1`. Para LAN (`lanMode=true`) es obligatorio definir `authToken`; todas las peticiones deben llevar `X-Eco-Token` o `?token=`. El servidor se cierra limpiamente en `OnUnload()`.
-
 ## Logs y verificación en GTA V
 
 - Log del núcleo: `EcoSystem\logs\ecocore.log`.
-- Log por recurso: `EcoSystem\logs\<ResourceName>.log` (p. ej. `EcoRadio.log`, `EcoMDT.Web.log`).
+- Log por recurso: `EcoSystem\logs\<ResourceName>.log` (p. ej. `EcoRadio.log`).
 - `RagePluginHook.log` (raíz de GTA V): busca `[EcoCore]` y errores/excepciones.
 - Al salir se crea un backup automático de `ecocore.db` en `EcoSystem\backups\` y se conservan los `MaxBackups` (5) más recientes si `BackupOnShutdown=true`.
 
@@ -164,7 +157,7 @@ packages\xunit.runner.console.2.9.3\tools\net48\xunit.console.exe tests\EcoCore.
 - `docs/EVENTOS.md`: bus tipado y catálogo completo de eventos (incluidos los de Fases 1–4).
 - `docs/CREAR_UN_RECURSO.md`: tutorial paso a paso con `build/EcoResource.targets`, `ConfigSchema` y `LogManager`.
 - `docs/PERFILES_REGIONALES.md`: perfiles `us_sa` y `es`, agencias por zona, unidades y códigos.
-- `docs/CONTROLES_Y_COMANDOS.md`: teclas, comandos, API del MDT y flujo de juego recomendado.
+- `docs/CONTROLES_Y_COMANDOS.md`: teclas, comandos y flujo de juego recomendado.
 
 ## Notas y limitaciones
 

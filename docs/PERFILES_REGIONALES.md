@@ -56,7 +56,7 @@ Los archivos de referencia están en `config/profiles/us_sa.json` y `config/prof
 | `Code4` | `10-4` |
 | `Panic` | `10-99` |
 
-`EcoRadio` muestra el estado con estos códigos y `EcoMDT.Web` publica `UnitStatusChangedEvent` con el código del perfil activo.
+`EcoRadio` muestra el estado con estos códigos y publica `UnitStatusChangedEvent` con el código del perfil activo.
 
 ## Textos y legal
 
@@ -67,4 +67,4 @@ Cada perfil define `texts` (`rights`, `rightsText`, `probableCause`, `booking`, 
 
 `EcoSOP` audita el checklist del perfil activo y publica `ProcedureViolationEvent` con el procedimiento correcto (`miranda` o `art520`). `EcoJustice` anula el caso por defecto (`annulled`) cuando recibe una infracción grave y `annulOnSeriousViolation=true`; el texto de la base legal sale de `dismissedByProcedure`.
 
-Los códigos penales están en `src/EcoJustice/data/charges.json` y `src/EcoMDT.Web/data/penal_code.json` bajo la clave del perfil (`us_sa` / `es`).
+Los códigos penales están en `src/EcoJustice/data/charges.json` bajo la clave del perfil (`us_sa` / `es`).

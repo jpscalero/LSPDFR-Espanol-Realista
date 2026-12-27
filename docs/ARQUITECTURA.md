@@ -70,7 +70,7 @@
 
 - Núcleo de ejemplo: `Dispatch`, `PatrolStats`, `EcoExampleCallout`.
 - Fase 1: `EcoRecords`, `EcoRadio`, `EcoTraffic`.
-- Fase 2: `EcoMDT.Web`, `EcoJustice`, `EcoSOP`.
+- Fase 2: `EcoJustice`, `EcoSOP`.
 - Fase 3: `EcoEvidence`, `EcoCam`, `EcoVoiceAI`.
 - Fase 4: `EcoCareer`, `EcoScene`, `EcoCalloutsPack`.
 
@@ -86,7 +86,7 @@ Ningún recurso referencia a otro: solo `EcoCore.API` y su propio SQLite.
 
 - `EcoSystem\ecocore.db`, WAL, `foreign_keys=ON`, `busy_timeout=5000`.
 - Framework: `eco_resources`, `eco_kv`.
-- Recursos: `dispatch_*`/`callout_history` (Dispatch), `patrol_*` (PatrolStats), `rms_*` (Records), `mdt_reports` (MDT), `justice_*` (Justice), `sop_*` (SOP), `ev_*` + triggers inmutables (Evidence), `cam_*` (Cam), `career_*` (Career), `scene_*` (Scene).
+- Recursos: `dispatch_*`/`callout_history` (Dispatch), `patrol_*` (PatrolStats), `rms_*` (Records), `mdt_reports` (tabla heredada, datos preservados), `justice_*` (Justice), `sop_*` (SOP), `ev_*` + triggers inmutables (Evidence), `cam_*` (Cam), `career_*` (Career), `scene_*` (Scene).
 - Todo el SQL usa parámetros (`EcoParams.From(new { ... })`); nunca se concatenan valores.
 
 ## Hilos y presupuesto
@@ -94,7 +94,6 @@ Ningún recurso referencia a otro: solo `EcoCore.API` y su propio SQLite.
 | Trabajo | Dónde se ejecuta |
 |---|---|
 | `OnTick`, teclas, HUD, notificaciones, SQLite ligero | Hilo del juego (`GameFiber`) |
-| `HttpListener` de `EcoMDT.Web` | Hilo de fondo dedicado (`EcoMDT.Web`), requests en su propio hilo |
 | Veredictos diferidos de `EcoJustice` | `Task.Run` + `Task.Delay`, cola `ConcurrentQueue` drenada en `OnTick` |
 | LLM HTTP de `EcoVoiceAI` | `Task.Run` en modo `http`, cola drenada en `OnTick`; offline es inmediato |
 | Cues WAV de radio | `ThreadPool` |

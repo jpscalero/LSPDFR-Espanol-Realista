@@ -46,7 +46,7 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 | `eco fst <pass\|fail>` | Prueba de campo (FST). |
 | `eco drugtest <positive\|negative>` | Narcotest. |
 
-### Fase 2 — MDT, justicia y SOP
+### Fase 2 — Justicia y SOP
 
 | Comando / endpoint | Resultado |
 |---|---|
@@ -54,14 +54,6 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 | `eco case <número>` | Consulta un caso de justicia. |
 | `eco audit` | (Enrutado al bus) muestra estado de auditoría SOP si el recurso está cargado. |
 | `eco rights` | (Enrutado al bus) lectura de derechos. |
-| `eco mdt` | (Enrutado al bus) estado del MDT. |
-| **Web** `http://127.0.0.1:8787` | Interfaz completa: Dashboard, Ciudadanos, Vehículos, Llamadas/Callouts, Código penal, Informes, Evidencia, Casos, Bodycam y Eventos. |
-
-API REST de `EcoMDT.Web`:
-
-- `GET /api/status`, `/api/citizens?q=`, `/api/vehicles?plate=`, `/api/calls`, `/api/callouts`, `/api/penal-code`, `/api/reports`, `/api/evidence`, `/api/cases`, `/api/bodycam`, `/api/events/stream?since=N`.
-- `POST /api/reports` (`title`, `body`, `author`), `/api/unit/status` (`status`), `/api/bolos` (`kind`, `subject`, `plate`, `description`, `agency`, `zone`, `priority`), `/api/warrants` (`identifier`, `subjectName`, `charge`, `agency`), `/api/evidence/collect` (`evidenceType`, `caseNumber`, `location`).
-- Autenticación opcional: `authToken` en `EcoMDT.Web/config.json`; envía `X-Eco-Token: <token>` o `?token=<token>`. Con `lanMode=true` el token es obligatorio.
 
 ### Fase 3 — Forense, bodycam e IA
 
@@ -97,5 +89,4 @@ API REST de `EcoMDT.Web`:
 4. Acepta callouts de `EcoCalloutsPack` (BOLO Vehicle, Domestic Disturbance, Suspected DUI, Crime Scene); al aceptar se publica `CalloutStartedEvent` y Radio pasa a `10-97`.
 5. En una parada: `eco bac`, `eco fst`, `eco drugtest`; si procede, `eco booking <doc> <código>`.
 6. Recoge evidencia: `eco evidence collect shell_casing CASE-1 Calle Mayor`; abre la bodycam con `F10` o deja que se active por sirena/desenfunde/10-99.
-7. Usa `http://127.0.0.1:8787` en el segundo monitor/tablet para consultar ciudadanos, vehículos, casos, evidencia, bodycam e informes.
-8. Cierra el turno con `eco career end` y revisa `EcoSystem\logs\*.log` y `ecocore.db`.
+7. Cierra el turno con `eco career end` y revisa `EcoSystem\logs\*.log` y `ecocore.db`.

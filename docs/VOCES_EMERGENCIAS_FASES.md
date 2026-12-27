@@ -50,7 +50,7 @@ Scripts: `tools/audio/audio_pcm_audit.py`, `tools/audio/optimize_outliers.py`.
 - `src\EcoCore.API\OperationsContracts.cs`: `EcoCommsDirector` (slots, LRU 8, rechaza frases incoherentes: "en el lugar" si distancia >25 m, "fallecido" sin muerto, ambulancia duplicada) y `EcoEmergencyDispatchCore` (FSM Requested→Dispatched→EnRoute→Arrived→Working→Departing→Completed|Failed, watchdog 10/35/120 s, límite 6 vehículos / 14 peds, liberación de cupo).
 - `src\EcoScene\data\scene.json` y `EcoSceneResource.cs`: `tow` → `Tow`, `forensics` → `Forensics` (ya no `LocalUnit`).
 - `src\EcoCore.API\LspdfrBridge.cs` y `LspdfrBridgeImpl.cs`: `EcoBackupUnitType.Tow/Forensics/Roadside`; Tow/Roadside llaman por reflexión a `StopThePed.API.Functions.callTowService()`, Forensics a `callCoroner()` (firmas verificadas); si no está el tipo/método devuelve error, no inventa.
-- NO existe aún recurso `EcoEmergencyDispatch` con spawner RAGE, watchdog real de entidades, tablas `emergency_incidents`/`emergency_dispatches` ni integración EcoMDT. NO existe recurso `EcoComms` que reproduzca el director. Esto queda pendiente.
+- NO existe aún recurso `EcoEmergencyDispatch` con spawner RAGE, watchdog real de entidades, tablas `emergency_incidents`/`emergency_dispatches`. NO existe recurso `EcoComms` que reproduzca el director. Esto queda pendiente.
 
 ## FASE 6 — CharlaLSAI (HECHO en código; NO VERIFICADO en juego)
 Backup: `...\Grand Theft Auto V\_backup_CharlaLSAI_pre_fix_20261227\` (fuentes, INI, scripts).
@@ -110,7 +110,7 @@ Backup: `...\Grand Theft Auto V\_backup_CharlaLSAI_pre_fix_20261227\` (fuentes, 
 - Banco generado en `audio/voices_es_es/` (ignorado por Git; `deploy.ps1` lo copia a `EcoSystem\audio\voices_es_es`).
 
 ### Estado honesto de lo NO cerrado
-- FASE 5 sigue parcial: NO se crearon los recursos `EcoComms` ni `EcoEmergencyDispatch` (spawner RAGE, SQLite de incidentes, pestaña EcoMDT). Solo existen los contratos puros y los eventos/FSM ya descritos.
+- FASE 5 sigue parcial: NO se crearon los recursos `EcoComms` ni `EcoEmergencyDispatch` (spawner RAGE, SQLite de incidentes). Solo existen los contratos puros y los eventos/FSM ya descritos.
 - `EcoAudioMixer.PlayCue3D` no está expuesto aún en `ILspdfrBridge`; no hay llamada en juego.
 - Commit Git limpio incluido en este cierre (ver `git log -1`); el despliegue se hace solo si `GTA5.exe` está cerrado y con backup previo.
 
@@ -139,35 +139,29 @@ Backup: `...\Grand Theft Auto V\_backup_CharlaLSAI_pre_fix_20261227\` (fuentes, 
 - SQLite versionado (`emergency_schema_version`): `emergency_incidents` + `emergency_dispatches` con `FOREIGN KEY (incident_id) REFERENCES emergency_incidents(id) ON DELETE CASCADE`, `PRAGMA foreign_keys=ON`, índices `idx_emergency_incidents_state` e `idx_emergency_dispatches_incident`; SQL 100 % parametrizado.
 - Eventos tipados `EmergencyDispatchEvent` en cada transición (`Requested`, `Dispatched`, `EnRoute`, `Arrived`, `Working`, `Departing`, `Completed`, `Failed`) con `IncidentId`, `Service`, `UnitId`, `DistanceMeters`, `PedIsDead`, `Position`.
 - Reparto: `Fire`/`Ems` → UltimateBackup vía `LspdfrBridge.RequestBackup` y fallback `firetruk`/`ambulance`; `Tow` → StopThePed + fallback `towtruck`/`towtruck2`/`flatbed`; `Forensics` → StopThePed + fallback `romero`/`speedo`. Watchdog con presupuesto de 2 ms (`reroute` 10 s, `relocate` 35 s, `timeout` 120 s, `depart_timeout` 90 s).
-- Consume `EmergencyServiceRequestedEvent`/`EmergencyServiceCancelledEvent` por `EventBus` (EcoScene y EcoMDT sin acoplamiento). `OnUnload()` descarta unidades propias, pending, timers y suscripciones.
+- Consume `EmergencyServiceRequestedEvent`/`EmergencyServiceCancelledEvent` por `EventBus` (EcoScene sin acoplamiento). `OnUnload()` descarta unidades propias, pending, timers y suscripciones.
 - `EcoScene` publica `EmergencyServiceRequestedEvent` si hay suscriptores para `ems`/`fire`/`tow`/`forensics`; si no, conserva la llamada directa `RequestBackup`.
-
-### Integración EcoMDT.Web
-- `GET /api/emergency/incidents` (solo lectura, auth global existente).
-- `POST /api/emergency/request` y `POST /api/emergency/cancel` (auth por token, `Content-Type: application/json`, mismo origen/CSRF y rate limit existentes); publican `EmergencyServiceRequestedEvent` / `EmergencyServiceCancelledEvent` en el `EventBus`.
 
 ### Verificación de esta fase
 - Build `EcoSystem.sln`: Debug RC=0 y Release RC=0, 0 errores / 0 avisos.
-- xUnit: 127/127 en Debug y 127/127 en Release (7 tests nuevos en `tests/EcoCore.Tests/EmergencyPhase5Tests.cs`: EcoComms banco/coherencia/buses/LRU/3D y TTS dinámico no bloqueante + unload; EcoEmergencyDispatch SQLite/FK/índices/eventos/límite 6 veh/limpieza/unload/EcoScene; EcoMDT auth/CSRF/JSON/lectura/request/cancel; contrato `IEcoAudioBridge` con ruta absoluta y 3D).
+- xUnit: 123/123 en Debug y 123/123 en Release (6 tests en `tests/EcoCore.Tests/EmergencyPhase5Tests.cs`: EcoComms banco/coherencia/buses/LRU/3D y TTS dinámico no bloqueante + unload; EcoEmergencyDispatch SQLite/FK/índices/eventos/límite 6 veh/limpieza/unload/EcoScene; contrato `IEcoAudioBridge` con ruta absoluta y 3D).
 - `EcoCore.API.csproj`: solo `System` y `System.Core`; sin RAGE, LSPDFR ni NAudio.
 - Parser PowerShell: `build\deploy.ps1` 0 errores, `build\validate_scripts.ps1` 0 errores.
 - Límite honesto de test: `EcoAudioMixer` real (NAudio/`WaveOutEvent`) no se instancia en xUnit; la conversión estéreo→mono, el clic PTT y la ruta absoluta se probaron en contrato/fake y compilación, no con salida de audio física. Requiere prueba auditiva en GTA V.
 
-### Checklist real de 14 escenarios en GTA V (todos pendientes de probar en juego)
+### Checklist real de 12 escenarios en GTA V (todos pendientes de probar en juego)
 1. Cargar partida con LSPDFR y confirmar en `EcoCore.log` que `EcoComms` (210 entradas) y `EcoEmergencyDispatch` cargan sin errores.
 2. `EcoSystem\Resources\EcoComms\config.json` y `EcoEmergencyDispatch\config.json` creados; `RegionProfile=us_sa` intacto en `ecocore.ini`.
-3. `/mdt` (EcoMDT) abre y `GET /api/emergency/incidents` responde 200 con token válido; sin token 401.
-4. `POST /api/emergency/request {"service":"fire"}` desde MDT crea incidente y suena `Dispatch` con clic PTT en el bus de radio.
-5. Llamada de bomberos: UltimateBackup (`callFireDepartment`) responde en runtime; si falla, aparece `firetruk` con spawner fallback.
-6. Llamada de ambulancia desde escena EcoScene (`scene backup ems`) crea incidente `ems` y una sola unidad (sin duplicar).
-7. Emergencia `ems`: transiciones `Dispatched → EnRoute → Arrived → Working → Departing → Completed` visibles en log y en `GET /api/emergency/incidents`.
-8. `Tow` usa `StopThePed.callTowService()`; si no está, fallback `towtruck`/`towtruck2`/`flatbed`.
-9. `Forensics` usa `StopThePed.callCoroner()`; si no está, fallback `romero`/`speedo`.
-10. `PedIsDead=false`: nunca se oye frase `deceased` ni `forensics`; con `PedIsDead=true` sí se oye el aviso de fallecimiento.
-11. Vigilancia: unidad estancada <1 m/s dispara `reroute` a 10 s, `relocate` a 35 s y `timeout` a 120 s; `Departing` caduca a 90 s.
-12. Límite global: 6 vehículos / 14 peds como máximo; el 7.º vehículo devuelve `Failed` sin spawnear ni dejar entidades huérfanas.
-13. `POST /api/emergency/cancel` y descarga del recurso (`ReloadAll`/salida) retiran todas las unidades propias sin dejar peds/vehículos.
-14. Prueba de oído en GTA V: género/calidad de Piper (`es_ES-sharvard-medium` spk0/spk1, `davefx`, `carlfm`, WinRT Helena) y volumen/mezcla frente al escáner y `ComunicacionTacticaES.dll` (no tocar sus audios).
+3. Llamada de bomberos: UltimateBackup (`callFireDepartment`) responde en runtime; si falla, aparece `firetruk` con spawner fallback.
+4. Llamada de ambulancia desde escena EcoScene (`scene backup ems`) crea incidente `ems` y una sola unidad (sin duplicar).
+5. Emergencia `ems`: transiciones `Dispatched → EnRoute → Arrived → Working → Departing → Completed` visibles en log.
+6. `Tow` usa `StopThePed.callTowService()`; si no está, fallback `towtruck`/`towtruck2`/`flatbed`.
+7. `Forensics` usa `StopThePed.callCoroner()`; si no está, fallback `romero`/`speedo`.
+8. `PedIsDead=false`: nunca se oye frase `deceased` ni `forensics`; con `PedIsDead=true` sí se oye el aviso de fallecimiento.
+9. Vigilancia: unidad estancada <1 m/s dispara `reroute` a 10 s, `relocate` a 35 s y `timeout` a 120 s; `Departing` caduca a 90 s.
+10. Límite global: 6 vehículos / 14 peds como máximo; el 7.º vehículo devuelve `Failed` sin spawnear ni dejar entidades huérfanas.
+11. Cancelar un incidente (`EmergencyServiceCancelledEvent`) y descargar el recurso (`ReloadAll`/salida) retiran todas las unidades propias sin dejar peds/vehículos.
+12. Prueba de oído en GTA V: género/calidad de Piper (`es_ES-sharvard-medium` spk0/spk1, `davefx`, `carlfm`, WinRT Helena) y volumen/mezcla frente al escáner y `ComunicacionTacticaES.dll` (no tocar sus audios).
 
 ### Pendiente de activar en el juego (no hecho por reglas)
 - Cambiar `RegionProfile=es_es` en `ecocore.ini` real (hoy `us_sa`).

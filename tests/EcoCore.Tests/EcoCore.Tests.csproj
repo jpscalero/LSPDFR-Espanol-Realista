@@ -126,10 +126,6 @@
       <Project>{A1B2C3D4-0011-4A10-9E01-EC0C0A000011}</Project>
       <Name>EcoCore.Resources.EcoTraffic</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\src\EcoMDT.Web\EcoCore.Resources.EcoMDT.Web.csproj">
-      <Project>{A1B2C3D4-0012-4A10-9E01-EC0C0A000012}</Project>
-      <Name>EcoCore.Resources.EcoMDT.Web</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\src\EcoJustice\EcoCore.Resources.EcoJustice.csproj">
       <Project>{A1B2C3D4-0013-4A10-9E01-EC0C0A000013}</Project>
       <Name>EcoCore.Resources.EcoJustice</Name>

@@ -7,7 +7,6 @@ using EcoCore.API;
 using EcoCore.API.Events;
 using EcoCore.Resources.EcoComms;
 using EcoCore.Resources.EcoEmergencyDispatch;
-using EcoCore.Resources.EcoMDT.Web;
 using EcoCore.Resources.EcoScene;
 using EcoCore.Resources.EcoVoiceAI;
 using Xunit;
@@ -253,61 +252,6 @@ namespace EcoCore.Tests
                     // EcoScene did not call the bridge directly; the dispatch resource made the single backup call.
                     Assert.Equal(backupBefore + 1, bridge.BackupCalls);
                     Assert.Equal(EcoBackupUnitType.Ambulance, bridge.LastBackupUnit);
-                }
-            }
-            finally { LspdfrBridge.Uninstall(); }
-        }
-
-        [Fact]
-        public void Mdt_EmergencyEndpoints_ReadAndProtectedPosts()
-        {
-            TestBridge bridge = new TestBridge();
-            bridge.BackupResult = true;
-            LspdfrBridge.Install(bridge);
-            try
-            {
-                int port = TestHttp.FreePort();
-                using (EcoTestHarness h = new EcoTestHarness(TestProfile.Es()))
-                {
-                    EcoEmergencyDispatchResource dispatch = new EcoEmergencyDispatchResource();
-                    h.Load(dispatch, h.PrepareDirectory("EcoEmergencyDispatch", "{\"enabled\":true,\"watchdogIntervalMs\":500}"));
-                    string mdtCfg = "{\"enabled\":true,\"port\":" + port + ",\"bindAddress\":\"127.0.0.1\",\"lanMode\":false,\"authToken\":\"tok-emg\",\"maxBodyBytes\":65536,\"eventsHistory\":50}";
-                    EcoMDTWebResource mdt = new EcoMDTWebResource();
-                    h.Load(mdt, h.PrepareDirectory("EcoMDT.Web", mdtCfg));
-                    Assert.True(mdt.IsRunning);
-
-                    Assert.Equal(401, TestHttp.Send(mdt.BaseUrl + "api/emergency/incidents").Status);
-                    Assert.Equal(401, TestHttp.Send(mdt.BaseUrl + "api/emergency/request", "POST", "{\"service\":\"ems\"}").Status);
-
-                    TestHttp.Response emptyList = TestHttp.Send(mdt.BaseUrl + "api/emergency/incidents", "GET", null, "tok-emg");
-                    Assert.Equal(200, emptyList.Status);
-                    Assert.Contains("incidents", emptyList.Body);
-
-                    TestHttp.Response badService = TestHttp.Send(mdt.BaseUrl + "api/emergency/request", "POST", "{\"service\":\"nope\"}", "tok-emg");
-                    Assert.Equal(400, badService.Status);
-                    TestHttp.Response cross = TestHttp.Send(mdt.BaseUrl + "api/emergency/request", "POST", "{\"service\":\"ems\"}", "tok-emg", "http://evil.example");
-                    Assert.Equal(403, cross.Status);
-                    TestHttp.Response plain = TestHttp.Send(mdt.BaseUrl + "api/emergency/request", "POST", "{\"service\":\"ems\"}", "tok-emg", null, "text/plain");
-                    Assert.Equal(415, plain.Status);
-
-                    TestHttp.Response req = TestHttp.Send(mdt.BaseUrl + "api/emergency/request", "POST", "{\"service\":\"ems\",\"reason\":\"accidente\",\"x\":10,\"y\":20,\"z\":30}", "tok-emg");
-                    Assert.Equal(202, req.Status);
-                    dispatch.OnTick();
-                    TestHttp.Response list = TestHttp.Send(mdt.BaseUrl + "api/emergency/incidents", "GET", null, "tok-emg");
-                    Assert.Equal(200, list.Status);
-                    Assert.Contains("ems", list.Body);
-                    Assert.Contains("accidente", list.Body);
-
-                    TestHttp.Response badCancel = TestHttp.Send(mdt.BaseUrl + "api/emergency/cancel", "POST", "{\"incidentId\":0}", "tok-emg");
-                    Assert.Equal(400, badCancel.Status);
-                    TestHttp.Response cancel = TestHttp.Send(mdt.BaseUrl + "api/emergency/cancel", "POST", "{\"incidentId\":1,\"reason\":\"mdt\"}", "tok-emg");
-                    Assert.Equal(200, cancel.Status);
-                    Assert.Equal(0, dispatch.ActiveCount);
-                    TestHttp.Response after = TestHttp.Send(mdt.BaseUrl + "api/emergency/incidents", "GET", null, "tok-emg");
-                    Assert.Contains("Failed", after.Body);
-
-                    h.Manager.UnloadAll();
-                    Assert.False(mdt.IsRunning);
                 }
             }
             finally { LspdfrBridge.Uninstall(); }

@@ -19,7 +19,6 @@ $resources = @(
     @{ Name = "EcoRecords"; Project = "EcoRecords"; Dll = "EcoCore.Resources.EcoRecords.dll" },
     @{ Name = "EcoRadio"; Project = "EcoRadio"; Dll = "EcoCore.Resources.EcoRadio.dll" },
     @{ Name = "EcoTraffic"; Project = "EcoTraffic"; Dll = "EcoCore.Resources.EcoTraffic.dll" },
-    @{ Name = "EcoMDT.Web"; Project = "EcoMDT.Web"; Dll = "EcoCore.Resources.EcoMDT.Web.dll" },
     @{ Name = "EcoJustice"; Project = "EcoJustice"; Dll = "EcoCore.Resources.EcoJustice.dll" },
     @{ Name = "EcoSOP"; Project = "EcoSOP"; Dll = "EcoCore.Resources.EcoSOP.dll" },
     @{ Name = "EcoEvidence"; Project = "EcoEvidence"; Dll = "EcoCore.Resources.EcoEvidence.dll" },
