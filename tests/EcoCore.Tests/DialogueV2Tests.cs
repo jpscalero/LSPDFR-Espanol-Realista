@@ -520,6 +520,8 @@ namespace EcoCore.Tests
                         string text = EcoJson.GetString(turn, "text", string.Empty);
                         Assert.True(texts.Add(text), "Turno duplicado: " + text);
                         Assert.False(Regex.IsMatch(text, @"\b10-\d+"));
+                        Assert.False(Regex.IsMatch(text, @"\p{L}\?\p{L}|\best\?(?=\s)"), text);
+                        Assert.False(text.IndexOf((char)0xfffd) >= 0);
                         foreach (string word in unaccented)
                             Assert.False(Regex.IsMatch(text, @"\b" + word + @"\b", RegexOptions.IgnoreCase), text);
                         string speaker = EcoJson.GetString(turn, "speaker_id", string.Empty);

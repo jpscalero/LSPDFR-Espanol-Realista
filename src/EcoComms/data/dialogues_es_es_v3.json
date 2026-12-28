@@ -3770,7 +3770,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_m1",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. El punto de encuentro figura en el aviso.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. El punto de encuentro figura en el aviso.",
               "pause_after_ms": 650
             }
           ]
@@ -3829,7 +3829,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_m2",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. Coordinamos la novedad con el responsable.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. Coordinamos la novedad con el responsable.",
               "pause_after_ms": 720
             }
           ]
@@ -3888,7 +3888,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_f1",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. Tomamos como referencia el acceso principal.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. Tomamos como referencia el acceso principal.",
               "pause_after_ms": 790
             }
           ]
@@ -3947,7 +3947,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_f2",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. Anoten la novedad en el parte de servicio.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. Anoten la novedad en el parte de servicio.",
               "pause_after_ms": 650
             }
           ]
@@ -4006,7 +4006,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_f2",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. La referencia del aviso queda confirmada.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. La referencia del aviso queda confirmada.",
               "pause_after_ms": 720
             }
           ]
@@ -4065,7 +4065,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_f1",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. Seguiremos informando por el canal asignado.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. Seguiremos informando por el canal asignado.",
               "pause_after_ms": 790
             }
           ]
@@ -4124,7 +4124,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_m2",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. El acceso indicado por sala está confirmado.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. El acceso indicado por sala está confirmado.",
               "pause_after_ms": 650
             }
           ]
@@ -4183,7 +4183,7 @@
               "prefer": "tes",
               "speaker_id": "ems_tes_m1",
               "emotion": "routine",
-              "text": "El personal t?cnico confirma la llegada y avisa al equipo sanitario. Quedamos atentos a cualquier actualización.",
+              "text": "El personal técnico confirma la llegada y avisa al equipo sanitario. Quedamos atentos a cualquier actualización.",
               "pause_after_ms": 720
             }
           ]
@@ -4667,7 +4667,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. Tomamos como referencia el acceso principal.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. Tomamos como referencia el acceso principal.",
               "pause_after_ms": 650
             }
           ]
@@ -4726,7 +4726,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. Anoten la novedad en el parte de servicio.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. Anoten la novedad en el parte de servicio.",
               "pause_after_ms": 720
             }
           ]
@@ -4785,7 +4785,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. La referencia del aviso queda confirmada.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. La referencia del aviso queda confirmada.",
               "pause_after_ms": 790
             }
           ]
@@ -4844,7 +4844,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. Seguiremos informando por el canal asignado.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. Seguiremos informando por el canal asignado.",
               "pause_after_ms": 650
             }
           ]
@@ -4903,7 +4903,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. El acceso indicado por sala está confirmado.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. El acceso indicado por sala está confirmado.",
               "pause_after_ms": 720
             }
           ]
@@ -4962,7 +4962,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. Quedamos atentos a cualquier actualización.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. Quedamos atentos a cualquier actualización.",
               "pause_after_ms": 790
             }
           ]
@@ -5021,7 +5021,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. El punto de encuentro figura en el aviso.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. El punto de encuentro figura en el aviso.",
               "pause_after_ms": 650
             }
           ]
@@ -5080,7 +5080,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario confirma que est? disponible para el traslado. Coordinamos la novedad con el responsable.",
+              "text": "Transporte funerario confirma que está disponible para el traslado. Coordinamos la novedad con el responsable.",
               "pause_after_ms": 720
             }
           ]
@@ -6384,7 +6384,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. El acceso indicado por sala está confirmado.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. El acceso indicado por sala está confirmado.",
               "pause_after_ms": 650
             }
           ]
@@ -6443,7 +6443,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. Quedamos atentos a cualquier actualización.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. Quedamos atentos a cualquier actualización.",
               "pause_after_ms": 720
             }
           ]
@@ -6502,7 +6502,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. El punto de encuentro figura en el aviso.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. El punto de encuentro figura en el aviso.",
               "pause_after_ms": 790
             }
           ]
@@ -6561,7 +6561,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. Coordinamos la novedad con el responsable.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. Coordinamos la novedad con el responsable.",
               "pause_after_ms": 650
             }
           ]
@@ -6620,7 +6620,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. Tomamos como referencia el acceso principal.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. Tomamos como referencia el acceso principal.",
               "pause_after_ms": 720
             }
           ]
@@ -6679,7 +6679,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. Anoten la novedad en el parte de servicio.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. Anoten la novedad en el parte de servicio.",
               "pause_after_ms": 790
             }
           ]
@@ -6738,7 +6738,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. La referencia del aviso queda confirmada.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. La referencia del aviso queda confirmada.",
               "pause_after_ms": 650
             }
           ]
@@ -6797,7 +6797,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El servicio pericial confirma la recepci?n de la solicitud de an?lisis. Seguiremos informando por el canal asignado.",
+              "text": "El servicio pericial confirma la recepción de la solicitud de análisis. Seguiremos informando por el canal asignado.",
               "pause_after_ms": 720
             }
           ]
@@ -7282,7 +7282,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. El punto de encuentro figura en el aviso.",
+              "text": "El personal médico forense confirma la recepción del aviso. El punto de encuentro figura en el aviso.",
               "pause_after_ms": 650
             },
             {
@@ -7291,7 +7291,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. Coordinamos la novedad con el responsable.",
+              "text": "Transporte funerario espera la autorización para el traslado. Coordinamos la novedad con el responsable.",
               "pause_after_ms": 650
             }
           ]
@@ -7350,7 +7350,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. Coordinamos la novedad con el responsable.",
+              "text": "El personal médico forense confirma la recepción del aviso. Coordinamos la novedad con el responsable.",
               "pause_after_ms": 720
             },
             {
@@ -7359,7 +7359,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. Tomamos como referencia el acceso principal.",
+              "text": "Transporte funerario espera la autorización para el traslado. Tomamos como referencia el acceso principal.",
               "pause_after_ms": 720
             }
           ]
@@ -7418,7 +7418,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. Tomamos como referencia el acceso principal.",
+              "text": "El personal médico forense confirma la recepción del aviso. Tomamos como referencia el acceso principal.",
               "pause_after_ms": 790
             },
             {
@@ -7427,7 +7427,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. Anoten la novedad en el parte de servicio.",
+              "text": "Transporte funerario espera la autorización para el traslado. Anoten la novedad en el parte de servicio.",
               "pause_after_ms": 790
             }
           ]
@@ -7486,7 +7486,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. Anoten la novedad en el parte de servicio.",
+              "text": "El personal médico forense confirma la recepción del aviso. Anoten la novedad en el parte de servicio.",
               "pause_after_ms": 650
             },
             {
@@ -7495,7 +7495,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. La referencia del aviso queda confirmada.",
+              "text": "Transporte funerario espera la autorización para el traslado. La referencia del aviso queda confirmada.",
               "pause_after_ms": 650
             }
           ]
@@ -7554,7 +7554,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. La referencia del aviso queda confirmada.",
+              "text": "El personal médico forense confirma la recepción del aviso. La referencia del aviso queda confirmada.",
               "pause_after_ms": 720
             },
             {
@@ -7563,7 +7563,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. Seguiremos informando por el canal asignado.",
+              "text": "Transporte funerario espera la autorización para el traslado. Seguiremos informando por el canal asignado.",
               "pause_after_ms": 720
             }
           ]
@@ -7622,7 +7622,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. Seguiremos informando por el canal asignado.",
+              "text": "El personal médico forense confirma la recepción del aviso. Seguiremos informando por el canal asignado.",
               "pause_after_ms": 790
             },
             {
@@ -7631,7 +7631,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. El acceso indicado por sala está confirmado.",
+              "text": "Transporte funerario espera la autorización para el traslado. El acceso indicado por sala está confirmado.",
               "pause_after_ms": 790
             }
           ]
@@ -7690,7 +7690,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_m1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. El acceso indicado por sala está confirmado.",
+              "text": "El personal médico forense confirma la recepción del aviso. El acceso indicado por sala está confirmado.",
               "pause_after_ms": 650
             },
             {
@@ -7699,7 +7699,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. Quedamos atentos a cualquier actualización.",
+              "text": "Transporte funerario espera la autorización para el traslado. Quedamos atentos a cualquier actualización.",
               "pause_after_ms": 650
             }
           ]
@@ -7758,7 +7758,7 @@
               "prefer": "doctor",
               "speaker_id": "for_doc_f1",
               "emotion": "routine",
-              "text": "El personal m?dico forense confirma la recepci?n del aviso. Quedamos atentos a cualquier actualización.",
+              "text": "El personal médico forense confirma la recepción del aviso. Quedamos atentos a cualquier actualización.",
               "pause_after_ms": 720
             },
             {
@@ -7767,7 +7767,7 @@
               "prefer": "driver",
               "speaker_id": "for_drv_m1",
               "emotion": "routine",
-              "text": "Transporte funerario espera la autorizaci?n para el traslado. El punto de encuentro figura en el aviso.",
+              "text": "Transporte funerario espera la autorización para el traslado. El punto de encuentro figura en el aviso.",
               "pause_after_ms": 720
             }
           ]
@@ -13667,7 +13667,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. Quedamos atentos a cualquier actualización.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. Quedamos atentos a cualquier actualización.",
               "pause_after_ms": 650
             }
           ]
@@ -13726,7 +13726,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. El punto de encuentro figura en el aviso.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. El punto de encuentro figura en el aviso.",
               "pause_after_ms": 720
             }
           ]
@@ -13785,7 +13785,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. Coordinamos la novedad con el responsable.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. Coordinamos la novedad con el responsable.",
               "pause_after_ms": 790
             }
           ]
@@ -13844,7 +13844,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. Tomamos como referencia el acceso principal.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. Tomamos como referencia el acceso principal.",
               "pause_after_ms": 650
             }
           ]
@@ -13903,7 +13903,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. Anoten la novedad en el parte de servicio.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. Anoten la novedad en el parte de servicio.",
               "pause_after_ms": 720
             }
           ]
@@ -13962,7 +13962,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. La referencia del aviso queda confirmada.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. La referencia del aviso queda confirmada.",
               "pause_after_ms": 790
             }
           ]
@@ -14021,7 +14021,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. Seguiremos informando por el canal asignado.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. Seguiremos informando por el canal asignado.",
               "pause_after_ms": 650
             }
           ]
@@ -14080,7 +14080,7 @@
               "prefer": "judicial",
               "speaker_id": "for_jud_m1",
               "emotion": "routine",
-              "text": "Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad. El acceso indicado por sala está confirmado.",
+              "text": "Policía judicial confirma la referencia de la comunicación a la autoridad. El acceso indicado por sala está confirmado.",
               "pause_after_ms": 720
             }
           ]

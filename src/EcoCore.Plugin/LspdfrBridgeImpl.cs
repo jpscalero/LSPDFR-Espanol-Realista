@@ -353,7 +353,7 @@ namespace EcoCore.Plugin
                 _stationBlips[id] = blip;
                 return id;
             }
-            catch (Exception ex) { Log("Blip de estaci?n: " + ex.Message); return 0; }
+            catch (Exception ex) { Log("Blip de estación: " + ex.Message); return 0; }
         }
 
         public int CreateStationStaff(EcoVector3 position)
@@ -371,7 +371,7 @@ namespace EcoCore.Plugin
                 _stationEntities[id] = ped;
                 return id;
             }
-            catch (Exception ex) { Log("Personal de estaci?n: " + ex.Message); return 0; }
+            catch (Exception ex) { Log("Personal de estación: " + ex.Message); return 0; }
         }
 
         public int CreateStationVehicle(string modelName, EcoVector3 position)
@@ -390,7 +390,7 @@ namespace EcoCore.Plugin
                 _stationEntities[id] = vehicle;
                 return id;
             }
-            catch (Exception ex) { Log("Veh?culo de estaci?n: " + ex.Message); return 0; }
+            catch (Exception ex) { Log("Vehículo de estación: " + ex.Message); return 0; }
         }
 
         public void ReleaseStationEntity(int handle)
@@ -416,7 +416,7 @@ namespace EcoCore.Plugin
                 }
                 _stationEntities.Remove(handle);
             }
-            catch (Exception ex) { Log("Limpieza de estaci?n: " + ex.Message); }
+            catch (Exception ex) { Log("Limpieza de estación: " + ex.Message); }
         }
 
         public bool IsModelAvailable(string modelName)

@@ -91,11 +91,11 @@ for si,row in enumerate(rows):
     ident,role_string,*lines=row
     roles=overrides.get(ident,role_string.split())
     extras={
-      "ems_minor_assist":[("T","El personal t?cnico confirma la llegada y avisa al equipo sanitario.")],
-      "death_forensics_lecr":[("V","Transporte funerario confirma que est? disponible para el traslado.")],
-      "forensics_homicide_scene":[("G","Polic?a judicial confirma la referencia de la comunicaci?n a la autoridad.")],
-      "evidence_forensic_sci":[("J","El servicio pericial confirma la recepci?n de la solicitud de an?lisis.")],
-      "full_multi_agency_fatal":[("J","El personal m?dico forense confirma la recepci?n del aviso."),("V","Transporte funerario espera la autorizaci?n para el traslado.")],
+      "ems_minor_assist":[("T","El personal técnico confirma la llegada y avisa al equipo sanitario.")],
+      "death_forensics_lecr":[("V","Transporte funerario confirma que está disponible para el traslado.")],
+      "forensics_homicide_scene":[("G","Policía judicial confirma la referencia de la comunicación a la autoridad.")],
+      "evidence_forensic_sci":[("J","El servicio pericial confirma la recepción de la solicitud de análisis.")],
+      "full_multi_agency_fatal":[("J","El personal médico forense confirma la recepción del aviso."),("V","Transporte funerario espera la autorización para el traslado.")],
       "fire_rescue_trapped_elevator_home":[("Y","La unidad de autoescala queda disponible si el mando solicita apoyo.")],
       "tow_multi_vehicle_pileup":[("W2","La segunda unidad pesada confirma disponibilidad para la retirada."),("L","La asistencia urbana confirma la llegada al punto de encuentro.")]
     }.get(ident,[])

@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Threading;
 using EcoCore.API;
 using EcoCore.API.Events;
@@ -246,7 +247,7 @@ namespace EcoCore.Resources.EcoComms
             if (string.Equals(Path.GetFileName(_bankPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), "voices_es_es_v3", StringComparison.OrdinalIgnoreCase) && File.Exists(v2Manifest))
             {
                 _bankPath = v2Path;
-                if (_core != null) _core.Log.Warn("EcoComms: usando banco v2 mientras v3 no est? disponible.");
+                if (_core != null) _core.Log.Warn("EcoComms: usando banco v2 mientras v3 no está disponible.");
                 LoadManifest();
                 return;
             }
@@ -264,7 +265,12 @@ namespace EcoCore.Resources.EcoComms
             string dialoguesPath = Path.Combine(Path.Combine(resourceDir, "data"), "dialogues_es_es.json");
             string v3Path = Path.Combine(Path.Combine(resourceDir, "data"), "dialogues_es_es_v3.json");
             if (string.Equals(Path.GetFileName(_bankPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), "voices_es_es_v3", StringComparison.OrdinalIgnoreCase) && File.Exists(v3Path))
+            {
+                string configured = _config.GetString("dialoguesFile", "dialogues_es_es_v3.json");
+                if (!string.Equals(configured, "dialogues_es_es_v3.json", StringComparison.OrdinalIgnoreCase) && _core != null)
+                    _core.Log.Warn("EcoComms: se usará dialogues_es_es_v3.json para el banco v3.");
                 dialoguesPath = v3Path;
+            }
             EcoDialogueRunner runner = new EcoDialogueRunner(_core, _bankPath, _manifestFile, dialoguesPath);
             runner.Load();
             _dialogueRunner = runner;
@@ -312,6 +318,7 @@ namespace EcoCore.Resources.EcoComms
 
         private bool _recentRadar;
         private DateTime _radarUtc;
+        private readonly ConcurrentDictionary<long, string> _dispatchReasons = new ConcurrentDictionary<long, string>();
 
         private void OnAlprAlert(AlprAlertEvent evt)
         {
@@ -326,22 +333,32 @@ namespace EcoCore.Resources.EcoComms
             _radarUtc = DateTime.UtcNow;
         }
 
+        private static string SearchText(string value)
+        {
+            string decomposed = (value ?? string.Empty).ToLowerInvariant().Normalize(NormalizationForm.FormD);
+            StringBuilder result = new StringBuilder(decomposed.Length);
+            foreach (char c in decomposed)
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) result.Append(c);
+            return result.ToString();
+        }
+
         private void OnUseOfForce(UseOfForceEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
-            // A use-of-force report alone does not establish an arrest or a safe scene.
-            if (_core != null) _core.Log.Info("EcoComms: uso de fuerza registrado; se espera el evento de derechos para el di?logo de detenci?n.");
+            string type = SearchText(evt.ForceType);
+            if (type.Contains("shots fired") || type.Contains("disparos"))
+                TryStartDialogue("pol_weapon_shots_fired", NextIncidentId(), false);
         }
 
         private void OnCalloutStarted(CalloutStartedEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
-            string name = (evt.CalloutType + " " + evt.CalloutName).ToLowerInvariant();
+            string name = SearchText(evt.CalloutType + " " + evt.CalloutName);
             string id = "pol_callout_assign";
-            if (name.Contains("hostage") || name.Contains("reh?n")) id = "pol_hostage_negotiation_setup";
-            else if (name.Contains("domestic") || name.Contains("violencia dom?stica")) id = "pol_domestic_violence_viogen";
+            if (name.Contains("hostage") || name.Contains("rehen")) id = "pol_hostage_negotiation_setup";
+            else if (name.Contains("domestic") || name.Contains("violencia domestica")) id = "pol_domestic_violence_viogen";
             else if (name.Contains("k9") || name.Contains("canine")) id = "pol_k9_search";
-            else if (name.Contains("air support") || name.Contains("apoyo a?reo")) id = "pol_air_thermal_track";
+            else if (name.Contains("air support") || name.Contains("apoyo aereo")) id = "pol_air_thermal_track";
             else if (name.Contains("shots fired") || name.Contains("disparos")) id = "pol_weapon_shots_fired";
             TryStartDialogue(id, NextIncidentId(), false);
         }
@@ -410,6 +427,15 @@ namespace EcoCore.Resources.EcoComms
             if (!_enabled || _unloaded || evt == null) return;
             try
             {
+                if (evt.State == EmergencyState.Requested)
+                {
+                    if (_dispatchReasons.Count > 500) _dispatchReasons.Clear();
+                    _dispatchReasons[evt.IncidentId] = evt.Detail;
+                }
+                string reason;
+                _dispatchReasons.TryGetValue(evt.IncidentId, out reason);
+                if (evt.State == EmergencyState.Completed || evt.State == EmergencyState.Failed)
+                    _dispatchReasons.TryRemove(evt.IncidentId, out reason);
                 string service = evt.Service.ToString().ToLowerInvariant();
                 bool dead = evt.PedIsDead;
                 if (service == "ems")
@@ -420,24 +446,25 @@ namespace EcoCore.Resources.EcoComms
                 if (evt.State == EmergencyState.Dispatched)
                 {
                     string dialogueId = DialogueForService(evt.Service, dead);
-                    string detailKey = (evt.Detail ?? string.Empty).ToLowerInvariant();
+                    string detailKey = SearchText(reason ?? evt.Detail);
                     if (evt.Service == EmergencyService.Fire)
                     {
-                        if (detailKey.Contains("derrame") || detailKey.Contains("fuel")) dialogueId = "fire_hazmat_fuel_spill";
+                        if ((detailKey.Contains("persecucion") || detailKey.Contains("pursuit")) && (detailKey.Contains("incendio") || detailKey.Contains("fire"))) dialogueId = "multi_agency_chase_crash_fire";
+                        else if (detailKey.Contains("derrame") || detailKey.Contains("fuel")) dialogueId = "fire_hazmat_fuel_spill";
                         else if (detailKey.Contains("ascensor") || detailKey.Contains("elevator")) dialogueId = "fire_rescue_trapped_elevator_home";
-                        else if (detailKey.Contains("el?ctrico") || detailKey.Contains("electric")) dialogueId = "fire_electric_vehicle";
+                        else if (detailKey.Contains("electrico") || detailKey.Contains("electric")) dialogueId = "fire_electric_vehicle";
                         else if (detailKey.Contains("incendio urbano") || detailKey.Contains("structure")) dialogueId = "pol_fire_urban";
                     }
                     else if (evt.Service == EmergencyService.Ems && !dead)
                     {
-                        if (detailKey.Contains("card?aca") || detailKey.Contains("cardiac")) dialogueId = "ems_cardiac_arrest_desa";
+                        if (detailKey.Contains("cardiaca") || detailKey.Contains("cardiac")) dialogueId = "ems_cardiac_arrest_desa";
                         else if (detailKey.Contains("intoxic") || detailKey.Contains("overdose")) dialogueId = "ems_overdose_mental_crisis";
                         else if (detailKey.Contains("humo") || detailKey.Contains("smoke")) dialogueId = "ems_fire_smoke_inhalation";
                     }
                     else if (evt.Service == EmergencyService.Tow)
                     {
-                        if (detailKey.Contains("dep?sito") || detailKey.Contains("impound")) dialogueId = "tow_seized_vehicle_impound";
-                        else if (detailKey.Contains("m?ltiple") || detailKey.Contains("pileup")) dialogueId = "tow_multi_vehicle_pileup";
+                        if (detailKey.Contains("deposito") || detailKey.Contains("impound")) dialogueId = "tow_seized_vehicle_impound";
+                        else if (detailKey.Contains("multiple") || detailKey.Contains("pileup")) dialogueId = "tow_multi_vehicle_pileup";
                     }
                     else if (evt.Service == EmergencyService.Forensics && dead && (detailKey.Contains("homicidio") || detailKey.Contains("homicide")))
                         dialogueId = "forensics_homicide_scene";
@@ -508,7 +535,7 @@ namespace EcoCore.Resources.EcoComms
             if (_recentRadar && (DateTime.UtcNow - _radarUtc).TotalSeconds < 30)
             {
                 _recentRadar = false;
-                if (_core != null) _core.Log.Info("EcoComms: parada posterior a medici?n de radar.");
+                if (_core != null) _core.Log.Info("EcoComms: parada posterior a medición de radar.");
             }
             if (TryStartDialogue("pol_traffic_stop_check", NextIncidentId(), false)) return;
             PlayRadioPhrase("police", "trafficStop");

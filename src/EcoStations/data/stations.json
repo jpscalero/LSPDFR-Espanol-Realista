@@ -4,7 +4,7 @@
       "id": "lspd-mission-row",
       "agency": "LSPD",
       "name": "Mission Row Police Station",
-      "nameEs": "Comisar?a CNP (Distrito Centro)",
+      "nameEs": "Comisaría CNP (Distrito Centro)",
       "zone": "Mission Row",
       "enabled": true,
       "points": [
@@ -99,7 +99,7 @@
       "id": "lspd-del-perro",
       "agency": "LSPD",
       "name": "Del Perro Police Station",
-      "nameEs": "Comisar?a de Polic?a Local (Distrito Oeste)",
+      "nameEs": "Comisaría de Policía Local (Distrito Oeste)",
       "zone": "Del Perro",
       "enabled": true,
       "points": [
@@ -289,7 +289,7 @@
       "id": "bcso-davis",
       "agency": "LSSD",
       "name": "Davis Sheriff's Station",
-      "nameEs": "Comisar?a CNP (Distrito Sur)",
+      "nameEs": "Comisaría CNP (Distrito Sur)",
       "zone": "Davis",
       "enabled": true,
       "points": [
@@ -384,7 +384,7 @@
       "id": "lspd-vespucci",
       "agency": "LSPD",
       "name": "Vespucci Police Station",
-      "nameEs": "Comisar?a CNP (Vespucci)",
+      "nameEs": "Comisaría CNP (Vespucci)",
       "zone": "Vespucci",
       "enabled": true,
       "points": [
