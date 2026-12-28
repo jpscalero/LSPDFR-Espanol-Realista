@@ -22,7 +22,11 @@ namespace EcoCore.API
     public interface IEcoAudioBridge
     {
         bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick = false);
+        /// <summary>Plays a cue with an explicit DSP profile (radio_room, police_vhf, police_air, fire_vhf, ems_vhf, telephone_internal, telephone_commercial).</summary>
+        bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick, string dspProfile);
         bool PlayCue3D(string id, string path, EcoVector3 sourcePos, float maxDistance, int ttlMs, int durationHintMs = 1200);
+        /// <summary>Stops every active/queued cue of a bus immediately (used for Critical barge-in).</summary>
+        void StopBus(EcoAudioBus bus);
         void SetAvoidOverlap(bool enabled);
         void SetPushToTalk(bool active);
         bool IsBusActive(EcoAudioBus bus);
@@ -134,6 +138,38 @@ namespace EcoCore.API
             _active[bus] = item;
             _activeEndsUtc[bus] = nowUtc.AddMilliseconds(item.DurationMs);
             _pendingStarts.Add(new AudioCueStart { Bus = (EcoAudioBus)bus, Id = item.Id });
+        }
+
+        /// <summary>Drops the active cue, every queued cue and pending starts of one bus (barge-in).</summary>
+        public void StopBus(EcoAudioBus bus)
+        {
+            lock (_sync)
+            {
+                int b = (int)bus;
+                _active[b] = null;
+                _activeEndsUtc[b] = DateTime.MinValue;
+                _queues[b].Clear();
+                for (int i = _pendingStarts.Count - 1; i >= 0; i--)
+                {
+                    if (_pendingStarts[i].Bus == bus) _pendingStarts.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>Drops a queued cue that has not started yet (keeps the active cue).</summary>
+        public bool CancelQueued(EcoAudioBus bus, string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            lock (_sync)
+            {
+                int b = (int)bus;
+                List<Item> keep = new List<Item>();
+                foreach (Item item in _queues[b])
+                    if (!string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase)) keep.Add(item);
+                _queues[b].Clear();
+                foreach (Item item in keep) _queues[b].Enqueue(item);
+                return true;
+            }
         }
 
         /// <summary>Marks the active cue of a bus as finished and promotes the next queued cue. Returns the next cue id or empty.</summary>

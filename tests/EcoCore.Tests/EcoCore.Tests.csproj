@@ -94,6 +94,7 @@
     <Compile Include="PiperTtsTests.cs" />
     <Compile Include="VoiceBankTests.cs" />
     <Compile Include="EmergencyPhase5Tests.cs" />
+    <Compile Include="DialogueV2Tests.cs" />
     <Compile Include="ResourceManagerTests.cs" />
     <Compile Include="SimpleJsonTests.cs" />
   </ItemGroup>

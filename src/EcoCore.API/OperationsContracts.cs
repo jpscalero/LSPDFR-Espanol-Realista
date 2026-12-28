@@ -158,6 +158,27 @@ namespace EcoCore.API
         private long _nextId = 1;
         private int _vehicles;
         private int _peds;
+        private int _maxVehicles = MaxVehicles;
+        private int _maxPeds = MaxPeds;
+        private double _departTimeoutSeconds = DepartTimeoutSeconds;
+        private double _enRouteTimeoutSeconds = MaxTimeoutSeconds;
+
+        public int MaxVehiclesLimit { get { lock (_sync) return _maxVehicles; } }
+        public int MaxPedsLimit { get { lock (_sync) return _maxPeds; } }
+        public double DepartTimeoutLimitSeconds { get { lock (_sync) return _departTimeoutSeconds; } }
+        public double EnRouteTimeoutLimitSeconds { get { lock (_sync) return _enRouteTimeoutSeconds; } }
+
+        /// <summary>Applies the policy limits from config.json (clamped to safe ranges).</summary>
+        public void Configure(int maxVehicles, int maxPeds, double departTimeoutSeconds, double enRouteTimeoutSeconds)
+        {
+            lock (_sync)
+            {
+                _maxVehicles = Math.Max(1, Math.Min(50, maxVehicles));
+                _maxPeds = Math.Max(1, Math.Min(100, maxPeds));
+                _departTimeoutSeconds = Math.Max(10d, Math.Min(600d, departTimeoutSeconds));
+                _enRouteTimeoutSeconds = Math.Max(10d, Math.Min(900d, enRouteTimeoutSeconds));
+            }
+        }
 
         public int ActiveCount { get { lock (_sync) return _active.Count; } }
         public List<EmergencyIncident> GetActiveSnapshot() { lock (_sync) return new List<EmergencyIncident>(_active.Values); }
@@ -191,7 +212,7 @@ namespace EcoCore.API
                 if (!_active.TryGetValue(id, out i)) { error = "incidente inexistente"; return false; }
                 if (i.State != EmergencyState.Requested) { error = "estado inválido para despachar"; return false; }
                 int peds = PedsFor(i.Service);
-                if (_vehicles + 1 > MaxVehicles || _peds + peds > MaxPeds) { error = "límite de entidades alcanzado"; return false; }
+                if (_vehicles + 1 > _maxVehicles || _peds + peds > _maxPeds) { error = "límite de entidades alcanzado"; return false; }
                 _vehicles++; _peds += peds;
                 i.UnitId = unitId ?? string.Empty;
                 i.State = EmergencyState.Dispatched;
@@ -239,12 +260,12 @@ namespace EcoCore.API
                     i.LastAction = "arrived";
                     return "arrived";
                 }
-                if (i.State == EmergencyState.EnRoute && (nowUtc - i.DispatchedUtc).TotalSeconds >= MaxTimeoutSeconds)
+                if (i.State == EmergencyState.EnRoute && (nowUtc - i.DispatchedUtc).TotalSeconds >= _enRouteTimeoutSeconds)
                 {
                     FailLocked(i, "timeout");
                     return "timeout";
                 }
-                if (i.State == EmergencyState.Departing && (nowUtc - i.DepartingUtc).TotalSeconds >= DepartTimeoutSeconds)
+                if (i.State == EmergencyState.Departing && (nowUtc - i.DepartingUtc).TotalSeconds >= _departTimeoutSeconds)
                 {
                     FailLocked(i, "depart_timeout");
                     return "depart_timeout";

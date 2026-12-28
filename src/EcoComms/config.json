@@ -1,8 +1,9 @@
 {
   "enabled": true,
-  "voiceBankPath": "audio/voices_es_es",
+  "voiceBankPath": "audio/voices_es_es_v2",
   "manifestFile": "voices_manifest.json",
-  "dynamicTtsEnabled": true,
+  "dialogueLocale": "es_es",
+  "dynamicTtsEnabled": false,
   "pythonExe": "python",
   "modelsDir": "voice_models",
   "cacheDir": "cache/tts",

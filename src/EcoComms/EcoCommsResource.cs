@@ -25,6 +25,7 @@ namespace EcoCore.Resources.EcoComms
             public string SpeakerId;
             public string Gender;
             public string Engine;
+            public string DspProfile;
             public int DurationMs;
         }
 
@@ -44,6 +45,11 @@ namespace EcoCore.Resources.EcoComms
         private readonly ConcurrentQueue<DynamicRequest> _ready = new ConcurrentQueue<DynamicRequest>();
         private readonly EcoCommsDirector _director = new EcoCommsDirector();
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+        private EcoDialogueRunner _dialogueRunner;
+        private string _legacyBankPath = string.Empty;
+        private string _dialogueLocale = "es_es";
+        private bool _bankManifestExists;
+        private int _dialogueIncidentSeq;
         private IEcoCore _core;
         private IEcoConfig _config;
         private bool _enabled = true;
@@ -77,13 +83,22 @@ namespace EcoCore.Resources.EcoComms
             _unloaded = false;
             ApplyConfig();
             LoadManifest();
+            EnsureBankFallback();
+            InitDialogueRunner();
             _config.Reloaded += OnConfigReloaded;
             _subscriptions.Add(core.Events.Subscribe<EmergencyDispatchEvent>(OnDispatchEvent));
             _subscriptions.Add(core.Events.Subscribe<EmergencyRadioEvent>(OnRadioEvent));
             _subscriptions.Add(core.Events.Subscribe<TrafficStopStartedEvent>(OnTrafficStopStarted));
             _subscriptions.Add(core.Events.Subscribe<RightsReadEvent>(OnRightsRead));
+            _subscriptions.Add(core.Events.Subscribe<EmergencyDialogueEvent>(OnDialogueEvent));
+            _subscriptions.Add(core.Events.Subscribe<CalloutStartedEvent>(OnCalloutStarted));
+            _subscriptions.Add(core.Events.Subscribe<CalloutCompletedEvent>(OnCalloutCompleted));
+            _subscriptions.Add(core.Events.Subscribe<SobrietyTestCompletedEvent>(OnSobrietyCompleted));
+            _subscriptions.Add(core.Events.Subscribe<EvidenceCollectedEvent>(OnEvidenceCollected));
+            _subscriptions.Add(core.Events.Subscribe<PlayerOnDutyChangedEvent>(OnDutyChanged));
+            _subscriptions.Add(core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand));
             ApplyAudioFlags();
-            core.Log.Info("EcoComms ready (" + _entries.Count + " entradas de banco, dynamicTts=" + _dynamicTtsEnabled + ").");
+            core.Log.Info("EcoComms ready (" + _entries.Count + " entradas de banco, dynamicTts=" + _dynamicTtsEnabled + ", dialogos=" + (_dialogueRunner != null && _dialogueRunner.BankAvailable ? _dialogueRunner.LoadedDialogueCount + " matrices" : "no") + ").");
         }
 
         public void OnUnload()
@@ -99,6 +114,7 @@ namespace EcoCore.Resources.EcoComms
                 try { audio.SetPushToTalk(false); } catch { }
                 try { audio.SetAvoidOverlap(false); } catch { }
             }
+            if (_dialogueRunner != null) { try { _dialogueRunner.StopAll(); } catch { } }
             DynamicRequest ignored;
             while (_ready.TryDequeue(out ignored)) { }
             lock (_sync) { _recent.Clear(); _cooldown.Clear(); _ambulanceEnRoute = false; }
@@ -118,13 +134,15 @@ namespace EcoCore.Resources.EcoComms
                     if (audio == null) continue;
                     audio.PlayCue(item.Id, item.Path, item.Bus == "Critical" ? EcoAudioBus.Critical : EcoAudioBus.Dispatch, 8000, 2500, item.PttClick);
                 }
+                EcoDialogueRunner runner = _dialogueRunner;
+                if (runner != null) runner.Tick(DateTime.UtcNow);
             }
             catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms tick: " + ex.Message); }
         }
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)
         {
-            if (e != null && e.Succeeded) { ApplyConfig(); LoadManifest(); ApplyAudioFlags(); }
+            if (e != null && e.Succeeded) { ApplyConfig(); LoadManifest(); EnsureBankFallback(); InitDialogueRunner(); ApplyAudioFlags(); }
         }
 
         private string ResolveDataPath(string value)
@@ -137,6 +155,8 @@ namespace EcoCore.Resources.EcoComms
         {
             _enabled = _config.GetBool("enabled", true);
             _bankPath = ResolveDataPath(_config.GetString("voiceBankPath", Path.Combine("audio", "voices_es_es")));
+            _legacyBankPath = ResolveDataPath(Path.Combine("audio", "voices_es_es"));
+            _dialogueLocale = _config.GetString("dialogueLocale", "es_es");
             _manifestFile = _config.GetString("manifestFile", "voices_manifest.json");
             _dynamicTtsEnabled = _config.GetBool("dynamicTtsEnabled", false);
             _pythonExe = _config.GetString("pythonExe", "python");
@@ -170,6 +190,7 @@ namespace EcoCore.Resources.EcoComms
                         if (_core != null) _core.Log.Warn("EcoComms: no existe manifiesto de voces (" + manifestPath + ").");
                         return;
                     }
+                    _bankManifestExists = true;
                     object parsed;
                     if (!EcoJson.TryParse(File.ReadAllText(manifestPath), out parsed))
                     {
@@ -190,6 +211,7 @@ namespace EcoCore.Resources.EcoComms
                             SpeakerId = EcoJson.GetString(obj, "speaker_id", string.Empty),
                             Gender = EcoJson.GetString(obj, "gender", string.Empty),
                             Engine = EcoJson.GetString(obj, "engine", string.Empty),
+                            DspProfile = EcoJson.GetString(obj, "dsp_profile", string.Empty),
                             DurationMs = (int)EcoJson.GetDouble(obj, "duration_ms", 1500d)
                         };
                         if (!string.IsNullOrWhiteSpace(entry.File) && !string.IsNullOrWhiteSpace(entry.Service)) _entries.Add(entry);
@@ -200,6 +222,113 @@ namespace EcoCore.Resources.EcoComms
                     if (_core != null) _core.Log.Warn("EcoComms: error cargando manifiesto: " + ex.Message);
                 }
             }
+        }
+
+        /// <summary>If the configured bank has no manifest, falls back to the legacy audio/voices_es_es bank.</summary>
+        private void EnsureBankFallback()
+        {
+            bool configuredExists = false;
+            lock (_sync) configuredExists = _bankManifestExists;
+            if (configuredExists) return;
+            string legacyManifest = Path.IsPathRooted(_manifestFile) ? _manifestFile : Path.Combine(_legacyBankPath, _manifestFile);
+            if (string.Equals(_bankPath, _legacyBankPath, StringComparison.OrdinalIgnoreCase)) return;
+            if (!File.Exists(legacyManifest)) return;
+            if (_core != null) _core.Log.Warn("EcoComms: banco v2 no disponible en '" + _bankPath + "'; usando banco antiguo '" + _legacyBankPath + "'.");
+            _bankPath = _legacyBankPath;
+            LoadManifest();
+        }
+
+        private void InitDialogueRunner()
+        {
+            string resourceDir = (_core != null && _core.ResourceDirectory != null) ? _core.ResourceDirectory : string.Empty;
+            string dialoguesPath = Path.Combine(Path.Combine(resourceDir, "data"), "dialogues_es_es.json");
+            EcoDialogueRunner runner = new EcoDialogueRunner(_core, _bankPath, _manifestFile, dialoguesPath);
+            runner.Load();
+            _dialogueRunner = runner;
+        }
+
+        private long NextIncidentId() { return Interlocked.Increment(ref _dialogueIncidentSeq); }
+
+        private bool TryStartDialogue(string dialogueId, long incidentId, bool pedIsDead)
+        {
+            EcoDialogueRunner runner = _dialogueRunner;
+            if (runner == null || !runner.BankAvailable) return false;
+            if (!string.Equals(_dialogueLocale, "es_es", StringComparison.OrdinalIgnoreCase)) return false;
+            if (incidentId <= 0) incidentId = NextIncidentId();
+            return runner.Start(dialogueId, incidentId, pedIsDead, DateTime.UtcNow);
+        }
+
+        private static string DialogueForService(EmergencyService service, bool dead)
+        {
+            if (service == EmergencyService.Forensics) return dead ? "death_forensics_lecr" : string.Empty;
+            if (service == EmergencyService.Fire) return "pol_fire_vehicle";
+            if (service == EmergencyService.Tow) return "tow_heavy_blocked_road";
+            if (service == EmergencyService.Ems) return dead ? "death_forensics_lecr" : "ems_minor_assist";
+            return string.Empty;
+        }
+
+        private static string DefaultProfile(string service)
+        {
+            switch ((service ?? string.Empty).ToLowerInvariant())
+            {
+                case "police": return "police_vhf";
+                case "fire": return "fire_vhf";
+                case "ems": return "ems_vhf";
+                case "forensics": return "telephone_internal";
+                case "tow": return "telephone_commercial";
+                default: return "radio_room";
+            }
+        }
+
+        private void OnDialogueEvent(EmergencyDialogueEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            try { TryStartDialogue(evt.DialogueId, evt.IncidentId, evt.PedIsDead); }
+            catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms dialogo: " + ex.Message); }
+        }
+
+        private void OnCalloutStarted(CalloutStartedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            try { TryStartDialogue("pol_callout_assign", NextIncidentId(), false); } catch { }
+        }
+
+        private void OnCalloutCompleted(CalloutCompletedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            try { TryStartDialogue("disturbance_scene_safe", NextIncidentId(), false); } catch { }
+        }
+
+        private void OnSobrietyCompleted(SobrietyTestCompletedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            try { TryStartDialogue("traffic_dui_drug_check", NextIncidentId(), false); } catch { }
+        }
+
+        private void OnEvidenceCollected(EvidenceCollectedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            try { TryStartDialogue("evidence_forensic_sci", NextIncidentId(), false); } catch { }
+        }
+
+        private void OnDutyChanged(PlayerOnDutyChangedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            try { TryStartDialogue("duty_shift_handoff", NextIncidentId(), false); } catch { }
+        }
+
+        private void OnConsoleCommand(ConsoleCommandEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            if (!string.Equals(evt.Command, "dialogue", StringComparison.OrdinalIgnoreCase)) return;
+            try
+            {
+                string id = (evt.Argument ?? string.Empty).Trim();
+                bool dead = id == "death_forensics_lecr" || id == "full_multi_agency_fatal";
+                if (!TryStartDialogue(id, NextIncidentId(), dead) && _core != null)
+                    _core.Log.Warn("EcoComms: no se pudo iniciar el dialogo '" + id + "'.");
+            }
+            catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms dialogo consola: " + ex.Message); }
         }
 
         private static string ActionForState(EmergencyService service, EmergencyState state, bool pedIsDead)
@@ -215,7 +344,8 @@ namespace EcoCore.Resources.EcoComms
                     if (service == EmergencyService.Fire) return "fire";
                     if (service == EmergencyService.Tow) return "heavy";
                     return "working";
-                case EmergencyState.Departing: return "clear";
+                // "clear" plays only once, when the incident is Completed (not on Departing).
+                case EmergencyState.Departing: return string.Empty;
                 case EmergencyState.Completed: return "clear";
                 case EmergencyState.Failed: return pedIsDead ? string.Empty : string.Empty;
                 default: return string.Empty;
@@ -233,6 +363,11 @@ namespace EcoCore.Resources.EcoComms
                 {
                     if (evt.State == EmergencyState.Dispatched || evt.State == EmergencyState.EnRoute) _ambulanceEnRoute = true;
                     else if (evt.State == EmergencyState.Completed || evt.State == EmergencyState.Failed) _ambulanceEnRoute = false;
+                }
+                if (evt.State == EmergencyState.Dispatched)
+                {
+                    string dialogueId = DialogueForService(evt.Service, dead);
+                    if (!string.IsNullOrEmpty(dialogueId) && TryStartDialogue(dialogueId, evt.IncidentId, dead)) return;
                 }
                 string action = ActionForState(evt.Service, evt.State, dead);
                 if (string.IsNullOrEmpty(action)) return;
@@ -262,6 +397,8 @@ namespace EcoCore.Resources.EcoComms
                 string action = string.IsNullOrWhiteSpace(evt.Action) ? "dispatch" : evt.Action.Trim();
                 bool panic = evt.Panic || string.Equals(action, "panic", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "10-99", StringComparison.OrdinalIgnoreCase);
                 if (panic) action = "panic";
+                if (panic && TryStartDialogue("pol_officer_panic", NextIncidentId(), evt.PedIsDead)) return;
+                if (string.Equals(action, "pursuit", StringComparison.OrdinalIgnoreCase) && TryStartDialogue("pol_pursuit_relay", evt.IncidentId, evt.PedIsDead)) return;
                 if (string.Equals(action, "background", StringComparison.OrdinalIgnoreCase)) action = "background";
                 CommsContext ctx = new CommsContext
                 {
@@ -293,12 +430,14 @@ namespace EcoCore.Resources.EcoComms
         private void OnTrafficStopStarted(TrafficStopStartedEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
+            if (TryStartDialogue("pol_traffic_stop_check", NextIncidentId(), false)) return;
             PlayRadioPhrase("police", "trafficStop");
         }
 
         private void OnRightsRead(RightsReadEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
+            if (TryStartDialogue("pol_arrest_miranda", NextIncidentId(), false)) return;
             PlayRadioPhrase("police", "rights");
         }
 
@@ -340,9 +479,10 @@ namespace EcoCore.Resources.EcoComms
                 // the intent phrase from any service; forensics falls back to "working".
                 if (candidates.Count == 0 && string.Equals(action, "panic", StringComparison.OrdinalIgnoreCase))
                 {
+                    // Collect every urgent intent of the service so the LRU rotation below varies the variant.
                     string[] urgent = new[] { "pursuit", "dispatch", "heavy", "trafficStop", "fire" };
-                    for (int u = 0; u < urgent.Length && candidates.Count == 0; u++)
-                        for (int i = 0; i < _entries.Count && candidates.Count == 0; i++)
+                    for (int u = 0; u < urgent.Length; u++)
+                        for (int i = 0; i < _entries.Count; i++)
                             if (string.Equals(_entries[i].Service, service, StringComparison.OrdinalIgnoreCase) && string.Equals(_entries[i].Intent, urgent[u], StringComparison.OrdinalIgnoreCase))
                                 candidates.Add(_entries[i]);
                 }
@@ -378,17 +518,18 @@ namespace EcoCore.Resources.EcoComms
                 if (audio == null) return;
                 string path = Path.Combine(_bankPath, chosen.File);
                 if (!File.Exists(path)) { if (_core != null) _core.Log.Warn("EcoComms: falta WAV " + path); return; }
-                if (_core != null) _core.Log.Info("EcoComms: " + service + "/" + action + " -> " + chosen.File + " [" + busName + "]");
+                string profile = string.IsNullOrEmpty(chosen.DspProfile) ? DefaultProfile(service) : chosen.DspProfile;
+                if (_core != null) _core.Log.Info("EcoComms: " + service + "/" + action + " -> " + chosen.File + " [" + busName + ", " + profile + "]");
                 string id = Path.GetFileNameWithoutExtension(chosen.File);
                 int duration = Math.Max(200, chosen.DurationMs);
                 if (string.Equals(busName, "Scene3D", StringComparison.OrdinalIgnoreCase))
                     audio.PlayCue3D(id, path, position, 45f, 8000, duration);
                 else if (string.Equals(busName, "Critical", StringComparison.OrdinalIgnoreCase))
-                    audio.PlayCue(id, path, EcoAudioBus.Critical, 8000, duration, false);
+                    audio.PlayCue(id, path, EcoAudioBus.Critical, 8000, duration, false, profile);
                 else if (string.Equals(busName, "Ambient", StringComparison.OrdinalIgnoreCase))
-                    audio.PlayCue(id, path, EcoAudioBus.Ambient, 8000, duration, false);
+                    audio.PlayCue(id, path, EcoAudioBus.Ambient, 8000, duration, false, profile);
                 else
-                    audio.PlayCue(id, path, EcoAudioBus.Dispatch, 8000, duration, _pttClick);
+                    audio.PlayCue(id, path, EcoAudioBus.Dispatch, 8000, duration, _pttClick && DialogueDsp.UsesPtt(profile), profile);
                 return;
             }
             if (!_dynamicTtsEnabled || _piper == null) return;

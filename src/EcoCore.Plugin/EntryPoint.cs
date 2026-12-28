@@ -63,6 +63,7 @@ namespace EcoCore.Plugin
         private volatile bool _stopping;
         private EcoKernel _kernel;
         private LspdfrBridgeImpl _bridge;
+        private StopThePedEventsBridge _stopThePedBridge;
         private DevTools _devTools;
         private GameFiber _mainFiber;
         private bool _playerReady;
@@ -105,6 +106,12 @@ namespace EcoCore.Plugin
                 Functions.OnOnDutyStateChanged += OnOnDutyStateChanged;
                 _dutySubscribed = true;
                 SubscribeLspdfrRadioEvents();
+                try
+                {
+                    _stopThePedBridge = new StopThePedEventsBridge(PublishDialogueEvent, delegate(string line) { try { if (_kernel != null) _kernel.Log.Warn(line); } catch { } });
+                    _stopThePedBridge.Bind();
+                }
+                catch (Exception ex) { try { if (_kernel != null) _kernel.Log.Warn("StopThePedEventsBridge no disponible: " + ex.Message); } catch { } }
 
                 _mainFiber = GameFiber.StartNew(new ThreadStart(MainLoop), "EcoCore.MainLoop");
 
@@ -156,6 +163,9 @@ namespace EcoCore.Plugin
 
                         LspdfrBridgeImpl bridge = _bridge;
                         if (bridge != null) { bridge.PollKeys(); bridge.TickAudio(); }
+
+                        StopThePedEventsBridge stpBridge = _stopThePedBridge;
+                        if (stpBridge != null) stpBridge.PollBind();
 
                         EcoKernel kernel = _kernel;
                         if (kernel != null) kernel.Tick();
@@ -333,6 +343,15 @@ namespace EcoCore.Plugin
             }
         }
 
+        private void PublishDialogueEvent(IEcoEvent evt)
+        {
+            if (evt == null || _stopping) return;
+            EcoKernel kernel = _kernel;
+            if (kernel == null) return;
+            try { kernel.Events.Publish(evt); }
+            catch (Exception ex) { try { kernel.Log.Warn("No se pudo publicar el evento de dialogo: " + ex.Message); } catch { } }
+        }
+
         private void OnResourceDisabled(string message)
         {
             _consoleLines.Enqueue("[EcoCore] " + message);
@@ -419,6 +438,14 @@ namespace EcoCore.Plugin
                 }
             }
             catch { }
+
+            StopThePedEventsBridge stpBridge = _stopThePedBridge;
+            _stopThePedBridge = null;
+            if (stpBridge != null)
+            {
+                try { stpBridge.Dispose(); }
+                catch { }
+            }
 
             DevTools devTools = _devTools;
             _devTools = null;

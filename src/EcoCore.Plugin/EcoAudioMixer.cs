@@ -82,6 +82,7 @@ namespace EcoCore.Plugin
             private readonly ISampleProvider _inner;
             private readonly ConcurrentQueue<CueProvider> _endedQueue;
             private int _endedFlag;
+            private int _cancelled;
 
             public CueProvider(ISampleProvider inner, WaveFormat format, EcoAudioBus bus, string id, ConcurrentQueue<CueProvider> endedQueue)
             {
@@ -92,12 +93,110 @@ namespace EcoCore.Plugin
             public EcoAudioBus Bus { get; private set; }
             public string Id { get; private set; }
 
+            /// <summary>Barge-in: the audio thread stops reading this cue on its next callback.</summary>
+            public void Cancel() { Interlocked.Exchange(ref _cancelled, 1); }
+            public bool IsEnded { get { return Volatile.Read(ref _endedFlag) != 0; } }
+
             public int Read(float[] buffer, int offset, int count)
             {
+                if (Volatile.Read(ref _cancelled) != 0)
+                {
+                    if (Interlocked.Exchange(ref _endedFlag, 1) == 0) _endedQueue.Enqueue(this);
+                    return 0;
+                }
                 int read = _inner.Read(buffer, offset, count);
                 if (read == 0 && Interlocked.Exchange(ref _endedFlag, 1) == 0)
                     _endedQueue.Enqueue(this); // lock-free; no I/O in the audio thread
                 return read;
+            }
+        }
+
+        /// <summary>Adds low-level background noise (air rotor or road ambience) under the whole cue.</summary>
+        private sealed class NoiseMixSampleProvider : ISampleProvider
+        {
+            private readonly ISampleProvider _source;
+            private readonly float _gain;
+            private readonly bool _rotor;
+            private uint _state;
+            private float _lp;
+            private long _sample;
+
+            public NoiseMixSampleProvider(ISampleProvider source, float gainLinear, bool rotor, uint seed)
+            {
+                _source = source; _gain = gainLinear; _rotor = rotor; _state = seed | 1u; WaveFormat = source.WaveFormat;
+            }
+
+            public WaveFormat WaveFormat { get; private set; }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int read = _source.Read(buffer, offset, count);
+                int channels = WaveFormat.Channels;
+                int rate = WaveFormat.SampleRate;
+                for (int i = 0; i < read; i++)
+                {
+                    _state ^= _state << 13; _state ^= _state >> 17; _state ^= _state << 5;
+                    float white = ((_state & 0xffff) / 32768f) - 1f;
+                    // One-pole low-pass: rotor is low rumble (~120 Hz) with 11 Hz AM; road is wider (~600 Hz).
+                    float coeff = _rotor ? 0.016f : 0.075f;
+                    _lp += coeff * (white - _lp);
+                    float noise = _lp * _gain;
+                    if (_rotor && channels > 0)
+                    {
+                        int frame = (int)(_sample / channels);
+                        noise *= 0.75f + 0.25f * (float)Math.Sin(2.0 * Math.PI * 11.0 * frame / rate);
+                    }
+                    buffer[offset + i] += noise;
+                    _sample++;
+                }
+                return read;
+            }
+        }
+
+        /// <summary>Appends a short squelch tail (band-limited white noise with exponential decay) after the cue.</summary>
+        private sealed class AppendSquelchSampleProvider : ISampleProvider
+        {
+            private readonly ISampleProvider _source;
+            private readonly int _tailSamples;
+            private readonly float _gain;
+            private int _written;
+            private uint _state = 0x9e3779b9u;
+            private float _hp, _lp;
+
+            public AppendSquelchSampleProvider(ISampleProvider source, int squelchMs, float gain)
+            {
+                _source = source;
+                _tailSamples = Math.Max(0, source.WaveFormat.SampleRate * Math.Max(0, squelchMs) / 1000) * Math.Max(1, source.WaveFormat.Channels);
+                _gain = gain;
+                WaveFormat = source.WaveFormat;
+            }
+
+            public WaveFormat WaveFormat { get; private set; }
+
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int read = _source.Read(buffer, offset, count);
+                if (read > 0) return read;
+                int channels = Math.Max(1, WaveFormat.Channels);
+                int total = _tailSamples;
+                if (_written >= total) return 0;
+                int remaining = total - _written;
+                int produce = Math.Min(remaining, count);
+                int frames = Math.Max(1, total / channels);
+                for (int i = 0; i < produce; i++)
+                {
+                    _state ^= _state << 13; _state ^= _state >> 17; _state ^= _state << 5;
+                    float white = ((_state & 0xffff) / 32768f) - 1f;
+                    // Simple band-pass 300..3200 Hz approximation (one-pole LP minus one-pole HP).
+                    _lp += 0.38f * (white - _lp);
+                    _hp += 0.04f * (_lp - _hp);
+                    float band = _lp - _hp;
+                    float t = (float)(_written / channels) / frames;
+                    float env = (float)Math.Exp(-5.0 * t);
+                    buffer[offset + i] = band * env * _gain;
+                    _written++;
+                }
+                return produce;
             }
         }
 
@@ -115,8 +214,10 @@ namespace EcoCore.Plugin
         private readonly EcoAudioScheduler _scheduler = new EcoAudioScheduler();
         private readonly ConcurrentQueue<CueProvider> _endedQueue = new ConcurrentQueue<CueProvider>();
         private readonly Dictionary<CueProvider, CueEntry> _playing = new Dictionary<CueProvider, CueEntry>();
+        private readonly List<CueEntry> _stopping = new List<CueEntry>();
         private readonly Dictionary<string, AudioSpatialResult> _pending3D = new Dictionary<string, AudioSpatialResult>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> _pendingPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _pendingDsp = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly string _audioDirectory;
         private readonly Action<string> _log;
         private readonly WaveFormat _format = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
@@ -180,14 +281,46 @@ namespace EcoCore.Plugin
         /// <summary>Queues a WAV cue. The real provider starts on the next Tick() (main thread).</summary>
         public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs = 1200, bool pttClick = false)
         {
+            return PlayCue(id, path, bus, ttlMs, durationHintMs, pttClick, null);
+        }
+
+        /// <summary>Queues a WAV cue with an explicit DSP profile (radio_room, police_vhf, police_air, fire_vhf, ems_vhf, telephone_*).</summary>
+        public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick, string dspProfile)
+        {
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(path)) return false;
             if (!File.Exists(path)) { _scheduler.MarkMissing(id); return false; }
             if (_mixer == null || _output == null) return false;
             lock (_sync)
             {
                 _pendingPaths[id] = path;
+                if (!string.IsNullOrWhiteSpace(dspProfile)) _pendingDsp[id] = dspProfile;
+                else _pendingDsp.Remove(id);
                 if (pttClick && (bus == EcoAudioBus.Dispatch || bus == EcoAudioBus.Critical)) _scheduler.MarkPttClick(id);
                 return _scheduler.Enqueue(id, bus, durationHintMs, ttlMs, DateTime.UtcNow);
+            }
+        }
+
+        /// <summary>Stops every active and queued cue of a bus immediately (Critical barge-in).</summary>
+        public void StopBus(EcoAudioBus bus)
+        {
+            lock (_sync)
+            {
+                _scheduler.StopBus(bus);
+                List<CueProvider> cancelled = new List<CueProvider>();
+                foreach (KeyValuePair<CueProvider, CueEntry> pair in _playing)
+                {
+                    if (pair.Value.Bus != bus) continue;
+                    cancelled.Add(pair.Key);
+                }
+                for (int i = 0; i < cancelled.Count; i++)
+                {
+                    CueEntry entry;
+                    if (!_playing.TryGetValue(cancelled[i], out entry)) continue;
+                    _playing.Remove(cancelled[i]);
+                    cancelled[i].Cancel();
+                    // Readers are disposed in Tick once the audio thread acknowledged the cancel (no race).
+                    _stopping.Add(entry);
+                }
             }
         }
 
@@ -214,6 +347,18 @@ namespace EcoCore.Plugin
             if (bus == EcoAudioBus.Critical) { low = 280; high = 3100; return; }
             if (bus == EcoAudioBus.Ambient) { low = 350; high = 3600; return; }
             low = 0; high = 0;
+        }
+
+        private static void GetDspForProfile(string profile, EcoAudioBus bus, out int low, out int high)
+        {
+            if (string.IsNullOrWhiteSpace(profile)) { GetDsp(bus, out low, out high); return; }
+            if (profile == "police_vhf") { low = 300; high = 3200; return; }
+            if (profile == "police_air") { low = 300; high = 3000; return; }
+            if (profile == "fire_vhf") { low = 280; high = 3100; return; }
+            if (profile == "ems_vhf") { low = 320; high = 3400; return; }
+            if (profile == "radio_room" || profile == "police_room") { low = 350; high = 3600; return; }
+            if (profile == "telephone_internal" || profile == "telephone_commercial") { low = 300; high = 3400; return; }
+            GetDsp(bus, out low, out high);
         }
 
         private void StartProviderLocked(AudioCueStart start, DateTime nowUtc)
@@ -256,15 +401,25 @@ namespace EcoCore.Plugin
                     sp = new MonoToStereoSampleProvider(sp);
                 }
                 if (sourceRate != 48000) sp = new WdlResamplingSampleProvider(sp, 48000);
-                bool pttClick = _scheduler.ConsumePttClick(start.Id);
+                string dspProfile;
+                _pendingDsp.TryGetValue(start.Id, out dspProfile);
+                bool isVhf = dspProfile == "police_vhf" || dspProfile == "police_air" || dspProfile == "fire_vhf" || dspProfile == "ems_vhf";
+                bool pttClick = _scheduler.ConsumePttClick(start.Id) || (isVhf && (start.Bus == EcoAudioBus.Dispatch || start.Bus == EcoAudioBus.Critical));
                 if (pttClick)
                 {
                     clickReader = new WaveFileReader(new MemoryStream(_pttClickWav));
                     ISampleProvider click = new MonoToStereoSampleProvider(clickReader.ToSampleProvider());
                     sp = new PrefixSampleProvider(click, sp);
                 }
+                if (dspProfile == "police_air") sp = new NoiseMixSampleProvider(sp, 0.032f, true, 0x1234u);
+                else if (dspProfile == "telephone_commercial") sp = new NoiseMixSampleProvider(sp, 0.025f, false, 0x5678u);
+                if (isVhf)
+                {
+                    int squelchMs = dspProfile == "fire_vhf" ? 55 : dspProfile == "ems_vhf" ? 40 : 50;
+                    sp = new AppendSquelchSampleProvider(sp, squelchMs, 0.05f);
+                }
                 int low, high;
-                GetDsp(start.Bus, out low, out high);
+                GetDspForProfile(dspProfile, start.Bus, out low, out high);
                 if (low > 0 && high > low) sp = new DspSampleProvider(sp, low, high);
                 VolumeSampleProvider volume = new VolumeSampleProvider(sp);
                 float spatialGain = spatial3D ? spatial.Gain : 1f;
@@ -295,6 +450,7 @@ namespace EcoCore.Plugin
             for (int i = 0; i < entry.Readers.Count; i++) { try { entry.Readers[i].Dispose(); } catch { } }
             _pending3D.Remove(entry.Id);
             _pendingPaths.Remove(entry.Id);
+            _pendingDsp.Remove(entry.Id);
         }
 
         /// <summary>Main-thread housekeeping: drains ended cues, disposes readers, starts promoted cues, updates gains/pause.</summary>
@@ -314,6 +470,13 @@ namespace EcoCore.Plugin
                     DisposeEntryLocked(entry);
                     if (string.Equals(_scheduler.ActiveCueId(entry.Bus), entry.Id, StringComparison.OrdinalIgnoreCase))
                         _scheduler.OnEnded(entry.Bus, now);
+                }
+                for (int i = _stopping.Count - 1; i >= 0; i--)
+                {
+                    CueEntry stopping = _stopping[i];
+                    if (!stopping.Provider.IsEnded) continue;
+                    DisposeEntryLocked(stopping);
+                    _stopping.RemoveAt(i);
                 }
                 if (_output == null) return;
                 bool paused = false;
@@ -346,7 +509,9 @@ namespace EcoCore.Plugin
                 _output = null;
                 _mixer = null;
                 entries = new List<CueEntry>(_playing.Values);
+                entries.AddRange(_stopping);
                 _playing.Clear();
+                _stopping.Clear();
                 _pending3D.Clear();
                 _pendingPaths.Clear();
             }

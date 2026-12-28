@@ -624,6 +624,12 @@ namespace EcoCore.Plugin
                 try { return _owner._mixer != null && _owner._mixer.PlayCue(id, path, bus, ttlMs, durationHintMs, pttClick); }
                 catch { return false; }
             }
+            public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick, string dspProfile)
+            {
+                try { return _owner._mixer != null && _owner._mixer.PlayCue(id, path, bus, ttlMs, durationHintMs, pttClick, dspProfile); }
+                catch { return false; }
+            }
+            public void StopBus(EcoAudioBus bus) { try { if (_owner._mixer != null) _owner._mixer.StopBus(bus); } catch { } }
             public bool PlayCue3D(string id, string path, EcoVector3 sourcePos, float maxDistance, int ttlMs, int durationHintMs = 1200)
             {
                 try

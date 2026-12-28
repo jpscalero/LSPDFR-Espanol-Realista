@@ -1,0 +1,3645 @@
+{
+ "version": 2,
+ "locale": "es_es",
+ "note": "Dialogos es-ES peninsular sin codigos 10-. 20 matrices x 4 variantes.",
+ "dialogues": [
+  {
+   "id": "pol_callout_assign",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "CalloutStartedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Sala 091 a Zeta doce, se les requiere en una alteracion del orden en la calle Mayor, numero quince.",
+       "pause_after_ms": 850
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta doce, recibido. Salimos desde base, tiempo estimado de llegada cuatro minutos.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Perfecto, se les confirma la direccion. Hay varias llamadas por ruido en la via publica.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Zeta doce en el lugar. Personas identificadas en la puerta, sin violencia por el momento.",
+       "pause_after_ms": 600
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Zeta siete, asignado aviso por posible robo en un establecimiento de la avenida del Puerto.",
+       "pause_after_ms": 880
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Copiado, sala. Estamos a cinco minutos, solicito el codigo de alarma si lo tienen.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "El propietario indica dos individuos encapuchados y una puerta forzada.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Zeta siete en el lugar, escena asegurada. Procedemos a inspeccionar el interior.",
+       "pause_after_ms": 620
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Central 091 a Zeta cinco, aviso de persona que no responde en un vehiculo estacionado en la calle Andalucia.",
+       "pause_after_ms": 820
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta cinco, recibido. En camino, confirmo posicion a la llegada.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Le recuerdo que el aviso lo da una vecina. No hay informacion de heridas.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Zeta cinco en el lugar. El ocupante esta consciente y colabora. Sin novedad.",
+       "pause_after_ms": 640
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Zeta tres, se solicita presencia en el portal numero ocho por discusion entre vecinos.",
+       "pause_after_ms": 840
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Recibido, saliendo hacia la direccion indicada. Cinco minutos de margen.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Avisa el conserje. Indica que no hay armas y que hay una persona mayor implicada.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "En el lugar. Hablamos con las partes y se calma la situacion. Fin de intervencion.",
+       "pause_after_ms": 660
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_traffic_stop_check",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "TrafficStopStartedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, Zeta doce. Parada de trafico en la avenida principal, matricula cuatro cinco siete ocho JKL.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, comprobamos matricula y titular. Un momento, quedo a la escucha.",
+       "pause_after_ms": 820
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Comprobado sin requisitorias. El seguro consta en vigor. Pueden continuar.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Gracias, sala. El conductor presenta documentacion correcta, finalizamos.",
+       "pause_after_ms": 600
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Zeta siete para sala, parada de trafico en la variante norte, turismo oscuro matricula doce treinta y cuatro MNP.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Copiado, comprobando documentacion y posible requisitoria. No se muevan del vehiculo.",
+       "pause_after_ms": 840
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "stressed",
+       "text": "Atencion, consta en vigor requisitoria de busca por impago. Solicito apoyo.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Recibido, retenemos al conductor. Envio solicitud de traslado a dependencias.",
+       "pause_after_ms": 640
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Zeta cinco, parada de trafico en el puente sur. Matricula nueve ocho siete seis PQS.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "A la espera de comprobacion. Confirmo tambien restriccion de seguro del vehiculo.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Resultado: sin requisitorias, pero figura baja temporal de seguro.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Entendido. Instruyo diligencias por circular sin cobertura valida y aviso a diligencias.",
+       "pause_after_ms": 660
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala para Zeta doce, parada de trafico en la rotonda del ayuntamiento, matricula tres cuatro cinco seis RTV.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, con matricula y titular hacemos comprobacion ahora mismo.",
+       "pause_after_ms": 820
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Titular coincide con el conductor. Consta en vigor requisitoria por sentencia menor.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Entendido, procedemos a la detencion por Art. 520 LECr y solicito furgon de traslado.",
+       "pause_after_ms": 680
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_pursuit_relay",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "PursuitStartedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta doce, iniciada persecucion en la carretera de circunvalacion, sentido este, vehiculo fugitivo gris.",
+       "pause_after_ms": 650
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, mantengo canal abierto. Solicito apoyo y coordino unidad de relevo.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta siete se incorpora y releva en punta en el siguiente enlace.",
+       "pause_after_ms": 640
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "routine",
+       "text": "Condor en vuelo sobre la zona, contacto visual con el vehiculo, se dirige al nudo norte.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Mando autoriza dispositivo de contencion en la salida nueve. No abandonen el margen de seguridad.",
+       "pause_after_ms": 820
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Recibido, reducimos vuelta y mantenemos distancia hasta el punto de detencion.",
+       "pause_after_ms": 620
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Zeta cinco, persecucion en curso por la via de servicio, turismo rojo que no obedece la voz.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Copiado, aviso a todas las unidades. Relevo en camino por el acceso oeste.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Zeta ocho salta al carril central, tengo vision del fugitivo, se aproxima a la rotonda.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "routine",
+       "text": "Condor, sigo el vehiculo por la avenida del rio. Se aproxima a una zona peatonal, soliciten cierre.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Cerrad la avenida treinta metros antes del mercado. Prioridad a la seguridad de peatones.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Vehiculo detenido en la esquina. Ocupantes fuera y reducidos, fin de persecucion.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta tres, persecucion por la avenida maritima, motocicleta que circula a gran velocidad.",
+       "pause_after_ms": 640
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Aviso a unidades del distrito. Prohibido seguir en direccion contraria. Coordinamos cierre.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta seis en la glorieta, tomo el relevo en punta y sigo la motocicleta.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "routine",
+       "text": "Condor con contacto visual, el conductor gira por la calle del puerto, puede haber salida a pie.",
+       "pause_after_ms": 820
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Preparen dos unidades a pie para el bloqueo del callejon. Confirmen posicion.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Conductor desmontado y retenido. No hay heridos. Finalizamos la persecucion.",
+       "pause_after_ms": 680
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Zeta doce, persecucion en autovia, carril izquierdo, furgoneta blanca sin luces traseras.",
+       "pause_after_ms": 650
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, movilizo unidad de trafico y solicito apoyo de helicoptero si esta disponible.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Zeta cuatro en punta, el conductor reduce y se incorpora al arcen derecho.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "routine",
+       "text": "Condor en posicion, el fugitivo parece tener averia mecánica, humo en el motor.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Aproximacion con precaucion. Cierren el arcen y esperen orden antes de acercarse.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "calm",
+       "text": "Ocupantes detenidos y asegurados. Persecucion finalizada, via despejada.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_arrest_miranda",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "StopThePed.pedArrested",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, Zeta doce. Detenido un hombre por resistencia a la autoridad. Solicito traslado a dependencias.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, anoto la detencion. Circunstancia legal: Art. 520 LECr informado al detenido.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Confirmo lectura de derechos realizada y conformidad del detenido.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Furgon asignado, llegan en cinco minutos. Mantengan al detenido en el vehiculo.",
+       "pause_after_ms": 780
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta siete a sala, mujer detenida por posible robo. Solicito traslado y registro.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Copiado. Comuniquen motivo de detencion y si ha sido informada de sus derechos.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Informada segun Art. 520 LECr. No hace declaraciones y solicita asistencia de letrado.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Furgon en camino. Se avisa de la peticion de letrado para la diligencia.",
+       "pause_after_ms": 780
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Zeta cinco, conductor detenido por alcoholemia positiva. Solicito traslado a dependencias.",
+       "pause_after_ms": 730
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, anotamos la detencion. Confirme que se han leido los derechos y el plazo.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Derechos leidos, asistencia de abogado aceptada. El detenido colabora.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Furgon asignado, piquete de traslado en cinco minutos.",
+       "pause_after_ms": 770
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta tres, detenido por lesion leve en una riña. Pedimos vehiculo de traslado.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Copiado, compruebo disponibilidad de furgon y comunico al servicio de guardia.",
+       "pause_after_ms": 800
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Derechos informados. Hay una persona herida leve en el lugar, atendida por sanitarios.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Furgon en camino. Indiquen calabozo o dependencia mas cercana.",
+       "pause_after_ms": 780
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_officer_panic",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "Panic",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "stressed",
+       "text": "Central, central, boton de panico. Zeta doce bajo agresion en la calle Mirador.",
+       "pause_after_ms": 560
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Cortamos transmision, prioridad uno. Todas las unidades, apoyo a Zeta doce en calle Mirador.",
+       "pause_after_ms": 640
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Mando ordena cierre de la zona y entrada inmediata con dos unidades. Sanitarios en alerta.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta siete en camino, un minuto. Solicitamos descripcion del agresor.",
+       "pause_after_ms": 620
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "stressed",
+       "text": "Sala, emergencia. Agente en el suelo, solicito ambulancia urgente en la avenida del parque.",
+       "pause_after_ms": 560
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Canal despejado, prioridad uno. Aviso a servicios sanitarios y a todas las unidades.",
+       "pause_after_ms": 640
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Confirmen posicion exacta y controlen accesos. Que ninguna unidad entre sola.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta cinco a cincuenta metros, llegamos por la puerta trasera y aseguramos.",
+       "pause_after_ms": 620
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "stressed",
+       "text": "Central, agente herido en control de trafico. Boton de panico activado en la variante norte.",
+       "pause_after_ms": 560
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, prioridad uno. Suspendo el control y desvio unidades al punto.",
+       "pause_after_ms": 640
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Activamos protocolo de agente herido. Solicito ambulancia y protective en el enlace.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta ocho llega al control, asegura el vehiculo y atiende al agente.",
+       "pause_after_ms": 620
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "stressed",
+       "text": "Mayday, mayday. Zeta tres, agresion con arma blanca, solicito auxilio inmediato.",
+       "pause_after_ms": 560
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Prioridad uno, canal bloqueado para el aviso. Unidades mas cercanas, confirmen.",
+       "pause_after_ms": 640
+      },
+      {
+       "role": "cmd",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Entrada con cobertura, uso de medios proporcional y contencion del agresor.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta seis en el lugar, agresor controlado, agente consciente y atendido.",
+       "pause_after_ms": 640
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_fire_vehicle",
+   "services": [
+    "police",
+    "fire"
+   ],
+   "trigger": "EmergencyDispatch.Fire",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Sala, Zeta doce. Vehiculo incendiado en el arcen de la autovia. Solicito bomberos.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "central",
+       "service": "fire",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Central de bomberos, recibido. Despacho bomba urbana ligera hacia su posicion.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Jefe de guardia, establecemos perimetro de veinte metros. Posible fuga de combustible.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Desconexion de bateria realizada. Linea desplegada y enfriando el habitaculo.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Fuego extinguido y zona asegurada. Limpieza de calzada en curso.",
+       "pause_after_ms": 680
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta siete, turismo ardiendo en el aparcamiento del centro comercial, hay humo denso.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "fire",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, movilizo bomba urbana pesada y cisterna. Indiquen accesos libres.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Perimetro ampliado por riesgo de propagacion. Desalojen las dos filas proximas.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Linea de agua montada y foco principal controlado. Revisamos bajos y motor.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Sin afectados personales. El aparcamiento queda abierto salvo la zona del vehiculo.",
+       "pause_after_ms": 680
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Control de trafico a sala. Furgoneta en llamas en el carril derecho, tráfico cortado.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "fire",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Bomberos en camino, dos minutos. Mantengan el carril izquierdo libre para el acceso.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Bomba en el lugar. Perimetro de veinte metros y balizamiento con conos.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Extincion completada. Revisamos posibles puntos calientes en el motor.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Retiramos balizamiento y reabrimos el carril derecho. Gracias a bomberos.",
+       "pause_after_ms": 640
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta tres, coche en llamas junto a una vivienda, riesgo de propagacion a la fachada.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "fire",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, despacho bomba pesada y autoescala por precaucion.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Establecemos zona caliente y templada. Evacuan la vivienda contigua por seguridad.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Fachada enfriada y riesgo controlado. Retiramos material y limpiamos la calzada.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Vecinos fuera sin incidencias. Servicio conjunto finalizado sin heridos.",
+       "pause_after_ms": 680
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_fire_urban",
+   "services": [
+    "dispatch_112",
+    "police",
+    "fire"
+   ],
+   "trigger": "EmergencyDispatch.Fire",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Aviso de incendio en vivienda de la calle Alcala. Hay posibles atrapados en el segundo piso.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta doce en camino. Cortamos el acceso a la calle y desviamos el trafico.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Jefe de guardia, bomba pesada y autoescala. Corte de gas y luz solicitado a la compania.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Ventilacion iniciada. Acceso por escalera protegida, progresamos hacia el segundo piso.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Incendio controlado y dos personas evacuadas. Revisamos foco oculto antes de finalizar.",
+       "pause_after_ms": 760
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Fuego en local comercial de la plaza mayor. El humo sale por la puerta principal.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta siete acordonando la plaza. Desalojamos terraza y locales proximos.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Bomba ligera en el lugar. Zona caliente en el local, zona fria en la plaza.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Ataque interior desde la puerta trasera. Retiramos material inflamable del almacen.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Foco extinguido y extincion confirmada. Reapertura de la zona pendiente de revision tecnica.",
+       "pause_after_ms": 760
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Incendio en bloque de viviendas por deflagracion de gas. Se desconocen heridos.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta cinco en el lugar, aseguramos el portal y evacuamos a los vecinos a la calle.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Bomba pesada y cisterna. Cortamos llave general de gas antes de entrar.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Exploracion del primer y segundo piso sin nuevos focos. Ventilacion natural y forzada.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Escena controlada. Un herido leve atendido por sanitarios. Fin de intervencion.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Fuego en taller mecanico, hay almacenamiento de neumaticos y riesgo de humo toxico.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta ocho cierra la avenida y pide a los vecinos cerrar ventanas.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Zona caliente ampliada a treinta metros por humo. Evacuen naves contiguas.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Linea desplegada con espuma. Revisamos techo y paramento lateral.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Incendio controlado, sin propagacion a naves vecinas. Limpieza de calzada en curso.",
+       "pause_after_ms": 760
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mva_extrication",
+   "services": [
+    "police",
+    "dispatch_112",
+    "fire",
+    "ems"
+   ],
+   "trigger": "EcoScene.backup.fire",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Sala, accidente grave en la carretera de la sierra. Dos vehiculos, una persona atrapada.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, aplicamos conducta PAS. Movilizo bomberos y UVI movil.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Bomba y cisterna en camino. Indiquen si hay derrame de combustible.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Estabilizamos el vehiculo con calzos y puntales. Acceso al habitaculo libre para sanitarios.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "urgent",
+       "text": "UVI movil en el lugar. Paciente consciente y estable, acceso medico permitido.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "calm",
+       "text": "Excarcelacion completada mediante corte de pilar. Retiramos material y limpiamos la calzada.",
+       "pause_after_ms": 760
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Accidente en la variante sur, turismo contra barrera. Ocupante atrapado en el asiento del conductor.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, bomberos y SVA movilizados. Indiquen accesos libres al punto.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Jefe de guardia, en el lugar. Aseguramos la zona y desconectamos bateria.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Calzos y puntales colocados. Abrimos puerta con herramienta hidraulica.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Ambulancia de soporte vital basico. Paciente extraido y trasladado a la camilla.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Vehiculo estabilizado y via en limpieza. Fin de la intervencion conjunta.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Colision multiple en el tunel urbano, tres vehiculos implicados y un atrapado.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido. Bomberos, dos ambulancias y policia coordinan el acceso.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Cortamos el tunel al trafico. Equipo de excarcelacion preparado.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Conocemos la deformacion del pilar A y estabilizamos antes de cortar.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "routine",
+       "text": "Paciente accesible. Iniciamos valoracion y preaviso hospitalario.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Tunel reabierto parcialmente y trafico desviado por la superficie. Sin heridos graves.",
+       "pause_after_ms": 720
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Furgoneta volcada en la autovia, conductor consciente y atrapado por la pierna.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, bomberos con bomba ligera y SVA en camino.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Estabilizamos la furgoneta con puntales y comprobamos fugas.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Corte de montante completado. Retiramos el techo para extraccion segura.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "routine",
+       "text": "Paciente estabilizado, traslado a centro hospitalario con preaviso.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "calm",
+       "text": "Grua en camino y carril derecho cerrado hasta retirada. Servicio controlado.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ems_ped_struck_critical",
+   "services": [
+    "police",
+    "dispatch_112",
+    "ems"
+   ],
+   "trigger": "StopThePed.performCPREvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Sala, peatón atropellado en el paso de cebra de la avenida central. Inconsciente, solicito SVA urgente.",
+       "pause_after_ms": 660
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, UVI movil en camino y coordinacion sanitaria informada.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "urgent",
+       "text": "UVI movil en el lugar. ¿Escena asegurada por policia? Iniciamos maniobras de RCP.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Escena asegurada, trafico detenido. Desfibrilador externo disponible.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "stressed",
+       "text": "Administramos primera descarga. Recupera ritmo, estabilizamos y realizamos preaviso hospitalario.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Atropello en la rotonda del ayuntamiento. Paciente en el suelo sin responder, solicito ambulancia.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Aviso a SVA. Mantengan la via libre y no muevan al herido salvo peligro.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "urgent",
+       "text": "Medica de UVI movil. Confirmen si la escena es segura y describan mecanismo de la lesion.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Escena segura, mecanismo de alta energía. El conductor implicado permanece en el lugar.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "stressed",
+       "text": "Paciente en parada, iniciamos RCP con DESA. Solicitamos apoyo de segunda ambulancia.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Atropello de ciclista en el carril bici, herido grave en el suelo, pasan pocos minutos.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, SVA y ambulancia de soporte vital basico movilizadas.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "routine",
+       "text": "UVI movil en camino. Preparen zona para aterrizaje si fuera necesario.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Escena asegurada y carril cortado. Estabilizacion hemodinamica iniciada por sanitarios.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "urgent",
+       "text": "Preaviso hospitalario realizado. Traslado urgente al hospital de referencia.",
+       "pause_after_ms": 720
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Atropello en la travesia principal. Hombre mayor inconsciente, solicitamos UVI movil inmediata.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, movilizo SVA. Indiquen la edad aproximada y si respira.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "urgent",
+       "text": "Llegada de UVI movil. Comprobamos pulso y respiracion, iniciamos maniobras de RCP.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Escena asegurada, desvio de trafico activado. Colaboramos con sanitarios.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "calm",
+       "text": "Ritmo recuperado y paciente estable. Preaviso hospitalario y traslado en marcha.",
+       "pause_after_ms": 740
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ems_minor_assist",
+   "services": [
+    "police",
+    "ems"
+   ],
+   "trigger": "StopThePed.callAmbulancePickupEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, persona mareada en la via publica. Consciente y orientada, solicito ambulancia.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Ambulancia de soporte vital basico. Llegamos en cinco minutos.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "calm",
+       "text": "Valoracion realizada. Constantes estables, se recomienda traslado por precaucion.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Entendido, quedamos a la espera de la retirada de la unidad sanitaria.",
+       "pause_after_ms": 680
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Mujer con posible esguince tras caida en la acera. Solicito valoracion sanitaria.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Ambulancia en camino, cinco minutos. Indiquen si puede caminar.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "calm",
+       "text": "Paciente consciente y estable. Se realiza vendaje y se recomienda traslado.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Recibido, acompañamos a la paciente hasta la ambulancia.",
+       "pause_after_ms": 680
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Hombre con herida superficial en la mano tras una discusion. Solicito ambulancia.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "SVB en camino. Confirmen si hay sangrado activo.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Herida limpia y controlada. Vendaje aplicado, alta en el lugar.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Servicio finalizado sin necesidad de traslado. Gracias.",
+       "pause_after_ms": 660
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Conductor con crisis de ansiedad en el arcen. Consciente, solicito ambulancia.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Ambulancia en camino. Indiquen si el vehiculo esta en lugar seguro.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "calm",
+       "text": "Valoracion realizada. Paciente estable, se recomienda seguimiento por su medico.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Recibido, el conductor reanuda la marcha con precaucion.",
+       "pause_after_ms": 680
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "imv_start_triage_pma",
+   "services": [
+    "police",
+    "dispatch_112",
+    "fire",
+    "ems"
+   ],
+   "trigger": "IMV",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Incidente con multiples victimas en la autovia. Se constituye puesto de mando avanzado.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Jefe de bomberos asume la coordinacion en el PMA. Triaje START en curso.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_coord",
+       "service": "ems",
+       "prefer": "coord",
+       "emotion": "urgent",
+       "text": "Medica coordinadora. Noria de ambulancias preparada. Prioridad para rojo y amarillo.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Triaje START completado. Un rojo critico, dos amarillos y tres verdes.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Priorizamos excarcelacion del rojo. Equipo de corte preparado.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Perimetro y accesos controlados. Desviamos trafico por la salida diez.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Colision de autocar en la variante. Multiples heridos. PMA establecido en el arcen.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "ems_coord",
+       "service": "ems",
+       "prefer": "coord",
+       "emotion": "urgent",
+       "text": "Coordinacion sanitaria. Siete ambulancias movilizadas y hospitales avisados.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "routine",
+       "text": "UVI movil en el PMA. Realizamos triaje START y clasificacion por colores.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Tenemos dos rojos, tres amarillos y cuatro verdes. Solicitamos refuerzo de SVB.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Bomberos aseguran el autocar y estabilizan para acceso sanitario.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Via cortada en ambos sentidos. Se habilita carril de emergencia para ambulancias.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Explosion en locales comerciales con varias victimas. Se activa el puesto de mando avanzado.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Zona caliente asegurada. Bomberos y sanitarios trabajan en zona templada.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "ems_coord",
+       "service": "ems",
+       "prefer": "coord",
+       "emotion": "urgent",
+       "text": "Preparamos noria de ambulancias y clasificacion de heridos por gravedad.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Triaje realizado. Un rojo, dos amarillos, cinco verdes. Negro confirmado por medico.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "calm",
+       "text": "Preaviso hospitalario realizado para los dos pacientes mas graves.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Cierre perimetral y control de accesos al PMA. Punto de prensa acordonado.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Accidente con derrame de mercancias peligrosas y varios heridos. PMA constituido.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Jefe de guardia, zona caliente delimitada. Equipo de proteccion quimica listo.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "ems_coord",
+       "service": "ems",
+       "prefer": "coord",
+       "emotion": "urgent",
+       "text": "Coordinacion sanitaria. Triaje en zona fria, prioridad respiratoria.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Triaje START: dos rojos, cuatro amarillos, tres verdes. Noria activa.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Contencion del derrame completada. Bomberos descontaminan a los heridos leves.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta doce coordina el trafico y la salida de ambulancias por la autovia.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "death_forensics_lecr",
+   "services": [
+    "ems",
+    "dispatch_112",
+    "forensics"
+   ],
+   "trigger": "StopThePed.callCoronerEvent",
+   "requires_dead": true,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Central, confirmo fallecimiento del paciente. No responde a maniobras de reanimacion.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "solemn",
+       "text": "Recibido. Aviso a policia judicial y al juzgado de instruccion de guardia.",
+       "pause_after_ms": 880
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Policia judicial. Doy cuenta al ministerio fiscal y preparo la inspeccion ocular.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Medico forense. Confirmo data provisional de la muerte y etiologia medico legal.",
+       "pause_after_ms": 920
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Autorizo el levantamiento. La funeraria no movera el cuerpo hasta la orden expresa.",
+       "pause_after_ms": 940
+      },
+      {
+       "role": "for_team",
+       "service": "forensics",
+       "prefer": "team",
+       "emotion": "solemn",
+       "text": "Recibida la orden. Levantamiento realizado, cadena de custodia documentada, traslado al IMLCF.",
+       "pause_after_ms": 920
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "solemn",
+       "text": "Sala, confirmado fallecimiento en el lugar. Persona sin signos vitales.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "solemn",
+       "text": "Comunicado. Se avisa al juzgado de instruccion de guardia y a la comision judicial.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Comision judicial en camino. Se inicia la inspeccion ocular tecnico policial.",
+       "pause_after_ms": 920
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Inspeccion exterioscopica iniciada. Data provisional compatible con la llamada de emergencia.",
+       "pause_after_ms": 940
+      },
+      {
+       "role": "for_team",
+       "service": "forensics",
+       "prefer": "team",
+       "emotion": "solemn",
+       "text": "Funeraria en espera. No tocamos el cuerpo hasta la orden expresa de levantamiento.",
+       "pause_after_ms": 920
+      },
+      {
+       "role": "for_team",
+       "service": "forensics",
+       "prefer": "team",
+       "emotion": "solemn",
+       "text": "Orden recibida. Levantamiento y traslado al instituto de medicina legal para autopsia judicial.",
+       "pause_after_ms": 940
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Paciente en parada no recuperable. Constato el fallecimiento a la hora indicada.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "solemn",
+       "text": "Anotado. Se delega en el medico forense y se comunica al juzgado de guardia.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Medico forense en el lugar. Realizo la primera valoracion de la etiologia medico legal.",
+       "pause_after_ms": 940
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Se documenta la escena y se precintan los indicios con cadena de custodia.",
+       "pause_after_ms": 920
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Doy la orden expresa de levantamiento. Funeraria, pueden proceder al traslado.",
+       "pause_after_ms": 940
+      },
+      {
+       "role": "for_drv",
+       "service": "forensics",
+       "prefer": "driver",
+       "emotion": "solemn",
+       "text": "Vehiculo funerario en posicion. Salimos con direccion al IMLCF sin novedad.",
+       "pause_after_ms": 920
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "solemn",
+       "text": "Central, paciente fallecido en la via publica. Medico de UVI movil confirma el obito.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "solemn",
+       "text": "Aviso al juzgado de instruccion de guardia. Procede comision judicial.",
+       "pause_after_ms": 900
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Policia judicial. Levantamos acta de la escena y comunicamos al ministerio fiscal.",
+       "pause_after_ms": 940
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Inspeccion ocular realizada. Data provisional de la muerte y etiologia pendientes de autopsia.",
+       "pause_after_ms": 960
+      },
+      {
+       "role": "for_team",
+       "service": "forensics",
+       "prefer": "team",
+       "emotion": "solemn",
+       "text": "Equipo de levantamiento espera la orden expresa antes de tocar el cuerpo.",
+       "pause_after_ms": 920
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Orden concedida. Traslado al IMLCF para autopsia judicial y entrega a la comision judicial.",
+       "pause_after_ms": 940
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tow_breakdown_urban",
+   "services": [
+    "police",
+    "tow"
+   ],
+   "trigger": "StopThePed.callTowTruckEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, vehiculo averiado en la calle Colon, ocupantes fuera del turismo. Solicito grua.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Central de asistencia, anotado. Grua urbana asignada, llega en diez minutos.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "urban",
+       "emotion": "routine",
+       "text": "Gruista en camino. Recuerden a los ocupantes permanecer detras de la bionda.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Recibido. Señal V-16 colocada y chaleco puesto. Prohibido reparar en la calzada.",
+       "pause_after_ms": 720
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Vehiculo detenido en el carril derecho por averia. Solicito auxilio en carretera.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Anotado. Le enviamos grua urbana. Indiquen modelo y matricula.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "urban",
+       "emotion": "routine",
+       "text": "Llegada estimada diez minutos. Geoposicionamiento confirmado en la calzada.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "urban",
+       "emotion": "calm",
+       "text": "Vehiculo cargado y retirado. Calzada libre, via despejada.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Turismo sin combustible en la avenida del puerto. Solicito grua para retirada.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Central de asistencia, recibido. Grua urbana en ruta hacia la posicion.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "urban",
+       "emotion": "routine",
+       "text": "En camino. Los ocupantes deben esperar en lugar seguro detras de la bionda.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Ocupantes a salvo en la acera. Retirada completada sin incidentes.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Coche con rueda pinchada en el cruce de la estacion. Hay retencion ligera.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, enviamos grua urbana. No deben reparar en la calzada.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "urban",
+       "emotion": "routine",
+       "text": "En posicion en ocho minutos. Senal V-16 visible, balizamos la maniobra.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "urban",
+       "emotion": "calm",
+       "text": "Carga completada con cabrestante y retirada del vehiculo.",
+       "pause_after_ms": 680
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tow_heavy_blocked_road",
+   "services": [
+    "police",
+    "tow"
+   ],
+   "trigger": "EmergencyDispatch.Tow",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Camion siniestrado bloqueando el carril central de la autovia. Solicito plataforma pesada.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Central de asistencia. Asignada plataforma de gran tonelaje, llega en quince minutos.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Plataforma pesada en posicion. Cortamos momentaneamente el carril central para enganche.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Cabrestante y enganche asegurados. Limpieza de aceites y cristales con conservacion.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Carril central reabierto. Via despejada, trafico normalizado.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Autobus averiado en el carril derecho con pasajeros a bordo. Solicito plataforma pesada.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, movilizamos plataforma de gran tonelaje y avisamos a conservacion.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Plataforma en el lugar. Balizamiento con conos y corte temporal del carril derecho.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Pasajeros transbordados por policia. Preparamos el enganche y la carga.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Vehiculo retirado y calzada limpia. Via despejada en ambos carriles.",
+       "pause_after_ms": 720
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Volquete volcado con carga en la calzada. Bloqueo total del sentido norte. Solicito gran tonelaje.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Central de asistencia. Plataforma pesada en camino, quince minutos estimados.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Plataforma en el punto. El cabrestante tiene fuerza suficiente para el eje trasero.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Conservacion retira la carga de la calzada. Desviamos trafico por el acceso sur.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "calm",
+       "text": "Carga completada y calzada limpiada. Via despejada, pueden reabrir el sentido norte.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "Furgoneta pesada encajada en la mediana. Dos carriles afectados. Solicito auxilio urgente.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_central",
+       "service": "tow",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, plataforma pesada asignada. Llegada estimada doce minutos.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "En posicion. Cortamos momentaneamente el carril izquierdo para la maniobra de elevacion.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Plataforma elevada y asegurada. Limpieza de vidrios y combustible antes de reabrir.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Carriles reabiertos y retencion disuelta. Via despejada.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "traffic_dui_drug_check",
+   "services": [
+    "police",
+    "dispatch_112"
+   ],
+   "trigger": "StopThePed.breathalyzerTestEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Sala 062, prueba de alcoholemia realizada. Tasa positiva en aire espirado. Inicio diligencias.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, anotado. Confirme si el conductor firma o solicita contraanalisis.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Solicita contraanalisis. Procedemos al traslado a dependencias para segunda prueba.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Diligencias para atestados preparadas. Mantengan el vehiculo inmovilizado.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Motorista a sala. Alcoholemia positiva confirmada. Solicito conductor sustituto o inmovilizacion.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Copiado. Recordamos la inmovilizacion del vehiculo por seguridad.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Un familiar acude a retirar el turismo. Se levanta la inmovilizacion.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Anotado. El atestado pasara a diligencias en el turno siguiente.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Prueba de drogotest positiva a cannabis. Conductor director para diligencias de atestados.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, agente de atestados avisado. Indique si hay mas delitos implicados.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Sin mas delitos. Se realiza segunda muestra y se deja el vehiculo inmovilizado.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Correcto. Quedo a la espera del parte de diligencias.",
+       "pause_after_ms": 720
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Control de trafico a sala. Tasa de alcohol en aire espirado por encima del limite administrativo.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Anotado. Formula denuncia y compruebe la situacion del vehiculo.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Denuncia formulada y vehiculo inmovilizado. El conductor espera en lugar seguro.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Perfecto, parte recibido. Buen servicio.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evidence_forensic_sci",
+   "services": [
+    "police"
+   ],
+   "trigger": "StopThePed.searchVehicleEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, hallazgo de un arma corta en el interior del vehiculo. Solicito cientifica.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Policia cientifica en camino. No manipulen el arma, solo fotografien la posicion.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Anotado. Consultamos el numero de serie con la base de datos de armas.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Numero de serie consultado. Resultado negativo en fichero. Procedo a embalaje y cadena de custodia.",
+       "pause_after_ms": 780
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Registro de vehiculo con sustancia blanca en la guantera. Solicito apoyo de cientifica.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "En camino. Realizamos prueba orientativa y embalaje del indicio.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, abrimos diligencia por trafico de estupefacientes.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Prueba orientativa positiva. Indicio precintado y cadena de custodia documentada.",
+       "pause_after_ms": 780
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Comprobacion de numero de serie de arma larga en maletero. Solicito verificacion.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Cientifica en ruta. Indiquen calibre y estado del arma.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Base de datos consultada. El arma figura como sustraida en otra provincia.",
+       "pause_after_ms": 780
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Arma embalada y precintada. Se remite junto a la cadena de custodia a laboratorio.",
+       "pause_after_ms": 780
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Registro de furgoneta con herramientas y matricula alterada. Solicito cientifica.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Voy hacia el lugar. Cuaderno de diligencias abierto para la recogida de indicios.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Anotado. Se consulta la placa original en trafico y se documenta.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Placa y herramientas precintadas. Cadena de custodia completa, puedo retirarme.",
+       "pause_after_ms": 780
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "disturbance_scene_safe",
+   "services": [
+    "dispatch_112",
+    "police",
+    "ems"
+   ],
+   "trigger": "CalloutCompletedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Zeta doce, riña en la via publica con una persona herida leve. Sanitarios esperan escena segura.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "En el lugar, separamos a las partes y aseguramos la zona. Pueden pasar sanitarios.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Ambulancia en el lugar. Valoracion de la persona herida, leve y consciente.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Servicio finalizado sin detenciones. Todos los implicados identificados.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Posible agresion en el domicilio. Las partes discuten en el rellano.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta siete en el portal. Aseguramos primero y pedimos a sanitarios que esperen.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "SVB en la entrada. Pasamos cuando la escena sea segura.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Escena segura. Sanitarios valoran a la mujer, sin lesiones graves. Sin novedad.",
+       "pause_after_ms": 740
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Alteracion del orden en un bar. Hay una persona con herida en la cabeza.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Entramos en el local y controlamos la situacion. Retiramos a los clientes.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Valoramos al herido en la puerta. Herida superficial, curacion local.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Cerrado el local y partes identificadas. Cierre de intervencion.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Discusion de pareja en la calle con vecinos mirando. No se informa de armas.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "En el lugar. Hablamos por separado con las dos personas y pedimos que bajen el tono.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "ems_tes",
+       "service": "ems",
+       "prefer": "tes",
+       "emotion": "routine",
+       "text": "Valoracion sanitaria solicitada por protocolo. Sin lesiones en ninguno.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Sin novedad, no hay violencia fisica. Se disuelve la concentracion.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "full_multi_agency_fatal",
+   "services": [
+    "dispatch_112",
+    "police",
+    "fire",
+    "ems",
+    "forensics",
+    "tow"
+   ],
+   "trigger": "FullScene",
+   "requires_dead": true,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Accidente grave con un fallecido y un atrapado en la autovia. Se movilizan todos los servicios.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta doce en el lugar. Conducta PAS iniciada, perimetro y carriles cortados.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Bomberos en posición. Estabilizamos vehiculo y comprobamos derrame de combustible.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "UVI movil. Constato el fallecimiento de uno de los ocupantes. El otro herido es trasladado estable.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Comision judicial avisada. Cadena de custodia y aviso al juzgado de guardia.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Medico forense. Orden expresa de levantamiento. Funeraria, pueden trasladar al IMLCF.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Plataforma pesada en posicion. Retiramos el vehiculo siniestrado y limpiamos la calzada.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Via despejada y trafico reabierto en ambos carriles. Servicio coordinado finalizado.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Colision frontal con dos heridos graves y un posible fallecido. Bomberos y sanitarios movilizados.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Escena asegurada. Bomberos y sanitarios trabajan con perimetro establecido.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Excarcelacion en curso. Estabilizacion con calzos y puntales completada.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Confirmo fallecimiento del conductor. El copiloto es extraido y trasladado al hospital.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Inspeccion ocular iniciada. La funeraria no movera el cuerpo hasta la orden expresa.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "for_team",
+       "service": "forensics",
+       "prefer": "team",
+       "emotion": "solemn",
+       "text": "Levantamiento autorizado. Traslado al IMLCF con la cadena de custodia documentada.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Carga del vehiculo completada con cabrestante. Limpieza de cristales y aceites.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Carriles reabiertos y retencion disuelta. Via despejada.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Atropello mortal en la travesia. Se activa el puesto de mando avanzado.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta cinco en el lugar, corte de la travesia y desvio de trafico activado.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Paciente sin signos vitales. Maniobras de RCP suspendidas y obito confirmado.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Policia judicial. Inspeccion ocular tecnico policial en marcha y aviso al juzgado.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "for_doc",
+       "service": "forensics",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Data provisional de la muerte establecida. Orden expresa de levantamiento al equipo funerario.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "for_drv",
+       "service": "forensics",
+       "prefer": "driver",
+       "emotion": "solemn",
+       "text": "Vehiculo funerario sale con direccion al IMLCF para autopsia judicial.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "No hay vehiculo siniestrado que retirar. Calzada limpia y balizamiento retirado.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Travesia reabierta al trafico. Servicio finalizado sin novedad.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Incendio de vehiculo con victima en el interior y afectado en la via. Servicios movilizados.",
+       "pause_after_ms": 680
+      },
+      {
+       "role": "fire_cmd",
+       "service": "fire",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Bomberos en el lugar. Extincion iniciada y perimetro de seguridad establecido.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "fire_crew",
+       "service": "fire",
+       "prefer": "crew",
+       "emotion": "routine",
+       "text": "Fuego extinguido. Acceso al habitaculo libre para sanitarios y forense.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "ems_doc",
+       "service": "ems",
+       "prefer": "doctor",
+       "emotion": "solemn",
+       "text": "Paciente fallecido. Constato el obito y atiendo a un afectado por humo, trasladado estable.",
+       "pause_after_ms": 760
+      },
+      {
+       "role": "for_jud",
+       "service": "forensics",
+       "prefer": "judicial",
+       "emotion": "solemn",
+       "text": "Comision judicial presente. Se documenta la escena y se avisa al juzgado de guardia.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "for_team",
+       "service": "forensics",
+       "prefer": "team",
+       "emotion": "solemn",
+       "text": "Con orden expresa, levantamiento realizado y traslado al IMLCF.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "tow_driver",
+       "service": "tow",
+       "prefer": "heavy",
+       "emotion": "routine",
+       "text": "Plataforma pesada carga el vehiculo calcinado y limpia la calzada.",
+       "pause_after_ms": 740
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Via despejada y traffic reabierto. Fin de la intervencion.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "traffic_control_closure",
+   "services": [
+    "police"
+   ],
+   "trigger": "StopThePed.stopTrafficEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Sala 062, cortamos la calzada por accidente previo. Desviamos trafico por la calle paralela.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta siete confirma retencion en el acceso. Puntos de desvio cubiertos.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Reapertura autorizada. Retiramos conos y reanudamos la circulacion normal.",
+       "pause_after_ms": 720
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Corte total de la avenida por manifestacion. Pedimos apoyo para el desvio.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta tres en el cruce, retencion controlada y paso alternativo por el bulevar.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Corte levantado y via reabierta. Trafico normalizado sin incidencias.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Retencion de trafico por obras. Mantenemos un carril libre sentido norte.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Confirmamos retencion leve en el tunel. Esperamos senal para reabrir el carril.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Carril reabierto y retencion disuelta. Gracias por el apoyo.",
+       "pause_after_ms": 700
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Control de trafico por evento deportivo. Cerramos el acceso al estadio.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta doce retiene vehiculos en la rotonda y deja paso a peatones.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Evento finalizado, reapertura de calzada y desvio retirado.",
+       "pause_after_ms": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "duty_shift_handoff",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "PlayerOnDutyChangedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, Zeta doce tomando servicio. Estado operativo, disponibles para avisos.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, Zeta doce anotado en turno. Quedan a la escucha en el canal principal.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Gracias, sala. Fin de transmision por mi parte.",
+       "pause_after_ms": 640
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Central, Zeta siete entra de servicio. Sin novedad en el relevo.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Copiado. Comuniquen posicion inicial y disponibilidad de vehiculo.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "En base, vehiculo operativo. Quedo a la escucha, cambio.",
+       "pause_after_ms": 660
+      }
+     ]
+    },
+    {
+     "variant": 3,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Zeta cinco finalizando turno. Sin incidencias pendientes en el distrito.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Anotado el cierre de turno. Buen servicio, Zeta cinco.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Gracias, central. Fuera de servicio.",
+       "pause_after_ms": 640
+      }
+     ]
+    },
+    {
+     "variant": 4,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala, Zeta tres de nuevo en servicio tras el descanso. Disponible.",
+       "pause_after_ms": 700
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Perfecto, Zeta tres. Retomen el canal principal, hay trafico ligero.",
+       "pause_after_ms": 720
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Recibido, a la escucha. Cambio.",
+       "pause_after_ms": 640
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

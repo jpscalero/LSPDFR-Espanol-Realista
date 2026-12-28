@@ -27,6 +27,7 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
             public bool PedIsDead;
             public DateTime WorkUntilUtc;
             public DateTime DepartSinceUtc;
+            public DateTime ArrivalEarliestUtc;
         }
 
         private readonly object _sync = new object();
@@ -98,13 +99,12 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
             _allowFallbackSpawner = _config.GetBool("allowFallbackSpawner", true);
             _workSeconds = _config.GetInt("workSeconds", 15, 1, 600);
             _spawnOffsetMeters = _config.GetDouble("spawnOffsetMeters", 80d, 10d, 500d);
-            // maxVehicles / maxPeds / departTimeoutSeconds / enRouteTimeoutSeconds are policy limits enforced by
-            // EcoEmergencyDispatchCore (6 / 14 / 90 s / 120 s); read here so config stays explicit.
-            int ignoredVehicles = _config.GetInt("maxVehicles", EcoEmergencyDispatchCore.MaxVehicles, 1, 50);
-            int ignoredPeds = _config.GetInt("maxPeds", EcoEmergencyDispatchCore.MaxPeds, 1, 100);
-            int ignoredDepart = _config.GetInt("departTimeoutSeconds", 90, 10, 600);
-            int ignoredEnRoute = _config.GetInt("enRouteTimeoutSeconds", 120, 10, 900);
-            if (ignoredVehicles != EcoEmergencyDispatchCore.MaxVehicles || ignoredPeds != EcoEmergencyDispatchCore.MaxPeds) { }
+            // maxVehicles / maxPeds / departTimeoutSeconds / enRouteTimeoutSeconds are applied to the FSM core.
+            int maxVehicles = _config.GetInt("maxVehicles", EcoEmergencyDispatchCore.MaxVehicles, 1, 50);
+            int maxPeds = _config.GetInt("maxPeds", EcoEmergencyDispatchCore.MaxPeds, 1, 100);
+            int departTimeout = _config.GetInt("departTimeoutSeconds", 90, 10, 600);
+            int enRouteTimeout = _config.GetInt("enRouteTimeoutSeconds", 120, 10, 900);
+            _core.Configure(maxVehicles, maxPeds, departTimeout, enRouteTimeout);
         }
 
         private void EnsureSchema()
@@ -286,6 +286,9 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                 return;
             }
             meta.Handle = handle; meta.UnitId = unitId;
+            // External units (UltimateBackup/StopThePed, Handle == 0) have no measurable position: give them a
+            // realistic minimum ETA of 18-35 s so Arrived/Working never fire 0.5 s after dispatch.
+            meta.ArrivalEarliestUtc = handle > 0 ? DateTime.MinValue : nowUtc.AddSeconds(18d + (incidentId % 18L));
             PersistIncident(meta, EmergencyState.Dispatched, "dispatched", nowUtc);
             InsertDispatch(meta, unitId, engine, "Dispatched", nowUtc);
             Publish(incidentId, meta.Service, EmergencyState.Dispatched, unitId, 0d, meta.PedIsDead, meta.Target, engine);
@@ -372,6 +375,12 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                 EcoVector3 player = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : meta.Target;
                 distance = player.DistanceTo(meta.Target);
                 speed = inc.State == EmergencyState.EnRoute ? 10d : 0d;
+                if (inc.State == EmergencyState.Dispatched || inc.State == EmergencyState.EnRoute)
+                {
+                    // Hold the entity-less unit en route until its minimum realistic ETA.
+                    double remaining = (meta.ArrivalEarliestUtc - nowUtc).TotalSeconds;
+                    if (remaining > 0d) distance = Math.Max(distance, 25d + remaining * 10d);
+                }
             }
             string result = _core.Watchdog(meta.IncidentId, speed, distance, nowUtc);
             if (result == "arrived")

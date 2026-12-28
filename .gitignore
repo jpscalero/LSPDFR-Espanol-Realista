@@ -54,3 +54,25 @@ audio/voices_es_es/
 audio/*.wav
 __pycache__/
 *.pyc
+
+# Voice v2 generation (48 Qwen3-TTS / Chatterbox voices): never versioned
+.venv_*/
+tools/voice_gen/.venv_*/
+tools/voice_gen/hf_cache/
+tools/voice_gen/cast_refs/
+audio/voices_es_es_v2/
+*.wav
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.dll
+*.exe
+cast_refs/
+hf_cache/
+tools/voice_gen/models_qwen/
+tools/voice_gen/models_chatterbox_es_es/
+tools/voice_gen/vendor/
+tools/voice_gen/smoke/
+tools/voice_gen/*.log

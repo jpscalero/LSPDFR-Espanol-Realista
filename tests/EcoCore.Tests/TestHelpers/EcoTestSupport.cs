@@ -197,19 +197,29 @@ namespace EcoCore.Tests
         {
             public readonly List<string> Cues = new List<string>();
             public readonly List<string> Paths = new List<string>();
+            public readonly List<string> DspProfiles = new List<string>();
+            public readonly List<string> StoppedBuses = new List<string>();
+            public readonly List<string> Buses = new List<string>();
             public bool LastPttClick;
             public bool AvoidOverlap;
             public bool PushToTalk;
             public bool Scene3DCalled;
             public string LastBus;
+            public string LastDspProfile;
             public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick = false)
             {
-                Cues.Add(id); Paths.Add(path); LastPttClick = pttClick; LastBus = bus.ToString(); return true;
+                return PlayCue(id, path, bus, ttlMs, durationHintMs, pttClick, null);
+            }
+            public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick, string dspProfile)
+            {
+                Cues.Add(id); Paths.Add(path); LastPttClick = pttClick; LastBus = bus.ToString();
+                Buses.Add(bus.ToString()); DspProfiles.Add(dspProfile ?? string.Empty); LastDspProfile = dspProfile; return true;
             }
             public bool PlayCue3D(string id, string path, EcoVector3 sourcePos, float maxDistance, int ttlMs, int durationHintMs = 1200)
             {
                 Cues.Add(id); Paths.Add(path); Scene3DCalled = true; LastBus = "Scene3D"; return true;
             }
+            public void StopBus(EcoAudioBus bus) { StoppedBuses.Add(bus.ToString()); }
             public void SetAvoidOverlap(bool enabled) { AvoidOverlap = enabled; }
             public void SetPushToTalk(bool active) { PushToTalk = active; }
             public bool IsBusActive(EcoAudioBus bus) { return false; }

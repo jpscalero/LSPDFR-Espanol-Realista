@@ -170,6 +170,20 @@ if (Test-Path $audioSource) {
         Write-Host "Banco voices_es_es desplegado en EcoSystem\audio\voices_es_es."
     }
 
+    # Multivoice es_ES bank v2 (48 voices, multi-turn dialogues): additive WAVs, manifest refreshed. Keeps v1 for rollback.
+    $bankV2Source = Join-Path $audioSource "voices_es_es_v2"
+    if (Test-Path $bankV2Source) {
+        $bankV2Target = Join-Path $audioTarget "voices_es_es_v2"
+        New-Item -ItemType Directory -Force -Path $bankV2Target | Out-Null
+        Get-ChildItem -Path $bankV2Source -Filter "*.wav" | ForEach-Object {
+            $targetWav = Join-Path $bankV2Target $_.Name
+            if (-not (Test-Path $targetWav)) { Copy-Item -Path $_.FullName -Destination $targetWav -Force }
+        }
+        $manifestV2Source = Join-Path $bankV2Source "voices_manifest.json"
+        if (Test-Path $manifestV2Source) { Copy-Item -Path $manifestV2Source -Destination (Join-Path $bankV2Target "voices_manifest.json") -Force }
+        Write-Host "Banco voices_es_es_v2 desplegado en EcoSystem\audio\voices_es_es_v2."
+    }
+
     # Dynamic Piper fallback models (tools\voice_gen\models -> EcoSystem\voice_models); additive.
     $modelsSource = Join-Path $repoRoot "tools\voice_gen\models"
     if (Test-Path $modelsSource) {

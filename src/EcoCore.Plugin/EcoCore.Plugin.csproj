@@ -69,6 +69,7 @@
     <Compile Include="EntryPoint.cs" />
     <Compile Include="EcoAudioMixer.cs" />
     <Compile Include="LspdfrBridgeImpl.cs" />
+    <Compile Include="StopThePedEventsBridge.cs" />
     <Compile Include="PluginPaths.cs" />
     <Compile Include="NativeSqlite.cs" />
   </ItemGroup>

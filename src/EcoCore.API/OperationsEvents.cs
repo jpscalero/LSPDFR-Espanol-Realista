@@ -64,6 +64,28 @@ namespace EcoCore.API.Events
         public string Reason { get; private set; }
     }
 
+    /// <summary>Multi-turn dialogue trigger consumed by EcoComms (EcoDialogueRunner). Publishes a dialogue matrix id.</summary>
+    public sealed class EmergencyDialogueEvent : EcoEventBase
+    {
+        public EmergencyDialogueEvent(string dialogueId, long incidentId, bool pedIsDead, EcoVector3 position, bool hasPosition = false, string detail = null)
+            : base("emergency.dialogue")
+        {
+            DialogueId = dialogueId ?? string.Empty;
+            IncidentId = incidentId;
+            PedIsDead = pedIsDead;
+            Position = position;
+            HasPosition = hasPosition;
+            Detail = detail ?? string.Empty;
+        }
+
+        public string DialogueId { get; private set; }
+        public long IncidentId { get; private set; }
+        public bool PedIsDead { get; private set; }
+        public EcoVector3 Position { get; private set; }
+        public bool HasPosition { get; private set; }
+        public string Detail { get; private set; }
+    }
+
     /// <summary>Radio/panic phrase trigger consumed by EcoComms (panic, dispatch, ambulance, background...).</summary>
     public sealed class EmergencyRadioEvent : EcoEventBase
     {
