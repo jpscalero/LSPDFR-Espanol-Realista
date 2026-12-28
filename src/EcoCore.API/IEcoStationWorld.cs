@@ -1,0 +1,13 @@
+﻿using System;
+
+namespace EcoCore.API
+{
+    /// <summary>Optional game-thread services for station-owned entities.</summary>
+    public interface IEcoStationWorld
+    {
+        int CreateStationBlip(EcoVector3 position, string name);
+        int CreateStationStaff(EcoVector3 position);
+        int CreateStationVehicle(string model, EcoVector3 position);
+        void ReleaseStationEntity(int handle);
+    }
+}

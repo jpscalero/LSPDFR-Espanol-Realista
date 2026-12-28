@@ -3,32 +3,572 @@
     {
       "id": "lspd-mission-row",
       "agency": "LSPD",
-      "name": "Mission Row Police Department",
+      "name": "Mission Row Police Station",
+      "nameEs": "Comisar?a CNP (Distrito Centro)",
       "zone": "Mission Row",
       "enabled": true,
       "points": [
-        { "type": "duty", "label": "Entrada principal / servicio", "x": 434.7, "y": -982.0, "z": 30.8, "radius": 2.5 }
-      ]
+        {
+          "type": "duty",
+          "label": "Servicio",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "locker",
+          "label": "Vestuario",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "evidence",
+          "label": "Pruebas",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "cells",
+          "label": "Custodia",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "ops",
+          "label": "Sala de operaciones",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        },
+        {
+          "type": "office",
+          "label": "Oficina",
+          "x": 460.3052,
+          "y": -990.7862,
+          "z": 30.68962,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "downtownInterior/Position"
+        }
+      ],
+      "spawnPosition": {
+        "x": 435.76,
+        "y": -1017.744,
+        "z": 28.48
+      }
     },
     {
       "id": "lspd-del-perro",
       "agency": "LSPD",
-      "name": "Del Perro Police Department",
+      "name": "Del Perro Police Station",
+      "nameEs": "Comisar?a de Polic?a Local (Distrito Oeste)",
       "zone": "Del Perro",
       "enabled": true,
       "points": [
-        { "type": "duty", "label": "Entrada principal / servicio", "x": -1625.71, "y": -996.89, "z": 19.32, "radius": 2.5 }
-      ]
+        {
+          "type": "duty",
+          "label": "Servicio",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "locker",
+          "label": "Vestuario",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "evidence",
+          "label": "Pruebas",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "cells",
+          "label": "Custodia",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "ops",
+          "label": "Sala de operaciones",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        },
+        {
+          "type": "office",
+          "label": "Oficina",
+          "x": -1632.1453,
+          "y": -1015.5528,
+          "z": 13.1259,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "delperroPol/Position"
+        }
+      ],
+      "spawnPosition": {
+        "x": -1625.348,
+        "y": -1013.786,
+        "z": 12.72369
+      }
     },
     {
       "id": "bcso-paleto",
-      "agency": "BCSO",
+      "agency": "LSSD",
       "name": "Paleto Bay Sheriff's Office",
+      "nameEs": "Casa Cuartel de la Guardia Civil (Puesto Norte)",
       "zone": "Paleto Bay",
       "enabled": true,
       "points": [
-        { "type": "duty", "label": "Entrada principal / servicio", "x": -443.5, "y": 6016.3, "z": 32.0, "radius": 2.5 }
-      ]
+        {
+          "type": "duty",
+          "label": "Servicio",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "locker",
+          "label": "Vestuario",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "evidence",
+          "label": "Pruebas",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "cells",
+          "label": "Custodia",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "ops",
+          "label": "Sala de operaciones",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        },
+        {
+          "type": "office",
+          "label": "Oficina",
+          "x": -448.22,
+          "y": 6008.23,
+          "z": 31.72,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "paletoSheriff/Position"
+        }
+      ],
+      "spawnPosition": {
+        "x": -438.5157,
+        "y": 6028.824,
+        "z": 30.94723
+      }
+    },
+    {
+      "id": "bcso-davis",
+      "agency": "LSSD",
+      "name": "Davis Sheriff's Station",
+      "nameEs": "Comisar?a CNP (Distrito Sur)",
+      "zone": "Davis",
+      "enabled": true,
+      "points": [
+        {
+          "type": "duty",
+          "label": "Servicio",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "davisSheriff/Position"
+        },
+        {
+          "type": "locker",
+          "label": "Vestuario",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/Position"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": 378.4163,
+          "y": -1629.533,
+          "z": 28.44473,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/GaragePosition"
+        },
+        {
+          "type": "evidence",
+          "label": "Pruebas",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/Position"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/Position"
+        },
+        {
+          "type": "cells",
+          "label": "Custodia",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/Position"
+        },
+        {
+          "type": "ops",
+          "label": "Sala de operaciones",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/Position"
+        },
+        {
+          "type": "office",
+          "label": "Oficina",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "davisSheriff/Position"
+        }
+      ],
+      "spawnPosition": {
+        "x": 384.5281,
+        "y": -1622.423,
+        "z": 28.89813
+      }
+    },
+    {
+      "id": "lspd-vespucci",
+      "agency": "LSPD",
+      "name": "Vespucci Police Station",
+      "nameEs": "Comisar?a CNP (Vespucci)",
+      "zone": "Vespucci",
+      "enabled": true,
+      "points": [
+        {
+          "type": "duty",
+          "label": "Servicio",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "vespucciPol/Position"
+        },
+        {
+          "type": "locker",
+          "label": "Vestuario",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/Position"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": -1123.17,
+          "y": -838.1166,
+          "z": 13.36657,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/GaragePosition"
+        },
+        {
+          "type": "evidence",
+          "label": "Pruebas",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/Position"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/Position"
+        },
+        {
+          "type": "cells",
+          "label": "Custodia",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/Position"
+        },
+        {
+          "type": "ops",
+          "label": "Sala de operaciones",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/Position"
+        },
+        {
+          "type": "office",
+          "label": "Oficina",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "vespucciPol/Position"
+        }
+      ],
+      "spawnPosition": {
+        "x": -1123.946,
+        "y": -845.0295,
+        "z": 13.03633
+      }
+    },
+    {
+      "id": "bcso-sandy",
+      "agency": "LSSD",
+      "name": "Sandy Shores Sheriff's Station",
+      "nameEs": "Puesto Guardia Civil (Sierra / ATGC)",
+      "zone": "Sandy Shores",
+      "enabled": true,
+      "points": [
+        {
+          "type": "duty",
+          "label": "Servicio",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "locker",
+          "label": "Vestuario",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "evidence",
+          "label": "Pruebas",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "cells",
+          "label": "Custodia",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "ops",
+          "label": "Sala de operaciones",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        },
+        {
+          "type": "office",
+          "label": "Oficina",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 2.5,
+          "needsInGameCalibration": true,
+          "coordinateSource": "sandySheriff/Position"
+        }
+      ],
+      "spawnPosition": {
+        "x": 1854.31,
+        "y": 3675.401,
+        "z": 33.33306
+      }
     }
   ]
 }

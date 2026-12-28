@@ -95,6 +95,9 @@ namespace EcoCore.Resources.EcoComms
             _subscriptions.Add(core.Events.Subscribe<CalloutCompletedEvent>(OnCalloutCompleted));
             _subscriptions.Add(core.Events.Subscribe<SobrietyTestCompletedEvent>(OnSobrietyCompleted));
             _subscriptions.Add(core.Events.Subscribe<EvidenceCollectedEvent>(OnEvidenceCollected));
+            _subscriptions.Add(core.Events.Subscribe<AlprAlertEvent>(OnAlprAlert));
+            _subscriptions.Add(core.Events.Subscribe<RadarSpeedLockedEvent>(OnRadarLocked));
+            _subscriptions.Add(core.Events.Subscribe<UseOfForceEvent>(OnUseOfForce));
             _subscriptions.Add(core.Events.Subscribe<PlayerOnDutyChangedEvent>(OnDutyChanged));
             _subscriptions.Add(core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand));
             ApplyAudioFlags();
@@ -182,6 +185,7 @@ namespace EcoCore.Resources.EcoComms
             lock (_sync)
             {
                 _entries.Clear();
+                _bankManifestExists = false;
                 try
                 {
                     string manifestPath = Path.IsPathRooted(_manifestFile) ? _manifestFile : Path.Combine(_bankPath, _manifestFile);
@@ -190,7 +194,6 @@ namespace EcoCore.Resources.EcoComms
                         if (_core != null) _core.Log.Warn("EcoComms: no existe manifiesto de voces (" + manifestPath + ").");
                         return;
                     }
-                    _bankManifestExists = true;
                     object parsed;
                     if (!EcoJson.TryParse(File.ReadAllText(manifestPath), out parsed))
                     {
@@ -200,6 +203,14 @@ namespace EcoCore.Resources.EcoComms
                     Dictionary<string, object> root = EcoJson.AsObject(parsed);
                     object entriesValue;
                     if (!root.TryGetValue("entries", out entriesValue)) return;
+                    if (EcoJson.GetDouble(root, "version", 0) == 3 &&
+                        (EcoJson.GetDouble(root, "failed", 1) != 0 ||
+                         EcoJson.GetDouble(root, "generated", 0) != EcoJson.GetDouble(root, "expected_turns", -1)))
+                    {
+                        if (_core != null) _core.Log.Warn("EcoComms: banco v3 incompleto.");
+                        return;
+                    }
+                    _bankManifestExists = true;
                     foreach (object raw in EcoJson.AsArray(entriesValue))
                     {
                         Dictionary<string, object> obj = EcoJson.AsObject(raw);
@@ -230,6 +241,15 @@ namespace EcoCore.Resources.EcoComms
             bool configuredExists = false;
             lock (_sync) configuredExists = _bankManifestExists;
             if (configuredExists) return;
+            string v2Path = ResolveDataPath(Path.Combine("audio", "voices_es_es_v2"));
+            string v2Manifest = Path.IsPathRooted(_manifestFile) ? _manifestFile : Path.Combine(v2Path, _manifestFile);
+            if (string.Equals(Path.GetFileName(_bankPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), "voices_es_es_v3", StringComparison.OrdinalIgnoreCase) && File.Exists(v2Manifest))
+            {
+                _bankPath = v2Path;
+                if (_core != null) _core.Log.Warn("EcoComms: usando banco v2 mientras v3 no est? disponible.");
+                LoadManifest();
+                return;
+            }
             string legacyManifest = Path.IsPathRooted(_manifestFile) ? _manifestFile : Path.Combine(_legacyBankPath, _manifestFile);
             if (string.Equals(_bankPath, _legacyBankPath, StringComparison.OrdinalIgnoreCase)) return;
             if (!File.Exists(legacyManifest)) return;
@@ -242,6 +262,9 @@ namespace EcoCore.Resources.EcoComms
         {
             string resourceDir = (_core != null && _core.ResourceDirectory != null) ? _core.ResourceDirectory : string.Empty;
             string dialoguesPath = Path.Combine(Path.Combine(resourceDir, "data"), "dialogues_es_es.json");
+            string v3Path = Path.Combine(Path.Combine(resourceDir, "data"), "dialogues_es_es_v3.json");
+            if (string.Equals(Path.GetFileName(_bankPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), "voices_es_es_v3", StringComparison.OrdinalIgnoreCase) && File.Exists(v3Path))
+                dialoguesPath = v3Path;
             EcoDialogueRunner runner = new EcoDialogueRunner(_core, _bankPath, _manifestFile, dialoguesPath);
             runner.Load();
             _dialogueRunner = runner;
@@ -287,10 +310,40 @@ namespace EcoCore.Resources.EcoComms
             catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms dialogo: " + ex.Message); }
         }
 
+        private bool _recentRadar;
+        private DateTime _radarUtc;
+
+        private void OnAlprAlert(AlprAlertEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null || string.IsNullOrWhiteSpace(evt.AlertType)) return;
+            TryStartDialogue("pol_plate_bolo_hit", NextIncidentId(), false);
+        }
+
+        private void OnRadarLocked(RadarSpeedLockedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            _recentRadar = evt.Speed > evt.Limit;
+            _radarUtc = DateTime.UtcNow;
+        }
+
+        private void OnUseOfForce(UseOfForceEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null) return;
+            // A use-of-force report alone does not establish an arrest or a safe scene.
+            if (_core != null) _core.Log.Info("EcoComms: uso de fuerza registrado; se espera el evento de derechos para el di?logo de detenci?n.");
+        }
+
         private void OnCalloutStarted(CalloutStartedEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
-            try { TryStartDialogue("pol_callout_assign", NextIncidentId(), false); } catch { }
+            string name = (evt.CalloutType + " " + evt.CalloutName).ToLowerInvariant();
+            string id = "pol_callout_assign";
+            if (name.Contains("hostage") || name.Contains("reh?n")) id = "pol_hostage_negotiation_setup";
+            else if (name.Contains("domestic") || name.Contains("violencia dom?stica")) id = "pol_domestic_violence_viogen";
+            else if (name.Contains("k9") || name.Contains("canine")) id = "pol_k9_search";
+            else if (name.Contains("air support") || name.Contains("apoyo a?reo")) id = "pol_air_thermal_track";
+            else if (name.Contains("shots fired") || name.Contains("disparos")) id = "pol_weapon_shots_fired";
+            TryStartDialogue(id, NextIncidentId(), false);
         }
 
         private void OnCalloutCompleted(CalloutCompletedEvent evt)
@@ -367,6 +420,27 @@ namespace EcoCore.Resources.EcoComms
                 if (evt.State == EmergencyState.Dispatched)
                 {
                     string dialogueId = DialogueForService(evt.Service, dead);
+                    string detailKey = (evt.Detail ?? string.Empty).ToLowerInvariant();
+                    if (evt.Service == EmergencyService.Fire)
+                    {
+                        if (detailKey.Contains("derrame") || detailKey.Contains("fuel")) dialogueId = "fire_hazmat_fuel_spill";
+                        else if (detailKey.Contains("ascensor") || detailKey.Contains("elevator")) dialogueId = "fire_rescue_trapped_elevator_home";
+                        else if (detailKey.Contains("el?ctrico") || detailKey.Contains("electric")) dialogueId = "fire_electric_vehicle";
+                        else if (detailKey.Contains("incendio urbano") || detailKey.Contains("structure")) dialogueId = "pol_fire_urban";
+                    }
+                    else if (evt.Service == EmergencyService.Ems && !dead)
+                    {
+                        if (detailKey.Contains("card?aca") || detailKey.Contains("cardiac")) dialogueId = "ems_cardiac_arrest_desa";
+                        else if (detailKey.Contains("intoxic") || detailKey.Contains("overdose")) dialogueId = "ems_overdose_mental_crisis";
+                        else if (detailKey.Contains("humo") || detailKey.Contains("smoke")) dialogueId = "ems_fire_smoke_inhalation";
+                    }
+                    else if (evt.Service == EmergencyService.Tow)
+                    {
+                        if (detailKey.Contains("dep?sito") || detailKey.Contains("impound")) dialogueId = "tow_seized_vehicle_impound";
+                        else if (detailKey.Contains("m?ltiple") || detailKey.Contains("pileup")) dialogueId = "tow_multi_vehicle_pileup";
+                    }
+                    else if (evt.Service == EmergencyService.Forensics && dead && (detailKey.Contains("homicidio") || detailKey.Contains("homicide")))
+                        dialogueId = "forensics_homicide_scene";
                     if (!string.IsNullOrEmpty(dialogueId) && TryStartDialogue(dialogueId, evt.IncidentId, dead)) return;
                 }
                 string action = ActionForState(evt.Service, evt.State, dead);
@@ -430,6 +504,12 @@ namespace EcoCore.Resources.EcoComms
         private void OnTrafficStopStarted(TrafficStopStartedEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
+            // Radar context is only used after an actual stop has started.
+            if (_recentRadar && (DateTime.UtcNow - _radarUtc).TotalSeconds < 30)
+            {
+                _recentRadar = false;
+                if (_core != null) _core.Log.Info("EcoComms: parada posterior a medici?n de radar.");
+            }
             if (TryStartDialogue("pol_traffic_stop_check", NextIncidentId(), false)) return;
             PlayRadioPhrase("police", "trafficStop");
         }

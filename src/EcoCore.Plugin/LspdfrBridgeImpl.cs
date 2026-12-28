@@ -12,7 +12,7 @@ using System.Windows.Forms;
 namespace EcoCore.Plugin
 {
     /// <summary>Real implementation of the LSPDFR/RAGE bridge installed by the host.</summary>
-    internal sealed class LspdfrBridgeImpl : ILspdfrBridge
+    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld
     {
         private sealed class HudEntry
         {
@@ -325,6 +325,86 @@ namespace EcoCore.Plugin
             }
             catch { }
             return false;
+        }
+
+        private readonly Dictionary<int, Rage.Blip> _stationBlips = new Dictionary<int, Rage.Blip>();
+        private readonly Dictionary<int, Rage.Entity> _stationEntities = new Dictionary<int, Rage.Entity>();
+
+        public int CreateStationBlip(EcoVector3 position, string name)
+        {
+            try
+            {
+                Rage.Blip blip = new Rage.Blip(new Vector3((float)position.X, (float)position.Y, (float)position.Z));
+                if (!blip.IsValid()) return 0;
+                blip.Name = name;
+                int id = HandleToInt(blip.Handle);
+                _stationBlips[id] = blip;
+                return id;
+            }
+            catch (Exception ex) { Log("Blip de estaci?n: " + ex.Message); return 0; }
+        }
+
+        public int CreateStationStaff(EcoVector3 position)
+        {
+            try
+            {
+                Rage.Model model = new Rage.Model("s_m_y_cop_01");
+                if (!model.IsValid || !model.IsInCdImage || !model.IsPed || !EnsureModelLoaded(model)) return 0;
+                Rage.Ped ped = new Rage.Ped(model, new Vector3((float)position.X, (float)position.Y, (float)position.Z), 0f);
+                if (!ped.IsValid()) return 0;
+                ped.IsPersistent = true;
+                ped.BlockPermanentEvents = true;
+                ped.IsPositionFrozen = true;
+                int id = HandleToInt(ped.Handle);
+                _stationEntities[id] = ped;
+                return id;
+            }
+            catch (Exception ex) { Log("Personal de estaci?n: " + ex.Message); return 0; }
+        }
+
+        public int CreateStationVehicle(string modelName, EcoVector3 position)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(modelName)) return 0;
+                Rage.Model model = new Rage.Model(modelName);
+                if (!model.IsValid || !model.IsInCdImage || !model.IsVehicle || !EnsureModelLoaded(model)) return 0;
+                Vector3 pos = new Vector3((float)position.X, (float)position.Y, (float)position.Z);
+                if (Rage.World.GetEntities(pos, 5f, Rage.GetEntitiesFlags.ConsiderAllVehicles).Length != 0) return 0;
+                Rage.Vehicle vehicle = new Rage.Vehicle(model, pos, 0f);
+                if (!vehicle.IsValid()) return 0;
+                vehicle.IsPersistent = true;
+                int id = HandleToInt(vehicle.Handle);
+                _stationEntities[id] = vehicle;
+                return id;
+            }
+            catch (Exception ex) { Log("Veh?culo de estaci?n: " + ex.Message); return 0; }
+        }
+
+        public void ReleaseStationEntity(int handle)
+        {
+            try
+            {
+                Rage.Blip blip;
+                if (_stationBlips.TryGetValue(handle, out blip))
+                {
+                    if (blip.IsValid()) blip.Delete();
+                    _stationBlips.Remove(handle);
+                    return;
+                }
+                Rage.Entity entity;
+                if (!_stationEntities.TryGetValue(handle, out entity)) return;
+                if (entity != null && entity.IsValid())
+                {
+                    Rage.Vehicle vehicle = entity as Rage.Vehicle;
+                    Rage.Ped player = PlayerCharacter();
+                    if (vehicle != null && player != null && player.CurrentVehicle != null && player.CurrentVehicle.Handle == vehicle.Handle)
+                        vehicle.IsPersistent = false;
+                    else entity.Delete();
+                }
+                _stationEntities.Remove(handle);
+            }
+            catch (Exception ex) { Log("Limpieza de estaci?n: " + ex.Message); }
         }
 
         public bool IsModelAvailable(string modelName)

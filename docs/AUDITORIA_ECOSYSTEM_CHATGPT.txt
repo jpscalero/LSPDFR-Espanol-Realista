@@ -471,3 +471,236 @@ Criterios para dar por terminado el proyecto:
 - Flujo completo probado en GTA V Legacy 1.0.3889.0 durante >=45-60 min con
   100 % mods gratuitos (0 €, sin DriveV ni QuantV).
 ================================================================================
+
+
+================================================================================
+K. ADENDA DE ACTUALIZACIÓN — 2026-12-28 21:07 CET (VOCES v2/v3, COMISARÍAS ST-01..ST-08 Y PROMPT COMPLETO PARA CODEX)
+================================================================================
+
+Esta adenda actualiza la auditoría del 2026-12-22 con el estado REAL verificado
+en disco al 2026-12-28 21:06 CET, los hallazgos de las sesiones reales en GTA V
+y el prompt maestro ejecutable para que Codex (ChatGPT) o Freebuff cierre todo
+sin perder trabajo ni romper el juego.
+
+--------------------------------------------------------------------------------
+K.1. CAMBIOS REALIZADOS DESDE EL 2026-12-22 (HISTORIAL GIT)
+--------------------------------------------------------------------------------
+- Git activo en C:\Users\jpsca\Desktop\freebuff\MODS\GTA V\LSPDFR (0 push):
+  * 040eb9a Baseline: EcoSystem previo a optimizacion de audio y servicios de emergencia
+  * d4e71f8 Cierre auditoria Fases 1-4: mixer sin bloqueo, FSM acotada, UltimateBackup, CharlaLSAI C#5 y banco Piper es_ES
+  * ce73923 FASE 5: recursos EcoComms y EcoEmergencyDispatch, IEcoAudioBridge, integracion MDT y fixes de mixer/Piper
+  * 5fa4009 Eliminar recurso EcoMDT.Web (backup en EcoSystem\backups\removed_EcoMDT.Web_20261227_223459\, tabla mdt_reports preservada en ecocore.db)
+  * 804ff0d Conectar voces de radio al juego y activar fallback Piper
+  * 114233f Registrar despliegue de voces en GTA V
+  * dfaa4d7 Banco es-ES v2 de 48 voces, 20 matrices de dialogo y puente StopThePed (HEAD actual)
+- Documentos de especificación en docs\ (sin trackear en Git):
+  * docs\SUPERPROMPT_FREEBUFF_48_VOCES_DIALOGOS.md
+  * docs\SUPERPROMPT_FREEBUFF_ESPANA_VEHICULOS_COMISARIAS.md
+- Estado actual de compilación/tests (reportado por Freebuff en dfaa4d7):
+  * MSBuild Debug y Release: 0 errores / 0 avisos
+  * xUnit Debug y Release: 133/133
+- Recursos activos en GTA V (17; EcoMDT.Web eliminado):
+  Dispatch, EcoCalloutsPack, EcoCam, EcoCareer, EcoComms, EcoEmergencyDispatch,
+  EcoEvidence, EcoExampleCallout, EcoJustice, EcoRadio, EcoRecords, EcoScene,
+  EcoSOP, EcoStations, EcoTraffic, EcoVoiceAI, PatrolStats.
+- Nota: el puerto 8787 ya no es problema porque EcoMDT.Web fue eliminado
+  (Fortress.Core.Service.exe PID 27220 ocupaba 127.0.0.1:8787).
+- ecocore.db SHA-256 actual:
+  4943f242ff8c0e187c213179ee7972308c34e3af854e5fcf8e7cebca5032d7c1
+- CharlaLSAI: recompilado en C# 5 (TalkKey=LAlt+T, sin .Wait(2500) en Tick,
+  sin _winTts.Voice=null, campo Gender explícito), sigue DESACTIVADO en
+  scripts\CharlaLSAI.dll.disabled.
+- ComunicacionTacticaES.dll v0.4.0: SIGUE ACTIVO en plugins\LSPDFR\
+  (SHA-256 522bb1cf369a92b5e79b0c80a01e9f3c54061d9ef75a8ee7b64702d1a74f9072).
+  Silencia el escáner GTA y pisa a EcoComms al milisegundo.
+
+--------------------------------------------------------------------------------
+K.2. AUDITORÍA DE AUDIOS / VOCES / DIÁLOGOS (2026-12-28)
+--------------------------------------------------------------------------------
+1) Fase 1 (WAVs existentes) verificada:
+   - lspdfr\audio\scanner\: 3.291 WAVs en español preservados, 0 >48 kHz,
+     0 <16 kHz, 1 estéreo (GP_SILENCE.wav), 0 clips, RMS -23.65..-13.63 dBFS
+     (spread 10.02 dB).
+   - UltimateBackup\Audio\PANIC_BUTTON.wav: 32 kHz mono, -15.2 dBFS RMS,
+     -5.47 dBFS peak, 19.8 ms silencio inicial.
+   - ComunicacionTacticaES\Audio\ (282 WAVs) y StopThePed\Audio\ (45 WAVs): intactos.
+   - Backups en GTA V: _backup_audio_master_pre_opt_20261227,
+     _backup_CharlaLSAI_pre_fix_20261227.
+
+2) Banco v1 desplegado actualmente (EcoSystem\audio\voices_es_es\, 210 WAVs):
+   - Aunque declara "21 roles", acústicamente solo tiene 7 timbres reales:
+     * piper/es_ES-carlfm-x_low spk0 (33)
+     * piper/es_ES-davefx-medium spk0 (49)
+     * piper/es_ES-sharvard-medium spk0 (34)
+     * piper/es_ES-sharvard-medium spk1 (58)
+     * winrt/Helena (8), winrt/Laura (12), winrt/Pablo (16)
+   - En police/* solo había 4 voces Piper.
+
+3) Por qué el usuario seguía oyendo los mismos diálogos el 2026-12-28:
+   - EcoComms.log (20:31:52): cargó "210 entradas de banco" (v1 antiguo).
+   - Live EcoSystem\Resources\EcoComms\config.json sigue apuntando a
+     "voiceBankPath": "audio/voices_es_es" (dynamicTtsEnabled=true).
+   - Live EcoSystem\audio\voices_es_es_v2\: 0 WAVs (commit dfaa4d7 NO desplegado).
+   - ComunicacionTacticaES.dll sigue activo: en la sesión 17:47-18:02 capturó
+     Fire/Code3 y Ems/Code3 mientras EcoComms solo tocó 19 police/* (0 fire/ems/
+     forensics/tow), con colisiones reales de 0.007 s y 0.008 s (avoidOverlap=false).
+   - EcoEmergencyDispatch.log tuvo 0 despachos en las 4 sesiones reales.
+
+4) Estado de la generación v2 en repo (2026-12-28 21:06):
+   - Entornos CUDA 12.8 listos en tools\voice_gen\:
+     * .venv_qwen (torch 2.11.0+cu128, cuda True, RTX 5060 Blackwell sm_120)
+     * .venv_chatterbox (Chatterbox-Multilingual-es-es, ~3.7 GB VRAM pico)
+   - 48 semillas creadas en tools\voice_gen\cast_refs\ (Qwen3-TTS-12Hz-1.7B-VoiceDesign).
+   - Proceso python.exe PID 26604 sigue activo generando audio\voices_es_es_v2\:
+     * 816/832 WAVs en disco (~1 min restante al snapshot de 21:06).
+     * Manifiesto parcial: generated=810, failed=22, speaker_count=47
+       (en corte anterior de 750 faltaban ems_nur_f1, fire_aea_m1, fire_drv_m1,
+       pol_uip_m1).
+
+5) Defectos reales detectados en v2 ANTES de desplegar:
+   - Ortografía sin tildes en src\EcoComms\data\dialogues_es_es.json:
+     de 376 turnos solo 10 (2,7 %) llevan tildes/ñ/¿/¡ ("trafico", "matricula",
+     "numero", "direccion", "persecucion", "detencion", "via", "vehiculo").
+     Chatterbox-es-es acentúa mal sin tildes!
+   - Variedad limitada y 1 duplicado: 20 matrices x 4 variantes = 80 conversaciones
+     (376 turnos únicos en 2 tomas k1/k2; se repiten "Zeta doce", "calle Mayor,
+     numero quince", "cuatro cinco siete ocho JKL", "cuatro minutos").
+     Duplicado exacto: "carriles reabiertos y retencion disuelta. via despejada."
+   - F0 sospechosos en cast_refs.log (re-auditar con librosa.pyin 70-350 Hz):
+     * dispatch_112 F: 104-165 Hz
+     * police F: 94-216 Hz
+     * ems M: 98-225 Hz
+     * forensics M: 115-254 Hz
+     * 6 pares con similitud MFCC > 0.97.
+   - Nota positiva de código en dfaa4d7: StopThePedEventsBridge.cs enlaza por
+     reflexión 17 eventos reales de StopThePed.API.Events (incluyendo
+     callCoronerEvent -> pedIsDead=true, lambdas dinámicas Expression, PollBind
+     cada 2 s y Dispose limpio). EcoDialogueRunner.cs incluye VoiceCastingLock,
+     LRU=12, barge-in Critical y perfiles DSP (PTT+squelch VHF, rotor aéreo,
+     teléfono sin pitidos para forense/grúa).
+
+--------------------------------------------------------------------------------
+K.3. AUDITORÍA DE COMISARÍAS Y FLOTA ESPAÑOLA (ST-01..ST-08, 2026-12-28)
+--------------------------------------------------------------------------------
+- ST-01 (Alta): Live EcoStations\config.json sigue en "quickKey": "F7" (pisa a
+  EcoRadio F7; confirmado en EcoStations.log). El repo ya tiene "F6".
+- ST-02 (Alta): src\EcoStations\data\stations.json:19 (Del Perro PD) tiene
+  z=19.32 (copiado de Vespucci PD) -> 6,2 m flotando! Real en
+  lspdfr\data\stations.xml:118 es z=13.13.
+- ST-03 (Alta): lspdfr\data\stations.xml:17 (Mission Row garage) enterrado a
+  Z=-200 ("SAPF: garage disabled"; original 28.7524). Verificar contra el MLO
+  SLB2k11 antes de restaurar o reubicar.
+- ST-04 (Alta): EcoStations solo tiene 1 punto ("duty") por comisaría y solo
+  inserta fila + notificación; sin blips, marcadores 3D, NPCs ni acciones reales
+  (duty/locker/garage/evidence/interview/cells/ops/office).
+- ST-05 (Media): 4 carpetas de lml\ NO figuran en lml\mods.xml: LivelyWorld
+  (11,8 MB), NextGenEuphoria (0,2 MB), RealisticCarDamage (8,7 MB) y
+  RealisticLawEnforcement (combatbehaviour.meta). Confirmar en ModManager.log.
+- ST-06 (Media): vfs.log tiene WARNs de cache_y.dat ausentes en dlc_MRPD y
+  dlc_paletopd + typo carraddonContentUnlocks.meta en JedLSPD (ERROR: 0).
+- ST-07 (Media): 100% EE.UU., 0% España: los 3 MLOs (MissionRowPD_MLO 22,7 MB,
+  DelPerroPD_MLO 6,8 MB, PaletoSheriff_MLO 15,2 MB), EUP_L&O_Public (949,5 MB),
+  packs policiales (JedLSPD 906,3 MB, Preston 539 MB off, ArteX 439,6 MB off,
+  rabbitghost22charger 125,5 MB, WecanX_2026_F250 64,5 MB, WecanX_2026_Charger
+  31,5 MB), 49 XMLs en ELS\pack_default\ y agency.xml son estadounidenses.
+- ST-08 (Baja): 4 hiperdeportivos GL_* (153,1 MB) consumen SirenSettings 213-216.
+- Infraestructura: NO hay OpenIV.asi ni carpeta mods\; todo se carga vía LML.
+
+--------------------------------------------------------------------------------
+K.4. CRASH Y RENDIMIENTO OBSERVADOS EN SESIONES REALES (2026-12-27 / 2026-12-28)
+--------------------------------------------------------------------------------
+- Último crash GTA V (2026-12-27 22:24:04, crashreport):
+  0xc0000005 (EXCEPTION_ACCESS_VIOLATION) en GTA5.exe+0x001490e7 (build 3889),
+  RCX=0x0, RBX=0x0, "No plugin was ticking at the time of this crash."
+  Ocurrió justo al atropellar a Alex Maccerano tras un tiroteo masivo con
+  múltiples add-ons/refuerzos. Sospechosos externos: RealisticGoreV Revamp 2.0 y
+  AmbientAICallouts (InvalidHandleableException a las 22:20:50).
+  EcoSystem cargó limpio y aguantó sin excepciones.
+- Picos OnTick > 2 ms: EcoTraffic (47-48 avisos, 2.0-6.3 ms), EcoCam (10-12
+  avisos, 2.0-12.5 ms), EcoRadio (3 avisos, 2.2-2.7 ms al disparar EcoComms).
+- EcoCalloutsPack registró sus 4 callouts 0,7 s antes de "on duty" (verificar
+  reintento). EUP/LSPDFR avisan de mp_ems_jacket / mp_ems ausentes (inofensivo).
+- Eliminar el radar de EcoTraffic queda pospuesto.
+
+--------------------------------------------------------------------------------
+K.5. PROMPT MAESTRO LISTO PARA CODEX (CHATGPT) / FREEBUFF — CIERRE v2 + v3 + ST-01..ST-08
+--------------------------------------------------------------------------------
+(Copiar desde "=== INICIO PROMPT ===" hasta "=== FIN PROMPT ===")
+
+=== INICIO PROMPT ===
+CIERRE DE v2 + CORRECCIÓN TOTAL Y EXPANSIÓN A v3 ULTRARREALISTA + COMISARÍAS/FLOTA ESPAÑA
+(sobre commit dfaa4d7 — estado verificado 2026-12-28 21:06 CET)
+
+Rutas:
+- Repo EcoSystem: C:\Users\jpsca\Desktop\freebuff\MODS\GTA V\LSPDFR
+- GTA V Legacy (build 1.0.3889.0): C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V
+- Plugins live: <GTA>\plugins\LSPDFR\EcoSystem\
+- Documentos de referencia ya creados en el repo:
+  * docs\SUPERPROMPT_FREEBUFF_48_VOCES_DIALOGOS.md
+  * docs\SUPERPROMPT_FREEBUFF_ESPANA_VEHICULOS_COMISARIAS.md
+  * docs\AUDITORIA_ECOSYSTEM_CHATGPT.txt (Sección K)
+
+Hardware:
+- RTX 5060 Laptop GPU (8151 MiB VRAM, Blackwell sm_120, driver 610.91 -> PyTorch cu128)
+- 16 GB RAM (15 GB usable), 134 GB libres en C:\, Python 3.12.10
+- Venvs ya instalados en tools\voice_gen\: .venv_qwen (torch 2.11.0+cu128) y .venv_chatterbox (Chatterbox-Multilingual-es-es).
+
+REGLAS INNEGOCIABLES:
+1. NO mates el proceso python.exe (PID 26604) si sigue vivo; espéralo a que termine 832/832 WAVs.
+2. NO borres ni sobrescribas: lspdfr\audio\scanner\, ComunicacionTacticaES\Audio\, StopThePed\Audio\, ecocore.db, audio\voices_es_es\ (v1), audio\voices_es_es_v2\ (v2), CharlaLSAI.dll.disabled.
+3. NO reintroduzcas EcoMDT.Web. NO uses edge-tts, XTTS-v2 (CPML) ni Kokoro-82M para es-ES. NO uses códigos "10-" en diálogos es-ES. NO toques aún el radar de EcoTraffic.
+4. NO metas en Git: .wav, .onnx, .safetensors, .pt, .pth, .venv_*, hf_cache, cast_refs, .dll, .exe, .db, .log. NO hagas git push. NO cierres GTA V a la fuerza (verifica GTA5.exe cerrado antes de desplegar).
+5. EcoCore.API sin RAGE/LSPDFR/NAudio (.NET 4.8, C# 7.3). SQL 100% parametrizado.
+6. NO uses mods de pago ni te saltes CAPTCHAs/anti-bot. Todo en GTA V va vía LML (no hay OpenIV.asi ni mods\).
+7. Honestidad total: no inventes APIs, URLs ni resultados de oído. Reporta conteos y errores exactos.
+
+=== ETAPA A — CERRAR Y DESPLEGAR v2 INMEDIATAMENTE (para que ya se oiga en GTA V) ===
+1. Comprueba si PID 26604 sigue vivo (a las 21:06 iba por 816/832 WAVs, manifest: generated=810, failed=22, speaker_count=47). Espéralo si sigue activo; si paró antes de 832/832, inspecciona por qué fallaron esos 22 turnos y reanuda generate_bank_v2.py (checkpoint por archivo).
+2. Ejecuta --check-out sobre audio\voices_es_es_v2\ y confirma cuántas de las 48 voces están presentes (revisa en especial ems_nur_f1, fire_aea_m1, fire_drv_m1, pol_uip_m1).
+3. Con GTA5.exe cerrado:
+   - Ejecuta build\deploy.ps1 -GtaDir "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V" -Backup:$true.
+   - Haz backup y actualiza EcoSystem\Resources\EcoComms\config.json a:
+     "voiceBankPath": "audio/voices_es_es_v2", "dialogueLocale": "es_es", "dynamicTtsEnabled": false.
+   - Haz backup en EcoSystem\backups\disabled_CTES_<yyyyMMdd_HHmmss>\ y renombra plugins\LSPDFR\ComunicacionTacticaES.dll a ComunicacionTacticaES.dll.disabled (deja su carpeta Audio\ intacta).
+   - Verifica SHA-256 de ecocore.db intacto y que EcoComms.dll, EcoCore.Plugin.dll y voices_es_es_v2\ estén en GTA V.
+
+=== ETAPA B — AUDITORÍA REAL DE LAS 48 SEMILLAS (F0 CON PYIN) ===
+1. Audita tools\voice_gen\cast_refs\*.wav (48 archivos) con librosa.pyin (70-350 Hz, sin confundir subarmónicos ni silencios) para detectar género real equivocado (F < 150 Hz o M > 185 Hz). Revisa especialmente dispatch_112 F (104-165), police F (94-216), ems M (98-225) y forensics M (115-254).
+2. Regenera con Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign únicamente las semillas cuyo género real no coincida o queden indistinguibles (backup en cast_refs_bak\).
+3. Entrega tabla 48 filas: speaker_id | service | gender | median_f0_pyin_hz | p10_p90 | regenerada(S/N).
+
+=== ETAPA C — GUIONES v3 ULTRARREALISTAS (36 MATRICES x 8 VARIANTES = 288 CONVERSACIONES) ===
+Crea src\EcoComms\data\dialogues_es_es_v3.json (conserva dialogues_es_es.json v2 intacto):
+1. ORTOGRAFÍA ESPAÑOLA 100%: todas las palabras con tildes correctas (tráfico, matrícula, número, dirección, persecución, detención, vía, vehículo, retención, médico, excarcelación, inspección, batería, policía, grúa, teléfono, órdenes, científica, alcoholemia, autopsia, óbito, ñ, ¿...?, ¡...!).
+   Test automático obligatorio: 0 palabras clave sin tilde, 0 códigos 10-\d+, 0 textos duplicados exactos.
+2. VARIEDAD REAL (sin repetir "Zeta doce" / "calle Mayor, numero quince" / "4578 JKL"):
+   Rota indicativos reales (Zeta 7/12/15/21/30/42, Alazán 4, UPR 2, UIP 10, Cóndor 1, Atestados 3, Bomba 3/7/14, Escala 2, Cisterna 1, SVA 14/21, SVB 4/9, VIR 3, Forense 2/5, Grúa 4/9, Plataforma 2/5, H-50, Sala 091/062, Centro 112), vías/zonas variadas, matrículas, vehículos, ETA, clima y estado del tráfico. Protocolo real español SIRDEE / CIMACC 091 / COS 062 / PAS / zonas caliente-templada-fría / Triaje START / PMA / Art. 778.6 LECr / IMLCF / RD 159/2021 / V-16 / bionda / vía despejada.
+3. 36 matrices x 8 variantes = 288 conversaciones (~1.350-1.550 turnos únicos):
+   Las 20 existentes ampliadas a 8 variantes + 16 nuevas (pol_plate_bolo_hit, pol_weapon_shots_fired, pol_hostage_negotiation_setup, pol_domestic_violence_viogen, pol_k9_search, pol_air_thermal_track, fire_hazmat_fuel_spill, fire_electric_vehicle, fire_rescue_trapped_elevator_home, ems_cardiac_arrest_desa, ems_overdose_mental_crisis, ems_fire_smoke_inhalation, forensics_homicide_scene, tow_multi_vehicle_pileup, tow_seized_vehicle_impound, multi_agency_chase_crash_fire).
+4. Cobertura equilibrada 48/48 voces: >= 12 turnos únicos para cada speaker_id (incluyendo ems_nur_f1, fire_aea_m1, fire_drv_m1, pol_uip_m1).
+
+=== ETAPA D — GENERACIÓN v3 (audio\voices_es_es_v3\), ENLACE EN EcoComms, TESTS Y DESPLIEGUE ===
+1. Genera audio\voices_es_es_v3\ con Chatterbox-Multilingual-es-es (1 toma limpia por frase única, reanudable por archivo, 24 kHz/16-bit/mono, -15.2 dBFS RMS +-1.5, peak <= -1.0 dBFS, lead <= 15 ms, tail <= 22 ms, 0 clipping, 0 fallos).
+2. Ejecuta --check-out sobre audio\voices_es_es_v3\ (exige bad=0, 48/48 speaker_id).
+3. Actualiza EcoCommsResource/EcoDialogueRunner para cargar dialogues_es_es_v3.json (fallback a v2), enlaza las 16 matrices nuevas a los eventos reales (StopThePedEventsBridge, CalloutStartedEvent, RadarSpeedLockedEvent, AlprAlertEvent, UseOfForceEvent, EvidenceCollectedEvent, "eco dialogue <id>") y añade tests en DialogueV2Tests.cs (36x8, 0 sin tilde, 0 códigos 10-, 0 duplicados, 48/48 >= 12 turnos).
+4. Compila EcoSystem.sln Debug y Release (0 errores/0 avisos), ejecuta todos los tests xUnit en Debug y Release, parser PS OK, commit Git limpio sobre dfaa4d7 y despliega con GTA5.exe cerrado y backup (actualizando EcoComms\config.json a voices_es_es_v3 y dialogues_es_es_v3.json, conservando v1 y v2 intactos).
+5. Si el lote v3 excede un turno, deja terminada la Etapa A + B + C + commit, lanza v3 en segundo plano y reporta PID exacto y progreso.
+
+=== ETAPA E — COMISARÍAS Y FLOTA ESPAÑOLA (ST-01..ST-08) ===
+Una vez cerrada y verificada la Etapa A (y cuando corresponda la D), ejecuta íntegramente docs\SUPERPROMPT_FREEBUFF_ESPANA_VEHICULOS_COMISARIAS.md:
+- ST-01: cambiar live EcoStations\config.json de "F7" a "F6".
+- ST-02: corregir Del Perro PD z=19.32 -> 13.13 en src\EcoStations\data\stations.json y live.
+- ST-03: revisar GaragePosition Z=-200 en lspdfr\data\stations.xml:17 (backup antes de tocar).
+- ST-04: ampliar EcoStations con duty/locker/garage/evidence/interview/cells/ops/office, blips, vida ambiental acotada, acciones reales por EventBus/SQLite y "eco stations calibrate".
+- ST-05/ST-06: auditar ModManager.log y vfs.log sobre LivelyWorld, NextGenEuphoria, RealisticCarDamage, RealisticLawEnforcement, cache_y.dat (MRPD/paletopd) y typo JedLSPD.
+- ST-07/ST-08: crear spanish_mods_inbox\, docs\CATALOGO_MODS_ESPANA_DESCARGA.md, build\install_spanish_pack.ps1 (-DryRun), config\agencies_es\ + build\apply_spanish_agencies.ps1 con fallback automático a vanilla, y plan reversible para desactivar packs US y GL_* cuando haya flota española.
+
+INFORME FINAL EXIGIDO:
+- Tabla de estado por etapa (✅/⚠️/❌) con archivo:línea.
+- Confirmación de v2 desplegado (y v3 o PID exacto), ComunicacionTacticaES.dll.disabled con backup, SHA-256 de ecocore.db y rollbacks de 1 línea.
+- Tabla 48 filas con median_f0_pyin_hz y regeneraciones.
+- Conteo exacto v3 (--check-out, matrices/variantes/turnos, 0 sin tilde, 0 10-codes, 0 duplicados, min/max turnos por voz).
+- Salida resumida de Debug/Release, xUnit Debug/Release, parsers PS y hashes de commit Git.
+- Lista honesta de lo que requiere prueba visual/auditiva dentro de GTA V.
+=== FIN PROMPT ===
+================================================================================

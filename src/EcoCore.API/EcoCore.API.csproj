@@ -60,6 +60,7 @@
     <Compile Include="IEcoResource.cs" />
     <Compile Include="IEcoResourceRegistry.cs" />
     <Compile Include="LspdfrBridge.cs" />
+    <Compile Include="IEcoStationWorld.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

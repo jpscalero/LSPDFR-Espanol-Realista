@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$GtaDir = "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V",
     [string]$Configuration = "Release",
     [string]$NuGet = "nuget.exe",
@@ -166,7 +166,7 @@ if (Test-Path $audioSource) {
             if (-not (Test-Path $targetWav)) { Copy-Item -Path $_.FullName -Destination $targetWav -Force }
         }
         $manifestSource = Join-Path $bankSource "voices_manifest.json"
-        if (Test-Path $manifestSource) { Copy-Item -Path $manifestSource -Destination (Join-Path $bankTarget "voices_manifest.json") -Force }
+        if ((Test-Path $manifestSource) -and -not (Test-Path (Join-Path $bankTarget "voices_manifest.json"))) { Copy-Item -Path $manifestSource -Destination (Join-Path $bankTarget "voices_manifest.json") }
         Write-Host "Banco voices_es_es desplegado en EcoSystem\audio\voices_es_es."
     }
 
@@ -180,8 +180,25 @@ if (Test-Path $audioSource) {
             if (-not (Test-Path $targetWav)) { Copy-Item -Path $_.FullName -Destination $targetWav -Force }
         }
         $manifestV2Source = Join-Path $bankV2Source "voices_manifest.json"
-        if (Test-Path $manifestV2Source) { Copy-Item -Path $manifestV2Source -Destination (Join-Path $bankV2Target "voices_manifest.json") -Force }
+        if ((Test-Path $manifestV2Source) -and -not (Test-Path (Join-Path $bankV2Target "voices_manifest.json"))) { Copy-Item -Path $manifestV2Source -Destination (Join-Path $bankV2Target "voices_manifest.json") }
         Write-Host "Banco voices_es_es_v2 desplegado en EcoSystem\audio\voices_es_es_v2."
+    }
+
+    # Publish v3 only when its checkpoint describes a complete bank.
+    $bankV3Source = Join-Path $audioSource "voices_es_es_v3"
+    $manifestV3Source = Join-Path $bankV3Source "voices_manifest.json"
+    if (Test-Path $manifestV3Source) {
+        $v3 = Get-Content -LiteralPath $manifestV3Source -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($v3.failed -eq 0 -and $v3.generated -eq $v3.expected_turns -and $v3.speaker_count -eq 48) {
+            $bankV3Target = Join-Path $audioTarget "voices_es_es_v3"
+            New-Item -ItemType Directory -Force -Path $bankV3Target | Out-Null
+            Get-ChildItem -LiteralPath $bankV3Source -Filter "*.wav" | ForEach-Object {
+                $target = Join-Path $bankV3Target $_.Name
+                if (-not (Test-Path $target)) { Copy-Item -LiteralPath $_.FullName -Destination $target }
+            }
+            $targetManifest = Join-Path $bankV3Target "voices_manifest.json"
+            if (-not (Test-Path $targetManifest)) { Copy-Item -LiteralPath $manifestV3Source -Destination $targetManifest }
+        } else { Write-Warning "Banco v3 incompleto; no se despliega." }
     }
 
     # Dynamic Piper fallback models (tools\voice_gen\models -> EcoSystem\voice_models); additive.

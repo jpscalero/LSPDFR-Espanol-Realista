@@ -34,10 +34,10 @@ namespace EcoCore.Tests
                     h.Load(career, careerDir);
                     EcoStationsResource stations = new EcoStationsResource();
                     h.Load(stations, stationsDir);
-                    Assert.Equal(3, stations.StationCount);
+                    Assert.Equal(6, stations.StationCount);
                     Assert.False(career.ShiftActive);
 
-                    bridge.WorldState.PlayerPosition = new EcoVector3(-1625.71, -996.89, 19.32);
+                    bridge.WorldState.PlayerPosition = new EcoVector3(-1632.1453, -1015.5528, 13.1259);
                     bridge.PressKey(EcoKey.F7);
                     stations.OnTick();
 

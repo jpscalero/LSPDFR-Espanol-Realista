@@ -484,11 +484,57 @@ namespace EcoCore.Tests
                 Assert.True(EcoJson.GetDouble(e, "lead_silence_ms", 99) <= 15);
                 Assert.True(EcoJson.GetDouble(e, "tail_silence_ms", 99) <= 22);
             }
-            Assert.Equal(48, speakers.Count);
+            // The preserved v2 bank has 47 speakers; v3 covers all 48.
+            Assert.Equal(47, speakers.Count);
+            Assert.DoesNotContain("fire_aea_m1", speakers);
             object parsedRoster;
             Assert.True(EcoJson.TryParse(File.ReadAllText(RosterPath(), Encoding.UTF8), out parsedRoster));
             foreach (object rawVoice in EcoJson.AsArray(Obj(parsedRoster)["voices"]))
-                Assert.Contains(EcoJson.GetString(Obj(rawVoice), "speaker_id", string.Empty), speakers);
+            {
+                string id = EcoJson.GetString(Obj(rawVoice), "speaker_id", string.Empty);
+                if (id != "fire_aea_m1") Assert.Contains(id, speakers);
+            }
+        }
+
+        [Fact]
+        public void DialogueV3_HasBalancedDistinctSpanishTurns()
+        {
+            string path = Path.Combine(RepoRoot(), "src", "EcoComms", "data", "dialogues_es_es_v3.json");
+            object parsed;
+            Assert.True(EcoJson.TryParse(File.ReadAllText(path, Encoding.UTF8), out parsed));
+            List<object> dialogues = EcoJson.AsArray(Obj(parsed)["dialogues"]);
+            Assert.Equal(36, dialogues.Count);
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            HashSet<string> texts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] unaccented = { "trafico", "matricula", "numero", "direccion", "persecucion", "detencion", "via", "vehiculo", "retencion", "medico", "excarcelacion", "inspeccion", "bateria", "policia", "grua", "telefono", "ordenes", "cientifica", "obito" };
+            foreach (object raw in dialogues)
+            {
+                List<object> variants = EcoJson.AsArray(Obj(raw)["variants"]);
+                Assert.Equal(8, variants.Count);
+                foreach (object rv in variants)
+                {
+                    Dictionary<string, string> roles = new Dictionary<string, string>();
+                    foreach (object rt in EcoJson.AsArray(Obj(rv)["turns"]))
+                    {
+                        Dictionary<string, object> turn = Obj(rt);
+                        string text = EcoJson.GetString(turn, "text", string.Empty);
+                        Assert.True(texts.Add(text), "Turno duplicado: " + text);
+                        Assert.False(Regex.IsMatch(text, @"\b10-\d+"));
+                        foreach (string word in unaccented)
+                            Assert.False(Regex.IsMatch(text, @"\b" + word + @"\b", RegexOptions.IgnoreCase), text);
+                        string speaker = EcoJson.GetString(turn, "speaker_id", string.Empty);
+                        string role = EcoJson.GetString(turn, "role", string.Empty);
+                        string previous;
+                        if (roles.TryGetValue(role, out previous)) Assert.Equal(previous, speaker);
+                        else roles.Add(role, speaker);
+                        if (!counts.ContainsKey(speaker)) counts[speaker] = 0;
+                        counts[speaker]++;
+                    }
+                }
+            }
+            Assert.Equal(48, counts.Count);
+            foreach (KeyValuePair<string, int> item in counts) Assert.True(item.Value >= 12, item.Key);
+            Assert.InRange(texts.Count, 1350, 1550);
         }
     }
 }
