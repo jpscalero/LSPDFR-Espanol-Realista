@@ -1,5 +1,12 @@
-{
+﻿{
   "enabled": true,
   "quickKey": "F6",
-  "defaultRadius": 2.5
+  "defaultRadius": 2.5,
+  "stationLocale": "es_es",
+  "showBlips": true,
+  "showMarkers": true,
+  "ambientStaff": true,
+  "maxAmbientPeds": 6,
+  "maxAmbientVehicles": 4,
+  "garageModels": ["police", "police2", "police3", "policeb", "polmav", "fbi", "fbi2", "sheriff", "sheriff2"]
 }

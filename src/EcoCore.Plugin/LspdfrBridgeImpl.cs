@@ -328,7 +328,19 @@ namespace EcoCore.Plugin
         }
 
         private readonly Dictionary<int, Rage.Blip> _stationBlips = new Dictionary<int, Rage.Blip>();
+        private int _nextStationBlipId = -1;
         private readonly Dictionary<int, Rage.Entity> _stationEntities = new Dictionary<int, Rage.Entity>();
+
+        public void DrawStationMarker(EcoVector3 position)
+        {
+            try
+            {
+                Rage.Native.NativeFunction.Natives.DRAW_MARKER(1, (float)position.X, (float)position.Y, (float)position.Z - 1f,
+                    0f, 0f, 0f, 0f, 0f, 0f, 1.2f, 1.2f, .35f, 60, 135, 220, 95,
+                    false, false, 2, false, 0, 0, false);
+            }
+            catch { }
+        }
 
         public int CreateStationBlip(EcoVector3 position, string name)
         {
@@ -337,7 +349,7 @@ namespace EcoCore.Plugin
                 Rage.Blip blip = new Rage.Blip(new Vector3((float)position.X, (float)position.Y, (float)position.Z));
                 if (!blip.IsValid()) return 0;
                 blip.Name = name;
-                int id = HandleToInt(blip.Handle);
+                int id = _nextStationBlipId--;
                 _stationBlips[id] = blip;
                 return id;
             }

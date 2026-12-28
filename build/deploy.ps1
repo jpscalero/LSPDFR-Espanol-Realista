@@ -7,6 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+if (Get-Process GTA5 -ErrorAction SilentlyContinue) { throw 'Cierra GTA5.exe antes de desplegar.' }
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $solution = Join-Path $repoRoot "EcoSystem.sln"
 $pluginDir = Join-Path $GtaDir "plugins\LSPDFR"
@@ -246,13 +247,56 @@ foreach ($resource in $resources) {
         Write-Host "Creado config.json para $($resource.Name)."
     }
 
+    if ($resource.Name -eq "EcoStations" -and (Test-Path $targetConfig)) {
+        $stationConfig = Get-Content -LiteralPath $targetConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($stationConfig.quickKey -eq "F7") {
+            $stationConfig.quickKey = "F6"
+            Copy-Item -LiteralPath $targetConfig -Destination ($targetConfig + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
+            $stationConfig | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $targetConfig -Encoding UTF8
+        }
+    }
+
     $sourceData = Join-Path $projectDir "data"
     if (Test-Path $sourceData) {
         $targetData = Join-Path $targetDir "data"
         New-Item -ItemType Directory -Force -Path $targetData | Out-Null
         Get-ChildItem -Path $sourceData -Filter "*.json" | ForEach-Object {
-            Copy-Item -Path $_.FullName -Destination (Join-Path $targetData $_.Name) -Force
+            $destination = Join-Path $targetData $_.Name
+            if ($resource.Name -eq "EcoStations" -and $_.Name -eq "stations.json" -and (Test-Path $destination)) {
+                $sourceStations = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+                $oldStations = Get-Content -LiteralPath $destination -Raw -Encoding UTF8 | ConvertFrom-Json
+                foreach ($station in $sourceStations.stations) {
+                    $oldStation = $oldStations.stations | Where-Object { $_.id -eq $station.id } | Select-Object -First 1
+                    if (-not $oldStation) { continue }
+                    foreach ($point in $station.points) {
+                        $oldPoint = $oldStation.points | Where-Object { $_.type -eq $point.type -and $_.needsInGameCalibration -eq $false } | Select-Object -First 1
+                        if ($oldPoint) {
+                            $point.x = $oldPoint.x; $point.y = $oldPoint.y; $point.z = $oldPoint.z
+                            $point.needsInGameCalibration = $false
+                        }
+                    }
+                    foreach ($property in @("staffPosition", "spawnPosition")) {
+                        if ($oldStation.PSObject.Properties[$property]) {
+                            $station | Add-Member -NotePropertyName $property -NotePropertyValue $oldStation.$property -Force
+                        }
+                    }
+                }
+                Copy-Item -LiteralPath $destination -Destination ($destination + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
+                $sourceStations | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $destination -Encoding UTF8
+            } else {
+                Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
+            }
         }
+    }
+}
+
+$agenciesSource = Join-Path $repoRoot "config\agencies_es"
+$agenciesTarget = Join-Path $pluginDir "EcoSystem\config\agencies_es"
+if (Test-Path $agenciesSource) {
+    New-Item -ItemType Directory -Force -Path $agenciesTarget | Out-Null
+    Get-ChildItem -LiteralPath $agenciesSource -Filter "*.xml" | ForEach-Object {
+        $destination = Join-Path $agenciesTarget $_.Name
+        if (-not (Test-Path $destination)) { Copy-Item -LiteralPath $_.FullName -Destination $destination }
     }
 }
 

@@ -42,6 +42,7 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
         private bool _allowFallbackSpawner = true;
         private int _workSeconds = 15;
         private double _spawnOffsetMeters = 80d;
+        private readonly Dictionary<EmergencyService, string[]> _models = new Dictionary<EmergencyService, string[]>();
         private DateTime _nextWatchdogUtc = DateTime.MinValue;
 
         public string ResourceName { get { return "EcoEmergencyDispatch"; } }
@@ -99,12 +100,27 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
             _allowFallbackSpawner = _config.GetBool("allowFallbackSpawner", true);
             _workSeconds = _config.GetInt("workSeconds", 15, 1, 600);
             _spawnOffsetMeters = _config.GetDouble("spawnOffsetMeters", 80d, 10d, 500d);
+            SetModels(EmergencyService.Fire, "fireModels", new[] { "firetruk" });
+            SetModels(EmergencyService.Ems, "emsModels", new[] { "ambulance" });
+            SetModels(EmergencyService.Tow, "towModels", new[] { "towtruck", "towtruck2", "flatbed" });
+            SetModels(EmergencyService.Forensics, "forensicsModels", new[] { "romero", "speedo" });
             // maxVehicles / maxPeds / departTimeoutSeconds / enRouteTimeoutSeconds are applied to the FSM core.
             int maxVehicles = _config.GetInt("maxVehicles", EcoEmergencyDispatchCore.MaxVehicles, 1, 50);
             int maxPeds = _config.GetInt("maxPeds", EcoEmergencyDispatchCore.MaxPeds, 1, 100);
             int departTimeout = _config.GetInt("departTimeoutSeconds", 90, 10, 600);
             int enRouteTimeout = _config.GetInt("enRouteTimeoutSeconds", 120, 10, 900);
             _core.Configure(maxVehicles, maxPeds, departTimeout, enRouteTimeout);
+        }
+
+        private void SetModels(EmergencyService service, string key, string[] fallback)
+        {
+            List<string> result = new List<string>();
+            foreach (string model in _config.GetStringList(key))
+            {
+                if (!string.IsNullOrWhiteSpace(model) && !result.Contains(model.Trim())) result.Add(model.Trim());
+            }
+            foreach (string model in fallback) if (!result.Contains(model)) result.Add(model);
+            _models[service] = result.ToArray();
         }
 
         private void EnsureSchema()
@@ -303,6 +319,8 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
         private bool TrySpawn(Meta meta, string[] candidates, out int handle, out string error)
         {
             handle = 0; error = null;
+            string[] configured;
+            if (_models.TryGetValue(meta.Service, out configured)) candidates = configured;
             List<string> available = new List<string>();
             for (int i = 0; i < candidates.Length; i++) if (LspdfrBridge.IsModelAvailable(candidates[i])) available.Add(candidates[i]);
             if (available.Count == 0) { error = "ningún modelo disponible (" + string.Join(",", candidates) + ")"; return false; }

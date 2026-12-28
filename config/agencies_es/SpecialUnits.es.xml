@@ -1,0 +1,518 @@
+<?xml version='1.0' encoding='utf-8'?>
+<UltimateBackup>
+  <SpecialUnit name="Unidad Motorizada" code2="True" code3="False" pursuit="True" traffic_stop="False" felony_stop="True">
+    <LosSantosCity>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle>policeb</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="1" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle>policeb</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="2" tex_glasses="1" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle>policeb</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="2" tex_glasses="1" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle>policeb</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="2" tex_glasses="1" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </NorthYankton>
+    <CustomRegion>
+      <Zones>
+        <Zone>DAVIS</Zone>
+      </Zones>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle>policeb</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="0" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </CustomRegion>
+  </SpecialUnit>
+  <SpecialUnit name="Supervisor" code2="True" code3="False" pursuit="False" traffic_stop="True" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle chance="15">police</Vehicle>
+          <Vehicle chance="15">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" comp_accessories="2" comp_decals="2" prop_glasses="0" prop_hats="0">S_M_Y_COP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="40">police</Vehicle>
+          <Vehicle chance="40">police</Vehicle>
+          <Vehicle chance="20">sheriff</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" prop_hats="2">S_M_Y_SHERIFF_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="40">police</Vehicle>
+          <Vehicle chance="40">police</Vehicle>
+          <Vehicle chance="20">sheriff</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_shirt="2" prop_hats="2">S_M_Y_SHERIFF_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle>police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_accessories="1" prop_glasses="2" prop_hats="2">S_M_M_SNOWCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="First Responder (Medic)" role="medic" code2="False" code3="True" pursuit="False" traffic_stop="False" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle color="yellow">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle color="orange">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle color="orange">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle color="orange">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="First Responder (Fire)" role="fireman" code2="False" code3="True" pursuit="False" traffic_stop="False" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle color="red">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle color="white">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle color="white">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle color="white">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_FIREMAN_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="Air Ambulance" role="medic" code2="False" code3="True" pursuit="False" traffic_stop="False" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet spawn_distance="200">
+        <Vehicles>
+          <Vehicle livery="2">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="250">
+        <Vehicles>
+          <Vehicle livery="2">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="250">
+        <Vehicles>
+          <Vehicle livery="2">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="250">
+        <Vehicles>
+          <Vehicle livery="2">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="Air SWAT Backup" role="cop" code2="False" code3="True" pursuit="False" traffic_stop="False" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet spawn_distance="200">
+        <Vehicles>
+          <Vehicle livery="1" pax="3" pax_chance="100">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+        </Peds>
+        <NonLethals>
+          <NonLethal>WEAPON_STUNGUN</NonLethal>
+          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
+        </NonLethals>
+        <HandGuns>
+          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
+          <HandGun chance="25">WEAPON_PISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
+          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="250">
+        <Vehicles>
+          <Vehicle livery="1" pax="3" pax_chance="100">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+        </Peds>
+        <NonLethals>
+          <NonLethal>WEAPON_STUNGUN</NonLethal>
+          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
+        </NonLethals>
+        <HandGuns>
+          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
+          <HandGun chance="25">WEAPON_PISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
+          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="250">
+        <Vehicles>
+          <Vehicle livery="1" pax="3" pax_chance="100">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+        </Peds>
+        <NonLethals>
+          <NonLethal>WEAPON_STUNGUN</NonLethal>
+          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
+        </NonLethals>
+        <HandGuns>
+          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
+          <HandGun chance="25">WEAPON_PISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
+          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="250">
+        <Vehicles>
+          <Vehicle livery="1" pax="3" pax_chance="100">polmav</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+        </Peds>
+        <NonLethals>
+          <NonLethal>WEAPON_STUNGUN</NonLethal>
+          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
+        </NonLethals>
+        <HandGuns>
+          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
+          <HandGun chance="25">WEAPON_PISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
+          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="Military" role="cop" code2="False" code3="True" pursuit="True" traffic_stop="False" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_MARINE_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_MARINE_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_MARINE_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_Y_MARINE_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="FIB" role="cop" code2="False" code3="True" pursuit="True" traffic_stop="False" felony_stop="False">
+    <LosSantosCity>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="10">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_FIBSEC_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="10">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_FIBSEC_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="10">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_FIBSEC_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="10">fbi2</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_FIBSEC_01</Ped>
+        </Peds>
+        <HandGuns>
+          <HandGun chance="100">WEAPON_COMBATPISTOL</HandGun>
+        </HandGuns>
+        <LongGuns>
+          <LongGun chance="100">WEAPON_CARBINERIFLE</LongGun>
+        </LongGuns>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+  <SpecialUnit name="Unidad Interceptora" code2="True" code3="True" pursuit="True" traffic_stop="True" felony_stop="True">
+    <LosSantosCity>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="70" comp_pants="36" comp_shoes="26" comp_accessories="59" comp_shirtoverlay="56">s_m_y_cop_01</Ped>
+          <Ped chance="30" comp_shirt="15" comp_pants="35" comp_shoes="26" comp_accessories="36" comp_shirtoverlay="49">s_f_y_cop_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCity>
+    <LosSantosCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="80" comp_shirt="2" prop_hats="1" prop_glasses="2">S_M_Y_SHERIFF_01</Ped>
+          <Ped chance="20" comp_shirt="2" prop_hats="1">S_F_Y_SHERIFF_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </LosSantosCounty>
+    <BlaineCounty>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="80" comp_shirt="2" prop_hats="1" prop_glasses="2">S_M_Y_SHERIFF_01</Ped>
+          <Ped chance="20" comp_shirt="2" prop_hats="1">S_F_Y_SHERIFF_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </BlaineCounty>
+    <NorthYankton>
+      <VehicleSet spawn_distance="150">
+        <Vehicles>
+          <Vehicle chance="10">police</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped>S_M_M_SNOWCOP_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </NorthYankton>
+  </SpecialUnit>
+</UltimateBackup>
