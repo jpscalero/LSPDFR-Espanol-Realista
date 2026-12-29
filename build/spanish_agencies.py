@@ -20,7 +20,7 @@ REGIONS={"LocalPatrol":"lspd","FemaleLocalPatrol":"lspd","K9LocalPatrol":"lspd",
          "LocalSWAT":"lspd_swat","NooseSWAT":"noose","LocalAir":"lspd_asu","NooseAir":"noose_asu"}
 def read(p):return ET.parse(p,parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
 def save(tree,p):
-    ET.indent(tree,space="  ");tree.write(p,encoding="utf-8",xml_declaration=True)
+    ET.indent(tree,space="  ");tree.write(p,encoding="utf-8",xml_declaration=False)
 def fallback(key,old=""):
     old=old.lower()
     if old in VANILLA:return old
