@@ -34,6 +34,7 @@ namespace EcoCore.Resources.EcoRadio
         private DateTime _code4SinceUtc = DateTime.MinValue;
         private DateTime _panicSinceUtc = DateTime.MinValue;
         private bool _sirenCutoutApplied;
+        private DateTime _nextSirenCheck = DateTime.MinValue;
         private bool _firstConfig = true;
 
         public string ResourceName { get { return "EcoRadio"; } }
@@ -286,6 +287,9 @@ namespace EcoCore.Resources.EcoRadio
 
         private void UpdateAutomaticSirenCutout()
         {
+            DateTime now=DateTime.UtcNow;
+            if (now<_nextSirenCheck) return;
+            _nextSirenCheck=now.AddMilliseconds(500);
             if (!_automaticSirenCutout) { _sirenCutoutApplied = false; return; }
             bool sirenOn = LspdfrBridge.IsPlayerVehicleSirenOn;
             if (!sirenOn) { _sirenCutoutApplied = false; return; }

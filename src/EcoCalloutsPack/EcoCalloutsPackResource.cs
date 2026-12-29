@@ -15,6 +15,7 @@ namespace EcoCore.Resources.EcoCalloutsPack
         private IEcoConfig _config;
         private bool _registered;
         private DateTime _nextRetryUtc = DateTime.MinValue;
+        private IDisposable _dutySubscription;
 
         public EcoCalloutsPackResource()
         {
@@ -38,6 +39,9 @@ namespace EcoCore.Resources.EcoCalloutsPack
             CalloutPackRuntime.Configure(core, core.ResourceDirectory);
             _config.Reloaded += OnConfigReloaded;
             core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand);
+            _dutySubscription=core.Events.Subscribe<PlayerOnDutyChangedEvent>(e => {
+                if (e.OnDuty && !_registered) _nextRetryUtc=DateTime.MinValue;
+            });
             RegisterCallouts();
             core.Log.Info("EcoCalloutsPack ready (4 callout types; registrados: " + _registered + ").");
         }
@@ -45,6 +49,7 @@ namespace EcoCore.Resources.EcoCalloutsPack
         public void OnUnload()
         {
             if (_config != null) _config.Reloaded -= OnConfigReloaded;
+            if (_dutySubscription != null) _dutySubscription.Dispose();
             CalloutPackRuntime.Clear();
         }
 

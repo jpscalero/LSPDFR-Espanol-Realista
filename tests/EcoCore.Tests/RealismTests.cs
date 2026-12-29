@@ -180,6 +180,7 @@ namespace EcoCore.Tests
                     bridge.WorldState.IsPlayerInVehicle = true;
                     bridge.SpeedMps = 0.1f;
                     bridge.SirenSilent = false;
+                    Thread.Sleep(520);
                     radio.OnTick();
                     Assert.True(bridge.SirenSilent);
 
@@ -228,13 +229,14 @@ namespace EcoCore.Tests
                     bridge.NearbyVehicles.Add(new EcoVehicleInfo(13, "police", new EcoVector3(0, 0, 0), 50f, true, "PLAYER"));
 
                     traffic.OnTick();
+                    Assert.True(SpinWait.SpinUntil(delegate { traffic.OnTick(); return alerts.Count >= 2; }, 5000));
                     Assert.Single(locks);
                     Assert.True(locks[0].Speed > 30d);
                     Assert.Equal("mph", locks[0].SpeedUnit);
                     Assert.True(locks[0].Speed > 80d);
                     Assert.Equal("FAST1", locks[0].Plate);
                     Assert.True(traffic.LastLockSpeed > 30d);
-                    Assert.Contains("STLN1", bridge.LastHudText);
+                    Assert.Contains("ALPR", bridge.LastHudText);
                     Assert.True(alerts.Count >= 1);
                     bool sawStolen = false;
                     for (int i = 0; i < alerts.Count; i++) if (alerts[i].AlertType == "stolen" && alerts[i].Plate == "STLN1") sawStolen = true;

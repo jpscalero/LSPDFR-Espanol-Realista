@@ -1,5 +1,13 @@
 namespace EcoCore.API.Events
 {
+    public sealed class StationCustodyBookedEvent : EcoEventBase
+    {
+        public StationCustodyBookedEvent(string stationId, string caseNumber) : base("stations.custodyBooked")
+        { StationId=stationId; CaseNumber=caseNumber; }
+        public string StationId { get; private set; }
+        public string CaseNumber { get; private set; }
+    }
+
     public sealed class IdentityQueriedEvent : EcoEventBase
     {
         public IdentityQueriedEvent(string identifier, string fullName, bool foundInRecords, int priorCount) : base("records.identityQueried")

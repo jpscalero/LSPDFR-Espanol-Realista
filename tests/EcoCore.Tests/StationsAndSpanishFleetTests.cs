@@ -30,12 +30,16 @@ namespace EcoCore.Tests
             {
                 Dictionary<string, object> station = EcoJson.AsObject(raw);
                 HashSet<string> types = new HashSet<string>();
+                HashSet<string> positions = new HashSet<string>();
                 foreach (object rp in EcoJson.AsArray(station["points"]))
                 {
                     Dictionary<string, object> p = EcoJson.AsObject(rp);
                     types.Add(EcoJson.GetString(p, "type", ""));
+                    object pending;
+                    if (!p.ContainsKey("x") && p.TryGetValue("needsInGameCalibration",out pending) && Equals(pending,true)) continue;
                     Assert.True(EcoStationsResource.IsValidPoint(EcoJson.GetDouble(p, "x", double.NaN),
                         EcoJson.GetDouble(p, "y", double.NaN), EcoJson.GetDouble(p, "z", double.NaN)));
+                    Assert.True(positions.Add(EcoJson.GetDouble(p,"x",0)+","+EcoJson.GetDouble(p,"y",0)+","+EcoJson.GetDouble(p,"z",0)));
                     if (EcoJson.GetString(station, "id", "") == "lspd-del-perro")
                         Assert.InRange(EcoJson.GetDouble(p, "z", 0), 10d, 17d);
                 }
@@ -62,10 +66,11 @@ namespace EcoCore.Tests
                     bridge.WorldState.PlayerPosition = new EcoVector3(460.3052, -990.7862, 30.68962);
                     int requests = 0;
                     h.Bus.Subscribe<EmergencyServiceRequestedEvent>(delegate(EmergencyServiceRequestedEvent e) { requests++; });
+                    h.Bus.Publish(new ConsoleCommandEvent("stations", "calibrate lspd-mission-row ops"));
                     h.Bus.Publish(new ConsoleCommandEvent("stations", "dispatch Fire"));
                     Assert.Equal(1, requests);
                     h.Bus.Publish(new ConsoleCommandEvent("stations", "calibrate lspd-mission-row locker"));
-                    Assert.Single(Directory.GetFiles(Path.Combine(dir, "data"), "stations.json.bak_*"));
+                    Assert.Equal(2, Directory.GetFiles(Path.Combine(dir, "data"), "stations.json.bak_*").Length);
                     Assert.Contains("\"needsInGameCalibration\": false", File.ReadAllText(data));
                 }
             }

@@ -28,6 +28,7 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
             public DateTime WorkUntilUtc;
             public DateTime DepartSinceUtc;
             public DateTime ArrivalEarliestUtc;
+            public bool ForensicsRequested;
         }
 
         private readonly object _sync = new object();
@@ -44,6 +45,7 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
         private double _spawnOffsetMeters = 80d;
         private readonly Dictionary<EmergencyService, string[]> _models = new Dictionary<EmergencyService, string[]>();
         private DateTime _nextWatchdogUtc = DateTime.MinValue;
+        private readonly Queue<long> _watchdogQueue = new Queue<long>();
 
         public string ResourceName { get { return "EcoEmergencyDispatch"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
@@ -240,9 +242,18 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                 try { DispatchNow(id, nowUtc); }
                 catch (Exception ex) { if (_coreApi != null) _coreApi.Log.Warn("EcoEmergencyDispatch dispatch: " + ex.Message); }
             }
-            if (nowUtc < _nextWatchdogUtc) return;
-            _nextWatchdogUtc = nowUtc.AddMilliseconds(_watchdogIntervalMs);
-            WatchdogPass(nowUtc);
+            if (_watchdogQueue.Count==0 && nowUtc>=_nextWatchdogUtc)
+            {
+                _nextWatchdogUtc=nowUtc.AddMilliseconds(_watchdogIntervalMs);
+                lock (_sync) foreach (long id in _meta.Keys) _watchdogQueue.Enqueue(id);
+            }
+            if (_watchdogQueue.Count>0 && budget.Elapsed.TotalMilliseconds<2)
+            {
+                Meta meta;
+                lock (_sync) _meta.TryGetValue(_watchdogQueue.Dequeue(),out meta);
+                if (meta!=null) try { WatchOne(meta,nowUtc); }
+                catch (Exception ex) { if (_coreApi!=null) _coreApi.Log.Warn("EcoEmergencyDispatch watchdog: "+ex.Message); }
+            }
         }
 
         private void DispatchNow(long incidentId, DateTime nowUtc)
@@ -358,16 +369,23 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                     Publish(meta.IncidentId, meta.Service, EmergencyState.Departing, meta.UnitId, inc.DistanceMeters, meta.PedIsDead, meta.Target, string.Empty);
                     if (meta.Handle > 0)
                     {
-                        LspdfrBridge.DismissEmergencyUnit(meta.Handle);
-                        CompleteIncident(meta, nowUtc);
+                        var work = LspdfrBridge.Current as IEcoEmergencyWork;
+                        if (work != null) work.EndEmergencyWork(meta.Handle);
+                        else { LspdfrBridge.DismissEmergencyUnit(meta.Handle); CompleteIncident(meta, nowUtc); }
                     }
                     return;
                 }
             }
-            if (inc.State == EmergencyState.Departing && meta.Handle == 0 && nowUtc >= meta.DepartSinceUtc.AddSeconds(10d))
+            if (inc.State == EmergencyState.Departing && nowUtc >= meta.DepartSinceUtc.AddSeconds(10d))
             {
+                if (meta.Handle > 0) LspdfrBridge.DismissEmergencyUnit(meta.Handle);
                 CompleteIncident(meta, nowUtc);
                 return;
+            }
+            if (inc.State == EmergencyState.Working && meta.Handle > 0)
+            {
+                var work=LspdfrBridge.Current as IEcoEmergencyWork;
+                if (work != null) work.TickEmergencyWork(meta.Handle);
             }
             double speed = 0d;
             double distance = inc.DistanceMeters;
@@ -385,8 +403,7 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                 }
                 speed = entitySpeed;
                 distance = pos.DistanceTo(meta.Target);
-                if (meta.Service == EmergencyService.Ems && LspdfrBridge.IsPedDead(meta.Handle)) dead = true;
-                meta.PedIsDead = dead;
+                // The unit handle identifies its vehicle, not the patient.
             }
             else
             {
@@ -403,10 +420,20 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
             string result = _core.Watchdog(meta.IncidentId, speed, distance, nowUtc);
             if (result == "arrived")
             {
+                if (EmergencyScenePolicy.RequestForensics(meta.Service,dead,meta.ForensicsRequested))
+                {
+                    meta.ForensicsRequested=true;
+                    bool exists=false;
+                    lock (_sync) foreach (var other in _meta.Values)
+                        if (other.Service==EmergencyService.Forensics && other.Target.DistanceTo(meta.Target)<15) { exists=true; break; }
+                    if (!exists) RequestService(EmergencyService.Forensics,meta.Target,"Paciente fallecido",true);
+                }
                 PersistIncident(meta, EmergencyState.Arrived, "arrived", nowUtc, distance);
                 Publish(meta.IncidentId, meta.Service, EmergencyState.Arrived, meta.UnitId, distance, dead, meta.Target, string.Empty);
                 if (_core.MarkWorking(meta.IncidentId))
                 {
+                    var work=LspdfrBridge.Current as IEcoEmergencyWork;
+                    if (meta.Handle > 0 && work!=null) work.StartEmergencyWork(meta.Handle,meta.Service,meta.Target);
                     meta.WorkUntilUtc = nowUtc.AddSeconds(_workSeconds);
                     PersistIncident(meta, EmergencyState.Working, "working", nowUtc, distance);
                     Publish(meta.IncidentId, meta.Service, EmergencyState.Working, meta.UnitId, distance, dead, meta.Target, string.Empty);

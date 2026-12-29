@@ -79,6 +79,8 @@ tools/voice_gen/*.log
 
 # Generated v3 audio and manual mod inbox
 audio/voices_es_es_v3/
+audio/voices_es_es_v4_extra/
+.local/
 tools/voice_gen/cast_refs_candidates/
 tools/voice_gen/cast_refs_bak/
 spanish_mods_inbox/**

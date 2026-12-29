@@ -162,7 +162,7 @@ namespace EcoCore.Plugin
                         }
 
                         LspdfrBridgeImpl bridge = _bridge;
-                        if (bridge != null) { bridge.PollKeys(); bridge.TickAudio(); }
+                        if (bridge != null) { bridge.PollKeys(); bridge.TickAudio(); bridge.TickStationMenu(); }
 
                         StopThePedEventsBridge stpBridge = _stopThePedBridge;
                         if (stpBridge != null) stpBridge.PollBind();
@@ -457,20 +457,20 @@ namespace EcoCore.Plugin
 
             LspdfrBridgeImpl bridge = _bridge;
             _bridge = null;
-            try { LspdfrBridge.Uninstall(bridge); }
-            catch { }
 
             EcoKernel kernelToStop = _kernel;
             _kernel = null;
-            if (kernelToStop == null) return;
-
-            try { kernelToStop.Shutdown(); }
+            try { if (kernelToStop != null) kernelToStop.Shutdown(); }
             catch (Exception ex)
             {
-                try { kernelToStop.Log.Error("Error while shutting down EcoCore.", ex); }
+                try { if (kernelToStop != null) kernelToStop.Log.Error("Error while shutting down EcoCore.", ex); }
                 catch { }
             }
-            try { kernelToStop.Dispose(); }
+            try { if (kernelToStop != null) kernelToStop.Dispose(); }
+            catch { }
+            try { if (bridge != null) bridge.CloseHostResources(); }
+            catch { }
+            try { LspdfrBridge.Uninstall(bridge); }
             catch { }
         }
     }

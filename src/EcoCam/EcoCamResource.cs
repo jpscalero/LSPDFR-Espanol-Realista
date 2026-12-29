@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 using EcoCore.API;
 using EcoCore.API.Events;
 
@@ -17,7 +19,15 @@ namespace EcoCore.Resources.EcoCam
             public string Label;
         }
 
-        private const int LiveFlushBatch = 5;
+        private const int LiveFlushBatch = 100;
+        private sealed class Recording
+        {
+            public long Id;
+        }
+        private Recording _session;
+        private Task _writes = Task.FromResult(0);
+        private DateTime _lastFlushUtc;
+        private int _queuedWrites;
         private readonly object _sync = new object();
         private readonly Queue<BufferPoint> _buffer = new Queue<BufferPoint>();
         private readonly List<BufferPoint> _pendingLive = new List<BufferPoint>();
@@ -34,7 +44,6 @@ namespace EcoCore.Resources.EcoCam
         private bool _activateOnPanic = true;
         private bool _overlayEnabled = true;
         private bool _recording;
-        private long _recordingId;
         private string _recordingReason = string.Empty;
         private DateTime _recordingStartedUtc;
         private DateTime _lastSampleUtc = DateTime.MinValue;
@@ -43,7 +52,7 @@ namespace EcoCore.Resources.EcoCam
         public string ResourceName { get { return "EcoCam"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
         public bool IsRecording { get { lock (_sync) return _recording; } }
-        public long ActiveRecordingId { get { lock (_sync) return _recordingId; } }
+        public long ActiveRecordingId { get { lock (_sync) return _session == null ? 0 : Interlocked.Read(ref _session.Id); } }
         public string ActiveReason { get { lock (_sync) return _recordingReason; } }
         public int BufferedPointCount { get { lock (_sync) return _buffer.Count; } }
         public DateTime RecordingStartedUtc { get { lock (_sync) return _recordingStartedUtc; } }
@@ -66,6 +75,7 @@ namespace EcoCore.Resources.EcoCam
             try
             {
                 lock (_sync) { if (_recording) StopRecordingLocked("unload"); }
+                _writes.Wait();
             }
             catch { }
         }
@@ -138,7 +148,7 @@ namespace EcoCore.Resources.EcoCam
             if (_recording)
             {
                 _pendingLive.Add(point);
-                if (_pendingLive.Count >= LiveFlushBatch) FlushPendingLiveLocked();
+                if (_pendingLive.Count >= LiveFlushBatch || (now-_lastFlushUtc).TotalSeconds >= 5) FlushPendingLiveLocked();
             }
             else
             {
@@ -149,7 +159,7 @@ namespace EcoCore.Resources.EcoCam
 
         private void TrimBufferLocked()
         {
-            int maxPoints = Math.Max(2, (int)Math.Ceiling(_preEventSeconds * 1000d / Math.Max(1, _sampleIntervalMs)) + 2);
+            int maxPoints = Math.Min(2000, Math.Max(2, (int)Math.Ceiling(_preEventSeconds * 1000d / Math.Max(1, _sampleIntervalMs)) + 2));
             DateTime cutoff = DateTime.UtcNow.AddSeconds(-_preEventSeconds);
             while (_buffer.Count > 0 && (_buffer.Count > maxPoints || _buffer.Peek().TimestampUtc < cutoff)) _buffer.Dequeue();
         }
@@ -187,45 +197,50 @@ namespace EcoCore.Resources.EcoCam
         private void StartRecordingLocked(string reason, DateTime now)
         {
             if (_recording) return;
-            long recordingId;
-            using (IEcoTransaction tx = _core.Database.BeginTransaction())
-            {
-                tx.Execute("INSERT INTO cam_recordings (camera_id, officer, reason, status, pre_buffer_seconds, started_at_utc) VALUES (@cameraId, @officer, @reason, 'recording', @preBuffer, @now)",
-                    EcoParams.From(new { cameraId = _cameraId, officer = _officer, reason = reason, preBuffer = _preEventSeconds, now = now }));
-                recordingId = tx.Scalar<long>("SELECT last_insert_rowid()");
-                foreach (BufferPoint point in _buffer)
-                    InsertTimelineLockedTx(tx, recordingId, "pre_event", point.Label, point);
-                tx.Commit();
-            }
+            Recording session = new Recording();
+            BufferPoint[] before = _buffer.ToArray();
+            string camera = _cameraId, officer = _officer;
+            int seconds = _preEventSeconds;
+            EnqueueWrite(delegate {
+                using (IEcoTransaction tx = _core.Database.BeginTransaction())
+                {
+                    tx.Execute("INSERT INTO cam_recordings (camera_id, officer, reason, status, pre_buffer_seconds, started_at_utc) VALUES (@cameraId, @officer, @reason, 'recording', @preBuffer, @now)",
+                        EcoParams.From(new { cameraId=camera, officer, reason, preBuffer=seconds, now }));
+                    long id=tx.Scalar<long>("SELECT last_insert_rowid()");
+                    foreach (BufferPoint point in before) InsertTimelineLockedTx(tx,id,"pre_event",point.Label,point);
+                    tx.Commit();
+                    Interlocked.Exchange(ref session.Id,id);
+                }
+            });
             int flushed = _buffer.Count;
             _buffer.Clear();
             _pendingLive.Clear();
             _recording = true;
-            _recordingId = recordingId;
+            _session = session;
+            _lastFlushUtc = now;
             _recordingReason = reason ?? string.Empty;
             _recordingStartedUtc = now;
             _core.Events.Publish(new BodycamStateChangedEvent(_cameraId, true, _recordingReason, _officer));
-            _core.Log.Info("EcoCam grabación #" + recordingId + " iniciada (" + reason + ", " + flushed + " puntos pre-evento volcados).");
+            _core.Log.Info("EcoCam grabación iniciada (" + reason + ", " + flushed + " puntos pre-evento en cola).");
         }
 
         private void StopRecordingLocked(string reason)
         {
             if (!_recording) return;
-            long id = _recordingId;
+            Recording session = _session;
             DateTime now = DateTime.UtcNow;
             FlushPendingLiveLocked();
             _recording = false;
-            _recordingId = 0;
+            _session = null;
             _recordingReason = string.Empty;
-            try
-            {
-                _core.Database.Execute("UPDATE cam_recordings SET status = 'completed', ended_at_utc = @now WHERE id = @id", EcoParams.From(new { now = now, id = id }));
-            }
-            catch { }
+            EnqueueWrite(delegate {
+                long id=Interlocked.Read(ref session.Id);
+                if (id>0) _core.Database.Execute("UPDATE cam_recordings SET status = 'completed', ended_at_utc = @now WHERE id = @id", EcoParams.From(new { now, id }));
+            });
             if (_core != null)
             {
                 _core.Events.Publish(new BodycamStateChangedEvent(_cameraId, false, reason ?? string.Empty, _officer));
-                _core.Log.Info("EcoCam grabación #" + id + " finalizada (" + reason + ").");
+                _core.Log.Info("EcoCam grabación finalizada (" + reason + ").");
             }
         }
 
@@ -233,27 +248,29 @@ namespace EcoCore.Resources.EcoCam
         private void FlushPendingLiveLocked()
         {
             if (_pendingLive.Count == 0) return;
-            long recordingId = _recordingId;
-            try
-            {
-                if (recordingId > 0)
+            Recording session=_session;
+            BufferPoint[] batch=_pendingLive.ToArray();
+            _pendingLive.Clear();
+            _lastFlushUtc=DateTime.UtcNow;
+            EnqueueWrite(delegate {
+                long id=Interlocked.Read(ref session.Id);
+                if (id<=0) return;
+                using (IEcoTransaction tx=_core.Database.BeginTransaction())
                 {
-                    using (IEcoTransaction tx = _core.Database.BeginTransaction())
-                    {
-                        for (int i = 0; i < _pendingLive.Count; i++)
-                            InsertTimelineLockedTx(tx, recordingId, "live", "sample", _pendingLive[i]);
-                        tx.Commit();
-                    }
+                    foreach (BufferPoint point in batch) InsertTimelineLockedTx(tx,id,"live","sample",point);
+                    tx.Commit();
                 }
-            }
-            catch (Exception ex)
-            {
-                if (_core != null) _core.Log.Warn("EcoCam no pudo volcar muestras live: " + ex.Message);
-            }
-            finally
-            {
-                _pendingLive.Clear();
-            }
+            });
+        }
+
+        private void EnqueueWrite(Action action)
+        {
+            Interlocked.Increment(ref _queuedWrites);
+            _writes=_writes.ContinueWith(delegate {
+                try { action(); }
+                catch (Exception ex) { _core.Log.Warn("EcoCam escritura: "+ex.Message); }
+                finally { Interlocked.Decrement(ref _queuedWrites); }
+            }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }
 
         private static void InsertTimelineLockedTx(IEcoTransaction tx, long recordingId, string eventType, string label, BufferPoint point)

@@ -119,6 +119,7 @@ namespace EcoCore.Tests
                     cam.OnTick();
                     Assert.True(cam.IsRecording);
                     Assert.Equal("manual", cam.ActiveReason);
+                    Assert.True(SpinWait.SpinUntil(delegate { return cam.ActiveRecordingId > 0; }, 5000));
                     long recordingId = cam.ActiveRecordingId;
                     Assert.True(recordingId > 0);
                     Assert.Equal(0, cam.BufferedPointCount);
@@ -137,6 +138,9 @@ namespace EcoCore.Tests
                     bridge.PressKey(EcoKey.F10);
                     cam.OnTick();
                     Assert.False(cam.IsRecording);
+                    Assert.True(SpinWait.SpinUntil(delegate {
+                        return h.Db.Scalar<long>("SELECT COUNT(*) FROM cam_recordings WHERE id=@id AND status='completed'", EcoParams.From(new { id=recordingId })) == 1;
+                    }, 5000));
                     Assert.False(h.Db.QuerySingle("SELECT ended_at_utc, status FROM cam_recordings WHERE id = @id", EcoParams.From(new { id = recordingId })).IsNull("ended_at_utc"));
                     Assert.Equal("completed", h.Db.QuerySingle("SELECT status FROM cam_recordings WHERE id = @id", EcoParams.From(new { id = recordingId })).GetString("status"));
                     Assert.Contains(states, s => !s.Active && s.Reason == "manual");
@@ -162,6 +166,9 @@ namespace EcoCore.Tests
                     cam.OnTick();
                     Assert.True(cam.IsRecording);
                     Assert.Equal("panic", cam.ActiveReason);
+                    Assert.True(SpinWait.SpinUntil(delegate {
+                        return h.Db.Scalar<long>("SELECT COUNT(*) FROM cam_recordings WHERE reason='panic' AND status='recording'") == 1;
+                    }, 5000));
                     Assert.Equal(1L, h.Db.Scalar<long>("SELECT COUNT(*) FROM cam_recordings WHERE reason = 'panic' AND status = 'recording'"));
                 }
             }

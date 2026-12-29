@@ -21,72 +21,51 @@
         {
           "type": "locker",
           "label": "Vestuario",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "evidence",
           "label": "Pruebas",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "cells",
           "label": "Custodia",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "office",
           "label": "Oficina",
-          "x": 460.3052,
-          "y": -990.7862,
-          "z": 30.68962,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "downtownInterior/Position"
+          "coordinateSource": "pending in-game calibration"
         }
       ],
       "spawnPosition": {
@@ -116,72 +95,51 @@
         {
           "type": "locker",
           "label": "Vestuario",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "evidence",
           "label": "Pruebas",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "cells",
           "label": "Custodia",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "office",
           "label": "Oficina",
-          "x": -1632.1453,
-          "y": -1015.5528,
-          "z": 13.1259,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "delperroPol/Position"
+          "coordinateSource": "pending in-game calibration"
         }
       ],
       "spawnPosition": {
@@ -211,72 +169,51 @@
         {
           "type": "locker",
           "label": "Vestuario",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "evidence",
           "label": "Pruebas",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "cells",
           "label": "Custodia",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "office",
           "label": "Oficina",
-          "x": -448.22,
-          "y": 6008.23,
-          "z": 31.72,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "paletoSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         }
       ],
       "spawnPosition": {
@@ -306,72 +243,51 @@
         {
           "type": "locker",
           "label": "Vestuario",
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "x": 378.4163,
-          "y": -1629.533,
-          "z": 28.44473,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/GaragePosition"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "evidence",
           "label": "Pruebas",
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "cells",
           "label": "Custodia",
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "office",
           "label": "Oficina",
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         }
       ],
       "spawnPosition": {
@@ -401,72 +317,51 @@
         {
           "type": "locker",
           "label": "Vestuario",
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "x": -1123.17,
-          "y": -838.1166,
-          "z": 13.36657,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/GaragePosition"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "evidence",
           "label": "Pruebas",
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "cells",
           "label": "Custodia",
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "office",
           "label": "Oficina",
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "pending in-game calibration"
         }
       ],
       "spawnPosition": {
@@ -496,72 +391,51 @@
         {
           "type": "locker",
           "label": "Vestuario",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "evidence",
           "label": "Pruebas",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "cells",
           "label": "Custodia",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         },
         {
           "type": "office",
           "label": "Oficina",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
           "radius": 2.5,
           "needsInGameCalibration": true,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "pending in-game calibration"
         }
       ],
       "spawnPosition": {

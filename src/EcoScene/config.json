@@ -1,5 +1,7 @@
 {
   "enabled": true,
   "quickKey": "F11",
-  "defaultZone": "Los Santos"
+  "defaultZone": "Los Santos",
+  "maxSceneProps": 24,
+  "props": ["tape", "cone", "flare", "case"]
 }

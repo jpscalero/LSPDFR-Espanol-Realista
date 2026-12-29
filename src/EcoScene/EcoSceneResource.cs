@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using EcoCore.API;
@@ -19,6 +20,17 @@ namespace EcoCore.Resources.EcoScene
         private readonly object _sync = new object();
         private readonly Dictionary<string, BackupMapping> _backupUnits = new Dictionary<string, BackupMapping>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _propIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<int>> _physical = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+        private readonly Queue<PropRequest> _pendingProps = new Queue<PropRequest>();
+        private sealed class PropRequest
+        {
+            public string Kind, Model;
+            public EcoVector3 Position;
+            public float Heading;
+            public DateTime Expires;
+        }
+        private int _maxSceneProps = 24;
+        private long _physicalScene;
         private IEcoCore _core;
         private IEcoConfig _config;
         private bool _enabled = true;
@@ -44,6 +56,7 @@ namespace EcoCore.Resources.EcoScene
         public void OnUnload()
         {
             if (_config != null) _config.Reloaded -= OnConfigReloaded;
+            ReleaseProps();
         }
 
         public void OnTick()
@@ -51,6 +64,8 @@ namespace EcoCore.Resources.EcoScene
             if (!_enabled) return;
             try
             {
+                var budget = Stopwatch.StartNew();
+                if (_pendingProps.Count > 0 && budget.ElapsedMilliseconds < 2) PumpProp();
                 if (LspdfrBridge.IsKeyPressed(_quickKey)) DescribeCurrentScene();
             }
             catch (Exception ex)
@@ -68,7 +83,7 @@ namespace EcoCore.Resources.EcoScene
         {
             _backupUnits.Clear();
             _propIds.Clear();
-            _propIds.Add("tape"); _propIds.Add("cone"); _propIds.Add("flare");
+            _propIds.Add("tape"); _propIds.Add("cone"); _propIds.Add("flare"); _propIds.Add("case");
             object parsed = EcoContent.LoadJson(typeof(EcoSceneResource).Assembly, _core.ResourceDirectory, "data/scene.json", "EcoCore.Resources.EcoScene.data.scene.json");
             Dictionary<string, object> root = EcoJson.AsObject(parsed);
             _defaultZone = EcoJson.GetString(root, "defaultZone", "Los Santos");
@@ -116,6 +131,7 @@ namespace EcoCore.Resources.EcoScene
         {
             _enabled = _config.GetBool("enabled", true);
             _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F11"), EcoKey.F11);
+            _maxSceneProps = ScenePropBudget.Clamp(_config.GetInt("maxSceneProps", 24, 0, 24));
             if (_config.Has("defaultZone")) _defaultZone = _config.GetString("defaultZone", _defaultZone);
         }
 
@@ -162,6 +178,7 @@ namespace EcoCore.Resources.EcoScene
 
         private void CreateScene(string rest)
         {
+            ReleaseProps();
             string[] parts = rest.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
             string sceneType = parts.Length > 0 ? parts[0] : "General";
             string locationText = parts.Length > 1 ? parts[1].Trim() : string.Empty;
@@ -227,6 +244,7 @@ namespace EcoCore.Resources.EcoScene
                 string result = string.IsNullOrWhiteSpace(outcome) ? "Resolved" : outcome;
                 _core.Database.Execute("UPDATE scene_scenes SET status = 'cleared', cleared_at_utc = @now WHERE id = @id", EcoParams.From(new { now = DateTimeOffset.UtcNow, id = id }));
                 _core.Events.Publish(new SceneClearedEvent(id, result));
+                ReleaseProps();
                 _core.Log.Info("Escena #" + id + " cerrada: " + result);
                 EcoOutput.Print("[EcoScene] Escena #" + id + " cerrada (" + result + ").");
             }
@@ -293,8 +311,82 @@ namespace EcoCore.Resources.EcoScene
                 if (on) props.Add(prop);
                 string joined = string.Join(",", props.ToArray());
                 _core.Database.Execute("UPDATE scene_scenes SET props = @props WHERE id = @id", EcoParams.From(new { props = joined, id = row.GetLong("id") }));
+                if (_physicalScene != row.GetLong("id")) { ReleaseProps(); _physicalScene = row.GetLong("id"); }
+                if (on) QueueProps(prop);
+                else ReleaseKind(prop);
                 EcoOutput.Print("[EcoScene] Escena #" + row.GetLong("id") + ": " + prop + " " + (on ? "colocado (ON)" : "retirado (OFF)") + " | props activos: " + (joined.Length == 0 ? "ninguno" : joined));
             }
+        }
+
+        private static string ModelFor(string kind)
+        {
+            switch (kind)
+            {
+                case "cone": return "prop_roadcone02a";
+                case "tape": return "prop_barrier_work05";
+                case "flare": return "prop_flare_01";
+                case "case": return "prop_ld_case_01";
+                default: return null;
+            }
+        }
+
+        private int PropCount()
+        {
+            int count = 0;
+            foreach (var list in _physical.Values) count += list.Count;
+            return count;
+        }
+
+        private void QueueProps(string kind)
+        {
+            string model = ModelFor(kind);
+            if (model == null || LspdfrBridge.World == null || !(LspdfrBridge.Current is IEcoSceneWorld)) return;
+            if (_physical.ContainsKey(kind)) return;
+            foreach (var p in _pendingProps) if (p.Kind == kind) return;
+            EcoVector3 pos = LspdfrBridge.World.GetPlayerPosition();
+            EcoVector3 forward = LspdfrBridge.GetPlayerForwardVector();
+            int desired = kind == "cone" ? 6 : kind == "tape" ? 3 : 1;
+            for (int i = 0; i < desired && ScenePropBudget.CanAdd(PropCount() + _pendingProps.Count, _maxSceneProps); i++)
+            {
+                var point = new EcoVector3(pos.X + forward.X * (4 + i * 2), pos.Y + forward.Y * (4 + i * 2), pos.Z - .8);
+                _pendingProps.Enqueue(new PropRequest { Kind=kind, Model=model, Position=point,
+                    Heading=0, Expires=DateTime.UtcNow.AddSeconds(5) });
+            }
+        }
+
+        private void PumpProp()
+        {
+            PropRequest p = _pendingProps.Dequeue();
+            IEcoSceneWorld world = LspdfrBridge.Current as IEcoSceneWorld;
+            if (world == null || DateTime.UtcNow > p.Expires || !ScenePropBudget.CanAdd(PropCount(), _maxSceneProps)) return;
+            int handle; string error;
+            if (world.SpawnSceneProp(p.Model, p.Position, p.Heading, out handle, out error))
+            {
+                List<int> list;
+                if (!_physical.TryGetValue(p.Kind, out list)) _physical[p.Kind] = list = new List<int>();
+                list.Add(handle);
+            }
+            else if (error == "Modelo en carga") _pendingProps.Enqueue(p);
+        }
+
+        private void ReleaseKind(string kind)
+        {
+            IEcoSceneWorld world = LspdfrBridge.Current as IEcoSceneWorld;
+            List<int> list;
+            if (_physical.TryGetValue(kind, out list))
+            {
+                if (world != null) foreach (int id in list) world.DeleteSceneProp(id);
+                _physical.Remove(kind);
+            }
+            int count = _pendingProps.Count;
+            while (count-- > 0) { var p = _pendingProps.Dequeue(); if (p.Kind != kind) _pendingProps.Enqueue(p); }
+        }
+
+        private void ReleaseProps()
+        {
+            IEcoSceneWorld world = LspdfrBridge.Current as IEcoSceneWorld;
+            if (world != null) foreach (var list in _physical.Values) foreach (int id in list) world.DeleteSceneProp(id);
+            _physical.Clear(); _pendingProps.Clear(); _physicalScene = 0;
         }
 
         private void DescribeCurrentScene()

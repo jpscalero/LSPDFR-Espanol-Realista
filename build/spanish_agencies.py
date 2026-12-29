@@ -77,6 +77,16 @@ def main():
         if folder and Path(folder).name==folder and mod.findtext("Enabled","").lower()=="true":
             enabled.append(g/"lml"/folder)
     for folder in enabled:
+        # Add-on models may exist only inside an unencrypted DLC archive.
+        from inspect_open_rpf import entries, read_binary
+        for rpf in folder.rglob("dlc.rpf"):
+            try:
+                with rpf.open("rb") as stream:
+                    meta = next((e for e in entries(stream) if e[0].lower()=="vehicles.meta"),None)
+                    if meta:
+                        available.update((e.text or "").strip().lower() for e in ET.fromstring(read_binary(stream,meta)).iter("modelName"))
+            except (OSError,ValueError,ET.ParseError,StopIteration):
+                pass
         for f in folder.rglob("vehicles.meta"):
             try:available.update((e.text or "").strip().lower() for e in ET.parse(f).iter("modelName"))
             except (OSError,ET.ParseError):pass

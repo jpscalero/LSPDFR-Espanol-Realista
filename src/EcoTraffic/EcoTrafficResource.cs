@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Collections.Concurrent;
+using System.Threading.Tasks;
 using EcoCore.API;
 using EcoCore.API.Events;
 
@@ -12,6 +14,17 @@ namespace EcoCore.Resources.EcoTraffic
     {
         private readonly object _sync = new object();
         private readonly Dictionary<string, DateTime> _alprCooldown = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private sealed class Lookup
+        {
+            public string Plate, Model, Type, Detail, Owner;
+        }
+        private readonly PlateLookupCache<Lookup> _plateCache = new PlateLookupCache<Lookup>(256);
+        private readonly ConcurrentQueue<Lookup> _lookupResults = new ConcurrentQueue<Lookup>();
+        private readonly List<Task> _lookups = new List<Task>();
+        private IReadOnlyList<EcoVehicleInfo> _snapshot = new EcoVehicleInfo[0];
+        private DateTime _nextSnapshot, _nextPrune;
+        private int _alprCursor;
+        private volatile bool _stopped;
         private readonly Dictionary<string, DateTime> _lockCooldown = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> _alertLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private IEcoCore _core;
@@ -55,6 +68,7 @@ namespace EcoCore.Resources.EcoTraffic
 
         public void OnLoad(IEcoCore core)
         {
+            _stopped=false;
             if (core == null) throw new ArgumentNullException("core");
             _core = core;
             _config = core.Config;
@@ -69,6 +83,11 @@ namespace EcoCore.Resources.EcoTraffic
 
         public void OnUnload()
         {
+            _stopped=true;
+            try { Task.WaitAll(_lookups.ToArray()); } catch { }
+            _lookups.Clear();
+            _plateCache.Clear();
+            _alprCooldown.Clear(); _lockCooldown.Clear();
             if (_config != null) _config.Reloaded -= OnConfigReloaded;
         }
 
@@ -89,11 +108,23 @@ namespace EcoCore.Resources.EcoTraffic
                 if (!active) return;
 
                 DateTime now = DateTime.UtcNow;
+                DrainLookups(now);
+                if (now>=_nextPrune)
+                {
+                    _nextPrune=now.AddSeconds(60);
+                    PruneCooldown(_alprCooldown,now); PruneCooldown(_lockCooldown,now);
+                    _lookups.RemoveAll(t => t.IsCompleted);
+                }
                 bool runRadar = now >= _nextRadarUtc;
                 bool runAlpr = _alprEnabled && now >= _nextAlprUtc;
                 if (runRadar || runAlpr)
                 {
-                    IReadOnlyList<EcoVehicleInfo> vehicles = LspdfrBridge.GetNearbyVehicles(Math.Max(_radarRadius, _alprRadius));
+                    if (now>=_nextSnapshot)
+                    {
+                        _snapshot=LspdfrBridge.GetNearbyVehicles(Math.Max(_radarRadius,_alprRadius));
+                        _nextSnapshot=now.AddMilliseconds(500);
+                    }
+                    IReadOnlyList<EcoVehicleInfo> vehicles=_snapshot;
                     EcoVector3 playerPos = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();
                     if (runRadar)
                     {
@@ -115,6 +146,35 @@ namespace EcoCore.Resources.EcoTraffic
             {
                 if (_core != null) _core.Log.Warn("EcoTraffic tick: " + ex.Message);
             }
+        }
+
+        private static void PruneCooldown(Dictionary<string,DateTime> entries,DateTime now)
+        {
+            var expired=new List<string>();
+            foreach (var pair in entries) if (pair.Value<=now) expired.Add(pair.Key);
+            foreach (string key in expired) entries.Remove(key);
+        }
+
+        private void DrainLookups(DateTime now)
+        {
+            Lookup result;
+            for (int i=0;i<4 && _lookupResults.TryDequeue(out result);i++)
+            {
+                _plateCache.Put(result.Plate,result,now.AddSeconds(15));
+                PublishLookup(result,now);
+            }
+        }
+
+        private void PublishLookup(Lookup result,DateTime now)
+        {
+            if (string.IsNullOrEmpty(result.Type)) return;
+            lock (_sync)
+            {
+                _lastAlertType=result.Type; _lastAlertPlate=result.Plate; _lastAlertUtc=now;
+            }
+            _nextHudUtc=DateTime.MinValue;
+            _core.Events.Publish(new AlprAlertEvent(result.Plate,result.Type,result.Detail,result.Owner ?? "",result.Model));
+            _core.Log.Info("ALPR alert "+result.Plate+": "+result.Type+" - "+result.Detail);
         }
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)
@@ -241,9 +301,13 @@ namespace EcoCore.Resources.EcoTraffic
             if (now < _nextAlprUtc) return;
             _nextAlprUtc = now.AddMilliseconds(_alprIntervalMs);
 
-            for (int i = 0; i < vehicles.Count; i++)
+            int inspected=0, lookups=0;
+            while (inspected<vehicles.Count && inspected<16 && lookups<4)
             {
-                EcoVehicleInfo v = vehicles[i];
+                int index=(_alprCursor++) % vehicles.Count;
+                if (_alprCursor==int.MaxValue) _alprCursor=0;
+                inspected++;
+                EcoVehicleInfo v = vehicles[index];
                 if (v == null || v.IsPlayerVehicle) continue;
                 if (v.Position.DistanceTo(playerPos) > _alprRadius) continue;
                 string plate = NormalizePlate(v.LicensePlate);
@@ -254,18 +318,16 @@ namespace EcoCore.Resources.EcoTraffic
                     if (_alprCooldown.TryGetValue(plate, out until) && now < until) continue;
                     _alprCooldown[plate] = now.AddSeconds(_alprCooldownSeconds);
                 }
-                string alertType, detail, owner;
-                if (EvaluateAlpr(plate, out alertType, out detail, out owner))
+                lookups++;
+                Lookup cached;
+                if (_plateCache.TryGet(plate,now,out cached)) { PublishLookup(cached,now); continue; }
+                string model=v.ModelName;
+                _lookups.Add(Task.Run(delegate
                 {
-                    lock (_sync)
-                    {
-                        _lastAlertType = alertType;
-                        _lastAlertPlate = plate;
-                        _lastAlertUtc = now;
-                    }
-                    _core.Events.Publish(new AlprAlertEvent(plate, alertType, detail, owner ?? string.Empty, v.ModelName));
-                    _core.Log.Info("ALPR alert " + plate + ": " + alertType + " - " + detail);
-                }
+                    string alertType,detail,owner;
+                    EvaluateAlpr(plate,out alertType,out detail,out owner);
+                    if (!_stopped) _lookupResults.Enqueue(new Lookup { Plate=plate, Model=model, Type=alertType, Detail=detail, Owner=owner });
+                }));
             }
         }
 

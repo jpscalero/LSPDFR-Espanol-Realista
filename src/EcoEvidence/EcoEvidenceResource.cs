@@ -157,6 +157,12 @@ namespace EcoCore.Resources.EcoEvidence
                 EcoOutput.Print("[EcoEvidence] Uso: eco evidence collect <tipo> <caso> [ubicacion] | Tipos: " + JoinTypeIds());
                 return;
             }
+            if (string.Equals(tokens[0], "queue", StringComparison.OrdinalIgnoreCase))
+            {
+                long id;
+                if (tokens.Length == 2 && long.TryParse(tokens[1], out id) && id > 0) QueueLab(id);
+                return;
+            }
             if (string.Equals(tokens[0], "collect", StringComparison.OrdinalIgnoreCase))
             {
                 if (tokens.Length < 3) { EcoOutput.Print("[EcoEvidence] Uso: eco evidence collect <tipo> <caso> [ubicacion]"); return; }
@@ -166,6 +172,34 @@ namespace EcoCore.Resources.EcoEvidence
             }
             if (string.Equals(tokens[0], "types", StringComparison.OrdinalIgnoreCase)) { EcoOutput.Print("[EcoEvidence] Tipos: " + JoinTypeIds()); return; }
             EcoOutput.Print("[EcoEvidence] Uso: eco evidence collect <tipo> <caso> [ubicacion]");
+        }
+
+        private void QueueLab(long id)
+        {
+            if (!_labEnabled) { EcoOutput.Print("[EcoEvidence] Laboratorio desactivado."); return; }
+            lock (_sync)
+            {
+                EcoRow row = _core.Database.QuerySingle("SELECT evidence_type, status, officer, location FROM ev_items WHERE id=@id",
+                    EcoParams.From(new { id }));
+                EvidenceType type;
+                if (row == null || row.GetString("status") != "collected" ||
+                    !_types.TryGetValue(row.GetString("evidence_type"), out type) || string.IsNullOrEmpty(type.LabTest))
+                { EcoOutput.Print("[EcoEvidence] La prueba no admite un nuevo envío."); return; }
+                var now = DateTimeOffset.UtcNow;
+                int delay = type.LabDelaySeconds > 0 ? type.LabDelaySeconds : _defaultLabDelaySeconds;
+                using (IEcoTransaction tx = _core.Database.BeginTransaction())
+                {
+                    tx.Execute("INSERT INTO ev_lab_jobs(evidence_id,test_type,status,due_at_utc,created_at_utc) VALUES(@id,@test,@status,@due,@now)",
+                        EcoParams.From(new { id, test=type.LabTest, status="queued", due=now.AddSeconds(delay), now }));
+                    long job = tx.Scalar<long>("SELECT last_insert_rowid()");
+                    tx.Execute("UPDATE ev_items SET status=@status,lab_job_id=@job,updated_at_utc=@now WHERE id=@id",
+                        EcoParams.From(new { status="queued_lab", job, now, id }));
+                    tx.Execute("INSERT INTO ev_custody_chain(evidence_id,action,officer,location,notes,occurred_at_utc) VALUES(@id,@action,@officer,@location,@notes,@now)",
+                        EcoParams.From(new { id, action="sent_to_lab", officer=row.GetString("officer"), location=row.GetString("location"), notes="Lab #"+job, now }));
+                    tx.Commit();
+                }
+                EcoOutput.Print("[EcoEvidence] Prueba enviada al laboratorio.");
+            }
         }
 
         private string JoinTypeIds()

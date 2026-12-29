@@ -252,7 +252,7 @@ foreach ($resource in $resources) {
         if ($stationConfig.quickKey -eq "F7") {
             $stationConfig.quickKey = "F6"
             Copy-Item -LiteralPath $targetConfig -Destination ($targetConfig + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
-            $stationConfig | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $targetConfig -Encoding UTF8
+            [System.IO.File]::WriteAllText($targetConfig, ($stationConfig | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
         }
     }
 
@@ -275,15 +275,18 @@ foreach ($resource in $resources) {
                             $point.needsInGameCalibration = $false
                         }
                     }
-                    foreach ($property in @("staffPosition", "spawnPosition")) {
+                    foreach ($property in @("staffPosition", "staffPositions", "ambientVehicles", "doors", "spawnPosition")) {
                         if ($oldStation.PSObject.Properties[$property]) {
                             $station | Add-Member -NotePropertyName $property -NotePropertyValue $oldStation.$property -Force
                         }
                     }
                 }
                 Copy-Item -LiteralPath $destination -Destination ($destination + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
-                $sourceStations | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $destination -Encoding UTF8
+                [System.IO.File]::WriteAllText($destination, ($sourceStations | ConvertTo-Json -Depth 40), (New-Object System.Text.UTF8Encoding($false)))
             } else {
+                if ($Backup -and (Test-Path -LiteralPath $destination)) {
+                    Copy-Item -LiteralPath $destination -Destination ($destination + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
+                }
                 Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
             }
         }

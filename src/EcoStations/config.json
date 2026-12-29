@@ -5,6 +5,8 @@
   "stationLocale": "es_es",
   "showBlips": true,
   "showMarkers": true,
+  "enableMultiplayerMaps": true,
+  "allowDebugTeleport": false,
   "ambientStaff": true,
   "maxAmbientPeds": 6,
   "maxAmbientVehicles": 4,

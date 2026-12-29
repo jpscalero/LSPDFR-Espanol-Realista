@@ -12,7 +12,7 @@ using System.Windows.Forms;
 namespace EcoCore.Plugin
 {
     /// <summary>Real implementation of the LSPDFR/RAGE bridge installed by the host.</summary>
-    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld
+    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld, IEcoZoneContext, IEcoSceneWorld, IEcoStationMenu, IEcoEmergencyWork, IEcoStationInteriors
     {
         private sealed class HudEntry
         {
@@ -28,13 +28,71 @@ namespace EcoCore.Plugin
         private readonly PedAccessor _ped = new PedAccessor();
         private readonly VehicleAccessor _vehicle = new VehicleAccessor();
         private readonly ConcurrentDictionary<string, HudEntry> _hud = new ConcurrentDictionary<string, HudEntry>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> _missingCues = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly bool[] _keyWasDown = new bool[13];
         private readonly bool[] _keyPressed = new bool[13];
         private readonly Dictionary<int, bool> _extraKeyWasDown = new Dictionary<int, bool>();
         private readonly EcoAudioMixer _mixer;
         private readonly IEcoAudioBridge _audio;
         private readonly Dictionary<int, Rage.Vehicle> _spawnedUnits = new Dictionary<int, Rage.Vehicle>();
+        private readonly Dictionary<int, Rage.Ped> _unitDrivers = new Dictionary<int, Rage.Ped>();
+        private sealed class WorkTask
+        {
+            public EmergencyService Service;
+            public EcoVector3 Target;
+            public int Phase;
+            public DateTime Next;
+        }
+        private readonly Dictionary<int, WorkTask> _workTasks = new Dictionary<int, WorkTask>();
+
+        public void StartEmergencyWork(int handle, EmergencyService service, EcoVector3 target)
+        {
+            if (handle <= 0 || _workTasks.ContainsKey(handle)) return;
+            _workTasks[handle] = new WorkTask { Service=service, Target=target, Next=DateTime.UtcNow };
+        }
+
+        public void TickEmergencyWork(int handle)
+        {
+            WorkTask task; Rage.Vehicle vehicle;
+            if (!_workTasks.TryGetValue(handle, out task) || DateTime.UtcNow < task.Next ||
+                !_spawnedUnits.TryGetValue(handle, out vehicle) || vehicle == null || !vehicle.IsValid()) return;
+            try
+            {
+                Rage.Ped driver;
+                if (!_unitDrivers.TryGetValue(handle,out driver) || driver == null || !driver.IsValid()) return;
+                switch (task.Phase)
+                {
+                    case 0:
+                        if (task.Service == EmergencyService.Tow) { task.Phase=3; break; }
+                        Rage.Native.NativeFunction.CallByName("TASK_LEAVE_VEHICLE", typeof(void), driver, vehicle, 0);
+                        task.Phase=1; task.Next=DateTime.UtcNow.AddSeconds(3); break;
+                    case 1:
+                        Rage.Native.NativeFunction.CallByName("TASK_GO_STRAIGHT_TO_COORD", typeof(void), driver,
+                            (float)task.Target.X,(float)task.Target.Y,(float)task.Target.Z,1f,6000,0f,.5f);
+                        task.Phase=2; task.Next=DateTime.UtcNow.AddSeconds(5); break;
+                    case 2:
+                        string scenario = task.Service == EmergencyService.Ems ? "CODE_HUMAN_MEDIC_KNEEL" :
+                            task.Service == EmergencyService.Forensics ? "WORLD_HUMAN_CLIPBOARD" : "WORLD_HUMAN_GUARD_STAND";
+                        Rage.Native.NativeFunction.CallByName("TASK_START_SCENARIO_IN_PLACE",typeof(void),driver,scenario,0,true);
+                        task.Phase=3; break;
+                }
+            }
+            catch (Exception ex) { task.Phase=3; Log("Tarea de servicio: " + ex.Message); }
+        }
+
+        public void EndEmergencyWork(int handle)
+        {
+            WorkTask task; Rage.Vehicle vehicle;
+            if (!_workTasks.TryGetValue(handle,out task)) return;
+            _workTasks.Remove(handle);
+            if (!_spawnedUnits.TryGetValue(handle,out vehicle) || vehicle==null || !vehicle.IsValid()) return;
+            try
+            {
+                Rage.Ped driver;
+                if (_unitDrivers.TryGetValue(handle,out driver) && driver != null && driver.IsValid())
+                    Rage.Native.NativeFunction.CallByName("TASK_ENTER_VEHICLE",typeof(void),driver,vehicle,10000,-1,1f,1,0);
+            }
+            catch (Exception ex) { Log("Regreso al vehículo: " + ex.Message); }
+        }
         private DateTime _lastHudShowUtc = DateTime.MinValue;
         private string _lastHudText = string.Empty;
 
@@ -46,6 +104,144 @@ namespace EcoCore.Plugin
         }
 
         public IEcoAudioBridge Audio { get { return _audio; } }
+
+        private readonly Dictionary<uint,int> _doorStates = new Dictionary<uint,int>();
+        private bool _mpMapsRequested;
+        public void EnableMultiplayerMaps()
+        {
+            if (_mpMapsRequested) return;
+            try { Rage.Native.NativeFunction.CallByName("ON_ENTER_MP",typeof(void)); _mpMapsRequested=true; }
+            catch (Exception ex) { Log("Mapas multijugador: " + ex.Message); }
+        }
+
+        public void UpdateStationDoors(IReadOnlyList<StationDoor> doors)
+        {
+            var active=new HashSet<uint>();
+            try
+            {
+                EcoVector3 player=_world.GetPlayerPosition();
+                if (doors!=null) foreach (var door in doors)
+                {
+                    if (door==null || door.Id==0 || player.DistanceTo(door.Position)>=80) continue;
+                    if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id)) continue;
+                    active.Add(door.Id);
+                    if (_doorStates.ContainsKey(door.Id)) continue;
+                    int state=Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",door.Id);
+                    if (state!=0)
+                    {
+                        Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),door.Id,0,false,false);
+                        _doorStates[door.Id]=state;
+                    }
+                }
+            }
+            catch (Exception ex) { Log("Puertas de estación: " + ex.Message); }
+            foreach (uint id in new List<uint>(_doorStates.Keys))
+            {
+                if (active.Contains(id)) continue;
+                try
+                {
+                    if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",id) &&
+                        Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id)==0)
+                        Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),id,_doorStates[id],false,false);
+                }
+                catch (Exception ex) { Log("Restauración de puerta: " + ex.Message); }
+                _doorStates.Remove(id);
+            }
+        }
+
+        private RAGENativeUI.MenuPool _stationPool;
+        private RAGENativeUI.UIMenu _stationMenu;
+        private Dictionary<RAGENativeUI.Elements.UIMenuItem, string> _stationActions;
+        private Action<string> _stationSelected;
+
+        public void OpenStationMenu(string title, string subtitle, IReadOnlyList<StationMenuItem> items, Action<string> selected)
+        {
+            CloseStationMenu();
+            _stationPool = new RAGENativeUI.MenuPool();
+            _stationMenu = new RAGENativeUI.UIMenu(title, subtitle);
+            _stationActions = new Dictionary<RAGENativeUI.Elements.UIMenuItem, string>();
+            _stationSelected = selected;
+            foreach (StationMenuItem option in items)
+            {
+                var item = new RAGENativeUI.Elements.UIMenuItem(option.Label);
+                _stationActions[item] = option.Id;
+                _stationMenu.AddItem(item);
+            }
+            _stationMenu.OnItemSelect += OnStationItem;
+            _stationPool.Add(_stationMenu);
+            _stationMenu.Visible = true;
+        }
+
+        private void OnStationItem(RAGENativeUI.UIMenu menu, RAGENativeUI.Elements.UIMenuItem item, int index)
+        {
+            string id;
+            if (_stationActions == null || !_stationActions.TryGetValue(item, out id)) return;
+            Action<string> callback = _stationSelected;
+            CloseStationMenu();
+            if (callback != null) callback(id);
+        }
+
+        public void TickStationMenu()
+        {
+            if (_stationPool == null) return;
+            if (_stationMenu == null || !_stationMenu.Visible) { CloseStationMenu(); return; }
+            try { _stationPool.ProcessMenus(); } catch (Exception ex) { Log("Menú de estación: " + ex.Message); CloseStationMenu(); }
+        }
+
+        public void CloseStationMenu()
+        {
+            if (_stationMenu != null)
+            {
+                _stationMenu.OnItemSelect -= OnStationItem;
+                _stationMenu.Visible = false;
+            }
+            _stationMenu = null; _stationPool = null; _stationActions = null; _stationSelected = null;
+        }
+
+        public bool SetStationPlayerPosition(EcoVector3 position)
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid()) return false;
+                ped.Position = new Vector3((float)position.X, (float)position.Y, (float)position.Z);
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool SetAvailableForCalls(bool available)
+        {
+            try { Functions.SetPlayerAvailableForCalls(available); return true; }
+            catch { return false; }
+        }
+
+        public bool RestorePlayerCondition()
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid() || !ped.IsAlive) return false;
+                ped.Health = ped.MaxHealth;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool EnterStationVehicle(int handle)
+        {
+            try
+            {
+                Rage.Entity entity;
+                Rage.Ped ped=PlayerCharacter();
+                if (ped==null || !ped.IsValid() || !_stationEntities.TryGetValue(handle,out entity)) return false;
+                Rage.Vehicle vehicle=entity as Rage.Vehicle;
+                if (vehicle==null || !vehicle.IsValid() || !Rage.Native.NativeFunction.Natives.IS_VEHICLE_SEAT_FREE<bool>(vehicle, -1, false)) return false;
+                Rage.Native.NativeFunction.Natives.SET_PED_INTO_VEHICLE(ped,vehicle,-1);
+                return true;
+            }
+            catch { return false; }
+        }
 
         public ILspdfrGame Game { get { return _game; } }
         public ILspdfrWorld World { get { return _world; } }
@@ -243,6 +439,19 @@ namespace EcoCore.Plugin
 
         public string GetCurrentAgencyZone() { return GetCurrentZoneName(); }
 
+        public string GetPlayerZoneCode()
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid()) return string.Empty;
+                Vector3 p = ped.Position;
+                IntPtr value = Rage.Native.NativeFunction.CallByName<IntPtr>("GET_NAME_OF_ZONE", p.X, p.Y, p.Z);
+                return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(value) ?? string.Empty;
+            }
+            catch { return string.Empty; }
+        }
+
         public bool PlayRadioAudioCue(string cueId)
         {
             try
@@ -255,15 +464,10 @@ namespace EcoCore.Plugin
                     if (char.IsLetterOrDigit(c) || c == '_' || c == '-') safe += c;
                 }
                 if (safe.Length == 0) return false;
-                lock (_missingCues) { if (_missingCues.Contains(safe)) return false; }
                 string pluginDirectory = PluginPaths.PluginDirectory;
                 string path = Path.Combine(Path.Combine(Path.Combine(pluginDirectory, "EcoSystem"), "audio"), safe + ".wav");
-                if (!File.Exists(path))
-                {
-                    lock (_missingCues) { _missingCues.Add(safe); }
-                    return false;
-                }
-                if (_mixer != null) return _mixer.PlayCue(safe, path, EcoAudioBus.Dispatch, 6000);
+                // WAV decoding and normalization happen on the mixer's worker.
+                if (_mixer != null) return _mixer.PlaySequence(safe, new[] { path }, EcoAudioBus.Dispatch, 6000, 1200, null, 1f, 20);
                 return false;
             }
             catch { return false; }
@@ -340,6 +544,49 @@ namespace EcoCore.Plugin
                     false, false, 2, false, 0, 0, false);
             }
             catch { }
+        }
+
+        private readonly Dictionary<int, Rage.Object> _sceneProps = new Dictionary<int, Rage.Object>();
+
+        public bool SpawnSceneProp(string modelName, EcoVector3 position, float heading, out int handle, out string error)
+        {
+            handle = 0; error = null;
+            try
+            {
+                if (_sceneProps.Count >= ScenePropBudget.HardLimit) { error = "Límite de objetos"; return false; }
+                if (string.IsNullOrWhiteSpace(modelName)) { error = "Modelo vacío"; return false; }
+                Rage.Model model = new Rage.Model(modelName);
+                if (!model.IsInCdImage || !model.IsValid) { error = "Modelo no disponible"; return false; }
+                // Request without waiting. The caller retries on a later frame.
+                if (!model.IsLoaded) { model.Load(); error = "Modelo en carga"; return false; }
+                Rage.Object obj = new Rage.Object(model, new Vector3((float)position.X, (float)position.Y, (float)position.Z), heading);
+                if (!obj.IsValid()) { error = "Objeto inválido"; return false; }
+                obj.IsPersistent = true;
+                handle = HandleToInt(obj.Handle);
+                _sceneProps[handle] = obj;
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        public void DeleteSceneProp(int handle)
+        {
+            Rage.Object obj;
+            if (!_sceneProps.TryGetValue(handle, out obj)) return;
+            try { if (obj != null && obj.IsValid()) obj.Delete(); }
+            catch (Exception ex) { Log("Limpieza de escena: " + ex.Message); }
+            finally { _sceneProps.Remove(handle); }
+        }
+
+        public void CloseHostResources()
+        {
+            CloseStationMenu();
+            UpdateStationDoors(null);
+            foreach (int id in new List<int>(_spawnedUnits.Keys)) DismissEmergencyUnit(id);
+            foreach (int id in new List<int>(_sceneProps.Keys)) DeleteSceneProp(id);
+            foreach (int id in new List<int>(_stationBlips.Keys)) ReleaseStationEntity(id);
+            foreach (int id in new List<int>(_stationEntities.Keys)) ReleaseStationEntity(id);
+            if (_mixer != null) _mixer.Dispose();
         }
 
         public int CreateStationBlip(EcoVector3 position, string name)
@@ -461,6 +708,7 @@ namespace EcoCore.Plugin
                 try { driver.IsPersistent = true; } catch { }
                 handle = HandleToInt(vehicle.Handle);
                 _spawnedUnits[handle] = vehicle;
+                _unitDrivers[handle] = driver;
                 TaskUnitDriveTo(handle, targetPos, 14d);
                 Log("Unidad " + service + " creada con modelo " + chosenName + " (handle " + handle + ").");
                 return true;
@@ -500,12 +748,18 @@ namespace EcoCore.Plugin
         {
             try
             {
+                _workTasks.Remove(handle);
                 Rage.Vehicle vehicle;
                 if (!_spawnedUnits.TryGetValue(handle, out vehicle)) return false;
                 _spawnedUnits.Remove(handle);
+                Rage.Ped ownedDriver;
+                if (_unitDrivers.TryGetValue(handle,out ownedDriver))
+                {
+                    try { if (ownedDriver != null && ownedDriver.IsValid()) ownedDriver.Delete(); } catch { }
+                    _unitDrivers.Remove(handle);
+                }
                 if (vehicle != null && vehicle.IsValid())
                 {
-                    try { if (vehicle.Driver != null) vehicle.Driver.Delete(); } catch { }
                     vehicle.Delete();
                 }
                 return true;
@@ -707,10 +961,28 @@ namespace EcoCore.Plugin
             catch { }
         }
 
-        private sealed class AudioBridge : IEcoAudioBridge
+        private sealed class AudioBridge : IEcoAudioBridge, IEcoSequenceAudioBridge, IEcoRadioEnvironment
         {
             private readonly LspdfrBridgeImpl _owner;
             public AudioBridge(LspdfrBridgeImpl owner) { _owner = owner; }
+            public void SetRadioEnvironment(bool enabled, bool enRoute)
+            {
+                try
+                {
+                    if (_owner._mixer == null) return;
+                    int hour = Rage.Native.NativeFunction.CallByName<int>("GET_CLOCK_HOURS");
+                    uint weather = Rage.Native.NativeFunction.CallByName<uint>("GET_PREV_WEATHER_TYPE_HASH_NAME");
+                    bool wet = weather == Rage.Game.GetHashKey("RAIN") || weather == Rage.Game.GetHashKey("THUNDER");
+                    _owner._mixer.SetEnvironment(enabled, wet, hour >= 21 || hour < 6, enRoute);
+                }
+                catch { if (_owner._mixer != null) _owner._mixer.SetEnvironment(enabled, false, false, enRoute); }
+            }
+            public bool PlaySequence(string id, string[] paths, EcoAudioBus bus, int ttlMs, int durationHintMs,
+                string dspProfile, float gain, int crossfadeMs)
+            {
+                try { return _owner._mixer != null && _owner._mixer.PlaySequence(id, paths, bus, ttlMs, durationHintMs, dspProfile, gain, crossfadeMs); }
+                catch { return false; }
+            }
             public bool PlayCue(string id, string path, EcoAudioBus bus, int ttlMs, int durationHintMs, bool pttClick = false)
             {
                 try { return _owner._mixer != null && _owner._mixer.PlayCue(id, path, bus, ttlMs, durationHintMs, pttClick); }

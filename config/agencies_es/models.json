@@ -1,16 +1,16 @@
 ﻿{
-  "lspd": [],
-  "lssd": [],
-  "sahp": [],
+  "lspd": ["police", "police3"],
+  "lssd": ["sheriff", "pathfigc", "pathfigar", "pathfiff"],
+  "sahp": ["pathfigc"],
   "lspd_swat": [],
   "lssd_swat": [],
   "noose": [],
-  "lspd_asu": [],
+  "lspd_asu": ["polmav"],
   "noose_asu": [],
   "lsfd": [],
   "lsfd_fire": [],
-  "fire": [],
-  "ems": [],
-  "tow": [],
+  "fire": ["firetruk", "fbi2"],
+  "ems": ["sprintersamur", "bmwsamur", "porschesamur", "ambulance"],
+  "tow": ["towtruck"],
   "forensics": []
 }

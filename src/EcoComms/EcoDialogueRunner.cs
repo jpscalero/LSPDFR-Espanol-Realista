@@ -161,9 +161,46 @@ namespace EcoCore.Resources.EcoComms
                 _dialoguesAvailable = false;
                 LoadDialoguesLocked();
                 LoadManifestLocked();
+                ApplyVoicePatchLocked();
                 if (!_bankAvailable && _core != null)
                     _core.Log.Warn("EcoDialogueRunner: sin banco v2 en '" + _bankPath + "'; EcoComms usara el banco antiguo.");
             }
+        }
+
+        private void ApplyVoicePatchLocked()
+        {
+            try
+            {
+                DirectoryInfo parent=Directory.GetParent(_bankPath);
+                if (parent==null) return;
+                string directory=Path.Combine(parent.FullName,"voices_es_es_v4_extra","patch");
+                string manifest=Path.Combine(directory,"dialogues_es_es_v4_patch.json");
+                if (!File.Exists(manifest)) return;
+                object parsed;
+                if (!EcoJson.TryParse(File.ReadAllText(manifest,Encoding.UTF8),out parsed)) return;
+                object rawEntries;
+                if (!EcoJson.AsObject(parsed).TryGetValue("entries",out rawEntries)) return;
+                foreach (object raw in EcoJson.AsArray(rawEntries))
+                {
+                    var entry=EcoJson.AsObject(raw);
+                    string id=EcoJson.GetString(entry,"dialogue_id","");
+                    string file=EcoJson.GetString(entry,"file","");
+                    List<BankTurn> turns;
+                    if (Path.GetFileName(file)!=file || !_turnsByDialogue.TryGetValue(id,out turns)) continue;
+                    string full=Path.Combine(directory,file);
+                    if (!File.Exists(full)) continue;
+                    int variant=(int)EcoJson.GetDouble(entry,"variant",0), index=(int)EcoJson.GetDouble(entry,"turn_index",-1);
+                    string speaker=EcoJson.GetString(entry,"speaker_id",""), old=EcoJson.GetString(entry,"old_text","");
+                    foreach (BankTurn turn in turns)
+                    {
+                        if (turn.Variant!=variant || turn.TurnIndex!=index || turn.SpeakerId!=speaker || turn.Text!=old) continue;
+                        turn.File=full;
+                        turn.Text=EcoJson.GetString(entry,"text",turn.Text);
+                        turn.DurationMs=Math.Max(200,(int)EcoJson.GetDouble(entry,"duration_ms",turn.DurationMs));
+                    }
+                }
+            }
+            catch (Exception ex) { if (_core!=null) _core.Log.Warn("EcoComms: parche de voz v4: "+ex.Message); }
         }
 
         private void LoadDialoguesLocked()

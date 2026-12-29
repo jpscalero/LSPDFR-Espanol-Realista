@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
+using System.Diagnostics;
 using EcoCore.API;
 using EcoCore.API.Events;
 
@@ -23,6 +25,9 @@ namespace EcoCore.Resources.EcoStations
             public bool Enabled;
             public EcoVector3? Staff, Spawn;
             public readonly List<Point> Points = new List<Point>();
+            public readonly List<EcoVector3> StaffPositions = new List<EcoVector3>();
+            public readonly List<EcoVector3> AmbientVehicles = new List<EcoVector3>();
+            public readonly List<StationDoor> Doors = new List<StationDoor>();
         }
 
         private static readonly HashSet<string> Types = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -32,19 +37,25 @@ namespace EcoCore.Resources.EcoStations
         private readonly List<Station> _stations = new List<Station>();
         private readonly Dictionary<string, int> _blips = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _staff = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _parked = new Dictionary<string, int>();
         private IEcoCore _core;
         private IEcoConfig _config;
         private IDisposable _subscription;
+        private IDisposable _dutySubscription;
+        private bool _onDuty;
+        private int _menuGeneration;
+        private readonly List<Task> _menuReads = new List<Task>();
         private EcoKey _key = EcoKey.F6;
-        private bool _enabled, _showBlips, _ambient, _spanish, _markers;
+        private bool _enabled, _showBlips, _ambient, _spanish, _markers, _debugTeleport;
         private int _maxAmbientPeds = 6;
-        private EcoVector3? _markerPosition;
+        private int _maxAmbientVehicles = 4;
+        private readonly List<EcoVector3> _markerPositions = new List<EcoVector3>();
         private Station _nearStation;
         private Point _nearPoint;
         private DateTime _scan = DateTime.MinValue, _lastUse = DateTime.MinValue;
         private int _vehicle;
         public string ResourceName { get { return "EcoStations"; } }
-        public Version Version { get { return new Version(2, 0, 0); } }
+        public Version Version { get { return new Version(3, 0, 0); } }
         public int StationCount { get { return _stations.Count; } }
 
         public void OnLoad(IEcoCore core)
@@ -59,15 +70,35 @@ namespace EcoCore.Resources.EcoStations
                 booked_at_utc TEXT NOT NULL, UNIQUE(station_id, case_number));");
             LoadContent();
             ApplyConfig();
+            var interiors=LspdfrBridge.Current as IEcoStationInteriors;
+            if (interiors!=null && _config.GetBool("enableMultiplayerMaps",true)) interiors.EnableMultiplayerMaps();
             _config.Reloaded += OnConfigReloaded;
             _subscription = core.Events.Subscribe<ConsoleCommandEvent>(OnCommand);
+            _dutySubscription = core.Events.Subscribe<PlayerOnDutyChangedEvent>(e => _onDuty = e.OnDuty);
+            core.Log.Info("EcoStations ready v3.0.0: "+_stations.Count+" estaciones, tecla "+_key+
+                ", BOM "+(StationsHaveBom() ? "presente" : "OK")+", blips "+_showBlips+
+                ", staff "+_ambient+", locale "+(_spanish ? "es_es" : "default")+".");
         }
 
         public void OnUnload()
         {
             if (_config != null) _config.Reloaded -= OnConfigReloaded;
             if (_subscription != null) _subscription.Dispose();
+            if (_dutySubscription != null) _dutySubscription.Dispose();
+            _menuGeneration++;
+            try { Task.WaitAll(_menuReads.ToArray()); } catch { }
+            _menuReads.Clear();
+            var menu=LspdfrBridge.Current as IEcoStationMenu;
+            if (menu != null) menu.CloseStationMenu();
             ReleaseWorld();
+        }
+
+        private bool StationsHaveBom()
+        {
+            string path=Path.Combine(_core.ResourceDirectory,"data","stations.json");
+            if (!File.Exists(path)) return false;
+            using (var stream=File.OpenRead(path))
+                return stream.ReadByte()==0xef && stream.ReadByte()==0xbb && stream.ReadByte()==0xbf;
         }
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)
@@ -82,7 +113,9 @@ namespace EcoCore.Resources.EcoStations
             _showBlips = _config.GetBool("showBlips", true);
             _ambient = _config.GetBool("ambientStaff", true);
             _maxAmbientPeds = _config.GetInt("maxAmbientPeds", 6, 0, 6);
+            _maxAmbientVehicles = _config.GetInt("maxAmbientVehicles", 4, 0, 4);
             _markers = _config.GetBool("showMarkers", true);
+            _debugTeleport = _config.GetBool("allowDebugTeleport", false);
             _spanish = _config.GetString("stationLocale", "es_es") == "es_es";
             Models.Clear();
             foreach (string model in _config.GetStringList("garageModels")) if (!string.IsNullOrWhiteSpace(model)) Models.Add(model.Trim());
@@ -125,6 +158,22 @@ namespace EcoCore.Resources.EcoStations
                     Zone=EcoJson.GetString(d,"zone",""), Enabled=EcoJson.GetBool(d,"enabled",true) };
                 object v;
                 if (d.TryGetValue("staffPosition", out v)) { EcoVector3 p=ReadPosition(EcoJson.AsObject(v)); if (Valid(p)) s.Staff=p; }
+                if (d.TryGetValue("staffPositions",out v)) foreach (object rawPosition in EcoJson.AsArray(v))
+                { EcoVector3 p=ReadPosition(EcoJson.AsObject(rawPosition)); if (Valid(p)) s.StaffPositions.Add(p); }
+                if (s.StaffPositions.Count==0 && s.Staff.HasValue) s.StaffPositions.Add(s.Staff.Value);
+                if (d.TryGetValue("ambientVehicles",out v)) foreach (object rawPosition in EcoJson.AsArray(v))
+                { EcoVector3 p=ReadPosition(EcoJson.AsObject(rawPosition)); if (Valid(p)) s.AmbientVehicles.Add(p); }
+                if (d.TryGetValue("doors",out v)) foreach (object rawDoor in EcoJson.AsArray(v))
+                {
+                    var door=EcoJson.AsObject(rawDoor);
+                    uint doorId;
+                    string idText=EcoJson.GetString(door,"id","");
+                    bool ok=idText.StartsWith("0x",StringComparison.OrdinalIgnoreCase)
+                        ? uint.TryParse(idText.Substring(2),NumberStyles.HexNumber,CultureInfo.InvariantCulture,out doorId)
+                        : uint.TryParse(idText,NumberStyles.Integer,CultureInfo.InvariantCulture,out doorId);
+                    EcoVector3 p=ReadPosition(door);
+                    if (ok && doorId!=0 && Valid(p)) s.Doors.Add(new StationDoor { Id=doorId, Position=p });
+                }
                 if (d.TryGetValue("spawnPosition", out v)) { EcoVector3 p=ReadPosition(EcoJson.AsObject(v)); if (Valid(p)) s.Spawn=p; }
                 if (d.TryGetValue("points", out v)) foreach (object rp in EcoJson.AsArray(v))
                 {
@@ -148,9 +197,12 @@ namespace EcoCore.Resources.EcoStations
             {
                 foreach (int id in _blips.Values) world.ReleaseStationEntity(id);
                 foreach (int id in _staff.Values) world.ReleaseStationEntity(id);
+                foreach (int id in _parked.Values) world.ReleaseStationEntity(id);
                 if (_vehicle != 0) world.ReleaseStationEntity(_vehicle);
             }
-            _blips.Clear(); _staff.Clear(); _vehicle=0; _markerPosition=null; _nearStation=null; _nearPoint=null;
+            var interiors=LspdfrBridge.Current as IEcoStationInteriors;
+            if (interiors!=null) interiors.UpdateStationDoors(null);
+            _blips.Clear(); _staff.Clear(); _parked.Clear(); _vehicle=0; _markerPositions.Clear(); _nearStation=null; _nearPoint=null;
         }
 
         private Station Nearby(string type, EcoVector3 player, out Point point)
@@ -173,7 +225,15 @@ namespace EcoCore.Resources.EcoStations
         {
             if (!_enabled) return;
             IEcoStationWorld frameWorld=LspdfrBridge.Current as IEcoStationWorld;
-            if (_markers && _markerPosition.HasValue && frameWorld != null) frameWorld.DrawStationMarker(_markerPosition.Value);
+            if (_markers && frameWorld != null)
+            {
+                var markerBudget=Stopwatch.StartNew();
+                foreach (EcoVector3 marker in _markerPositions)
+                {
+                    if (markerBudget.Elapsed.TotalMilliseconds>=2) break;
+                    frameWorld.DrawStationMarker(marker);
+                }
+            }
             if ((DateTime.UtcNow-_scan).TotalMilliseconds < 500)
             {
                 if (_nearStation != null && _nearPoint != null && LspdfrBridge.IsKeyPressed(_key) &&
@@ -186,37 +246,57 @@ namespace EcoCore.Resources.EcoStations
             if (game == null) return;
             try
             {
+                Stopwatch budget=Stopwatch.StartNew();
                 EcoVector3 player=game.GetPlayerPosition();
                 IEcoStationWorld world=LspdfrBridge.Current as IEcoStationWorld;
+                var doors=new List<StationDoor>();
+                bool created=false;
                 if (world != null) foreach (Station s in _stations)
                 {
                     if (!s.Enabled || s.Points.Count == 0) continue;
                     int id;
-                    if (_showBlips && !_blips.ContainsKey(s.Id))
+                    if (_showBlips && !created && budget.Elapsed.TotalMilliseconds<2 && !_blips.ContainsKey(s.Id))
                     {
                         id=world.CreateStationBlip(s.Points[0].Position,Name(s));
+                        created=true;
                         if (id != 0) _blips[s.Id]=id;
                     }
-                    double dist=s.Staff.HasValue ? s.Staff.Value.DistanceTo(player) : double.MaxValue;
-                    if (_staff.TryGetValue(s.Id,out id) && (!_ambient || dist > 160))
-                    { world.ReleaseStationEntity(id); _staff.Remove(s.Id); }
-                    else if (_ambient && s.Staff.HasValue && dist > 5 && dist <= 120 && !_staff.ContainsKey(s.Id) && _staff.Count < _maxAmbientPeds)
+                    if (s.Points[0].Position.DistanceTo(player)<80) doors.AddRange(s.Doors);
+                    for (int i=0;i<s.StaffPositions.Count;i++)
                     {
-                        id=world.CreateStationStaff(s.Staff.Value);
-                        if (id != 0) _staff[s.Id]=id;
+                        string key=s.Id+":"+i; double dist=s.StaffPositions[i].DistanceTo(player);
+                        if (_staff.TryGetValue(key,out id) && (!_ambient || dist>160))
+                        { world.ReleaseStationEntity(id); _staff.Remove(key); }
+                        else if (_ambient && !created && budget.Elapsed.TotalMilliseconds<2 && dist>5 && dist<=120 && !_staff.ContainsKey(key) && _staff.Count<_maxAmbientPeds)
+                        {
+                            id=world.CreateStationStaff(s.StaffPositions[i]); created=true;
+                            if (id!=0) _staff[key]=id;
+                        }
+                    }
+                    for (int i=0;i<s.AmbientVehicles.Count;i++)
+                    {
+                        string key=s.Id+":"+i; double dist=s.AmbientVehicles[i].DistanceTo(player);
+                        if (_parked.TryGetValue(key,out id) && (!_ambient || dist>160))
+                        { world.ReleaseStationEntity(id); _parked.Remove(key); }
+                        else if (_ambient && !created && budget.Elapsed.TotalMilliseconds<2 && dist>5 && dist<=120 && !_parked.ContainsKey(key) && _parked.Count<_maxAmbientVehicles)
+                        {
+                            id=world.CreateStationVehicle("police",s.AmbientVehicles[i]); created=true;
+                            if (id!=0) _parked[key]=id;
+                        }
                     }
                 }
+                var interiorWorld=LspdfrBridge.Current as IEcoStationInteriors;
+                if (interiorWorld!=null) interiorWorld.UpdateStationDoors(doors);
                 Point point;
                 Station near=Nearby(null,player,out point);
-                _nearStation=near; _nearPoint=point; _markerPosition=null;
-                double markerDistance=30;
+                _nearStation=near; _nearPoint=point; _markerPositions.Clear();
                 if (_markers) foreach (Station station in _stations)
                 {
                     if (!station.Enabled) continue;
                     foreach (Point candidate in station.Points)
                     {
                         double distance=candidate.Position.DistanceTo(player);
-                        if (distance < markerDistance) { markerDistance=distance; _markerPosition=candidate.Position; }
+                        if (distance < 25) _markerPositions.Add(candidate.Position);
                     }
                 }
                 if (near == null) return;
@@ -237,6 +317,12 @@ namespace EcoCore.Resources.EcoStations
         {
             if ((DateTime.UtcNow-_lastUse).TotalMilliseconds < 900) return;
             _lastUse=DateTime.UtcNow;
+            var menu=LspdfrBridge.Current as IEcoStationMenu;
+            if (menu != null)
+            {
+                OpenMenu(s,type,menu);
+                return;
+            }
             _core.Database.Execute("INSERT INTO station_interactions(station_id,agency,point_type,interacted_at_utc) VALUES(@id,@agency,@type,@now)",
                 EcoParams.From(new { id=s.Id, agency=s.Agency, type=type, now=DateTimeOffset.UtcNow }));
             _core.Events.Publish(new StationInteractionEvent(s.Id,s.Agency,s.Zone,type,Name(s)));
@@ -262,6 +348,125 @@ namespace EcoCore.Resources.EcoStations
             }
         }
 
+        private void Publish(string command, string argument)
+        {
+            _core.Events.Publish(new ConsoleCommandEvent(command,argument));
+        }
+
+        private static void Add(List<StationMenuItem> items,string id,string label)
+        { items.Add(new StationMenuItem(id,label)); }
+
+        // Database reads run away from the game fiber. The menu is opened on the game thread.
+        private void OpenMenu(Station station,string type,IEcoStationMenu menu)
+        {
+            int generation=++_menuGeneration;
+            _menuReads.RemoveAll(t => t.IsCompleted);
+            _menuReads.Add(Task.Run(delegate
+            {
+                var items=new List<StationMenuItem>();
+                try
+                {
+                    switch (type)
+                    {
+                        case "duty":
+                            long active=_core.Database.Scalar<long>("SELECT COUNT(*) FROM career_shifts WHERE status=@status",EcoParams.From(new { status="active" }));
+                            Add(items,active>0 ? "end" : "start",active>0 ? "Finalizar turno" : "Iniciar turno");
+                            Add(items,"available","Alternar disponibilidad para avisos"); break;
+                        case "locker": Add(items,"restore","Restaurar salud"); Add(items,"eup","Información del vestuario EUP"); break;
+                        case "garage":
+                            foreach (string model in Models) Add(items,"spawn:"+model,"Preparar "+model);
+                            break;
+                        case "evidence":
+                            foreach (var row in _core.Database.Query("SELECT id, evidence_type, status FROM ev_items WHERE status IN (@a,@b,@c) ORDER BY id DESC LIMIT 50",
+                                EcoParams.From(new { a="collected", b="queued_lab", c="lab_completed" })))
+                                Add(items,"evidence:"+row.GetLong("id"),"#"+row.GetLong("id")+" "+row.GetString("evidence_type")+" · "+row.GetString("status"));
+                            break;
+                        case "cells":
+                        case "interview":
+                            foreach (var row in _core.Database.Query("SELECT case_number, defendant FROM justice_cases WHERE status IN (@a,@b) ORDER BY id DESC LIMIT 50",
+                                EcoParams.From(new { a="pending", b="open" })))
+                                Add(items,(type=="cells" ? "book:" : "interview:")+row.GetString("case_number"),
+                                    row.GetString("case_number")+" · "+row.GetString("defendant"));
+                            break;
+                        case "ops":
+                            foreach (string service in new[] {"fire","ems","tow","forensics"})
+                                Add(items,"dispatch:"+service,"Despachar "+service);
+                            foreach (var row in _core.Database.Query("SELECT id, service, state FROM emergency_incidents WHERE state NOT IN (@a,@b) ORDER BY id DESC LIMIT 30",
+                                EcoParams.From(new { a="Completed", b="Failed" })))
+                                Add(items,"cancel:"+row.GetLong("id"),"Cancelar #"+row.GetLong("id")+" "+row.GetString("service"));
+                            break;
+                        case "office":
+                            foreach (var row in _core.Database.Query("SELECT rank, fatigue FROM career_officers ORDER BY updated_at_utc DESC LIMIT 1"))
+                                Add(items,"career","Rango "+row.GetString("rank")+" · Fatiga "+row.GetDouble("fatigue").ToString("F0",CultureInfo.InvariantCulture));
+                            Add(items,"career","Consultar carrera"); break;
+                    }
+                }
+                catch (Exception ex) { _core.Log.Warn("Datos del menú de estación: "+ex.Message); }
+                if (items.Count==0) Add(items,"empty","No hay registros disponibles");
+                EcoMainThread.Post(delegate
+                {
+                    if (generation!=_menuGeneration || LspdfrBridge.World==null || !StillNear(station,type)) return;
+                    menu.OpenStationMenu(Name(station),type,items,id => SelectMenu(station,type,id,menu));
+                });
+            }));
+        }
+
+        private bool StillNear(Station station,string type)
+        {
+            if (LspdfrBridge.World==null) return false;
+            Point point;
+            return ReferenceEquals(Nearby(type,LspdfrBridge.World.GetPlayerPosition(),out point),station);
+        }
+
+        private void SelectMenu(Station station,string type,string id,IEcoStationMenu menu)
+        {
+            if (!StillNear(station,type)) return;
+            string[] parts=id.Split(new[] {':'},2);
+            string value=parts.Length>1 ? parts[1] : "";
+            switch (parts[0])
+            {
+                case "start": case "end": Publish("career",parts[0]); break;
+                case "available":
+                    if (!_onDuty) { Notify("Active primero el servicio desde LSPDFR."); break; }
+                    bool available=!_available;
+                    if (menu.SetAvailableForCalls(available)) { _available=available; Notify(available ? "Disponible para avisos." : "No disponible para avisos."); }
+                    break;
+                case "restore": Notify(menu.RestorePlayerCondition() ? "Salud restaurada." : "No se pudo restaurar la salud."); break;
+                case "eup": Notify("Abra EUPMenu desde su menú habitual para elegir uniforme."); break;
+                case "spawn":
+                    int previousVehicle=_vehicle;
+                    Publish("stations","spawn "+value);
+                    if (_vehicle!=0 && _vehicle!=previousVehicle)
+                    {
+                        var choices=new List<StationMenuItem>();
+                        Add(choices,"enter","Entrar al volante"); Add(choices,"close","Cerrar");
+                        menu.OpenStationMenu("Vehículo de estación",value,choices,choice => {
+                            if (choice=="enter") Notify(menu.EnterStationVehicle(_vehicle) ? "En el vehículo." : "No se pudo entrar al vehículo.");
+                        });
+                    }
+                    break;
+                case "book": Publish("stations","book "+value); break;
+                case "dispatch": Publish("stations","dispatch "+value); break;
+                case "cancel": Publish("stations","cancel "+value); break;
+                case "career": Publish("career","status"); break;
+                case "evidence": Publish("evidence","queue "+value); break;
+                case "interview":
+                    string caseNumber=value;
+                    {
+                            var questions=new List<StationMenuItem>();
+                            Add(questions,"identity","Identificación"); Add(questions,"events","¿Qué ocurrió?");
+                            Add(questions,"evidence","Preguntar por las pruebas"); Add(questions,"clarify","Solicitar aclaración");
+                            menu.OpenStationMenu("Entrevista",caseNumber,questions,q => {
+                                string question=q=="identity" ? "¿Puede identificarse?" : q=="events" ? "¿Qué ocurrió?" :
+                                    q=="evidence" ? "¿Qué sabe de las pruebas?" : "¿Puede aclarar su versión?";
+                                Publish("interrogate",caseNumber+" "+question);
+                            });
+                    }
+                    break;
+            }
+        }
+        private bool _available = true;
+
         private void OnCommand(ConsoleCommandEvent evt)
         {
             if (!_enabled || evt == null || !string.Equals(evt.Command,"stations",StringComparison.OrdinalIgnoreCase)) return;
@@ -274,6 +479,17 @@ namespace EcoCore.Resources.EcoStations
             try
             {
                 if (a[0]=="calibrate" && a.Length==3) { Calibrate(a[1],a[2]); return; }
+                if (a[0]=="tp" && a.Length==3)
+                {
+                    if (!_debugTeleport) { Notify("Active allowDebugTeleport para usar tp."); return; }
+                    var menu=LspdfrBridge.Current as IEcoStationMenu;
+                    foreach (Station station in _stations)
+                        if (string.Equals(station.Id,a[1],StringComparison.OrdinalIgnoreCase))
+                            foreach (Point point in station.Points)
+                                if (string.Equals(point.Type,a[2],StringComparison.OrdinalIgnoreCase))
+                                { Notify(menu!=null && menu.SetStationPlayerPosition(point.Position) ? "Posición actualizada." : "No se pudo mover al punto."); return; }
+                    Notify("Punto sin calibrar o estación desconocida."); return;
+                }
                 if (LspdfrBridge.World == null) return;
                 EcoVector3 player=LspdfrBridge.World.GetPlayerPosition();
                 string type=a[0]=="use" && a.Length>1 ? a[1] :
@@ -299,6 +515,7 @@ namespace EcoCore.Resources.EcoStations
                     if (id==0) { Notify("Expediente no encontrado."); return; }
                     _core.Database.Execute("INSERT OR IGNORE INTO station_custody_log(station_id,case_number,booked_at_utc) VALUES(@id,@number,@now)",
                         EcoParams.From(new { id=s.Id, number=a[1], now=DateTimeOffset.UtcNow }));
+                    _core.Events.Publish(new StationCustodyBookedEvent(s.Id,a[1]));
                     Notify("Ingreso registrado para "+a[1]+"."); return;
                 }
                 if (a[0]=="dispatch" && a.Length==2)
@@ -336,7 +553,12 @@ namespace EcoCore.Resources.EcoStations
                 Dictionary<string, object> s=EcoJson.AsObject(raw);
                 if (!string.Equals(EcoJson.GetString(s,"id",""),id,StringComparison.OrdinalIgnoreCase)) continue;
                 Dictionary<string, object> p=new Dictionary<string, object> { {"x",pos.X},{"y",pos.Y},{"z",pos.Z} };
-                if (type=="staff") s["staffPosition"]=p;
+                if (type=="staff")
+                {
+                    object existing;
+                    List<object> positions=s.TryGetValue("staffPositions",out existing) ? EcoJson.AsArray(existing) : new List<object>();
+                    positions.Add(p); s["staffPositions"]=positions;
+                }
                 else if (type=="garage_spawn") s["spawnPosition"]=p;
                 else
                 {
@@ -346,7 +568,7 @@ namespace EcoCore.Resources.EcoStations
                         Dictionary<string, object> point=EcoJson.AsObject(rp);
                         if (!string.Equals(EcoJson.GetString(point,"type",""),type,StringComparison.OrdinalIgnoreCase)) continue;
                         foreach (KeyValuePair<string,object> kv in p) point[kv.Key]=kv.Value;
-                        point["needsInGameCalibration"]=false; found=true;
+                        point["needsInGameCalibration"]=false; point["coordinateSource"]="in-game calibration"; found=true;
                     }
                     if (!found) return;
                 }

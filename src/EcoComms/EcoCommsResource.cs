@@ -70,6 +70,13 @@ namespace EcoCore.Resources.EcoComms
         private volatile bool _unloaded;
         private int _generation;
         private int _rotation;
+        private readonly AmbientRadioChatter _ambient = new AmbientRadioChatter(413);
+        private readonly EcoSpeechStitcher _stitcher = new EcoSpeechStitcher();
+        private readonly Dictionary<string, DateTime> _speechCooldown = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private bool _onDuty;
+        private DateTime _nextAmbient;
+        private readonly HashSet<long> _enRouteIncidents = new HashSet<long>();
+        private bool _ambienceBed;
 
         public string ResourceName { get { return "EcoComms"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
@@ -86,6 +93,7 @@ namespace EcoCore.Resources.EcoComms
             LoadManifest();
             EnsureBankFallback();
             InitDialogueRunner();
+            LoadRadioV4();
             _config.Reloaded += OnConfigReloaded;
             _subscriptions.Add(core.Events.Subscribe<EmergencyDispatchEvent>(OnDispatchEvent));
             _subscriptions.Add(core.Events.Subscribe<EmergencyRadioEvent>(OnRadioEvent));
@@ -98,6 +106,7 @@ namespace EcoCore.Resources.EcoComms
             _subscriptions.Add(core.Events.Subscribe<EvidenceCollectedEvent>(OnEvidenceCollected));
             _subscriptions.Add(core.Events.Subscribe<AlprAlertEvent>(OnAlprAlert));
             _subscriptions.Add(core.Events.Subscribe<RadarSpeedLockedEvent>(OnRadarLocked));
+            _subscriptions.Add(core.Events.Subscribe<PlateQueriedEvent>(OnPlateQueried));
             _subscriptions.Add(core.Events.Subscribe<UseOfForceEvent>(OnUseOfForce));
             _subscriptions.Add(core.Events.Subscribe<PlayerOnDutyChangedEvent>(OnDutyChanged));
             _subscriptions.Add(core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand));
@@ -135,18 +144,86 @@ namespace EcoCore.Resources.EcoComms
                 {
                     if (item.Generation != Volatile.Read(ref _generation)) continue;
                     IEcoAudioBridge audio = LspdfrBridge.Audio;
+                    IEcoRadioEnvironment environment = audio as IEcoRadioEnvironment;
+                    if (environment != null) environment.SetRadioEnvironment(_ambienceBed, _enRouteIncidents.Count > 0);
                     if (audio == null) continue;
                     audio.PlayCue(item.Id, item.Path, item.Bus == "Critical" ? EcoAudioBus.Critical : EcoAudioBus.Dispatch, 8000, 2500, item.PttClick);
                 }
                 EcoDialogueRunner runner = _dialogueRunner;
                 if (runner != null) runner.Tick(DateTime.UtcNow);
+                DateTime now = DateTime.UtcNow;
+                if (now >= _nextAmbient)
+                {
+                    _nextAmbient = now.AddSeconds(1);
+                    bool paused = LspdfrBridge.Game == null || LspdfrBridge.Game.IsPaused || LspdfrBridge.Game.IsLoading;
+                    IEcoAudioBridge audio = LspdfrBridge.Audio;
+                    string clip = _ambient.Tick(now, _onDuty, paused, audio);
+                    IEcoSequenceAudioBridge sequence = audio as IEcoSequenceAudioBridge;
+                    if (clip != null && sequence != null)
+                        sequence.PlaySequence("ambient_" + now.Ticks, new[] { clip }, EcoAudioBus.Ambient, 5000, 4000, "radio_room", _ambient.Volume, 0);
+                }
             }
             catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms tick: " + ex.Message); }
         }
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)
         {
-            if (e != null && e.Succeeded) { ApplyConfig(); LoadManifest(); EnsureBankFallback(); InitDialogueRunner(); ApplyAudioFlags(); }
+            if (e != null && e.Succeeded) { ApplyConfig(); LoadManifest(); EnsureBankFallback(); InitDialogueRunner(); LoadRadioV4(); ApplyAudioFlags(); }
+        }
+
+        private void LoadRadioV4()
+        {
+            _ambient.Enabled = _config.GetBool("ambientChatterEnabled", true);
+            _ambient.MinSeconds = _config.GetInt("ambientMinSeconds", 45, 10, 3600);
+            _ambient.MaxSeconds = _config.GetInt("ambientMaxSeconds", 120, _ambient.MinSeconds, 3600);
+            _ambient.Volume = (float)_config.GetDouble("ambientVolume", .42, 0, 1);
+            _ambienceBed = _config.GetBool("ambienceBedEnabled", true);
+            string root = ResolveDataPath(Path.Combine("audio", "voices_es_es_v4_extra"));
+            string dir = Path.Combine(root, "ambient");
+            List<string> files = new List<string>();
+            try
+            {
+                string manifest = Path.Combine(dir, "voices_manifest.json");
+                object parsed;
+                if (File.Exists(manifest) && EcoJson.TryParse(File.ReadAllText(manifest, Encoding.UTF8), out parsed))
+                {
+                    Dictionary<string, object> obj = EcoJson.AsObject(parsed);
+                    object entries;
+                    if (obj.TryGetValue("entries", out entries))
+                        foreach (object raw in EcoJson.AsArray(entries))
+                        {
+                            string name = EcoJson.GetString(EcoJson.AsObject(raw), "file", "");
+                            if (name.Length > 0 && Path.GetFileName(name) == name && File.Exists(Path.Combine(dir, name)))
+                                files.Add(Path.Combine(dir, name));
+                        }
+                }
+                _stitcher.Load(Path.Combine(root, "stitch"));
+            }
+            catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoComms v4: " + ex.Message); }
+            _ambient.SetFiles(files);
+        }
+
+        private bool SpeakPlate(string plate, string status)
+        {
+            IEcoSequenceAudioBridge audio = LspdfrBridge.Audio as IEcoSequenceAudioBridge;
+            if (audio == null || string.IsNullOrWhiteSpace(plate)) return false;
+            DateTime now = DateTime.UtcNow, until;
+            string key = plate.Trim().ToUpperInvariant();
+            if (_speechCooldown.TryGetValue(key, out until) && now < until) return true;
+            IEcoZoneContext zone = LspdfrBridge.Current as IEcoZoneContext;
+            string[] paths;
+            if (!_stitcher.TryPlate(key, zone != null ? zone.GetPlayerZoneCode() : "", status, out paths)) return false;
+            if (!audio.PlaySequence("plate_" + now.Ticks, paths, EcoAudioBus.Dispatch, 6000, 6000, "radio_room", 1f, 20)) return false;
+            if (_speechCooldown.Count > 256) _speechCooldown.Clear();
+            _speechCooldown[key] = now.AddSeconds(20);
+            return true;
+        }
+
+        private void OnPlateQueried(PlateQueriedEvent evt)
+        {
+            if (!_enabled || _unloaded || evt == null || !evt.FoundInRecords) return;
+            string status = SearchText(evt.Status);
+            if (status == "stolen" || status == "bolo" || status == "warrant") SpeakPlate(evt.Plate, status);
         }
 
         private string ResolveDataPath(string value)
@@ -323,6 +400,7 @@ namespace EcoCore.Resources.EcoComms
         private void OnAlprAlert(AlprAlertEvent evt)
         {
             if (!_enabled || _unloaded || evt == null || string.IsNullOrWhiteSpace(evt.AlertType)) return;
+            if (SpeakPlate(evt.Plate, SearchText(evt.AlertType))) return;
             TryStartDialogue("pol_plate_bolo_hit", NextIncidentId(), false);
         }
 
@@ -331,6 +409,7 @@ namespace EcoCore.Resources.EcoComms
             if (!_enabled || _unloaded || evt == null) return;
             _recentRadar = evt.Speed > evt.Limit;
             _radarUtc = DateTime.UtcNow;
+            if (_recentRadar) SpeakPlate(evt.Plate,null);
         }
 
         private static string SearchText(string value)
@@ -384,6 +463,8 @@ namespace EcoCore.Resources.EcoComms
         private void OnDutyChanged(PlayerOnDutyChangedEvent evt)
         {
             if (!_enabled || _unloaded || evt == null) return;
+            _onDuty = evt.OnDuty;
+            _ambient.Reset();
             try { TryStartDialogue("duty_shift_handoff", NextIncidentId(), false); } catch { }
         }
 
@@ -427,6 +508,9 @@ namespace EcoCore.Resources.EcoComms
             if (!_enabled || _unloaded || evt == null) return;
             try
             {
+                if (evt.State == EmergencyState.EnRoute) _enRouteIncidents.Add(evt.IncidentId);
+                else if (evt.State == EmergencyState.Completed || evt.State == EmergencyState.Failed)
+                    _enRouteIncidents.Remove(evt.IncidentId);
                 if (evt.State == EmergencyState.Requested)
                 {
                     if (_dispatchReasons.Count > 500) _dispatchReasons.Clear();
@@ -537,6 +621,7 @@ namespace EcoCore.Resources.EcoComms
                 _recentRadar = false;
                 if (_core != null) _core.Log.Info("EcoComms: parada posterior a medición de radar.");
             }
+            if (SpeakPlate(evt.Plate, null)) return;
             if (TryStartDialogue("pol_traffic_stop_check", NextIncidentId(), false)) return;
             PlayRadioPhrase("police", "trafficStop");
         }
