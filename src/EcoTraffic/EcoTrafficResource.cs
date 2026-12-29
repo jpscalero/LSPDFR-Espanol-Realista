@@ -57,6 +57,7 @@ namespace EcoCore.Resources.EcoTraffic
         private string _lastAlertPlate = string.Empty;
         private DateTime _lastAlertUtc = DateTime.MinValue;
         private bool _alprWarned;
+        private readonly StringBuilder _hudBuilder = new StringBuilder(96);
 
         public string ResourceName { get { return "EcoTraffic"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
@@ -121,14 +122,15 @@ namespace EcoCore.Resources.EcoTraffic
                 {
                     if (now>=_nextSnapshot)
                     {
+                        // Cached snapshot: the native entity query runs every 750 ms instead of every radar pass.
                         _snapshot=LspdfrBridge.GetNearbyVehicles(Math.Max(_radarRadius,_alprRadius));
-                        _nextSnapshot=now.AddMilliseconds(500);
+                        _nextSnapshot=now.AddMilliseconds(750);
                     }
                     IReadOnlyList<EcoVehicleInfo> vehicles=_snapshot;
                     EcoVector3 playerPos = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();
                     if (runRadar)
                     {
-                        _nextRadarUtc = now.AddMilliseconds(200);
+                        _nextRadarUtc = now.AddMilliseconds(300);
                         UpdateRadar(vehicles, playerPos, now);
                     }
                     if (runAlpr)
@@ -136,9 +138,9 @@ namespace EcoCore.Resources.EcoTraffic
                         UpdateAlpr(vehicles, playerPos, now);
                     }
                 }
-                if (now >= _nextHudUtc)
+                if (_hudEnabled && now >= _nextHudUtc)
                 {
-                    _nextHudUtc = now.AddMilliseconds(250);
+                    _nextHudUtc = now.AddMilliseconds(500);
                     UpdateHud(now);
                 }
             }
@@ -158,7 +160,7 @@ namespace EcoCore.Resources.EcoTraffic
         private void DrainLookups(DateTime now)
         {
             Lookup result;
-            for (int i=0;i<4 && _lookupResults.TryDequeue(out result);i++)
+            for (int i=0;i<1 && _lookupResults.TryDequeue(out result);i++)
             {
                 _plateCache.Put(result.Plate,result,now.AddSeconds(15));
                 PublishLookup(result,now);
@@ -302,7 +304,7 @@ namespace EcoCore.Resources.EcoTraffic
             _nextAlprUtc = now.AddMilliseconds(_alprIntervalMs);
 
             int inspected=0, lookups=0;
-            while (inspected<vehicles.Count && inspected<16 && lookups<4)
+            while (inspected<vehicles.Count && inspected<16 && lookups<1)
             {
                 int index=(_alprCursor++) % vehicles.Count;
                 if (_alprCursor==int.MaxValue) _alprCursor=0;
@@ -392,7 +394,8 @@ namespace EcoCore.Resources.EcoTraffic
         private void UpdateHud(DateTime now)
         {
             if (!_hudEnabled) return;
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = _hudBuilder;
+            sb.Length = 0;
             sb.Append("RADAR ").Append(SpeedLimit.ToString("0", CultureInfo.InvariantCulture)).Append(' ').Append(SpeedUnit);
             double lockSpeed;
             DateTime lockAt;

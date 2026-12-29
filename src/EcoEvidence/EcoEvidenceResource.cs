@@ -56,7 +56,7 @@ namespace EcoCore.Resources.EcoEvidence
 
         public string ResourceName { get { return "EcoEvidence"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
-        private EcoKey _quickKey = EcoKey.F11;
+        private EcoKey _quickKey = EcoKey.F8;
 
         public void OnLoad(IEcoCore core)
         {
@@ -89,8 +89,9 @@ namespace EcoCore.Resources.EcoEvidence
                     DateTime now = DateTime.UtcNow;
                     if (now >= _nextLabCheckUtc)
                     {
-                        _nextLabCheckUtc = now.AddMilliseconds(2000);
-                        ProcessDueLabJobs();
+                        // Idle backoff: the first tick after load always checks; with no queued jobs the DB is polled every 10 s.
+                        int seen = ProcessDueLabJobs();
+                        _nextLabCheckUtc = now.AddMilliseconds(seen > 0 ? 2000 : 10000);
                     }
                 }
             }
@@ -138,7 +139,7 @@ namespace EcoCore.Resources.EcoEvidence
             _labEnabled = _config.GetBool("labEnabled", true);
             _defaultLabDelaySeconds = _config.GetInt("labDelaySeconds", 30, 0, 3600);
             _seed = _config.GetInt("seed", 1337, 0, int.MaxValue);
-            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F11"), EcoKey.F11);
+            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F8"), EcoKey.F8);
         }
 
         private void OnConsoleCommand(ConsoleCommandEvent evt)
@@ -274,14 +275,15 @@ namespace EcoCore.Resources.EcoEvidence
             }
         }
 
-        private void ProcessDueLabJobs()
+        private int ProcessDueLabJobs()
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
             IReadOnlyList<EcoRow> jobs;
-            try { jobs = _core.Database.Query("SELECT id, evidence_id, test_type, due_at_utc FROM ev_lab_jobs WHERE status = 'queued' ORDER BY due_at_utc LIMIT 20"); }
-            catch { return; }
+            try { jobs = _core.Database.Query("SELECT id, evidence_id, test_type, due_at_utc FROM ev_lab_jobs WHERE status = 'queued' ORDER BY due_at_utc LIMIT 8"); }
+            catch { return 0; }
+            if (jobs.Count == 0) return 0;
             int processed = 0;
-            for (int i = 0; i < jobs.Count && processed < 5; i++)
+            for (int i = 0; i < jobs.Count && processed < 3; i++)
             {
                 EcoRow row = jobs[i];
                 DateTimeOffset due;
@@ -305,6 +307,7 @@ namespace EcoCore.Resources.EcoEvidence
                 }
                 processed++;
             }
+            return jobs.Count;
         }
 
         private void DescribePendingLabs()

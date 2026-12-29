@@ -130,30 +130,60 @@ namespace EcoCore.Plugin
         }
 
         private int _doorRecheckAt;
+        private readonly HashSet<uint> _activeDoors=new HashSet<uint>();
+        private readonly List<uint> _doorIdBuffer=new List<uint>(2);
+        private readonly List<uint> _doorsToRelease=new List<uint>();
+        private bool _sandyInteriorRequested;
+        private DateTime _nextInteriorCheckUtc=DateTime.MinValue;
+
+        // Vanilla interior that is closed by default: Sandy Shores Sheriff's Station (base-game MLO v_sheriff).
+        private const double SandyInteriorX=1854.25, SandyInteriorY=3686.74, SandyInteriorZ=33.27;
+
+        private void UpdateVanillaStationInteriors(EcoVector3 player)
+        {
+            DateTime now=DateTime.UtcNow;
+            if (now<_nextInteriorCheckUtc) return;
+            _nextInteriorCheckUtc=now.AddSeconds(5);
+            if (_sandyInteriorRequested) return;
+            double dx=player.X-SandyInteriorX, dy=player.Y-SandyInteriorY, dz=player.Z-SandyInteriorZ;
+            if (dx*dx+dy*dy+dz*dz>140d*140d) return;
+            try
+            {
+                Rage.Native.NativeFunction.CallByName("REQUEST_IPL",typeof(void),"v_sheriff");
+                int interior=Rage.Native.NativeFunction.CallByName<int>("GET_INTERIOR_AT_COORDS",(float)SandyInteriorX,(float)SandyInteriorY,(float)SandyInteriorZ);
+                if (interior!=0) Rage.Native.NativeFunction.CallByName("PIN_INTERIOR_IN_MEMORY",typeof(void),interior);
+                _sandyInteriorRequested=true;
+                Log("Interior vanilla v_sheriff solicitado (Sandy Shores).");
+            }
+            catch (Exception ex) { Log("Interior vanilla v_sheriff: " + ex.Message); }
+        }
 
         public void UpdateStationDoors(IReadOnlyList<StationDoor> doors)
         {
-            var active=new HashSet<uint>();
+            _activeDoors.Clear();
             bool recheck=unchecked(Environment.TickCount-_doorRecheckAt)>=0;
             if (recheck) _doorRecheckAt=Environment.TickCount+2000;
             try
             {
                 EcoVector3 player=_world.GetPlayerPosition();
-                if (doors!=null) foreach (var door in doors)
+                UpdateVanillaStationInteriors(player);
+                if (doors!=null) for (int di=0; di<doors.Count; di++)
                 {
+                    StationDoor door=doors[di];
                     if (door==null || door.Id==0 || player.DistanceTo(door.Position)>=80) continue;
-                    var hashes=new List<uint>(2);
-                    if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id)) hashes.Add(door.Id);
+                    _doorIdBuffer.Clear();
+                    if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id)) _doorIdBuffer.Add(door.Id);
                     uint custom=DoorCustomHash(door);
                     if (custom!=0 && custom!=door.Id)
                     {
                         if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom))
                             Rage.Native.NativeFunction.CallByName("ADD_DOOR_TO_SYSTEM",typeof(void),custom,door.Id,(float)door.Position.X,(float)door.Position.Y,(float)door.Position.Z,false,false,false);
-                        if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom)) hashes.Add(custom);
+                        if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom)) _doorIdBuffer.Add(custom);
                     }
-                    foreach (uint id in hashes)
+                    for (int hi=0; hi<_doorIdBuffer.Count; hi++)
                     {
-                        active.Add(id);
+                        uint id=_doorIdBuffer[hi];
+                        _activeDoors.Add(id);
                         if (_doorStates.ContainsKey(id))
                         {
                             // Light re-check every ~2 s: unlock doors that a script re-locked or streamed in again.
@@ -172,9 +202,13 @@ namespace EcoCore.Plugin
                 }
             }
             catch (Exception ex) { Log("Puertas de estación: " + ex.Message); }
-            foreach (uint id in new List<uint>(_doorStates.Keys))
+            if (_doorStates.Count==0) return;
+            _doorsToRelease.Clear();
+            foreach (KeyValuePair<uint,int> pair in _doorStates)
+                if (!_activeDoors.Contains(pair.Key)) _doorsToRelease.Add(pair.Key);
+            for (int i=0; i<_doorsToRelease.Count; i++)
             {
-                if (active.Contains(id)) continue;
+                uint id=_doorsToRelease[i];
                 try
                 {
                     if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",id) &&

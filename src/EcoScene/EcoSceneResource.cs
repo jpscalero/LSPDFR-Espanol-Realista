@@ -34,7 +34,7 @@ namespace EcoCore.Resources.EcoScene
         private IEcoCore _core;
         private IEcoConfig _config;
         private bool _enabled = true;
-        private EcoKey _quickKey = EcoKey.F11;
+        private EcoKey _quickKey = EcoKey.F8;
         private string _defaultZone = "Los Santos";
 
         public string ResourceName { get { return "EcoScene"; } }
@@ -130,7 +130,7 @@ namespace EcoCore.Resources.EcoScene
         private void ApplyConfig()
         {
             _enabled = _config.GetBool("enabled", true);
-            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F11"), EcoKey.F11);
+            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F8"), EcoKey.F8);
             _maxSceneProps = ScenePropBudget.Clamp(_config.GetInt("maxSceneProps", 24, 0, 24));
             if (_config.Has("defaultZone")) _defaultZone = _config.GetString("defaultZone", _defaultZone);
         }

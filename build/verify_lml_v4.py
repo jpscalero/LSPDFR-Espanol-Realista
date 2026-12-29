@@ -280,13 +280,42 @@ def verify(gta):
         def _key(name):
             m = _re.search(rf"(?m)^{name}\s*=\s*(\d+)\s*$", els_text)
             return m.group(1) if m else None
-        require(_key("Toggle_SECL") == "99", f"ELS.ini Toggle_SECL debe ser 99 (NumPad3): {_key('Toggle_SECL')}")
-        require(_key("ChgPat_SECL") == "97", f"ELS.ini ChgPat_SECL debe ser 97 (NumPad1): {_key('ChgPat_SECL')}")
+        require(_key("ChgPat_PRML") == "97", f"ELS.ini ChgPat_PRML debe ser 97 (NumPad1): {_key('ChgPat_PRML')}")
         require(_key("ChgPat_WRNL") == "98", f"ELS.ini ChgPat_WRNL debe ser 98 (NumPad2): {_key('ChgPat_WRNL')}")
+        require(_key("ChgPat_SECL") == "99", f"ELS.ini ChgPat_SECL debe ser 99 (NumPad3): {_key('ChgPat_SECL')}")
+        require(_key("Toggle_SECL") == "100", f"ELS.ini Toggle_SECL debe ser 100 (NumPad4): {_key('Toggle_SECL')}")
         require("ElsTrafCtrlOn = false" in els_text, "ELS.ini ElsTrafCtrlOn debe ser false")
+        codes = {}
+        for km in _re.finditer(r"(?m)^(Toggle_\w+|ChgPat_\w+)\s*=\s*(\d+)\s*$", els_text):
+            codes.setdefault(km.group(2), []).append(km.group(1))
+        dups = {code: names for code, names in codes.items() if len(names) > 1}
+        require(not dups, f"ELS.ini tiene codigos de tecla duplicados: {dups}")
+
+    clearance_ini = gta / "plugins/LSPDFR/Clearance.ini"
+    require(clearance_ini.is_file(), "Falta Clearance.ini")
+    if clearance_ini.is_file():
+        ctxt = clearance_ini.read_text(encoding="utf-8-sig", errors="replace")
+        require("RoadblockKey=0" in ctxt and "RoadblockKey=118" not in ctxt,
+                "Clearance.ini RoadblockKey debe ser 0 (F7 desactivada)")
+        require("PulloverRelocationKey=0" in ctxt and "PulloverRelocationKey=119" not in ctxt,
+                "Clearance.ini PulloverRelocationKey debe ser 0 (F8 desactivada)")
+
+    localizador_ini = gta / "plugins/LSPDFR/LocalizadorCompuLiteES.ini"
+    if localizador_ini.is_file():
+        ltxt = localizador_ini.read_text(encoding="utf-8-sig", errors="replace")
+        require("TeclaMenu=F12" in ltxt, "LocalizadorCompuLiteES TeclaMenu debe ser F12")
+        require("TeclaRastreoDirecto=F7" in ltxt, "LocalizadorCompuLiteES TeclaRastreoDirecto debe ser F7")
+
+    for resource_name in ("EcoCareer", "EcoScene", "EcoEvidence"):
+        res_cfg = json.loads((gta / f"plugins/LSPDFR/EcoSystem/Resources/{resource_name}/config.json").read_text(encoding="utf-8-sig"))
+        require(str(res_cfg.get("quickKey", "")).strip().upper() == "F8",
+                f"{resource_name} quickKey debe ser F8 (F11 reservada a SAPF): {res_cfg.get('quickKey')}")
 
     fleet_vm = lml / "ES_Fleet_Lighting/data/vehicles.meta"
     require(fleet_vm.is_file(), "Falta ES_Fleet_Lighting/data/vehicles.meta")
+    fleet_install = ET.parse(lml / "ES_Fleet_Lighting/install.xml").getroot()
+    require(fleet_install.findtext(".//DataFiles") == "data", "ES_Fleet_Lighting debe montar data como DataFiles")
+    require(fleet_install.find(".//FileReplacement") is None, "ES_Fleet_Lighting no debe reemplazar vehicles.meta entero")
     if fleet_vm.is_file():
         fv_root = ET.parse(fleet_vm).getroot()
         fv = {it.findtext("modelName"): it for it in fv_root.findall("./InitDatas/Item")}
@@ -323,11 +352,15 @@ def verify(gta):
     agency_text = (gta / "lspdfr/data/agency.xml").read_text(encoding="utf-8-sig")
     require("<Ped" not in agency_text or ("s_f_y_cop_01" not in agency_text and "s_f_y_sheriff_01" not in agency_text),
             "agency.xml conserva peds femeninos US")
+    bare_freemode = [m.group(0) for m in __import__("re").finditer(r"<Ped\b([^>]*)>mp_f_freemode_01</Ped>", agency_text)
+                     if "outfit=" not in m.group(1)]
+    require(not bare_freemode, f"agency.xml tiene mp_f_freemode_01 sin outfit: {len(bare_freemode)} linea(s)")
     for rel in ("plugins/LSPDFR/UltimateBackup/DefaultRegions.xml", "plugins/LSPDFR/UltimateBackup/SpecialUnits.xml"):
         p = gta / rel
         if p.is_file():
             t = p.read_text(encoding="utf-8-sig", errors="replace")
             require("s_f_y_cop_01" not in t and "s_f_y_sheriff_01" not in t, f"{rel} conserva peds femeninos US")
+            require("mp_f_freemode_01" not in t, f"{rel} conserva mp_f_freemode_01 sin uniforme")
 
     presets_ini = gta / "Plugins/EUP/presetoutfits.ini"
     if presets_ini.is_file():
@@ -336,6 +369,9 @@ def verify(gta):
                      "[ES Guardia Civil Seguridad Ciudadana Male]", "[ES Guardia Civil Trafico Male]",
                      "[ES Policia Municipal Male]", "[ES SAMUR Female]", "[ES CNP GEO Male]", "[ES CNP UIP Male]"):
             require(name in ptxt, f"Falta preset EUP español {name}")
+        require("Category2=ESPANA" in ptxt, "presetoutfits debe usar Category2=ESPANA (sin mojibake)")
+        require("Category2=Espa\u00f1a" not in ptxt and "Espa\u00c3\u00b1a" not in ptxt,
+                "presetoutfits contiene Category2 con mojibake")
 
     for rel, key, val in (("Plugins/PatrolDrive.ini", "Toggle", "F4"),
                           ("plugins/LSPDFR/CalloutInterface.ini", "CalloutMenuKey", "F3"),

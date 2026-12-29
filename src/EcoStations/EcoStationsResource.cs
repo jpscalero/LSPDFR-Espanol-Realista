@@ -50,6 +50,7 @@ namespace EcoCore.Resources.EcoStations
         private int _maxAmbientPeds = 6;
         private int _maxAmbientVehicles = 4;
         private readonly List<EcoVector3> _markerPositions = new List<EcoVector3>();
+        private readonly List<StationDoor> _doorBuffer = new List<StationDoor>();
         private Station _nearStation;
         private Point _nearPoint;
         private DateTime _scan = DateTime.MinValue, _lastUse = DateTime.MinValue;
@@ -229,12 +230,8 @@ namespace EcoCore.Resources.EcoStations
             IEcoStationWorld frameWorld=LspdfrBridge.Current as IEcoStationWorld;
             if (_markers && frameWorld != null)
             {
-                var markerBudget=Stopwatch.StartNew();
-                foreach (EcoVector3 marker in _markerPositions)
-                {
-                    if (markerBudget.Elapsed.TotalMilliseconds>=2) break;
-                    frameWorld.DrawStationMarker(marker);
-                }
+                // Near markers are pre-filtered to 25 m on the 500 ms scan (typically < 10), so no per-tick timer is needed.
+                for (int mi=0; mi<_markerPositions.Count; mi++) frameWorld.DrawStationMarker(_markerPositions[mi]);
             }
             if ((DateTime.UtcNow-_scan).TotalMilliseconds < 500)
             {
@@ -251,7 +248,7 @@ namespace EcoCore.Resources.EcoStations
                 Stopwatch budget=Stopwatch.StartNew();
                 EcoVector3 player=game.GetPlayerPosition();
                 IEcoStationWorld world=LspdfrBridge.Current as IEcoStationWorld;
-                var doors=new List<StationDoor>();
+                _doorBuffer.Clear();
                 bool created=false;
                 if (world != null) foreach (Station s in _stations)
                 {
@@ -263,7 +260,7 @@ namespace EcoCore.Resources.EcoStations
                         created=true;
                         if (id != 0) _blips[s.Id]=id;
                     }
-                    if (s.Points[0].Position.DistanceTo(player)<80) doors.AddRange(s.Doors);
+                    if (s.Points[0].Position.DistanceTo(player)<80) _doorBuffer.AddRange(s.Doors);
                     for (int i=0;i<s.StaffPositions.Count;i++)
                     {
                         string key=s.Id+":"+i; double dist=s.StaffPositions[i].DistanceTo(player);
@@ -288,7 +285,7 @@ namespace EcoCore.Resources.EcoStations
                     }
                 }
                 var interiorWorld=LspdfrBridge.Current as IEcoStationInteriors;
-                if (interiorWorld!=null) interiorWorld.UpdateStationDoors(doors);
+                if (interiorWorld!=null) interiorWorld.UpdateStationDoors(_doorBuffer);
                 Point point;
                 Station near=Nearby(null,player,out point);
                 _nearStation=near; _nearPoint=point; _markerPositions.Clear();

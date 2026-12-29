@@ -48,6 +48,9 @@ namespace EcoCore.Resources.EcoCam
         private DateTime _recordingStartedUtc;
         private DateTime _lastSampleUtc = DateTime.MinValue;
         private DateTime _panicUntilUtc = DateTime.MinValue;
+        private DateTime _nextTriggerUtc = DateTime.MinValue;
+        private DateTime _nextOverlayUtc = DateTime.MinValue;
+        private string _overlayText = string.Empty;
 
         public string ResourceName { get { return "EcoCam"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
@@ -95,23 +98,29 @@ namespace EcoCore.Resources.EcoCam
                     }
                 }
 
-                if (LspdfrBridge.IsKeyPressed(_toggleKey))
+                if (_toggleKey != EcoKey.None && LspdfrBridge.IsKeyPressed(_toggleKey))
                 {
                     lock (_sync)
                     {
                         if (_recording) StopRecordingLocked("manual");
                         else StartRecordingLocked("manual", now);
                     }
+                    _nextTriggerUtc = DateTime.MinValue;
                 }
-                else
+                else if (now >= _nextTriggerUtc)
                 {
+                    // Trigger checks (siren/armed/panic natives) are throttled to 4 Hz instead of every frame.
                     UpdateAutomaticTriggers(now);
                 }
 
                 if (_overlayEnabled && IsRecording)
                 {
-                    string overlay = "REC " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC | " + _cameraId + " | " + _officer;
-                    LspdfrBridge.DrawHudText("EcoCam", overlay, 0.02f, 0.09f, 0.36f);
+                    if (now >= _nextOverlayUtc)
+                    {
+                        _nextOverlayUtc = now.AddMilliseconds(500);
+                        _overlayText = "REC " + now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC | " + _cameraId + " | " + _officer;
+                    }
+                    LspdfrBridge.DrawHudText("EcoCam", _overlayText, 0.02f, 0.09f, 0.36f);
                 }
             }
             catch (Exception ex)
@@ -169,19 +178,21 @@ namespace EcoCore.Resources.EcoCam
             bool siren = _activateOnSiren && (LspdfrBridge.IsPlayerVehicleSirenOn || LspdfrBridge.ArePlayerVehicleLightsOn);
             bool armed = _activateOnArmed && LspdfrBridge.IsPlayerArmed;
             bool panic = _activateOnPanic && now <= _panicUntilUtc;
+            bool changed = false;
             lock (_sync)
             {
                 if (!_recording)
                 {
-                    if (panic) StartRecordingLocked("panic", now);
-                    else if (siren) StartRecordingLocked("siren", now);
-                    else if (armed) StartRecordingLocked("armed", now);
-                    return;
+                    if (panic) { StartRecordingLocked("panic", now); changed = true; }
+                    else if (siren) { StartRecordingLocked("siren", now); changed = true; }
+                    else if (armed) { StartRecordingLocked("armed", now); changed = true; }
                 }
-                if (string.Equals(_recordingReason, "siren", StringComparison.OrdinalIgnoreCase) && !siren) StopRecordingLocked("auto_end");
-                else if (string.Equals(_recordingReason, "armed", StringComparison.OrdinalIgnoreCase) && !armed) StopRecordingLocked("auto_end");
-                else if (string.Equals(_recordingReason, "panic", StringComparison.OrdinalIgnoreCase) && !panic) StopRecordingLocked("auto_end");
+                else if (string.Equals(_recordingReason, "siren", StringComparison.OrdinalIgnoreCase) && !siren) { StopRecordingLocked("auto_end"); changed = true; }
+                else if (string.Equals(_recordingReason, "armed", StringComparison.OrdinalIgnoreCase) && !armed) { StopRecordingLocked("auto_end"); changed = true; }
+                else if (string.Equals(_recordingReason, "panic", StringComparison.OrdinalIgnoreCase) && !panic) { StopRecordingLocked("auto_end"); changed = true; }
             }
+            // After a state change, re-check on the next tick so auto start/stop reacts at once; otherwise 4 Hz.
+            _nextTriggerUtc = changed ? DateTime.MinValue : now.AddMilliseconds(250);
         }
 
         private void OnUnitStatusChanged(UnitStatusChangedEvent evt)

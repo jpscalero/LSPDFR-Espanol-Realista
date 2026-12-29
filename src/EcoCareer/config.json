@@ -6,7 +6,7 @@
   "shiftCompletionPoints": 15,
   "calloutCompletionPoints": 5,
   "fatiguePerMinute": 1.0,
-  "quickKey": "F11",
+  "quickKey": "F8",
   "vehicleId": "patrol-1",
   "vehicleModel": "police",
   "fuel": 100,

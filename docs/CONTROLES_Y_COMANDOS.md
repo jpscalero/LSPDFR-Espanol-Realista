@@ -7,11 +7,11 @@ Todas las teclas viven en el `config.json` de su recurso (o en `EcoSystem\DevToo
 | Tecla por defecto | Archivo | Clave | Acción |
 |---|---|---|---|
 | `F6` | `EcoSystem\Resources\EcoStations\config.json` | `quickKey` | Menú de comisaría (`duty`, `locker` con uniformes CNP/UIP/GC/SAMUR, `garage`, etc.). |
-| `None` | `EcoSystem\Resources\EcoRadio\config.json` | `toggleKey` | Desactivada por defecto (`F7` libre). Usar `eco status <estado>`. |
-| `None` | `EcoSystem\Resources\EcoTraffic\config.json` | `toggleKey` | Desactivada por defecto (`F8` libre). Usar `eco radar`. |
+| `None` | `EcoSystem\Resources\EcoRadio\config.json` | `toggleKey` | Desactivada por defecto. Usar `eco status <estado>`. |
+| `None` | `EcoSystem\Resources\EcoTraffic\config.json` | `toggleKey` | Desactivada por defecto. Usar `eco radar`. |
+| `F8` | `EcoSystem\Resources\EcoCareer\config.json`, `EcoScene\config.json`, `EcoEvidence\config.json` | `quickKey` | Menú rápido: estado de carrera/flota, escena actual y evidencia/lab. |
 | `F9` | `EcoSystem\DevTools\config.json` | `panelKey` | Abre/cierra el panel EcoDevTools. |
 | `F10` | `EcoSystem\Resources\EcoCam\config.json` | `toggleKey` | Bodycam manual on/off. |
-| `F11` | `EcoSystem\Resources\EcoCareer\config.json`, `EcoScene\config.json`, `EcoEvidence\config.json` | `quickKey` | Menú rápido: estado de carrera/flota, escena actual y evidencia/lab. |
 
 No se asignan `E`, `B`, `Y`, `N`, `F`, `J`, `G`, `M` ni `T`.
 
@@ -98,10 +98,14 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 
 | Mod | Antes | Ahora | Motivo |
 |---|---|---|---|
-| `ELS.ini` | `Toggle_SECL = 80` (`P`) | `Toggle_SECL = 99` (`NumPad 3`) | `P` abre la pausa de GTA V y choca con `NPCI`. `NumPad 3` queda libre. |
-| `ELS.ini` | `ChgPat_SECL = 73` (`I`) | `ChgPat_SECL = 97` (`NumPad 1`) | `I` es `Ignition` en `PatrolDrive`. |
+| `ELS.ini` | `Toggle_SECL = 80` (`P`) | `Toggle_SECL = 100` (`NumPad 4`) | `P` abre la pausa de GTA V. `NumPad 4` es la única tecla libre tras reservar `97/98/99` a `ChgPat_*`. |
+| `ELS.ini` | `ChgPat_PRML = 73` (`I`) | `ChgPat_PRML = 97` (`NumPad 1`) | `I` es `Ignition` en `PatrolDrive`. |
+| `ELS.ini` | `ChgPat_SECL = 73` (`I`) | `ChgPat_SECL = 99` (`NumPad 3`) | `I` es `Ignition` en `PatrolDrive`; sin duplicado con `ChgPat_PRML`. |
 | `ELS.ini` | `ChgPat_WRNL = 79` (`O`) | `ChgPat_WRNL = 98` (`NumPad 2`) | `O` es `Seatbelt` en `PatrolDrive`. |
 | `ELS.ini` | `ElsTrafCtrlOn = true` | `ElsTrafCtrlOn = false` | Evita que ELS controle el patrullero de tráfico. |
+| `Clearance.ini` | `RoadblockKey=118` (`F7`), `PulloverRelocationKey=119` (`F8`) | `RoadblockKey=0`, `PulloverRelocationKey=0` | Desactiva `F7`/`F8` en Clearance (0 = `Keys.None`). |
+| `LocalizadorCompuLiteES.ini` | `TeclaRastreoDirecto=F10`, `TeclaMenu=F11` | `TeclaRastreoDirecto=F7`, `TeclaMenu=F12` | `F10` es EcoCam y `F11` queda solo para SAPF. |
+| `EcoCareer/EcoScene/EcoEvidence` | `quickKey=F11` | `quickKey=F8` | `F11` queda reservada a SAPF (grúa). |
 | `PatrolDrive.ini` | `Toggle=F2`, `SpeedUnit=Mph` | `Toggle=F4`, `SpeedUnit=Kmh` | `F2` es el menú de `chillLSCallouts`; velocidad en km/h. |
 | `CalloutInterface.ini` | `CalloutMenuKey=F8`, `ForceCalloutKey=F9` | `CalloutMenuKey=F3`, `ForceCalloutKey=F5` | `F8`/`F9` reservadas a EcoTraffic/EcoDevTools. |
 | `plugins\EUP\settings.ini` | `MenuToggle=Oemplus` | `MenuToggle=Add` | La tecla `+` del bloque numérico en teclado ES-ES abre EUPMenu. `Oemplus` es la tecla `+` de la fila de números. |
@@ -115,17 +119,23 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 | `F4` | PatrolDrive | Activar/desactivar conducción asistida. |
 | `F5` | CalloutInterface (`LControl` + `F5`) | Forzar callout. |
 | `F6` | EcoStations | Menú de comisaría. |
+| `F7` | LocalizadorCompuLiteES | Rastreo directo del último identificado o titular del coche de delante. |
+| `F8` | EcoCareer / EcoScene / EcoEvidence | Menú rápido. |
 | `F9` | EcoDevTools | Panel de desarrollo. |
 | `F10` | EcoCam | Bodycam manual. |
-| `F11` | EcoCareer / EcoScene / EcoEvidence | Menú rápido. |
-| `NumPad 1` / `NumPad 2` / `NumPad 3` | ELS | Cambiar patrón PRML / WRNL / SECL. |
+| `F11` | SAPF | Grúa/incautación (doble pulsación en tierra junto a un coche). |
+| `F12` | LocalizadorCompuLiteES | Menú completo (historial, casos, ajustes). |
+| `NumPad 1` / `NumPad 2` / `NumPad 3` / `NumPad 4` | ELS | Cambiar patrón PRML / WRNL / SECL / activar tráfico SECL. |
 | `+` (Numpad Add) | EUPMenu | Abrir menú EUP. |
 | `I` / `O` / `M` | PatrolDrive | Encendido / cinturón / control de crucero. |
 
-`SAPF` usa `F11` (doble pulsación) para grúa/incautación y choca con el menú rápido de EcoSystem: se cambia en `plugins\LSPDFR\SAPF\Config` (Settings → Integraciones) tras el primer arranque. `PatrolDrive` y `Clearance` leen ELS por API; no usan teclas de ELS.
+`Clearance` ya no usa `F7` ni `F8` (`0` = sin tecla). `PatrolDrive` y `Clearance` leen ELS por API; no usan teclas de ELS. `SAPF` crea `plugins\LSPDFR\SAPF\Config` en el primer arranque; `F11` queda reservada y se puede cambiar en sus ajustes (Settings → Integraciones).
 
 ### Comisaría y puertas
 
 - `eco stations calibrate <estación> <tipo>` mueve un punto al lugar del jugador. `<tipo>` admite `duty`, `locker`, `garage`, `evidence`, `interview`, `cells`, `ops`, `office`, `mdt`, `entrance`, `staff` y `garage_spawn`. Guarda una copia `stations.json.bak_*`.
 - Las puertas de `stations.json` se registran con `ADD_DOOR_TO_SYSTEM` y un hash propio por puerta (modelo + posición) si el juego no las tiene registradas. Se desbloquean con estado 0 y se restauran al salir.
 - `SAPF` necesita **Modo ventana sin bordes** para bodycam y dashcam.
+- **Comisarías vanilla**: al acercarse a Sandy Shores (150 m), `LspdfrBridgeImpl` solicita con `REQUEST_IPL` el interior base `v_sheriff` y lo fija en memoria (`PIN_INTERIOR_IN_MEMORY`). Los MLO de Mission Row, Paleto y Del Perro no se tocan. Davis y Vespucci no tienen interior vanilla en el juego base; sus puntos son de exterior. `EnableMultiplayerMaps` (`ON_ENTER_MP`) sigue activo en `EcoStations`.
+- **`vehicles.meta` de flota**: `ES_Fleet_Lighting` monta `data` como `DataFiles`. `vfs.log` confirma que LML carga `addonDLC:/es_fleet_lighting/data/carvariations.meta` como data file; `vehicles.meta` se carga igual como data file adicional. No se usa `FileReplacement` porque sustituiría el `vehicles.meta` completo del juego.
+- **Rendimiento**: `EcoStations` reutiliza buffers y claves de puerta; `EcoTraffic` reduce el escaneo nativo (750 ms), el radar (300 ms), el HUD (500 ms) y limita a 1 búsqueda ALPR por ciclo; `EcoCam` limita disparadores (250 ms) y overlay (500 ms); `EcoEvidence` consulta el laboratorio cada 10 s si no hay trabajos en cola (2 s si los hay).
