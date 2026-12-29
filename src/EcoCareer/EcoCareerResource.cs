@@ -284,7 +284,11 @@ namespace EcoCore.Resources.EcoCareer
                 _lastFatiguePersistUtc = now;
                 string briefing = BuildBriefing();
                 _core.Log.Info("Turno #" + _shiftId + " iniciado. " + briefing);
-                _core.Events.Publish(new NotificationEvent("Briefing de turno", briefing, NotificationLevel.Info));
+                const string briefingTitle = "Briefing de turno";
+                string prefix = briefingTitle + ":";
+                string message = briefing.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    ? briefing.Substring(prefix.Length).TrimStart() : briefing;
+                _core.Events.Publish(new NotificationEvent(briefingTitle, message, NotificationLevel.Info));
                 EcoOutput.Print("[EcoCareer] " + briefing);
             }
         }

@@ -263,7 +263,7 @@ namespace EcoCore.Plugin
         private static byte[] BuildPttClickWav(bool street)
         {
             const int rate = 48000;
-            int samples = rate * 25 / 1000; // 25 ms
+            int samples = rate * (street ? 26 : 18) / 1000;
             using (MemoryStream ms = new MemoryStream())
             {
                 using (BinaryWriter w = new BinaryWriter(ms, System.Text.Encoding.ASCII, true))
@@ -276,12 +276,38 @@ namespace EcoCore.Plugin
                     w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
                     w.Write(System.Text.Encoding.ASCII.GetBytes("data"));
                     w.Write(dataBytes);
+                    int split1 = rate * 10 / 1000;
+                    int split2 = rate * 13 / 1000;
                     for (int i = 0; i < samples; i++)
                     {
                         double t = (double)i / rate;
-                        double env = Math.Min(1.0, Math.Min(i / 48.0, (samples - 1 - i) / 96.0));
-                        double sample = (street ? .42 : .30) * env * Math.Sin(2.0 * Math.PI * (street ? 760.0 : 1250.0) * t);
-                        w.Write((short)(sample * 32767.0));
+                        double sample;
+                        if (street)
+                        {
+                            // Crisp dual-tone TETRA / SIRDEE radio key-up chirp.
+                            if (i < split1)
+                            {
+                                double env = Math.Min(1.0, Math.Min(i / 32.0, (split1 - 1 - i) / 32.0));
+                                sample = 0.36 * env * Math.Sin(2.0 * Math.PI * 1320.0 * t);
+                            }
+                            else if (i < split2)
+                            {
+                                sample = 0.0;
+                            }
+                            else
+                            {
+                                int segLen = samples - split2;
+                                int pos = i - split2;
+                                double env = Math.Min(1.0, Math.Min(pos / 32.0, (segLen - 1 - pos) / 48.0));
+                                sample = 0.40 * env * Math.Sin(2.0 * Math.PI * 1980.0 * t);
+                            }
+                        }
+                        else
+                        {
+                            double env = Math.Min(1.0, Math.Min(i / 48.0, (samples - 1 - i) / 72.0));
+                            sample = 0.24 * env * Math.Sin(2.0 * Math.PI * 1120.0 * t);
+                        }
+                        w.Write((short)(Math.Max(-1.0, Math.Min(1.0, sample)) * 32767.0));
                     }
                 }
                 return ms.ToArray();
@@ -332,6 +358,9 @@ namespace EcoCore.Plugin
                         if (bus == EcoAudioBus.Ambient && (_scheduler.IsBusActive(EcoAudioBus.Critical) || _scheduler.IsBusActive(EcoAudioBus.Dispatch))) return;
                         int duration = (int)(samples.Length * 1000L / (EcoSpeechComposer.Rate * 2));
                         if (!_scheduler.Enqueue(id, bus, duration, ttlMs, DateTime.UtcNow)) return;
+                        bool streetProfile = RadioAcoustics.IsStreet(dspProfile);
+                        if (!RadioAcoustics.IsTelephone(dspProfile) && (bus == EcoAudioBus.Dispatch || bus == EcoAudioBus.Critical || streetProfile))
+                            _scheduler.MarkPttClick(id);
                         _pendingSamples[id] = samples;
                         _pendingGain[id] = Math.Max(0f, Math.Min(1f, gain));
                         _pendingDsp[id] = dspProfile ?? string.Empty;
@@ -450,7 +479,9 @@ namespace EcoCore.Plugin
                 string dspProfile;
                 _pendingDsp.TryGetValue(start.Id, out dspProfile);
                 bool isVhf = RadioAcoustics.IsStreet(dspProfile);
-                bool pttClick = RadioAcoustics.HasClick(dspProfile,_scheduler.ConsumePttClick(start.Id),start.Bus);
+                bool requestedClick = _scheduler.ConsumePttClick(start.Id);
+                bool pttClick = RadioAcoustics.HasClick(dspProfile, requestedClick, start.Bus)
+                    || (start.Bus == EcoAudioBus.Ambient && isVhf && requestedClick);
                 if (pttClick)
                 {
                     bool street = RadioAcoustics.IsStreet(dspProfile);

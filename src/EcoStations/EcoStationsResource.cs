@@ -22,7 +22,7 @@ namespace EcoCore.Resources.EcoStations
         private sealed class Station
         {
             public string Id, Agency, Name, NameEs, Zone;
-            public bool Enabled;
+            public bool Enabled, NeedsCalibration;
             public EcoVector3? Staff, Spawn;
             public readonly List<Point> Points = new List<Point>();
             public readonly List<EcoVector3> StaffPositions = new List<EcoVector3>();
@@ -161,6 +161,7 @@ namespace EcoCore.Resources.EcoStations
                 if (d.TryGetValue("staffPositions",out v)) foreach (object rawPosition in EcoJson.AsArray(v))
                 { EcoVector3 p=ReadPosition(EcoJson.AsObject(rawPosition)); if (Valid(p)) s.StaffPositions.Add(p); }
                 if (s.StaffPositions.Count==0 && s.Staff.HasValue) s.StaffPositions.Add(s.Staff.Value);
+                if (s.StaffPositions.Count==0) s.NeedsCalibration=true;
                 if (d.TryGetValue("ambientVehicles",out v)) foreach (object rawPosition in EcoJson.AsArray(v))
                 { EcoVector3 p=ReadPosition(EcoJson.AsObject(rawPosition)); if (Valid(p)) s.AmbientVehicles.Add(p); }
                 if (d.TryGetValue("doors",out v)) foreach (object rawDoor in EcoJson.AsArray(v))
@@ -178,6 +179,7 @@ namespace EcoCore.Resources.EcoStations
                 if (d.TryGetValue("points", out v)) foreach (object rp in EcoJson.AsArray(v))
                 {
                     Dictionary<string, object> p=EcoJson.AsObject(rp);
+                    if (EcoJson.GetBool(p,"needsInGameCalibration",false)) s.NeedsCalibration=true;
                     string type=EcoJson.GetString(p,"type","");
                     EcoVector3 pos=ReadPosition(p);
                     double radius=EcoJson.GetDouble(p,"radius",2.5);
@@ -317,6 +319,8 @@ namespace EcoCore.Resources.EcoStations
         {
             if ((DateTime.UtcNow-_lastUse).TotalMilliseconds < 900) return;
             _lastUse=DateTime.UtcNow;
+            if (string.Equals(type,"duty",StringComparison.OrdinalIgnoreCase) && s.NeedsCalibration)
+                Notify("Calibre los puntos en cada sala con eco stations calibrate "+s.Id+" <tipo>. En recepción use eco stations calibrate "+s.Id+" staff.");
             var menu=LspdfrBridge.Current as IEcoStationMenu;
             if (menu != null)
             {
@@ -329,7 +333,7 @@ namespace EcoCore.Resources.EcoStations
             switch (type.ToLowerInvariant())
             {
                 case "duty": Notify("Servicio actualizado."); break;
-                case "locker": Notify("Vestuario disponible. Seleccione el uniforme en EUPMenu."); break;
+                case "locker": Notify("Vestuario: '+' (junto a Enter) abre EUPMenu | Pausa -> LSPDFR -> Personaje para CNP UPR/UIP y GC USECIC."); break;
                 case "garage": Notify("Garaje. Use eco stations spawn <modelo>."); break;
                 case "evidence":
                     Notify("Pruebas pendientes de análisis: "+_core.Database.Scalar<long>("SELECT COUNT(*) FROM ev_items WHERE status IN (@collected,@queued)", EcoParams.From(new { collected="collected", queued="queued_lab" }))); break;
@@ -436,7 +440,7 @@ namespace EcoCore.Resources.EcoStations
                     if (menu.SetAvailableForCalls(available)) { _available=available; Notify(available ? "Disponible para avisos." : "No disponible para avisos."); }
                     break;
                 case "restore": Notify(menu.RestorePlayerCondition() ? "Salud y protección restauradas." : "No se pudo restaurar la condición."); break;
-                case "eup": Notify("Abra EUPMenu desde su menú habitual para elegir uniforme."); break;
+                case "eup": Notify("Pulse '+' (junto a Enter) para EUPMenu, o Pausa -> LSPDFR -> Personaje para CNP UPR/UIP y GC USECIC."); break;
                 case "spawn":
                     int previousVehicle=_vehicle;
                     Publish("stations","spawn "+value);

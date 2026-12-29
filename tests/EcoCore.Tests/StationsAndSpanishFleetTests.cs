@@ -64,6 +64,8 @@ namespace EcoCore.Tests
                     EcoStationsResource station = new EcoStationsResource();
                     h.Load(station, dir);
                     bridge.WorldState.PlayerPosition = new EcoVector3(460.3052, -990.7862, 30.68962);
+                    h.Bus.Publish(new ConsoleCommandEvent("stations", "use duty"));
+                    Assert.Contains(bridge.GameState.Notifications, n => n.Contains("eco stations calibrate lspd-mission-row"));
                     int requests = 0;
                     h.Bus.Subscribe<EmergencyServiceRequestedEvent>(delegate(EmergencyServiceRequestedEvent e) { requests++; });
                     h.Bus.Publish(new ConsoleCommandEvent("stations", "calibrate lspd-mission-row ops"));
@@ -78,17 +80,38 @@ namespace EcoCore.Tests
         }
 
         [Fact]
-        public void FleetTemplates_ContainOnlyVanillaFallbackVehicles()
+        public void FleetTemplates_UseOnlyVanillaOrDeclaredSpanishModels()
         {
             HashSet<string> allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            { "police","police2","police3","policeb","polmav","ambulance","firetruk","towtruck","towtruck2","flatbed","romero","speedo","fbi","fbi2","sheriff","sheriff2","policet" };
+            { "police","police2","police3","police4","policeb","polmav","ambulance","firetruk","towtruck","towtruck2","flatbed","romero","speedo","fbi","fbi2","sheriff","sheriff2","policet","swift2","riot","pranger","crusader","barracks" };
+            Dictionary<string, object> modelsJson = EcoJson.AsObject(EcoJson.Parse(File.ReadAllText(Path.Combine(Root(), "config", "agencies_es", "models.json"), Encoding.UTF8)));
+            foreach (KeyValuePair<string, object> kv in modelsJson)
+                foreach (object item in EcoJson.AsArray(kv.Value))
+                    allowed.Add(Convert.ToString(item).Trim());
+
             foreach (string name in new[] { "agency", "DefaultRegions", "CustomRegions", "SpecialUnits", "duty_selection" })
             {
                 XmlDocument doc = new XmlDocument();
                 doc.Load(Path.Combine(Root(), "config", "agencies_es", name + ".es.xml"));
+                Assert.False(doc.FirstChild != null && doc.FirstChild.NodeType == XmlNodeType.XmlDeclaration, name + " no debe tener <?xml>.");
                 foreach (XmlNode node in doc.SelectNodes("//Vehicle"))
                     Assert.True(allowed.Contains(node.InnerText.Trim()), name + ": " + node.InnerText);
             }
+        }
+
+        [Fact]
+        public void RepoDefaults_EnableSpanishProfileAndMultiplayerMaps()
+        {
+            Dictionary<string, object> stationCfg = EcoJson.AsObject(EcoJson.Parse(
+                File.ReadAllText(Path.Combine(Root(), "src", "EcoStations", "config.json"), Encoding.UTF8)));
+            Assert.True(EcoJson.GetBool(stationCfg, "enableMultiplayerMaps", false));
+            List<string> garage = new List<string>();
+            foreach (object m in EcoJson.AsArray(stationCfg["garageModels"])) garage.Add(Convert.ToString(m));
+            foreach (string req in new[] { "police", "c4stella", "police2", "police3", "police4", "policeb", "sheriff", "pathfigc", "gcbmw", "zafiradgt" })
+                Assert.Contains(req, garage);
+
+            string ini = File.ReadAllText(Path.Combine(Root(), "config", "ecocore.ini"), Encoding.UTF8);
+            Assert.Contains("RegionProfile=es", ini);
         }
     }
 }

@@ -80,6 +80,7 @@ tools/voice_gen/*.log
 # Generated v3 audio and manual mod inbox
 audio/voices_es_es_v3/
 audio/voices_es_es_v4_extra/
+audio/voices_es_es_v5/
 .local/
 tools/voice_gen/cast_refs_candidates/
 tools/voice_gen/cast_refs_bak/
@@ -87,3 +88,19 @@ spanish_mods_inbox/**
 !spanish_mods_inbox/**/
 !spanish_mods_inbox/**/.gitkeep
 !spanish_mods_inbox/README.md
+
+# Game assets, archives, and auxiliary tool build artifacts
+*.zip
+*.rar
+*.7z
+*.yft
+*.ytd
+*.ydd
+*.rpf
+*.ymap
+*.ytyp
+*.awc
+*.oac
+*.gguf
+build/rpf_audit/bin/
+build/rpf_audit/obj/

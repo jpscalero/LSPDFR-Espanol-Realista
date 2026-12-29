@@ -57,6 +57,7 @@ namespace EcoCore.Tests
                     Assert.True(career.ShiftActive);
                     NotificationEvent briefing = notifications.Find(n => n.Title == "Briefing de turno");
                     Assert.NotNull(briefing);
+                    Assert.False(briefing.Message.StartsWith("Briefing de turno:", StringComparison.OrdinalIgnoreCase));
                     Assert.Contains("Cadete", briefing.Message);
                     Assert.Contains("Test Officer", briefing.Message);
                     Assert.Contains("Carbine Rifle", briefing.Message);

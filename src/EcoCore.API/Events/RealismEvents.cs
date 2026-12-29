@@ -20,13 +20,18 @@ namespace EcoCore.API.Events
 
     public sealed class PlateQueriedEvent : EcoEventBase
     {
-        public PlateQueriedEvent(string plate, string ownerIdentifier, string model, string status, bool foundInRecords) : base("records.plateQueried")
-        { Plate = plate ?? string.Empty; OwnerIdentifier = ownerIdentifier ?? string.Empty; Model = model ?? string.Empty; Status = status ?? string.Empty; FoundInRecords = foundInRecords; }
+        public PlateQueriedEvent(string plate, string ownerIdentifier, string model, string status, bool foundInRecords)
+            : this(plate, ownerIdentifier, model, status, foundInRecords, string.Empty, string.Empty) { }
+
+        public PlateQueriedEvent(string plate, string ownerIdentifier, string model, string status, bool foundInRecords, string vehicleType, string color) : base("records.plateQueried")
+        { Plate = plate ?? string.Empty; OwnerIdentifier = ownerIdentifier ?? string.Empty; Model = model ?? string.Empty; Status = status ?? string.Empty; FoundInRecords = foundInRecords; VehicleType = vehicleType ?? string.Empty; Color = color ?? string.Empty; }
         public string Plate { get; private set; }
         public string OwnerIdentifier { get; private set; }
         public string Model { get; private set; }
         public string Status { get; private set; }
         public bool FoundInRecords { get; private set; }
+        public string VehicleType { get; private set; }
+        public string Color { get; private set; }
     }
 
     public sealed class WarrantIssuedEvent : EcoEventBase
@@ -107,11 +112,16 @@ namespace EcoCore.API.Events
 
     public sealed class TrafficStopStartedEvent : EcoEventBase
     {
-        public TrafficStopStartedEvent(string plate, string location, string officer) : base("traffic.stopStarted")
-        { Plate = plate ?? string.Empty; Location = location ?? string.Empty; Officer = officer ?? string.Empty; }
+        public TrafficStopStartedEvent(string plate, string location, string officer)
+            : this(plate, location, officer, string.Empty, string.Empty) { }
+
+        public TrafficStopStartedEvent(string plate, string location, string officer, string vehicleType, string color) : base("traffic.stopStarted")
+        { Plate = plate ?? string.Empty; Location = location ?? string.Empty; Officer = officer ?? string.Empty; VehicleType = vehicleType ?? string.Empty; Color = color ?? string.Empty; }
         public string Plate { get; private set; }
         public string Location { get; private set; }
         public string Officer { get; private set; }
+        public string VehicleType { get; private set; }
+        public string Color { get; private set; }
     }
 
     public sealed class TrafficStopEndedEvent : EcoEventBase

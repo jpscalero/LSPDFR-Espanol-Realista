@@ -79,6 +79,7 @@ namespace EcoCore.Resources.EcoComms
         private sealed class BankTurn
         {
             public string File;
+            public string ResolvedPath;
             public string DialogueId;
             public int Variant;
             public int TurnIndex;
@@ -102,6 +103,14 @@ namespace EcoCore.Resources.EcoComms
             public long IncidentId;
         }
 
+        private sealed class QueuedDialogueRequest
+        {
+            public string DialogueId;
+            public long IncidentId;
+            public bool PedIsDead;
+            public DateTime ExpiresUtc;
+        }
+
         private readonly object _sync = new object();
         private readonly IEcoCore _core;
         private readonly string _bankPath;
@@ -115,6 +124,7 @@ namespace EcoCore.Resources.EcoComms
         private readonly Dictionary<string, Queue<string>> _speakerRotation = new Dictionary<string, Queue<string>>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> _speakerService = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Queue<QueuedTurn> _queue = new Queue<QueuedTurn>();
+        private QueuedDialogueRequest _pendingNext;
         private string _bankManifestPath = string.Empty;
         private bool _bankAvailable;
         private bool _dialoguesAvailable;
@@ -154,14 +164,17 @@ namespace EcoCore.Resources.EcoComms
                 _speakerRotation.Clear();
                 _speakerService.Clear();
                 _queue.Clear();
+                _pendingNext = null;
                 _activeDialogueId = string.Empty;
                 _activeIncidentId = 0;
                 _criticalActive = false;
                 _bankAvailable = false;
                 _dialoguesAvailable = false;
                 LoadDialoguesLocked();
+                LoadV5DialoguesLocked();
                 LoadManifestLocked();
                 ApplyVoicePatchLocked();
+                LoadV5BankLocked();
                 if (!_bankAvailable && _core != null)
                     _core.Log.Warn("EcoDialogueRunner: sin banco v2 en '" + _bankPath + "'; EcoComms usara el banco antiguo.");
             }
@@ -194,7 +207,8 @@ namespace EcoCore.Resources.EcoComms
                     foreach (BankTurn turn in turns)
                     {
                         if (turn.Variant!=variant || turn.TurnIndex!=index || turn.SpeakerId!=speaker || turn.Text!=old) continue;
-                        turn.File=full;
+                        turn.File=file;
+                        turn.ResolvedPath=full;
                         turn.Text=EcoJson.GetString(entry,"text",turn.Text);
                         turn.DurationMs=Math.Max(200,(int)EcoJson.GetDouble(entry,"duration_ms",turn.DurationMs));
                     }
@@ -203,13 +217,39 @@ namespace EcoCore.Resources.EcoComms
             catch (Exception ex) { if (_core!=null) _core.Log.Warn("EcoComms: parche de voz v4: "+ex.Message); }
         }
 
+        private void LoadV5DialoguesLocked()
+        {
+            if (string.IsNullOrWhiteSpace(_dialoguesPath)) return;
+            string dir = Path.GetDirectoryName(_dialoguesPath);
+            if (string.IsNullOrWhiteSpace(dir)) return;
+            string v5Path = Path.Combine(dir, "dialogues_es_es_v5.json");
+            if (string.Equals(v5Path, _dialoguesPath, StringComparison.OrdinalIgnoreCase)) return;
+            LoadDialoguesFromFileLocked(v5Path);
+        }
+
+        private void LoadV5BankLocked()
+        {
+            if (string.IsNullOrWhiteSpace(_bankPath)) return;
+            DirectoryInfo parent = Directory.GetParent(_bankPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            if (parent == null) return;
+            string v5Dir = Path.Combine(parent.FullName, "voices_es_es_v5");
+            string v5Manifest = Path.Combine(v5Dir, "voices_manifest.json");
+            if (string.Equals(v5Dir, _bankPath, StringComparison.OrdinalIgnoreCase) || !File.Exists(v5Manifest)) return;
+            LoadManifestFileLocked(v5Dir, v5Manifest, true);
+        }
+
         private void LoadDialoguesLocked()
         {
-            if (string.IsNullOrWhiteSpace(_dialoguesPath) || !File.Exists(_dialoguesPath)) return;
+            LoadDialoguesFromFileLocked(_dialoguesPath);
+        }
+
+        private void LoadDialoguesFromFileLocked(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
             try
             {
                 object parsed;
-                if (!EcoJson.TryParse(File.ReadAllText(_dialoguesPath, Encoding.UTF8), out parsed)) return;
+                if (!EcoJson.TryParse(File.ReadAllText(path, Encoding.UTF8), out parsed)) return;
                 Dictionary<string, object> root = EcoJson.AsObject(parsed);
                 object listValue;
                 if (!root.TryGetValue("dialogues", out listValue)) return;
@@ -259,11 +299,16 @@ namespace EcoCore.Resources.EcoComms
         private void LoadManifestLocked()
         {
             _bankManifestPath = Path.IsPathRooted(_manifestFile) ? _manifestFile : Path.Combine(_bankPath, _manifestFile);
-            if (!File.Exists(_bankManifestPath)) return;
+            LoadManifestFileLocked(_bankPath, _bankManifestPath, false);
+        }
+
+        private void LoadManifestFileLocked(string folder, string manifestPath, bool resolveAbsolutePath)
+        {
+            if (string.IsNullOrWhiteSpace(manifestPath) || !File.Exists(manifestPath)) return;
             try
             {
                 object parsed;
-                if (!EcoJson.TryParse(File.ReadAllText(_bankManifestPath, Encoding.UTF8), out parsed)) return;
+                if (!EcoJson.TryParse(File.ReadAllText(manifestPath, Encoding.UTF8), out parsed)) return;
                 Dictionary<string, object> root = EcoJson.AsObject(parsed);
                 object entriesValue;
                 if (!root.TryGetValue("entries", out entriesValue)) return;
@@ -278,9 +323,11 @@ namespace EcoCore.Resources.EcoComms
                     string service = EcoJson.GetString(o, "service", string.Empty).ToLowerInvariant();
                     _speakerService[speaker] = service;
                     if (string.IsNullOrWhiteSpace(dialogueId)) continue;
+                    string resolved = resolveAbsolutePath && !Path.IsPathRooted(file) ? Path.Combine(folder, file) : string.Empty;
                     BankTurn turn = new BankTurn
                     {
                         File = file,
+                        ResolvedPath = resolved,
                         DialogueId = dialogueId,
                         Variant = (int)EcoJson.GetDouble(o, "variant", 1),
                         TurnIndex = (int)EcoJson.GetDouble(o, "turn_index", 0),
@@ -300,11 +347,11 @@ namespace EcoCore.Resources.EcoComms
                     list.Add(turn);
                     dialogueTurns++;
                 }
-                _bankAvailable = dialogueTurns > 0;
+                if (dialogueTurns > 0) _bankAvailable = true;
             }
             catch (Exception ex)
             {
-                if (_core != null) _core.Log.Warn("EcoDialogueRunner: error cargando manifiesto v2: " + ex.Message);
+                if (_core != null) _core.Log.Warn("EcoDialogueRunner: error cargando manifiesto: " + ex.Message);
             }
         }
 
@@ -356,7 +403,16 @@ namespace EcoCore.Resources.EcoComms
                 bool critical = string.Equals(dialogueId, "pol_officer_panic", StringComparison.OrdinalIgnoreCase);
                 if (IsPlaying && !critical)
                 {
-                    // Channel busy: keep the current conversation, ignore non-critical overlaps.
+                    if (!string.Equals(_activeDialogueId, dialogueId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _pendingNext = new QueuedDialogueRequest
+                        {
+                            DialogueId = dialogueId,
+                            IncidentId = incidentId,
+                            PedIsDead = pedIsDead,
+                            ExpiresUtc = nowUtc.AddSeconds(12)
+                        };
+                    }
                     return false;
                 }
                 if (critical)
@@ -365,6 +421,7 @@ namespace EcoCore.Resources.EcoComms
                     IEcoAudioBridge audio = LspdfrBridge.Audio;
                     if (audio != null) { try { audio.StopBus(EcoAudioBus.Dispatch); } catch { } }
                     _queue.Clear();
+                    _pendingNext = null;
                     _activeDialogueId = string.Empty;
                     _criticalActive = true;
                 }
@@ -372,23 +429,29 @@ namespace EcoCore.Resources.EcoComms
                 {
                     _criticalActive = false;
                 }
-                int variantNumber = ChooseVariantLocked(def, dialogueId, incidentId);
-                _cooldown[cooldownKey] = nowUtc;
-                if (_cooldown.Count > 512) _cooldown.Clear();
-                _activeIncidentId = incidentId;
-                _activeDialogueId = dialogueId;
-                _lastVariant = variantNumber;
-                _nextTurnUtc = nowUtc;
-                QueueVariantLocked(def, bankTurns, variantNumber, incidentId, critical, nowUtc);
-                if (_queue.Count == 0)
-                {
-                    _activeDialogueId = string.Empty;
-                    return false;
-                }
-                if (_core != null)
-                    _core.Log.Info("EcoDialogueRunner: " + dialogueId + " v" + variantNumber + " incidente " + incidentId + " (" + _queue.Count + " turnos, " + (critical ? "Critical" : "Dispatch") + ").");
-                return true;
+                return StartLocked(def, bankTurns, dialogueId, incidentId, critical, nowUtc);
             }
+        }
+
+        private bool StartLocked(DialogueDef def, List<BankTurn> bankTurns, string dialogueId, long incidentId, bool critical, DateTime nowUtc)
+        {
+            int variantNumber = ChooseVariantLocked(def, dialogueId, incidentId);
+            string cooldownKey = incidentId.ToString(CultureInfo.InvariantCulture) + "|" + dialogueId;
+            _cooldown[cooldownKey] = nowUtc;
+            if (_cooldown.Count > 512) _cooldown.Clear();
+            _activeIncidentId = incidentId;
+            _activeDialogueId = dialogueId;
+            _lastVariant = variantNumber;
+            _nextTurnUtc = nowUtc;
+            QueueVariantLocked(def, bankTurns, variantNumber, incidentId, critical, nowUtc);
+            if (_queue.Count == 0)
+            {
+                _activeDialogueId = string.Empty;
+                return false;
+            }
+            if (_core != null)
+                _core.Log.Info("EcoDialogueRunner: " + dialogueId + " v" + variantNumber + " incidente " + incidentId + " (" + _queue.Count + " turnos, " + (critical ? "Critical" : "Dispatch") + ").");
+            return true;
         }
 
         private int ChooseVariantLocked(DialogueDef def, string dialogueId, long incidentId)
@@ -431,7 +494,7 @@ namespace EcoCore.Resources.EcoComms
                 }
                 if (takes.Count == 0) continue;
                 BankTurn chosen = PickTakeLocked(locks, turn, takes);
-                string path = Path.Combine(_bankPath, chosen.File);
+                string path = !string.IsNullOrWhiteSpace(chosen.ResolvedPath) ? chosen.ResolvedPath : (Path.IsPathRooted(chosen.File) ? chosen.File : Path.Combine(_bankPath, chosen.File));
                 if (!File.Exists(path))
                 {
                     if (_core != null) _core.Log.Warn("EcoDialogueRunner: falta WAV " + path);
@@ -477,12 +540,26 @@ namespace EcoCore.Resources.EcoComms
                 {
                     if (!string.IsNullOrEmpty(_activeDialogueId))
                     {
+                        if (nowUtc < _nextTurnUtc) return;
                         ReleaseLocksLocked(_activeIncidentId);
                         _activeDialogueId = string.Empty;
                         _activeIncidentId = 0;
                         _criticalActive = false;
                     }
-                    return;
+                    if (_pendingNext != null)
+                    {
+                        QueuedDialogueRequest pending = _pendingNext;
+                        _pendingNext = null;
+                        DialogueDef pDef;
+                        List<BankTurn> pTurns;
+                        if (pending.ExpiresUtc > nowUtc && _dialogues.TryGetValue(pending.DialogueId, out pDef)
+                            && (!pDef.RequiresDead || pending.PedIsDead)
+                            && _turnsByDialogue.TryGetValue(pending.DialogueId, out pTurns) && pTurns.Count > 0)
+                        {
+                            StartLocked(pDef, pTurns, pending.DialogueId, pending.IncidentId, false, nowUtc);
+                        }
+                    }
+                    if (_queue.Count == 0) return;
                 }
                 if (nowUtc < _nextTurnUtc) return;
                 IEcoAudioBridge audio = LspdfrBridge.Audio;
@@ -513,6 +590,7 @@ namespace EcoCore.Resources.EcoComms
                 IEcoAudioBridge audio = LspdfrBridge.Audio;
                 if (audio != null) { try { audio.StopBus(EcoAudioBus.Dispatch); } catch { } }
                 _queue.Clear();
+                _pendingNext = null;
                 ReleaseLocksLocked(_activeIncidentId);
                 _activeDialogueId = string.Empty;
                 _activeIncidentId = 0;

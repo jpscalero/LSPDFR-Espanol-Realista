@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <Agencies>
   <Agency>
     <Name>Policía Nacional</Name>
@@ -11,27 +10,16 @@
       <Name>Patrol Unit</Name>
       <Vehicles>
         <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police2</Vehicle>
+        <Vehicle>c4stella</Vehicle>
+        <Vehicle>police4</Vehicle>
         <Vehicle>police3</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 70% chance of male peds -->
-        <Ped chance="60" outfit="lspd_cop.m_base" inventory="patrol">mp_m_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="10" outfit="lspd_cop" inventory="patrol_stun">mp_m_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
-        <!-- 30% chance of female peds -->
-        <Ped chance="25" outfit="lspd_cop.f_base" inventory="patrol">mp_f_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="5" outfit="lspd_cop" inventory="patrol_stun">mp_f_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
+        <!-- 75% agentes masculinos, 25% femeninos sobre s_m_y_cop_01 / s_f_y_cop_01 -->
+        <Ped chance="55" inventory="patrol">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol_stun">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol">s_f_y_cop_01</Ped>
+        <Ped chance="5" inventory="patrol_stun">s_f_y_cop_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
@@ -43,14 +31,47 @@
         <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
+    <Loadout chance="30">
+      <Name>Policía Local</Name>
+      <Vehicles>
+        <Vehicle>police2</Vehicle>
+      </Vehicles>
+      <Peds>
+        <Ped chance="55" inventory="patrol">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol_stun">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol">s_f_y_cop_01</Ped>
+        <Ped chance="5" inventory="patrol_stun">s_f_y_cop_01</Ped>
+      </Peds>
+      <NumPeds min="2" max="2" />
+      <Flags>
+        <Flag>RespondsAsTransport</Flag>
+        <Flag>RespondsAsBackup</Flag>
+        <Flag>SpawnsAmbiently</Flag>
+      </Flags>
+    </Loadout>
+    <Loadout chance="12">
+      <Name>Motor Unit</Name>
+      <Vehicles>
+        <Vehicle>policeb</Vehicle>
+      </Vehicles>
+      <Peds>
+        <Ped inventory="biker">s_m_y_cop_01</Ped>
+      </Peds>
+      <NumPeds min="1" max="1" />
+      <Flags>
+        <Flag>RespondsAsBackup</Flag>
+        <Flag>SpawnsAmbiently</Flag>
+      </Flags>
+    </Loadout>
     <Loadout>
       <Name>Transport Unit</Name>
       <Vehicles>
         <Vehicle>policet</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="1,2,3,5,6,19">police</Vehicle>
+        <Vehicle>police3</Vehicle>
+        <Vehicle>police4</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="100" outfit="lspd_cop">mp_m_freemode_01</Ped>
+        <Ped chance="100" inventory="patrol">s_m_y_cop_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>RespondsAsTransport</Flags>
@@ -59,81 +80,54 @@
     <Loadout chance="10">
       <Name>Off Road Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>police3</Vehicle>
+        <Vehicle>police4</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 70% chance of male peds -->
-        <Ped chance="60" outfit="lspd_cop.m_base" inventory="patrol">mp_m_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="10" outfit="lspd_cop" inventory="patrol_stun">mp_m_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
-        <!-- 30% chance of female peds -->
-        <Ped chance="25" outfit="lspd_cop.f_base" inventory="patrol">mp_f_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="5" outfit="lspd_cop" inventory="patrol_stun">mp_f_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
+        <Ped chance="55" inventory="patrol">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol_stun">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol">s_f_y_cop_01</Ped>
+        <Ped chance="5" inventory="patrol_stun">s_f_y_cop_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
     <Loadout chance="15">
       <Name>High Speed Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>police4</Vehicle>
+        <Vehicle>c4stella</Vehicle>
         <Vehicle>police</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 70% chance of male peds -->
-        <Ped chance="60" outfit="lspd_cop.m_base" inventory="patrol">mp_m_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="10" outfit="lspd_cop" inventory="patrol_stun">mp_m_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
-        <!-- 30% chance of female peds -->
-        <Ped chance="25" outfit="lspd_cop.f_base" inventory="patrol">mp_f_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="5" outfit="lspd_cop" inventory="patrol_stun">mp_f_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
+        <Ped chance="55" inventory="patrol">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol_stun">s_m_y_cop_01</Ped>
+        <Ped chance="20" inventory="patrol">s_f_y_cop_01</Ped>
+        <Ped chance="5" inventory="patrol_stun">s_f_y_cop_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
-    <Loadout chance="3">
+    <Loadout chance="5">
       <Name>Classic Unit</Name>
       <Vehicles>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="1,2,3,4,5,12">police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="1,2,3,4,11">police</Vehicle>
+        <Vehicle>police</Vehicle>
+        <Vehicle>police4</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 70% chance of male peds -->
-        <Ped chance="60" outfit="lspd_cop.m_base" inventory="patrol">mp_m_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="10" outfit="lspd_cop" inventory="patrol_stun">mp_m_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
-        <!-- 30% chance of female peds -->
-        <Ped chance="25" outfit="lspd_cop.f_base" inventory="patrol">mp_f_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="5" outfit="lspd_cop" inventory="patrol_stun">mp_f_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
+        <Ped chance="75" inventory="patrol">s_m_y_cop_01</Ped>
+        <Ped chance="25" inventory="patrol_stun">s_f_y_cop_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
   </Agency>
@@ -147,117 +141,92 @@
     <Loadout>
       <Name>Patrol Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
         <Vehicle>sheriff</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
+        <Vehicle>pathfigar</Vehicle>
+        <Vehicle>pathfiff</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 75% chance of male peds -->
         <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <!-- 60% chance of male sheriff ped with basic patrol inventory -->
         <Ped chance="15" inventory="patrol_stun">s_m_y_sheriff_01</Ped>
-        <!-- 15% chance of male sheriff ped with stun gun -->
-        <!-- 25% chance of female peds -->
         <Ped chance="20" inventory="patrol">s_f_y_sheriff_01</Ped>
-        <!-- 20% chance of female sheriff ped with basic patrol inventory -->
         <Ped chance="5" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
-        <!-- 5% chance of female sheriff ped with stun gun -->
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
-    <Loadout chance="12">
+    <Loadout chance="18">
       <Name>Off Road Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
+        <Vehicle>pathfigar</Vehicle>
+        <Vehicle>pathfiff</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 75% chance of male peds -->
         <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <!-- 60% chance of male sheriff ped with basic patrol inventory -->
         <Ped chance="15" inventory="patrol_stun">s_m_y_sheriff_01</Ped>
-        <!-- 15% chance of male sheriff ped with stun gun -->
-        <!-- 25% chance of female peds -->
         <Ped chance="20" inventory="patrol">s_f_y_sheriff_01</Ped>
-        <!-- 20% chance of female sheriff ped with basic patrol inventory -->
         <Ped chance="5" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
-        <!-- 5% chance of female sheriff ped with stun gun -->
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
-    <Loadout chance="12">
+    <Loadout chance="14">
       <Name>High Speed Unit</Name>
       <Peds>
-        <!-- 75% chance of male peds -->
         <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <!-- 60% chance of male sheriff ped with basic patrol inventory -->
         <Ped chance="15" inventory="patrol_stun">s_m_y_sheriff_01</Ped>
-        <!-- 15% chance of male sheriff ped with stun gun -->
-        <!-- 25% chance of female peds -->
         <Ped chance="20" inventory="patrol">s_f_y_sheriff_01</Ped>
-        <!-- 20% chance of female sheriff ped with basic patrol inventory -->
         <Ped chance="5" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
-        <!-- 5% chance of female sheriff ped with stun gun -->
       </Peds>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>sheriff</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
       </Vehicles>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
+      </Flags>
+    </Loadout>
+    <Loadout chance="12">
+      <Name>Motor Unit</Name>
+      <Vehicles>
+        <Vehicle>gcbmw</Vehicle>
+      </Vehicles>
+      <Peds>
+        <Ped inventory="biker">s_m_y_sheriff_01</Ped>
+      </Peds>
+      <NumPeds min="1" max="1" />
+      <Flags>
+        <Flag>RespondsAsBackup</Flag>
+        <Flag>SpawnsAmbiently</Flag>
       </Flags>
     </Loadout>
     <Loadout chance="4">
       <Name>Classic Unit</Name>
       <Vehicles>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="8,9,19,20">police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="7,8">police</Vehicle>
+        <Vehicle>sheriff</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 70% chance of male peds -->
-        <Ped chance="60" outfit="lspd_cop.m_base" inventory="patrol">mp_m_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="10" outfit="lspd_cop" inventory="patrol_stun">mp_m_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
-        <!-- 30% chance of female peds -->
-        <Ped chance="25" outfit="lspd_cop.f_base" inventory="patrol">mp_f_freemode_01</Ped>
-        <!-- Specifically the "base" variation, with no rank insignia -->
-        <Ped chance="5" outfit="lspd_cop" inventory="patrol_stun">mp_f_freemode_01</Ped>
-        <!-- Any variation - could possibly have rank insignia - will also have a stun weapon -->
+        <Ped chance="75" inventory="patrol">s_m_y_sheriff_01</Ped>
+        <Ped chance="25" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
   </Agency>
@@ -271,8 +240,7 @@
     <Loadout>
       <Name>Motor Unit</Name>
       <Vehicles>
-        <Vehicle>policeb</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="4,16">police</Vehicle>
+        <Vehicle>gcbmw</Vehicle>
       </Vehicles>
       <Peds>
         <Ped comp_uppr="1" comp_decl="1" comp_lowr="0" prop_head="0" helmet="true" inventory="biker">s_m_y_hwaycop_01</Ped>
@@ -280,90 +248,72 @@
       <NumPeds min="1" max="1" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
     <Loadout>
       <Name>Patrol Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>sheriff</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="70" inventory="patrol">s_m_y_sheriff_01</Ped>
+        <Ped chance="30" inventory="patrol">s_m_y_hwaycop_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
-    <Loadout chance="10">
+    <Loadout chance="12">
       <Name>Off Road Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="8,9,20,21">police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="10,22,25">police</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
+        <Vehicle>pathfigar</Vehicle>
+        <Vehicle>pathfiff</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 75% chance of male peds -->
         <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <!-- 60% chance of male sheriff ped with basic patrol inventory -->
         <Ped chance="15" inventory="patrol_stun">s_m_y_sheriff_01</Ped>
-        <!-- 15% chance of male sheriff ped with stun gun -->
-        <!-- 25% chance of female peds -->
         <Ped chance="20" inventory="patrol">s_f_y_sheriff_01</Ped>
-        <!-- 20% chance of female sheriff ped with basic patrol inventory -->
         <Ped chance="5" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
-        <!-- 5% chance of female sheriff ped with stun gun -->
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
     <Loadout chance="18">
       <Name>High Speed Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
-        <Vehicle>police</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>sheriff</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="70" inventory="patrol">s_m_y_sheriff_01</Ped>
+        <Ped chance="30" inventory="patrol">s_m_y_hwaycop_01</Ped>
       </Peds>
-      <NumPeds min="1" max="1" />
+      <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
     <Loadout chance="5">
       <Name>Classic Unit</Name>
       <Vehicles>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="6,7,10,11">police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="5,6,10">police</Vehicle>
+        <Vehicle>sheriff</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped inventory="patrol">s_m_y_sheriff_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags />
@@ -404,19 +354,15 @@
     <Loadout>
       <Name>SWAT Unit</Name>
       <Vehicles>
-        <Vehicle extra_1="false" extra_2="false">police</Vehicle>
+        <Vehicle extra_1="false" extra_2="false">police3</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="70" comp_head="0" comp_uppr="0" comp_tex_uppr="0" comp_task="2" comp_accs="2" randomizeProps="false" prop_eyes="2">s_m_y_cop_01</Ped>
-        <Ped chance="15" comp_head="1" comp_uppr="0" comp_tex_uppr="1" comp_task="2" comp_accs="2" randomizeProps="false" prop_eyes="2">s_m_y_cop_01</Ped>
-        <Ped chance="15" comp_head="2" comp_uppr="0" comp_tex_uppr="2" comp_task="2" comp_accs="2" randomizeProps="false" prop_eyes="2">s_m_y_cop_01</Ped>
+        <Ped chance="100" inventory="swat">s_m_y_swat_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>SWAT</Flag>
-        <!-- This is a special flag which enhances the combat abilities of all officers within the loadout. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -429,7 +375,8 @@
     <Loadout>
       <Name>SWAT Unit</Name>
       <Vehicles>
-        <Vehicle>sheriff2</Vehicle>
+        <Vehicle>pathfigar</Vehicle>
+        <Vehicle>pathfiff</Vehicle>
       </Vehicles>
       <Peds>
         <Ped comp_task="2" comp_uppr="0" comp_hand="0" randomizeProps="false">s_m_y_sheriff_01</Ped>
@@ -437,9 +384,7 @@
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>SWAT</Flag>
-        <!-- This is a special flag which enhances the combat abilities of all officers within the loadout. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -453,18 +398,16 @@
     <Loadout>
       <Name>SWAT Unit</Name>
       <Vehicles>
-        <Vehicle>fbi2</Vehicle>
+        <Vehicle>police3</Vehicle>
+        <Vehicle>riot</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="80" outfit="mp_noose.m_base">mp_m_freemode_01</Ped>
-        <Ped chance="20" outfit="mp_noose.f_base">mp_f_freemode_01</Ped>
+        <Ped chance="100" inventory="swat">s_m_y_swat_01</Ped>
       </Peds>
       <NumPeds min="4" max="4" />
       <Flags>
         <Flag>SWAT</Flag>
-        <!-- This is a special flag which enhances the combat abilities of all officers within the loadout. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -485,7 +428,6 @@
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -501,13 +443,12 @@
         <Vehicle weapon="VEHICLE_WEAPON_PLAYER_BUZZARD">polmav</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="80" outfit="mp_noose">mp_m_freemode_01</Ped>
-        <Ped chance="20" outfit="mp_noose">mp_f_freemode_01</Ped>
+        <Ped chance="50">s_m_y_pilot_01</Ped>
+        <Ped chance="50" inventory="swat">s_m_y_swat_01</Ped>
       </Peds>
       <NumPeds min="4" max="4" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -518,19 +459,17 @@
     <Loadout>
       <Name>Rescue Ambulance</Name>
       <Vehicles>
-        <Vehicle livery="2">ambulance</Vehicle>
+        <Vehicle>sprintersamur</Vehicle>
+        <Vehicle>ambulance</Vehicle>
+        <Vehicle>bmwsamur</Vehicle>
+        <Vehicle>porschesamur</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="50" randomizeProps="true">s_m_m_paramedic_01</Ped>
-        <Ped chance="15" outfit="mp_ems">mp_m_freemode_01</Ped>
-        <Ped chance="10" outfit="mp_ems_jacket">mp_m_freemode_01</Ped>
-        <Ped chance="15" outfit="mp_ems">mp_f_freemode_01</Ped>
-        <Ped chance="10" outfit="mp_ems_jacket">mp_f_freemode_01</Ped>
+        <Ped chance="100" randomizeProps="true">s_m_m_paramedic_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -544,16 +483,15 @@
       <Name>Fire Truck</Name>
       <Vehicles>
         <Vehicle>firetruk</Vehicle>
+        <Vehicle>fbi2</Vehicle>
+        <Vehicle>bmwdgpe</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="40" comp_uppr="0" comp_lowr="0" comp_accs="0" randomizeProps="true">s_m_y_fireman_01</Ped>
-        <Ped chance="40" outfit="mp_fire">mp_m_freemode_01</Ped>
-        <Ped chance="20" outfit="mp_fire">mp_f_freemode_01</Ped>
+        <Ped chance="100" comp_uppr="0" comp_lowr="0" comp_accs="0" randomizeProps="true">s_m_y_fireman_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
     <Loadout>
@@ -562,13 +500,11 @@
         <Vehicle>firetruk</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="80" outfit="mp_fire_scba" clipset="move_m@fire">mp_m_freemode_01</Ped>
-        <Ped chance="20" outfit="mp_fire_scba" clipset="move_m@fire">mp_f_freemode_01</Ped>
+        <Ped chance="100" comp_uppr="0" comp_lowr="0" comp_accs="0" randomizeProps="true">s_m_y_fireman_01</Ped>
       </Peds>
       <NumPeds min="4" max="4" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -586,7 +522,6 @@
       <Name>Investigation Team</Name>
       <Vehicles>
         <Vehicle>fbi</Vehicle>
-        <Vehicle>fbi2</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="15" outfit="mp_fib">mp_m_freemode_01</Ped>
@@ -597,15 +532,13 @@
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
     <Loadout>
       <Name>Response Team</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
         <Vehicle>fbi</Vehicle>
-        <Vehicle>fbi2</Vehicle>
+        <Vehicle>police4</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="99">s_m_m_fibsec_01</Ped>
@@ -614,13 +547,12 @@
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
     <Loadout>
       <Name>SWAT Team</Name>
       <Vehicles>
-        <Vehicle>fbi2</Vehicle>
+        <Vehicle>fbi</Vehicle>
       </Vehicles>
       <Peds>
         <Ped comp_tex_decl="1" prop_head="0" inventory="swat">s_m_y_swat_01</Ped>
@@ -628,9 +560,7 @@
       <NumPeds min="4" max="4" />
       <Flags>
         <Flag>SWAT</Flag>
-        <!-- This is a special flag which enhances the combat abilities of all officers within the loadout. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -707,10 +637,10 @@
     <Loadout>
       <Name>Patrol Unit</Name>
       <Vehicles>
-        <Vehicle>police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="22,23">police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="26">police</Vehicle>
-        <Vehicle is_mp="true" use_modkit_liveries="true" livery_multi="26">police</Vehicle>
+        <Vehicle>pathfiff</Vehicle>
+        <Vehicle>pathfigc</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>bmwdgpe</Vehicle>
       </Vehicles>
       <Peds>
         <Ped randomizeProps="true" comp_task="1">s_m_y_ranger_01</Ped>
@@ -719,9 +649,7 @@
       <NumPeds min="1" max="1" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
   </Agency>

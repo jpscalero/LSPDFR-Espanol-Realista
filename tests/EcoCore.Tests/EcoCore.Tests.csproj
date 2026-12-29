@@ -98,6 +98,7 @@
     <Compile Include="EmergencyPhase5Tests.cs" />
     <Compile Include="DialogueV2Tests.cs" />
     <Compile Include="PhaseV4Tests.cs" />
+    <Compile Include="RealismV5Tests.cs" />
     <Compile Include="ResourceManagerTests.cs" />
     <Compile Include="SimpleJsonTests.cs" />
   </ItemGroup>

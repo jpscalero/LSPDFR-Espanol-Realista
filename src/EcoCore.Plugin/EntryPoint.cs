@@ -69,8 +69,15 @@ namespace EcoCore.Plugin
         private bool _playerReady;
         private int _lastWantedLevel = -1;
         private bool _dutySubscribed;
+        private bool _isOnDuty;
         private bool _lspdfrEventsSubscribed;
         private bool _shutdownDone;
+        private DateTime _nextShotsPollUtc = DateTime.MinValue;
+        private DateTime _lastShotsFiredUtc = DateTime.MinValue;
+        private DateTime _lastBackupUtc = DateTime.MinValue;
+        private DateTime _lastVisualUtc = DateTime.MinValue;
+        private DateTime _lastPulloverUtc = DateTime.MinValue;
+        private DateTime _lastContrabandUtc = DateTime.MinValue;
 
         public override void Initialize()
         {
@@ -271,10 +278,28 @@ namespace EcoCore.Plugin
                 _lastWantedLevel = wanted;
                 _kernel.Events.Publish(new PlayerWantedLevelChangedEvent(previous, wanted) { Source = "EcoCore" });
             }
+
+            if (_isOnDuty)
+            {
+                DateTime now = DateTime.UtcNow;
+                if (now >= _nextShotsPollUtc)
+                {
+                    _nextShotsPollUtc = now.AddMilliseconds(250);
+                    bool shooting = false;
+                    try { shooting = character.IsShooting; } catch { }
+                    if (shooting && (now - _lastShotsFiredUtc).TotalSeconds >= 45d)
+                    {
+                        _lastShotsFiredUtc = now;
+                        string zone = _bridge != null ? _bridge.GetPlayerZoneCode() : string.Empty;
+                        PublishDialogueEvent(new UseOfForceEvent(player.Name, string.Empty, "Shots Fired", "Live discharge", zone) { Source = "LSPDFR" });
+                    }
+                }
+            }
         }
 
         private void OnOnDutyStateChanged(bool onDuty)
         {
+            _isOnDuty = onDuty;
             EcoKernel kernel = _kernel;
             if (kernel == null) return;
 
@@ -290,7 +315,21 @@ namespace EcoCore.Plugin
             }
         }
 
-        private static readonly string[] EcoCalloutNames = { "BoloVehicleCallout", "DomesticDisturbanceCallout", "SuspectedDuiCallout", "CrimeSceneEvidenceCallout", "SuspiciousVehicleCallout" };
+        private static readonly string[] EcoCalloutNames =
+        {
+            "BoloVehicleCallout", "DomesticDisturbanceCallout", "SuspectedDuiCallout",
+            "CrimeSceneEvidenceCallout", "SuspiciousVehicleCallout",
+            "BOLO Vehicle", "Domestic Disturbance", "Suspected DUI", "Crime Scene", "Suspicious Vehicle"
+        };
+
+        private static bool IsInternalCallout(string name, string friendly)
+        {
+            string combined = (name ?? string.Empty) + "|" + (friendly ?? string.Empty);
+            if (combined.IndexOf("EcoCore", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            for (int i = 0; i < EcoCalloutNames.Length; i++)
+                if (combined.IndexOf(EcoCalloutNames[i], StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
 
         private void SubscribeLspdfrRadioEvents()
         {
@@ -301,6 +340,12 @@ namespace EcoCore.Plugin
                 LSPD_First_Response.Mod.API.Events.OnPursuitStarted += OnLspdfrPursuitStarted;
                 LSPD_First_Response.Mod.API.Events.OnPursuitEnded += OnLspdfrPursuitEnded;
                 LSPD_First_Response.Mod.API.Events.OnPulloverStarted += OnLspdfrPulloverStarted;
+                LSPD_First_Response.Mod.API.Events.OnPulloverDriverStopped += OnLspdfrPulloverDriverStopped;
+                LSPD_First_Response.Mod.API.Events.OnPedArrested += OnLspdfrPedArrested;
+                LSPD_First_Response.Mod.API.Events.OnBackupUnitCreated += OnLspdfrBackupUnitCreated;
+                LSPD_First_Response.Mod.API.Events.OnPursuitPedHasVisualChanged += OnLspdfrPursuitPedHasVisualChanged;
+                LSPD_First_Response.Mod.API.Events.OnVehicleLookedUp += OnLspdfrVehicleLookedUp;
+                LSPD_First_Response.Mod.API.Events.OnPedContrabandFound += OnLspdfrPedContrabandFound;
                 _lspdfrEventsSubscribed = true;
             }
             catch (Exception ex)
@@ -313,20 +358,193 @@ namespace EcoCore.Plugin
         {
             try
             {
-                string name = string.Empty;
-                try { name = Functions.GetCalloutName(handle) ?? string.Empty; } catch { }
-                if (name.IndexOf("EcoCore", StringComparison.OrdinalIgnoreCase) >= 0) return;
-                for (int i = 0; i < EcoCalloutNames.Length; i++)
-                    if (name.IndexOf(EcoCalloutNames[i], StringComparison.OrdinalIgnoreCase) >= 0) return;
-                PublishPoliceRadio("dispatch", false);
+                string raw = string.Empty;
+                string friendly = string.Empty;
+                try { raw = Functions.GetCalloutName(handle) ?? string.Empty; } catch { }
+                try { friendly = Functions.GetCalloutFriendlyName(handle) ?? string.Empty; } catch { }
+                if (IsInternalCallout(raw, friendly)) return;
+                string zone = _bridge != null ? _bridge.GetPlayerZoneCode() : string.Empty;
+                string agency = GuessAgencyFromZone(zone);
+                string display = !string.IsNullOrWhiteSpace(friendly) ? friendly : raw;
+                PublishDialogueEvent(new CalloutStartedEvent(display, raw, agency, zone, zone) { Source = "LSPDFR" });
             }
             catch { }
         }
 
-        private void OnLspdfrCalloutFinished(LHandle handle) { PublishPoliceRadio("clear", false); }
+        private void OnLspdfrCalloutFinished(LHandle handle)
+        {
+            try
+            {
+                string raw = string.Empty;
+                string friendly = string.Empty;
+                try { raw = Functions.GetCalloutName(handle) ?? string.Empty; } catch { }
+                try { friendly = Functions.GetCalloutFriendlyName(handle) ?? string.Empty; } catch { }
+                if (IsInternalCallout(raw, friendly)) return;
+                string zone = _bridge != null ? _bridge.GetPlayerZoneCode() : string.Empty;
+                string agency = GuessAgencyFromZone(zone);
+                string display = !string.IsNullOrWhiteSpace(friendly) ? friendly : raw;
+                PublishDialogueEvent(new CalloutCompletedEvent(display, raw, agency, zone, TimeSpan.Zero, "Finished") { Source = "LSPDFR" });
+            }
+            catch { }
+        }
+
         private void OnLspdfrPursuitStarted(LHandle handle) { PublishPoliceRadio("pursuit", false); }
         private void OnLspdfrPursuitEnded(LHandle handle) { PublishPoliceRadio("clear", false); }
-        private void OnLspdfrPulloverStarted(LHandle handle) { PublishPoliceRadio("trafficStop", false); }
+
+        private void OnLspdfrPulloverStarted(LHandle handle)
+        {
+            EmitPulloverRadio(handle, false);
+        }
+
+        private void OnLspdfrPulloverDriverStopped(LHandle handle)
+        {
+            EmitPulloverRadio(handle, true);
+        }
+
+        private void EmitPulloverRadio(LHandle handle, bool stopped)
+        {
+            try
+            {
+                DateTime now = DateTime.UtcNow;
+                if (!stopped && (now - _lastPulloverUtc).TotalSeconds < 18d) return;
+                if (stopped && (now - _lastPulloverUtc).TotalSeconds < 4d) return;
+                _lastPulloverUtc = now;
+
+                string plate = string.Empty;
+                string vehType = string.Empty;
+                string vehColor = string.Empty;
+                try
+                {
+                    Ped suspect = Functions.GetPulloverSuspect(handle);
+                    if (suspect != null && suspect.IsValid())
+                    {
+                        Vehicle v = null;
+                        try { v = suspect.CurrentVehicle; } catch { }
+                        if (v == null || !v.IsValid()) { try { v = suspect.LastVehicle; } catch { } }
+                        ExtractVehicleMetadata(v, out plate, out vehType, out vehColor);
+                    }
+                }
+                catch { }
+                string zone = _bridge != null ? _bridge.GetPlayerZoneCode() : string.Empty;
+                string officer = string.Empty;
+                try { if (Game.LocalPlayer != null) officer = Game.LocalPlayer.Name ?? string.Empty; } catch { }
+                PublishDialogueEvent(new TrafficStopStartedEvent(plate, zone, officer, vehType, vehColor) { Source = "LSPDFR" });
+            }
+            catch { }
+        }
+
+        private void OnLspdfrPedArrested(Ped suspect, Ped arrestingOfficer)
+        {
+            try
+            {
+                string officer = string.Empty;
+                try { if (Game.LocalPlayer != null) officer = Game.LocalPlayer.Name ?? string.Empty; } catch { }
+                PublishDialogueEvent(new RightsReadEvent(officer, "Detenido", "Art. 520 LECrim") { Source = "LSPDFR" });
+            }
+            catch { }
+        }
+
+        private void OnLspdfrBackupUnitCreated(Vehicle veh, Vector3 spawnPoint, LSPD_First_Response.EBackupResponseType responseType, LSPD_First_Response.EBackupUnitType unitType, string agencyScriptName)
+        {
+            if (!_isOnDuty) return;
+            DateTime now = DateTime.UtcNow;
+            if ((now - _lastBackupUtc).TotalSeconds < 15d) return;
+            _lastBackupUtc = now;
+            PublishPoliceRadio("backup", false);
+        }
+
+        private void OnLspdfrPursuitPedHasVisualChanged(LHandle pursuit, Ped ped, bool hasVisual, bool hasVisualIncludingHelicopters)
+        {
+            if (!_isOnDuty || !hasVisual) return;
+            DateTime now = DateTime.UtcNow;
+            if ((now - _lastVisualUtc).TotalSeconds < 20d) return;
+            _lastVisualUtc = now;
+            PublishPoliceRadio("pursuit_visual", false);
+        }
+
+        private void OnLspdfrVehicleLookedUp(Vehicle veh, string licensePlate, EntityLookedUpOrigin origin)
+        {
+            try
+            {
+                string plate = licensePlate ?? string.Empty;
+                string vehType = string.Empty;
+                string vehColor = string.Empty;
+                string modelName = string.Empty;
+                bool stolen = false;
+                if (veh != null && veh.IsValid())
+                {
+                    string vehPlate;
+                    ExtractVehicleMetadata(veh, out vehPlate, out vehType, out vehColor);
+                    if (string.IsNullOrWhiteSpace(plate)) plate = vehPlate;
+                    try { Model m = veh.Model; modelName = m.Name ?? string.Empty; } catch { }
+                    try { stolen = veh.IsStolen; } catch { }
+                }
+                string status = stolen ? "stolen" : "checked";
+                PublishDialogueEvent(new PlateQueriedEvent(plate, string.Empty, modelName, status, true, vehType, vehColor) { Source = "LSPDFR" });
+            }
+            catch { }
+        }
+
+        private void OnLspdfrPedContrabandFound(Ped ped, PedContraband contraband)
+        {
+            DateTime now = DateTime.UtcNow;
+            if ((now - _lastContrabandUtc).TotalSeconds < 20d) return;
+            _lastContrabandUtc = now;
+            PublishPoliceRadio("contraband", false);
+        }
+
+        private static string GuessAgencyFromZone(string zone)
+        {
+            string z = (zone ?? string.Empty).ToUpperInvariant();
+            if (z == "SANDY" || z == "PALETO" || z == "GRAPES" || z == "HARMO" || z == "DESRT" || z == "MTCHIL" ||
+                z == "ZANCUDO" || z == "CHU" || z == "CMSW" || z == "RT68" || z == "GREATO" || z == "SLAB" ||
+                z == "PALFOR" || z == "PALCOV" || z == "PROCOB")
+                return "lssd";
+            return "lspd";
+        }
+
+        private static void ExtractVehicleMetadata(Vehicle v, out string plate, out string vehType, out string vehColor)
+        {
+            plate = string.Empty;
+            vehType = string.Empty;
+            vehColor = string.Empty;
+            if (v == null) return;
+            try { if (!v.IsValid()) return; } catch { return; }
+            try { plate = (v.LicensePlate ?? string.Empty).Trim(); } catch { }
+            try
+            {
+                if (v.IsBike) vehType = "moto";
+                else
+                {
+                    string model = string.Empty;
+                    try { model = v.Model.Name ?? string.Empty; } catch { }
+                    string m = model.ToLowerInvariant();
+                    if (m.Contains("van") || m.Contains("rumpo") || m.Contains("speedo") || m.Contains("burrito") || m.Contains("youga") || m.Contains("jumpy") || m.Contains("zafira") || m.Contains("sprinter"))
+                        vehType = "furgoneta";
+                    else if (m.Contains("suv") || m.Contains("granger") || m.Contains("baller") || m.Contains("cavalcade") || m.Contains("pathfi") || m.Contains("patriot"))
+                        vehType = "todoterreno";
+                    else if (m.Contains("truck") || m.Contains("hauler") || m.Contains("phantom") || m.Contains("mule") || m.Contains("benson") || m.Contains("tow"))
+                        vehType = "camion";
+                    else
+                        vehType = "turismo";
+                }
+            }
+            catch { }
+            try
+            {
+                System.Drawing.Color c = v.PrimaryColor;
+                int max = Math.Max(c.R, Math.Max(c.G, c.B));
+                int min = Math.Min(c.R, Math.Min(c.G, c.B));
+                if (max < 48) vehColor = "negro";
+                else if (min > 205) vehColor = "blanco";
+                else if (max - min < 28) vehColor = "gris";
+                else if (c.R > c.G + 45 && c.R > c.B + 45) vehColor = (c.G > 130 ? "amarillo" : "rojo");
+                else if (c.B > c.R + 30 && c.B >= c.G) vehColor = "azul";
+                else if (c.G > c.R + 25 && c.G > c.B + 20) vehColor = "verde";
+                else if (c.R > 160 && c.G > 150 && c.B < 90) vehColor = "amarillo";
+            }
+            catch { }
+        }
 
         private void PublishPoliceRadio(string action, bool panic)
         {
@@ -434,6 +652,12 @@ namespace EcoCore.Plugin
                     LSPD_First_Response.Mod.API.Events.OnPursuitStarted -= OnLspdfrPursuitStarted;
                     LSPD_First_Response.Mod.API.Events.OnPursuitEnded -= OnLspdfrPursuitEnded;
                     LSPD_First_Response.Mod.API.Events.OnPulloverStarted -= OnLspdfrPulloverStarted;
+                    LSPD_First_Response.Mod.API.Events.OnPulloverDriverStopped -= OnLspdfrPulloverDriverStopped;
+                    LSPD_First_Response.Mod.API.Events.OnPedArrested -= OnLspdfrPedArrested;
+                    LSPD_First_Response.Mod.API.Events.OnBackupUnitCreated -= OnLspdfrBackupUnitCreated;
+                    LSPD_First_Response.Mod.API.Events.OnPursuitPedHasVisualChanged -= OnLspdfrPursuitPedHasVisualChanged;
+                    LSPD_First_Response.Mod.API.Events.OnVehicleLookedUp -= OnLspdfrVehicleLookedUp;
+                    LSPD_First_Response.Mod.API.Events.OnPedContrabandFound -= OnLspdfrPedContrabandFound;
                     _lspdfrEventsSubscribed = false;
                 }
             }

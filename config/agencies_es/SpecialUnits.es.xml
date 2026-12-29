@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <UltimateBackup>
   <SpecialUnit name="Unidad Motorizada" code2="True" code3="False" pursuit="True" traffic_stop="False" felony_stop="True">
     <LosSantosCity>
@@ -106,40 +105,40 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle color="yellow">fbi2</Vehicle>
+          <Vehicle color="yellow">ambulance</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_M_Y_FIREMAN_01</Ped>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle color="orange">fbi2</Vehicle>
+          <Vehicle color="orange">ambulance</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_M_Y_FIREMAN_01</Ped>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle color="orange">fbi2</Vehicle>
+          <Vehicle color="orange">ambulance</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_M_Y_FIREMAN_01</Ped>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
         </Peds>
       </VehicleSet>
     </BlaineCounty>
     <NorthYankton>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle color="orange">fbi2</Vehicle>
+          <Vehicle color="orange">ambulance</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_M_Y_FIREMAN_01</Ped>
+          <Ped>S_M_M_PARAMEDIC_01</Ped>
         </Peds>
       </VehicleSet>
     </NorthYankton>
@@ -322,11 +321,9 @@
     <LosSantosCity>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">crusader</Vehicle>
+          <Vehicle pax="3" pax_chance="100">barracks</Vehicle>
+          <Vehicle pax="3" pax_chance="100">riot</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_Y_MARINE_01</Ped>
@@ -342,11 +339,9 @@
     <LosSantosCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">crusader</Vehicle>
+          <Vehicle pax="3" pax_chance="100">barracks</Vehicle>
+          <Vehicle pax="3" pax_chance="100">riot</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_Y_MARINE_01</Ped>
@@ -362,11 +357,9 @@
     <BlaineCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">crusader</Vehicle>
+          <Vehicle pax="3" pax_chance="100">barracks</Vehicle>
+          <Vehicle pax="3" pax_chance="100">riot</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_Y_MARINE_01</Ped>
@@ -382,11 +375,9 @@
     <NorthYankton>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
-          <Vehicle pax="3" pax_chance="100">police</Vehicle>
+          <Vehicle pax="3" pax_chance="100">crusader</Vehicle>
+          <Vehicle pax="3" pax_chance="100">barracks</Vehicle>
+          <Vehicle pax="3" pax_chance="100">riot</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_Y_MARINE_01</Ped>
@@ -404,8 +395,7 @@
     <LosSantosCity>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="10">police</Vehicle>
-          <Vehicle chance="10">fbi2</Vehicle>
+          <Vehicle chance="10">fbi</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_FIBSEC_01</Ped>
@@ -421,8 +411,7 @@
     <LosSantosCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="10">police</Vehicle>
-          <Vehicle chance="10">fbi2</Vehicle>
+          <Vehicle chance="10">fbi</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_FIBSEC_01</Ped>
@@ -438,8 +427,7 @@
     <BlaineCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="10">police</Vehicle>
-          <Vehicle chance="10">fbi2</Vehicle>
+          <Vehicle chance="10">fbi</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_FIBSEC_01</Ped>
@@ -455,8 +443,7 @@
     <NorthYankton>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="10">police</Vehicle>
-          <Vehicle chance="10">fbi2</Vehicle>
+          <Vehicle chance="10">fbi</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_FIBSEC_01</Ped>

@@ -1,0 +1,606 @@
+{
+ "version": 5,
+ "locale": "es_es",
+ "dialogues": [
+  {
+   "id": "gc_patrol_assign",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "CalloutStartedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "COS 062 a Sierra catorce, nos entra llamada por vehículo sospechoso merodeando en una finca de Grapeseed.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sierra catorce, recibido, central. Salimos por la comarcal norte, llegamos en tres minutos.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Afirmativo, Sierra. El propietario indica que van dos ocupantes con linternas.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Entendido, nos aproximamos sin rotativos para no alertarles. Mantengo el canal.",
+       "pause_after_ms": 300
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "COS a Sierra veintiuno, reyerta en el exterior del área de servicio de Paleto.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Sierra veintiuno, copiado. Vamos en prioritario desde la salida sur.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, Sierra. Hay otro indicativo de apoyo en camino.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Muy bien, avisamos al llegar para confirmar situación.",
+       "pause_after_ms": 300
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gc_traffic_stop_highway",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "TrafficStopStartedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "COS 062 de Tráfico doce. Damos el alto a un turismo en el arcén de la autovía del este, exceso de velocidad.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Adelante Tráfico doce, deme matrícula cuando pueda y asegure el arcén.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Señalización activada y chaleco puesto. Pedimos permiso de conducir y comprobamos etilometría.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Correcto, indicativo. Quedamos a la escucha por si solicita grúa o refuerzo.",
+       "pause_after_ms": 300
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Central Tráfico ocho, control preventivo en la incorporación de Great Ocean.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, Tráfico ocho. ¿Necesita confirmación de seguro e ITV del vehículo retenido?",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "routine",
+       "text": "Sí, por favor, el conductor no lleva la documentación encima. Mantengo contacto visual.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Enseguida le paso filiación y titularidad por terminal.",
+       "pause_after_ms": 300
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gc_pursuit_county",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "EmergencyRadioEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "¡COS 062, seguimiento en autovía! El turismo hace caso omiso a las señales y circula en sentido contrario.",
+       "pause_after_ms": 240
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "¡Atención a las unidades de la comarca! Cóndor dos sube a zona y USECIC corta la salida siguiente.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "urgent",
+       "text": "Cóndor en visual sobre el fugado, supera los ciento sesenta por el carril izquierdo.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "tactical",
+       "service": "police",
+       "prefer": "tactical",
+       "emotion": "urgent",
+       "text": "USECIC en posición en el enlace, preparamos dispositivo de detención controlada.",
+       "pause_after_ms": 300
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "traffic",
+       "emotion": "urgent",
+       "text": "¡Central, el conductor acelera hacia la carretera de Sandy Shores! Mantenemos distancia de seguridad.",
+       "pause_after_ms": 240
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Copiado, Tráfico ocho. Se autoriza cierre preventivo del cruce norte.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "routine",
+       "text": "Cóndor confirma que toma el desvío de tierra hacia el embalse.",
+       "pause_after_ms": 280
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_local_disturbance",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "CalloutStartedEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Emisora 092 a indicativo Alfa cinco, quejas vecinales por música alta y discusiones en Del Perro.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Alfa cinco, copiado. Estamos a dos manzanas, nos acercamos ahora mismo.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "El requirente espera en el portal número cuatro, solicitan mediación policial.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "En el punto, central. Hablamos con los implicados para restablecer la convivencia.",
+       "pause_after_ms": 300
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "092 a patrulla municipal nueve, vehículo mal estacionado bloqueando salida de emergencias en Rockford.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Recibido, 092. Vamos hacia allá; si no aparece el titular pediremos grúa municipal.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Perfecto, indiquen cuando queden libres para nuevo cometido.",
+       "pause_after_ms": 280
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_pursuit_visual_update",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "EmergencyRadioEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "¡Sala 091, Zeta diez en seguimiento por la avenida de Alta! Se salta semáforo en rojo hacia el centro.",
+       "pause_after_ms": 240
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Canal prioritario abierto, Zeta diez. Cierres en las transversales, Cóndor actualiza rumbo.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "air",
+       "service": "police",
+       "prefer": "air",
+       "emotion": "urgent",
+       "text": "Cóndor en vertical, el vehículo gira bruscamente hacia el callejón de Mission Row.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "¡En visual! Acaba de detener la marcha, nos bajamos con armas prevenidas.",
+       "pause_after_ms": 300
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "¡Zeta cuatro, el sospechoso toma sentido prohibido por Vespucci! Solicito unidades de cierre.",
+       "pause_after_ms": 240
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "urgent",
+       "text": "Recibido, Zeta cuatro, indicativos próximos acudan al sector de canales sin invadir trayectoria.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "command",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "urgent",
+       "text": "Jefe de sala, confirmo autorización de bloqueo si reduce la velocidad por debajo de cuarenta.",
+       "pause_after_ms": 280
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_contraband_found",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "EmergencyRadioEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Sala 091 de Zeta seis, durante el registro hemos intervenido sustancia estupefaciente y un arma blanca.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido, Zeta seis. Procedan a la detención y mantengan cadena de custodia de los efectos.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "sci",
+       "service": "police",
+       "prefer": "sci",
+       "emotion": "routine",
+       "text": "Policía Científica anotando precinto e indicios para el acta de intervención.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "calm",
+       "text": "Informado de derechos al detenido, pasamos a redactar atestado en comisaría.",
+       "pause_after_ms": 300
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Central, localizamos munición sin guía y documentación manipulada en la guantera.",
+       "pause_after_ms": 280
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Queda registrado en sala. ¿Requieren indicativo de traslado o grúa para inmovilizar el turismo?",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "routine",
+       "text": "Afirmativo, solicito grúa para depósito municipal, al detenido lo trasladamos nosotros.",
+       "pause_after_ms": 300
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pol_backup_responding",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "EmergencyRadioEvent",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Zeta cinco en apoyo hacia su posición, estamos entrando por la avenida principal a menos de un minuto.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "police_2",
+       "service": "police",
+       "prefer": "tactical",
+       "emotion": "urgent",
+       "text": "Indicativo UPR también se incorpora para asegurar el perímetro exterior.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Confirmado por sala, dos patrullas convergiendo en el punto.",
+       "pause_after_ms": 280
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "patrol",
+       "emotion": "urgent",
+       "text": "Indicativo de apoyo en camino con prioritarios, comuniquen si hay heridos o fuga a pie.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "command",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "routine",
+       "text": "Mando de dispositivo, acudan por el acceso sur y dejen paso libre a ambulancias.",
+       "pause_after_ms": 260
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Recibido por todas las unidades en el canal.",
+       "pause_after_ms": 280
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eco_station_greeting",
+   "services": [
+    "dispatch_112",
+    "police"
+   ],
+   "trigger": "StationEntered",
+   "requires_dead": false,
+   "variants": [
+    {
+     "variant": 1,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Buenas compañero, sala de turnos lista. Tiene el vestuario a su derecha y la armería abierta para recoger servicio.",
+       "pause_after_ms": 240
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Sala 091 activa en el distrito, en cuanto marque disponibilidad le pasamos los avisos de zona.",
+       "pause_after_ms": 280
+      }
+     ]
+    },
+    {
+     "variant": 2,
+     "turns": [
+      {
+       "role": "police_1",
+       "service": "police",
+       "prefer": "command",
+       "emotion": "calm",
+       "text": "Bienvenido al puesto de mando. Puede cambiar de vehículo oficial en el garaje o ponerse el uniforme en vestuarios.",
+       "pause_after_ms": 240
+      },
+      {
+       "role": "central",
+       "service": "dispatch_112",
+       "prefer": "central",
+       "emotion": "routine",
+       "text": "Canal operativo comprobado, compañero. Buen servicio.",
+       "pause_after_ms": 280
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

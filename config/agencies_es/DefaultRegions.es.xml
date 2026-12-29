@@ -1,12 +1,12 @@
-<?xml version='1.0' encoding='utf-8'?>
 <UltimateBackup>
   <LocalPatrol>
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle chance="5">police</Vehicle>
-          <Vehicle chance="4">police</Vehicle>
-          <Vehicle chance="1">police</Vehicle>
+          <Vehicle chance="35">police</Vehicle>
+          <Vehicle chance="25">c4stella</Vehicle>
+          <Vehicle chance="20">police4</Vehicle>
+          <Vehicle chance="20">police2</Vehicle>
         </Vehicles>
         <Peds>
           <Ped chance="40" comp_pants="36" comp_shoes="26" comp_accessories="59" comp_shirtoverlay="56">s_m_y_cop_01</Ped>
@@ -116,8 +116,9 @@
     <LosSantosCity>
       <VehicleSet chance="80">
         <Vehicles>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="5">police</Vehicle>
+          <Vehicle chance="50">zafiradgt</Vehicle>
+          <Vehicle chance="30">sheriff</Vehicle>
+          <Vehicle chance="20">pathfigc</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="1" comp_pants="2" comp_decals="1" prop_glasses="2" tex_glasses="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
@@ -125,7 +126,7 @@
       </VehicleSet>
       <VehicleSet chance="20">
         <Vehicles>
-          <Vehicle>policeb</Vehicle>
+          <Vehicle>gcbmw</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="2" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
@@ -135,8 +136,9 @@
     <LosSantosCounty>
       <VehicleSet chance="80">
         <Vehicles>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="5">police</Vehicle>
+          <Vehicle chance="50">zafiradgt</Vehicle>
+          <Vehicle chance="30">sheriff</Vehicle>
+          <Vehicle chance="20">pathfigc</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_pants="2" comp_decals="1" prop_glasses="2" tex_glasses="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
@@ -144,7 +146,7 @@
       </VehicleSet>
       <VehicleSet chance="20">
         <Vehicles>
-          <Vehicle>policeb</Vehicle>
+          <Vehicle>gcbmw</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="2" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
@@ -154,8 +156,9 @@
     <BlaineCounty>
       <VehicleSet chance="80">
         <Vehicles>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="5">police</Vehicle>
+          <Vehicle chance="50">zafiradgt</Vehicle>
+          <Vehicle chance="30">sheriff</Vehicle>
+          <Vehicle chance="20">pathfigc</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_pants="2" comp_decals="1" prop_glasses="2" tex_glasses="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
@@ -163,7 +166,7 @@
       </VehicleSet>
       <VehicleSet chance="20">
         <Vehicles>
-          <Vehicle>policeb</Vehicle>
+          <Vehicle>gcbmw</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="2" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
@@ -620,7 +623,7 @@
     <NorthYankton>
       <VehicleSet>
         <Vehicles>
-          <Vehicle>fbi2</Vehicle>
+          <Vehicle>sheriff</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_pants="2" comp_decals="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>

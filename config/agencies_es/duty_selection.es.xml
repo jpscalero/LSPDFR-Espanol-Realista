@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <Duty>
   <!-- What agencies (and their models) are used during the selection process. -->
   <!-- For peds this also includes the inventories available. -->
@@ -30,38 +29,33 @@
     <Agency>fib</Agency>
     <Agency>sapr</Agency>
   </Vehicles>
-  <!-- Additional texts for the vehicle models that are displayed on screen when selecting a vehicle. -->
+  <!-- Textos mostrados en el garaje de comisaria y seleccion de servicio en español -->
   <VehicleDescriptions>
-    <Description name="Police Cruiser" fullName="Vapid Police Cruiser" agencyRef="lspd">police</Description>
-    <Description name="Police Buffalo" fullName="Bravado Buffalo" agencyRef="lspd">police2</Description>
-    <Description name="Police Interceptor" fullName="Vapid Police Interceptor" agencyRef="lspd">police3</Description>
-    <Description name="Police Transporter" fullName="Declasse Police Transporter" agencyRef="lspd">policet</Description>
-    <Description name="Police Biker" fullName="WMC Police Bike" agencyRef="sahp">policeb</Description>
-    <Description name="Sheriff Cruiser" fullName="Vapid Police Cruiser" agencyRef="lssd">sheriff</Description>
-    <Description name="Sheriff SUV" fullName="Declasse Granger" agencyRef="lssd">sheriff2</Description>
-    <Description name="Police Roadcruiser" fullName="Albany Roadcruiser" agencyRef="nysp">policeold1</Description>
-    <Description name="Police Rancher" fullName="Declasse Rancher" agencyRef="nysp">policeold2</Description>
-    <Description name="Unmarked Cruiser" fullName="Vapid Police Cruiser" agencyName="Local &amp; Federal Agencies">police4</Description>
-    <Description name="Unmarked Buffalo" fullName="Bravado Buffalo" agencyName="Local &amp; Federal Agencies">fbi</Description>
-    <Description name="Unmarked Granger" fullName="Declasse Granger" agencyName="Local &amp; Federal Agencies">fbi2</Description>
-    <Description name="Park Ranger" fullName="Declasse Granger" agencyRef="sapr">pranger</Description>
-    <Description name="Police Riot" fullName="Brute Police Stockade" agencyRef="noose">riot</Description>
-    <Description name="Hydra" fullName="Mammoth Hydra" agencyName="Ultimate Highway Patrol">hydra</Description>
-    <Description name="Stanier Cruiser" fullName="Stanier Law Enforcement Cruiser">police5</Description>
-    <Description name="Gauntlet Interceptor" fullName="Bravado Gauntlet Interceptor">polgauntlet</Description>
-    <Description name="Dominator FX Interceptor" fullName="Vapid Dominator FX Interceptor">poldominator10</Description>
-    <Description name="Dorado Cruiser" fullName="Bravado Dorado Cruiser">poldorado</Description>
-    <Description name="Greenwood Cruiser" fullName="Bravado Greenwood Cruiser">polgreenwood</Description>
-    <Description name="Declasse Burrito" fullName="Bail Enforcement Declasse Burrito">policet3</Description>
-    <Description name="Impaler SZ Cruiser" fullName="Declasse Impaler SZ Cruiser">polimpaler5</Description>
-    <Description name="Impaler LX Cruiser" fullName="Declasse Impaler LX Cruiser">polimpaler6</Description>
-    <Description name="Western Police Bike" fullName="Western Police Bike">policeb2</Description>
-    <Description name="Terminus Patrol" fullName="Canis Terminus Patrol">polterminus</Description>
-    <Description name="Outreach Faction" fullName="Willard Outreach Faction">polfaction2</Description>
-    <Description name="Coquette D10 Pursuit" fullName="Invetero Coquette D10 Pursuit">polcoquette4</Description>
-    <Description name="Caracara Pursuit" fullName="Vapid Caracara Pursuit">polcaracara</Description>
-    <Description name="2026 Dodge Charger (WecanX)" fullName="2026 Dodge Charger WecanX RB">wecanx26charger</Description>
-    <Description name="2026 Ford F-250 Patrol (WecanX)" fullName="2026 Ford F-250 WecanX RB">wecanx26f250</Description>
-    <Description name="2026 Ford F-250 K9 (WecanX)" fullName="2026 Ford F-250 K9 WecanX RB">wecanx26f250k9</Description>
+    <Description name="Citroën C4 Picasso (CNP Z)" fullName="Citroën C4 Picasso Radiopatrulla Z - Policía Nacional (Dracos)" agencyRef="lspd">police</Description>
+    <Description name="Citroën C4 Picasso (CNP Z Stella)" fullName="Citroën C4 Picasso Radiopatrulla Z - Policía Nacional (Stella Osstan)" agencyRef="lspd">c4stella</Description>
+    <Description name="Ford Mondeo (Policía Local)" fullName="Ford Mondeo Patrulla - Policía Municipal de Madrid" agencyRef="lspd">police2</Description>
+    <Description name="Citroën Jumpy (CNP UPR)" fullName="Furgón Citroën Jumpy - Policía Nacional UPR" agencyRef="lspd">police3</Description>
+    <Description name="Seat Altea XL (CNP Z)" fullName="Seat Altea XL Radiopatrulla Z - Policía Nacional" agencyRef="lspd">police4</Description>
+    <Description name="BMW R1200RT (CNP UPR)" fullName="Motocicleta BMW R1200RT - Policía Nacional UPR" agencyRef="lspd">policeb</Description>
+    <Description name="Furgón Traslado Detenidos" fullName="Furgón Celular de Conducción y Custodia CNP" agencyRef="lspd">policet</Description>
+    <Description name="Seat León (Guardia Civil)" fullName="Seat León Patrulla - Guardia Civil" agencyRef="lssd">sheriff</Description>
+    <Description name="Nissan Pathfinder (GC Seg. Ciudadana)" fullName="Nissan Pathfinder 4x4 - Guardia Civil Seguridad Ciudadana" agencyRef="lssd">pathfigc</Description>
+    <Description name="Nissan Pathfinder (GC GAR)" fullName="Nissan Pathfinder 4x4 - Guardia Civil GAR" agencyRef="lssd_swat">pathfigar</Description>
+    <Description name="Nissan Pathfinder (GC Fiscal)" fullName="Nissan Pathfinder 4x4 - Guardia Civil Fiscal y Fronteras" agencyRef="lssd_swat">pathfiff</Description>
+    <Description name="BMW R1200RT (GC Tráfico)" fullName="Motocicleta BMW R1200RT - Guardia Civil Agrupación de Tráfico" agencyRef="sahp">gcbmw</Description>
+    <Description name="Opel Zafira (GC Tráfico / DGT)" fullName="Opel Zafira Atestados y Control - Guardia Civil Tráfico / DGT" agencyRef="sahp">zafiradgt</Description>
+    <Description name="BMW X5 (Protección Civil)" fullName="BMW X5 - Dirección General de Protección Civil y Emergencias" agencyRef="sapr">bmwdgpe</Description>
+    <Description name="Eurocopter EC135 (CNP SMA)" fullName="Helicóptero EC135 - Servicio de Medios Aéreos CNP" agencyRef="lspd_asu">polmav</Description>
+    <Description name="Ambulancia SAMUR Madrid" fullName="Ambulancia Soporte Vital Avanzado SAMUR-PC" agencyRef="lsfd">ambulance</Description>
+    <Description name="Mercedes Sprinter (SAMUR-PC)" fullName="UVI Móvil Mercedes Sprinter - SAMUR Protección Civil" agencyRef="lsfd">sprintersamur</Description>
+    <Description name="BMW X5 (SAMUR-PC)" fullName="Vehículo de Intervención Rápida BMW X5 - SAMUR-PC" agencyRef="lsfd">bmwsamur</Description>
+    <Description name="Porsche Cayenne (SAMUR-PC)" fullName="Vehículo Mando / VIR Porsche Cayenne - SAMUR-PC" agencyRef="lsfd">porschesamur</Description>
+    <Description name="Helicóptero SUMMA 112" fullName="Helicóptero Sanitario - SUMMA 112" agencyRef="lsfd">swift2</Description>
+    <Description name="Camión de Bomberos" fullName="Bomba Urbana Pesada - Cuerpo de Bomberos" agencyRef="lsfd_fire">firetruk</Description>
+    <Description name="Land Rover (Bomberos Madrid)" fullName="Todoterreno Mando Land Rover - Bomberos Madrid" agencyRef="lsfd_fire">fbi2</Description>
+    <Description name="Vehículo Policía Judicial" fullName="Vehículo Camuflado Policía Judicial" agencyRef="fib">fbi</Description>
+    <Description name="Grúa Asistencia MAPFRE" fullName="Grúa de Auxilio en Carretera MAPFRE" agencyRef="lspd">towtruck</Description>
+    <Description name="Blindado UIP / GEO" fullName="Vehículo Blindado de Intervención UIP / GEO" agencyRef="noose">riot</Description>
+    <Description name="Todoterreno SEPRONA" fullName="Todoterreno Guardia Civil SEPRONA" agencyRef="sapr">pranger</Description>
   </VehicleDescriptions>
 </Duty>

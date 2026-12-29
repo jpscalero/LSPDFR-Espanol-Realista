@@ -241,13 +241,14 @@ namespace EcoCore.Tests
         public sealed class TestGame : ILspdfrGame
         {
             public readonly List<string> ConsoleLines = new List<string>();
+            public readonly List<string> Notifications = new List<string>();
             public bool IsLoading { get { return false; } }
             public bool IsPaused { get { return false; } }
             public string PlayerName { get; set; }
             public int PlayerWantedLevel { get; set; }
             public TestGame() { PlayerName = "Test Officer"; }
             public void PrintToConsole(string message) { ConsoleLines.Add(message); }
-            public void ShowNotification(string message) { }
+            public void ShowNotification(string message) { Notifications.Add(message); }
         }
 
         public sealed class TestWorld : ILspdfrWorld

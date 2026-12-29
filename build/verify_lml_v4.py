@@ -1,0 +1,184 @@
+"""Verify the installed configuration without launching or modifying GTA."""
+import argparse
+import configparser
+import json
+from pathlib import Path
+import struct
+import xml.etree.ElementTree as ET
+
+from inspect_open_rpf import entries, read_binary
+
+
+def verify(gta):
+    errors = []
+
+    def require(condition, message):
+        if not condition:
+            errors.append(message)
+
+    lml = gta / "lml"
+    root = ET.parse(lml / "mods.xml").getroot()
+    mods = root.findall("./Mods/Mod")
+    enabled = [m.get("folder") for m in mods if m.findtext("Enabled", "").lower() == "true"]
+    order = [m.text for m in root.findall("./LoadOrder/Mod")]
+    require(len(order) == len(set(order)), "LoadOrder contiene duplicados")
+    require(set(order) == set(enabled), "LoadOrder no coincide con los mods habilitados")
+    us = [n for n in enabled if n.startswith("GL_") or n in {
+        "WecanX_2026_Charger", "WecanX_2026_F250", "JedLSPD", "rabbitghost22charger"}]
+    require(not us, f"Paquetes US habilitados: {us}")
+    es = [n for n in enabled if n.startswith("ES_")]
+    streams = {}
+    for n in es:
+        folder = lml / n
+        install = ET.parse(folder / "install.xml").getroot()
+        resources = install.findall("./Resources/Resource")
+        require(bool(resources), f"Sin Resources: {n}")
+        require(install.find("Replacements") is None, f"Formato antiguo: {n}")
+        for resource in resources:
+            stream = resource.findtext("StreamingFiles")
+            dlc = resource.findtext("DlcRpf")
+            if stream:
+                directory = folder / stream
+                require(directory.is_dir(), f"StreamingFiles ausente: {n}")
+                if directory.is_dir():
+                    files = [p for p in directory.rglob("*") if p.is_file()]
+                    require(bool(files), f"StreamingFiles vacío: {n}")
+                    for p in files:
+                        key = p.name.lower()
+                        if key in streams:
+                            errors.append(f"Recurso ES duplicado: {key} en {streams[key]} y {n}")
+                        streams[key] = n
+            elif dlc:
+                require((folder / dlc).is_file(), f"DLC ausente: {n}")
+            else:
+                errors.append(f"Recurso sin archivos: {n}")
+
+    for n, mount in {"ES_GC_Pathfinder": "pathfigc", "ES_SAMUR_Addon": "packsamur",
+                     "ES_GC_BMW": "gcbmw", "ES_DGT_Zafira": "zafiradgt",
+                     "ES_CNP_C4_Stella": "c4stella",
+                     "MissionRowPD_MLO": "dlc_MRPD", "PaletoSheriff_MLO": "dlc_paletopd",
+                     "DelPerroPD_MLO": "dlc_wolf_c_pier_police"}.items():
+        require(n in es if n.startswith("ES_") else True, f"{n} no está habilitado")
+        require(ET.parse(lml / n / "install.xml").findtext("MountName") == mount,
+                f"MountName incorrecto: {n}")
+
+    for n, expected in {"ES_GC_Pathfinder": {"pathfigc", "pathfigar", "pathfiff"},
+                        "ES_SAMUR_Addon": {"sprintersamur", "bmwsamur", "porschesamur", "bmwdgpe"},
+                        "ES_GC_BMW": {"gcbmw"},
+                        "ES_DGT_Zafira": {"zafiradgt"},
+                        "ES_CNP_C4_Stella": {"c4stella"}}.items():
+        with (lml / n / "content/dlc.rpf").open("rb") as stream:
+            table = list(entries(stream))
+            meta = next(e for e in table if e[0].lower() == "vehicles.meta")
+            models = {e.text.lower() for e in ET.fromstring(read_binary(stream, meta)).iter("modelName") if e.text}
+            require(expected <= models, f"Modelos DLC ausentes en {n}: {expected - models}")
+    for n, device in {"PaletoSheriff_MLO": "dlc_paletopd",
+                      "DelPerroPD_MLO": "dlc_wolf_c_pier_police",
+                      "ES_GC_BMW": "dlc_gcbmw",
+                      "ES_DGT_Zafira": "dlc_zafiradgt",
+                      "ES_CNP_C4_Stella": "dlc_c4stella"}.items():
+        with (lml / n / "content/dlc.rpf").open("rb") as stream:
+            entry = next(e for e in entries(stream) if e[0].lower() == "setup2.xml")
+            require(ET.fromstring(read_binary(stream, entry)).findtext("deviceName") == device,
+                    f"deviceName distinto en {n}")
+    with (lml / "MissionRowPD_MLO/content/dlc.rpf").open("rb") as stream:
+        magic, _, _, encryption = struct.unpack("<4sIII", stream.read(16))
+        require(magic == b"7FPR", "Cabecera RPF de Mission Row inválida")
+        print(f"Mission Row RPF, indicador de cifrado {encryption:#x}")
+
+    require("ES_PM_Mondeo" in es and streams.get("police2.yft") == "ES_PM_Mondeo",
+            "Mondeo no habilitado en police2")
+    require("ES_CNP_Altea" in es and streams.get("police4.yft") == "ES_CNP_Altea",
+            "Altea XL no habilitado en police4")
+    require("ES_CNP_UIP_Uniforme" in es and streams.get("s_m_y_swat_01_p.ydd") == "ES_CNP_UIP_Uniforme",
+            "Faltan props de casco UIP (s_m_y_swat_01_p.ydd)")
+    require("ES_GC_USECIC_Uniforme" in es and streams.get("s_m_y_sheriff_01_p.ydd") == "ES_GC_USECIC_Uniforme",
+            "Faltan props de prenda de cabeza USECIC (s_m_y_sheriff_01_p.ydd)")
+
+    for vcf_name in ("POLICE2.xml", "POLICE4.xml", "C4STELLA.xml"):
+        vcf_path = gta / "ELS/pack_default" / vcf_name
+        require(vcf_path.is_file() and ET.parse(vcf_path).getroot().tag.lower() == "vcfroot",
+                f"VCF {vcf_name} inválido o ausente")
+
+    no_decl_files = [
+        "lspdfr/data/agency.xml",
+        "lspdfr/data/duty_selection.xml",
+        "lspdfr/data/regions.xml",
+        "lspdfr/data/backup.xml",
+        "lspdfr/data/stations.xml",
+        "lspdfr/data/cop_presets.xml",
+        "plugins/LSPDFR/UltimateBackup/DefaultRegions.xml",
+        "plugins/LSPDFR/UltimateBackup/CustomRegions.xml",
+        "plugins/LSPDFR/UltimateBackup/SpecialUnits.xml",
+    ]
+    for rel in no_decl_files:
+        p = gta / rel
+        if p.is_file():
+            head = p.read_text(encoding="utf-8-sig").lstrip()
+            require(not head.startswith("<?xml"), f"Declaración <?xml prohibida en {rel}")
+
+    eup_ini = gta / "Plugins/EUP/settings.ini"
+    require(eup_ini.is_file(), "Falta Plugins/EUP/settings.ini")
+    if eup_ini.is_file():
+        eup_text = eup_ini.read_text(encoding="utf-8-sig")
+        require("MenuToggle=Oemplus" in eup_text, "MenuToggle debe ser exactamente Oemplus")
+
+    cp = configparser.ConfigParser()
+    ecocore_ini = gta / "plugins/LSPDFR/EcoSystem/ecocore.ini"
+    require(ecocore_ini.is_file(), "Falta ecocore.ini")
+    if ecocore_ini.is_file():
+        cp.read_string(ecocore_ini.read_text(encoding="utf-8-sig"))
+        require(cp.get("Core", "RegionProfile", fallback="").strip() == "es",
+                "ecocore.ini RegionProfile debe ser es")
+
+    agency = ET.parse(gta / "lspdfr/data/agency.xml").getroot()
+    local = [l for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd"
+             for l in a.findall("Loadout") if l.findtext("Name") == "Policía Local"]
+    require(len(local) == 1 and local[0].findtext("./Vehicles/Vehicle") == "police2",
+            "Falta el servicio Policía Local con police2")
+    patrol_lspd = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd"
+                   for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
+                   for v in l.findall("./Vehicles/Vehicle")]
+    require({"police", "c4stella", "police4", "police3"} <= set(patrol_lspd),
+            f"Faltan modelos en Patrol Unit lspd: {patrol_lspd}")
+    patrol_lssd = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lssd"
+                   for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
+                   for v in l.findall("./Vehicles/Vehicle")]
+    require({"sheriff", "pathfigc", "zafiradgt"} <= set(patrol_lssd),
+            f"Faltan modelos en Patrol Unit lssd: {patrol_lssd}")
+
+    presets = ET.parse(gta / "lspdfr/data/cop_presets.xml").getroot()
+    preset_scripts = [p.findtext("ScriptName") for p in presets.findall("Preset")]
+    require({"preset_es_cnp_upr", "preset_es_cnp_uip", "preset_es_gc_usecic"} <= set(preset_scripts),
+            "Faltan presets españoles en cop_presets.xml")
+
+    stations = ET.parse(gta / "lspdfr/data/stations.xml")
+    require(any((e.text or "").strip().lower() == "delperropol" for e in stations.iter("ScriptName")),
+            "Del Perro no figura en stations.xml")
+    mrpd_garage = next(
+        (s.findtext("GaragePosition", "") for s in stations.findall("Station")
+         if (s.findtext("ScriptName") or "").strip() == "downtownInterior"),
+        ""
+    )
+    require("28.7524" in mrpd_garage, f"Garaje de Mission Row desactivado o alterado: {mrpd_garage}")
+
+    require(not (gta / "scripts/EnableAllinteriors.dll").exists()
+            and (gta / "scripts/EnableAllinteriors.dll.disabled").is_file(),
+            "EnableAllInteriors no está deshabilitado")
+
+    config = json.loads((gta / "plugins/LSPDFR/EcoSystem/Resources/EcoStations/config.json").read_text(encoding="utf-8-sig"))
+    require(config.get("enableMultiplayerMaps") is True, "EcoStations debe tener enableMultiplayerMaps = true")
+    require({"police", "c4stella", "police2", "police3", "police4", "policeb", "sheriff", "pathfigc", "gcbmw", "zafiradgt"} <= set(config.get("garageModels", [])),
+            "Faltan modelos españoles en EcoStations garageModels")
+
+    print(f"Mods habilitados {len(enabled)}, ES habilitados {len(es)}, archivos ES {len(streams)}")
+    for error in errors:
+        print("ERROR", error)
+    return not errors
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--gta", type=Path, required=True)
+    args = parser.parse_args()
+    raise SystemExit(0 if verify(args.gta.resolve()) else 1)

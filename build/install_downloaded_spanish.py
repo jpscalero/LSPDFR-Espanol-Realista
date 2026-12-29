@@ -25,7 +25,7 @@ REPLACEMENTS = (
     ("885bed", "CNP_BMW", "policeb", "", True, ""),
     ("f62652", "Bomberos_LandRover", "fbi2", "", True, ""),
     ("3183b4", "DGT_Zafira", "police", "", False, ""),
-    ("47f70d", "PM_Mondeo", "police3", "", False, "POLICE3.xml"),
+    ("47f70d", "PM_Mondeo", "police3", "", True, "POLICE3.xml"),
     ("a7f8d6", "CNP_Altea", "police3", "", False, "POLICE3.xml"),
     ("8887c8", "GC_BMW", "policeb", "", False, ""),
     ("4bc2cd", "SAMUR_Uniforme", "s_m_m_paramedic_01", "", True, ""),
@@ -141,33 +141,46 @@ def main():
                            ("Link", ""), ("Metadata", "")):
             ET.SubElement(root, key).text = value
         if dlc:
+            ET.SubElement(root, "MountName").text = dlc
             resource = ET.SubElement(ET.SubElement(root, "Resources"), "Resource",
                                      name=dlc, scriptName=dlc)
             ET.SubElement(resource, "DlcRpf").text = "content/dlc.rpf"
             (target / "content").mkdir()
             shutil.copy2(files[0], target / "content/dlc.rpf")
         else:
-            replacement = ET.SubElement(ET.SubElement(root, "Replacements"), "Replacement", name=name)
-            ET.SubElement(replacement, "FileReplacements").text = "replace"
+            resource = ET.SubElement(ET.SubElement(root, "Resources"), "Resource",
+                                     name=name, scriptName=name.lower())
+            ET.SubElement(resource, "StreamingFiles").text = "replace"
             (target / "replace").mkdir()
             for f in files:
-                shutil.copy2(f, target / "replace" / f.name)
+                filename = f.name.replace("police3", "police2") if label == "PM_Mondeo" else f.name
+                shutil.copy2(f, target / "replace" / filename)
         write_xml(root, target / "install.xml")
         mod = ET.SubElement(modlist, "Mod", folder=name)
         for key, value in (("Name", name), ("Enabled", str(enabled).lower()), ("Overwrite", "false")):
             ET.SubElement(mod, key).text = value
         ET.SubElement(mod, "DisabledGroups")
         for item in (vcf if isinstance(vcf, list) else [vcf] if vcf else []) if enabled else []:
-            dest = args.gta / "ELS/pack_default" / item.name
+            filename = "POLICE2.xml" if label == "PM_Mondeo" else item.name
+            dest = args.gta / "ELS/pack_default" / filename
             dest.parent.mkdir(parents=True, exist_ok=True)
             old = None
             if dest.exists():
-                old = backup / ("ELS_" + item.name)
+                old = backup / ("ELS_" + filename)
                 shutil.copy2(dest, old)
             journal["els"].append({"target": str(dest), "backup": str(old) if old else None,
                                    "new_sha256": sha(item)})
             save_journal()
             shutil.copy2(item, dest)
+    order = tree.getroot().find("LoadOrder")
+    if order is None:
+        raise ValueError("Falta LoadOrder")
+    ordered = {m.text for m in order.findall("Mod")}
+    for label, enabled, *_ in plans:
+        name = "ES_" + label
+        if enabled and name not in ordered:
+            ET.SubElement(order, "Mod").text = name
+            ordered.add(name)
     write_xml(tree.getroot(), mods)
     journal["mods_sha256"] = sha(mods)
     journal["folder_sha256"] = {p: folder_sha(Path(p)) for p in journal["created"]}

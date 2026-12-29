@@ -202,6 +202,42 @@ if (Test-Path $audioSource) {
         } else { Write-Warning "Banco v3 incompleto; no se despliega." }
     }
 
+    # Additive v4 extra radio assets (ambient, stitch fragments, patch).
+    $bankV4Source = Join-Path $audioSource "voices_es_es_v4_extra"
+    if (Test-Path $bankV4Source) {
+        $bankV4Target = Join-Path $audioTarget "voices_es_es_v4_extra"
+        foreach ($sub in @("ambient", "stitch", "patch")) {
+            $subSrc = Join-Path $bankV4Source $sub
+            if (-not (Test-Path $subSrc)) { continue }
+            $subDst = Join-Path $bankV4Target $sub
+            New-Item -ItemType Directory -Force -Path $subDst | Out-Null
+            Get-ChildItem -LiteralPath $subSrc -File | Where-Object { $_.Extension -in ".wav", ".json" } | ForEach-Object {
+                $dstFile = Join-Path $subDst $_.Name
+                if (-not (Test-Path $dstFile) -or $_.Extension -eq ".json") {
+                    Copy-Item -LiteralPath $_.FullName -Destination $dstFile -Force
+                }
+            }
+        }
+        Write-Host "Banco voices_es_es_v4_extra desplegado en EcoSystem\audio\voices_es_es_v4_extra."
+    }
+
+    # Additive v5 Spanish realism expansion (new GC/PL/status/ambient clips).
+    $bankV5Source = Join-Path $audioSource "voices_es_es_v5"
+    $manifestV5Source = Join-Path $bankV5Source "voices_manifest.json"
+    if (Test-Path $manifestV5Source) {
+        $v5 = Get-Content -LiteralPath $manifestV5Source -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($v5.failed -eq 0 -and $v5.generated -eq $v5.expected_turns) {
+            $bankV5Target = Join-Path $audioTarget "voices_es_es_v5"
+            New-Item -ItemType Directory -Force -Path $bankV5Target | Out-Null
+            Get-ChildItem -LiteralPath $bankV5Source -Filter "*.wav" | ForEach-Object {
+                $dstFile = Join-Path $bankV5Target $_.Name
+                if (-not (Test-Path $dstFile)) { Copy-Item -LiteralPath $_.FullName -Destination $dstFile }
+            }
+            Copy-Item -LiteralPath $manifestV5Source -Destination (Join-Path $bankV5Target "voices_manifest.json") -Force
+            Write-Host "Banco voices_es_es_v5 desplegado en EcoSystem\audio\voices_es_es_v5 ($($v5.generated) WAVs)."
+        } else { Write-Warning "Banco v5 incompleto; no se despliega." }
+    }
+
     # Dynamic Piper fallback models (tools\voice_gen\models -> EcoSystem\voice_models); additive.
     $modelsSource = Join-Path $repoRoot "tools\voice_gen\models"
     if (Test-Path $modelsSource) {
