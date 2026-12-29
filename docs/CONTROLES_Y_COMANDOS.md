@@ -7,7 +7,7 @@ Todas las teclas viven en el `config.json` de su recurso (o en `EcoSystem\DevToo
 | Tecla por defecto | Archivo | Clave | Acción |
 |---|---|---|---|
 | `None` | `EcoSystem\Resources\EcoRadio\config.json` | `toggleKey` | Desactivada por defecto (`F7` libre). Usar `eco status <estado>`. |
-| `F8` | `EcoSystem\Resources\EcoTraffic\config.json` | `toggleKey` | Activa/desactiva radar + overlay HUD. |
+| `None` | `EcoSystem\Resources\EcoTraffic\config.json` | `toggleKey` | Desactivada por defecto (`F8` libre). Usar `eco radar`. |
 | `F9` | `EcoSystem\DevTools\config.json` | `panelKey` | Abre/cierra el panel EcoDevTools. |
 | `F10` | `EcoSystem\Resources\EcoCam\config.json` | `toggleKey` | Bodycam manual on/off. |
 | `F11` | `EcoSystem\Resources\EcoCareer\config.json`, `EcoScene\config.json`, `EcoEvidence\config.json` | `quickKey` | Menú rápido: estado de carrera/flota, escena actual y evidencia/lab. |
@@ -85,7 +85,7 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 
 1. Ponte en servicio en LSPDFR (`10-41`/`OnDuty`).
 2. `eco career start` para recibir el briefing del turno.
-3. Patrulla: `EcoRadio` (`F7`) y `EcoTraffic` (`F8`) funcionan en segundo plano; el ALPR avisa de matrículas robadas, BOLOs u órdenes activas.
+3. Patrulla: `EcoRadio` y `EcoTraffic` funcionan en segundo plano (`F7`/`F8` desactivadas por defecto; usar `eco status` o `eco radar`); el ALPR avisa de matrículas robadas, BOLOs u órdenes activas.
 4. Acepta callouts de `EcoCalloutsPack` (BOLO Vehicle, Domestic Disturbance, Suspected DUI, Crime Scene); al aceptar se publica `CalloutStartedEvent` y Radio pasa a `10-97`.
 5. En una parada: `eco bac`, `eco fst`, `eco drugtest`; si procede, `eco booking <doc> <código>`.
 6. Recoge evidencia: `eco evidence collect shell_casing CASE-1 Calle Mayor`; abre la bodycam con `F10` o deja que se active por sirena/desenfunde/10-99.

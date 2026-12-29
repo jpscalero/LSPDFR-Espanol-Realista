@@ -302,13 +302,18 @@ foreach ($resource in $resources) {
         }
     }
 
-    if ($resource.Name -eq "EcoRadio" -and (Test-Path $targetConfig)) {
-        $radioConfig = Get-Content -LiteralPath $targetConfig -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($radioConfig.toggleKey -eq "F7") {
+    $disabledHotkeys = @{
+        "EcoRadio"   = "F7"
+        "EcoTraffic" = "F8"
+    }
+    if ($disabledHotkeys.ContainsKey($resource.Name) -and (Test-Path $targetConfig)) {
+        $legacyKey = $disabledHotkeys[$resource.Name]
+        $keyConfig = Get-Content -LiteralPath $targetConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($keyConfig.toggleKey -eq $legacyKey) {
             Copy-Item -LiteralPath $targetConfig -Destination ($targetConfig + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
-            $radioConfig.toggleKey = "None"
-            [System.IO.File]::WriteAllText($targetConfig, ($radioConfig | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
-            Write-Host "Actualizada EcoRadio toggleKey F7 -> None."
+            $keyConfig.toggleKey = "None"
+            [System.IO.File]::WriteAllText($targetConfig, ($keyConfig | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "Actualizada $($resource.Name) toggleKey $legacyKey -> None."
         }
     }
 

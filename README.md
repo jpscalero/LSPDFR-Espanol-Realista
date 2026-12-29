@@ -10,14 +10,14 @@ Los recursos son DLLs independientes que se cargan en tiempo de ejecución. Se c
 |---|---|---|
 | `src/EcoCore.API` | Class Library (net48) | Contratos (`IEcoResource`, `IEcoCore`, `IEcoEventBus`, `IEcoDatabase`, `IEcoConfig`, `IEcoLogger`, `IEcoProfile`, proveedores de voz), eventos (`Events/`) y `LspdfrBridge`. **Sin RAGE, LSPDFR, RAGENativeUI ni SQLite.** |
 | `src/EcoCore` | Class Library (net48) | Runtime: `EcoKernel`, `EventBus`, `SqliteDatabase`, `DatabaseManager`, `ConfigService`, `ResourceConfig`, `ConfigSchema`, `GlobalConfig`, `ProfileService`, `LogManager`, `EcoDiagnostics`, `ResourceManager`. |
-| `src/EcoCore.Plugin` | Class Library x64 (net48) | Host RPH: `EntryPoint : LSPD_First_Response.Mod.API.Plugin` (H-01), `LspdfrBridgeImpl` (RAGE/LSPDFR), bucle `GameFiber`, teclas `F7`–`F11`, HUD y notificaciones. |
+| `src/EcoCore.Plugin` | Class Library x64 (net48) | Host RPH: `EntryPoint : LSPD_First_Response.Mod.API.Plugin` (H-01), `LspdfrBridgeImpl` (RAGE/LSPDFR), bucle `GameFiber`, teclas configurables, HUD y notificaciones. |
 | `src/EcoDevTools` | Class Library x64 (net48) | Comandos de consola RPH (`eco`, `eco_diag`, `eco_reload`, `eco_panel`), panel RAGENativeUI (tecla `F9` configurable en `EcoSystem\DevTools\config.json`) y enrutado de subcomandos al bus (`ConsoleCommandEvent`). |
 | `src/EcoCore.Resources.Dispatch` | Recurso | Llamadas de servicio, `dispatch_calls`, `callout_history`. |
 | `src/EcoCore.Resources.PatrolStats` | Recurso | Estadísticas de patrulla a partir de eventos; no conoce a Dispatch. |
 | `src/EcoCore.Resources.EcoExampleCallout` | Recurso (LSPDFR) | Callout de ejemplo `SuspiciousVehicleCallout` con `[CalloutInfo]`. |
 | `src/EcoRecords` | Recurso | RMS persistente: ciudadanos, vehículos, antecedentes, órdenes y BOLOs (`rms_*`), reincidencia y puntos de licencia. |
 | `src/EcoRadio` | Recurso | Máquina de estados 10-code (`10-42`, `10-41`, `10-8`, `10-6`, `10-97`, `10-23`, `10-4`, `10-99`), sirena automática (`AutomaticSirenCutout`), cues WAV opcionales (tecla desactivada por defecto). |
-| `src/EcoTraffic` | Recurso | Radar dual con *fastest lock*, ALPR periódico con cooldown, alcoholemia (`%` / `mg/L`), FST y narcotest; overlay con tecla `F8`. |
+| `src/EcoTraffic` | Recurso | Radar dual con *fastest lock*, ALPR periódico con cooldown, alcoholemia (`%` / `mg/L`), FST y narcotest; overlay con consola `eco radar` (tecla desactivada por defecto). |
 | `src/EcoJustice` | Recurso | Booking → juicio diferido → veredicto (`justice_*`), anulación de forma por infracción grave de SOP, actualización de antecedentes. |
 | `src/EcoSOP` | Recurso | Auditoría de uso de la fuerza, checklists (*Miranda* / *Art. 520 LECrim*), expedientes disciplinarios acumulativos (`sop_*`). |
 | `src/EcoEvidence` | Recurso | Cadena de custodia inmutable por triggers SQLite, test de campo con tasas de falso positivo/negativo, laboratorio persistente (`ev_*`). |
@@ -82,7 +82,7 @@ Rename-Item "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V\pl
 | Tecla | Recurso / archivo | Acción |
 |---|---|---|
 | `None` | `EcoRadio/config.json` → `toggleKey` | Tecla desactivada por defecto; usar consola `eco status <estado>`. |
-| `F8` | `EcoTraffic/config.json` → `toggleKey` | Enciende/apaga radar + overlay HUD. |
+| `None` | `EcoTraffic/config.json` → `toggleKey` | Tecla desactivada por defecto; usar consola `eco radar`. |
 | `F9` | `EcoSystem\DevTools\config.json` → `panelKey` | Abre/cierra el panel EcoDevTools (equivale a `eco panel`). |
 | `F10` | `EcoCam/config.json` → `toggleKey` | Activa/desactiva la bodycam manualmente. |
 | `F11` | `EcoCareer`, `EcoScene`, `EcoEvidence` → `quickKey` | Menú rápido: estado de carrera/flota, escena actual y evidencia/lab. |

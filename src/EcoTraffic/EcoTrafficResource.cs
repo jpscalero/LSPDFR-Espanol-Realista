@@ -31,7 +31,7 @@ namespace EcoCore.Resources.EcoTraffic
         private IEcoConfig _config;
         private bool _enabled = true;
         private bool _radarActive = true;
-        private EcoKey _toggleKey = EcoKey.F8;
+        private EcoKey _toggleKey = EcoKey.None;
         private double _speedLimitMph = 35d;
         private double _speedLimitKmh = 50d;
         private double _speedTolerance = 2d;
@@ -96,7 +96,7 @@ namespace EcoCore.Resources.EcoTraffic
             if (!_enabled) return;
             try
             {
-                if (LspdfrBridge.IsKeyPressed(_toggleKey))
+                if (_toggleKey != EcoKey.None && LspdfrBridge.IsKeyPressed(_toggleKey))
                 {
                     bool state;
                     lock (_sync) { _radarActive = !_radarActive; state = _radarActive; }
@@ -196,7 +196,7 @@ namespace EcoCore.Resources.EcoTraffic
         {
             _enabled = _config.GetBool("enabled", true);
             _radarActive = _config.GetBool("radarEnabled", true);
-            _toggleKey = EcoKeys.Parse(_config.GetString("toggleKey", "F8"), EcoKey.F8);
+            _toggleKey = EcoKeys.Parse(_config.GetString("toggleKey", "None"), EcoKey.None);
             _speedLimitMph = _config.GetDouble("speedLimitMph", 35d, 5d, 200d);
             _speedLimitKmh = _config.GetDouble("speedLimitKmh", 50d, 5d, 300d);
             _speedTolerance = _config.GetDouble("speedTolerance", 2d, 0d, 50d);

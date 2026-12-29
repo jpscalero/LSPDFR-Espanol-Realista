@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "radarEnabled": true,
-  "toggleKey": "F8",
+  "toggleKey": "None",
   "speedLimitMph": 35,
   "speedLimitKmh": 50,
   "speedTolerance": 2.0,

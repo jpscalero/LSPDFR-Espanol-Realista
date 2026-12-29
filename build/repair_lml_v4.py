@@ -344,12 +344,13 @@ def build_plan(gta, repo):
             comms_settings[k] = repo_comms_cfg[k]
     put(comms_cfg, (json.dumps(comms_settings, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
-    radio_cfg = gta / "plugins/LSPDFR/EcoSystem/Resources/EcoRadio/config.json"
-    if radio_cfg.is_file():
-        radio_settings = json.loads(radio_cfg.read_text(encoding="utf-8-sig"))
-        if str(radio_settings.get("toggleKey", "")).strip().lower() == "f7":
-            radio_settings["toggleKey"] = "None"
-            put(radio_cfg, (json.dumps(radio_settings, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    for resource_name, legacy_key in (("EcoRadio", "f7"), ("EcoTraffic", "f8")):
+        res_cfg = gta / f"plugins/LSPDFR/EcoSystem/Resources/{resource_name}/config.json"
+        if res_cfg.is_file():
+            res_settings = json.loads(res_cfg.read_text(encoding="utf-8-sig"))
+            if str(res_settings.get("toggleKey", "")).strip().lower() == legacy_key:
+                res_settings["toggleKey"] = "None"
+                put(res_cfg, (json.dumps(res_settings, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
     return plan
 

@@ -171,9 +171,10 @@ def verify(gta):
     require({"police", "c4stella", "police2", "police3", "police4", "policeb", "sheriff", "pathfigc", "gcbmw", "zafiradgt"} <= set(config.get("garageModels", [])),
             "Faltan modelos españoles en EcoStations garageModels")
 
-    radio_cfg = json.loads((gta / "plugins/LSPDFR/EcoSystem/Resources/EcoRadio/config.json").read_text(encoding="utf-8-sig"))
-    require(str(radio_cfg.get("toggleKey", "")).strip().lower() != "f7",
-            "EcoRadio sigue usando la tecla F7")
+    for resource_name, legacy_key in (("EcoRadio", "f7"), ("EcoTraffic", "f8")):
+        res_cfg = json.loads((gta / f"plugins/LSPDFR/EcoSystem/Resources/{resource_name}/config.json").read_text(encoding="utf-8-sig"))
+        require(str(res_cfg.get("toggleKey", "")).strip().lower() != legacy_key,
+                f"{resource_name} sigue usando la tecla {legacy_key.upper()}")
 
     print(f"Mods habilitados {len(enabled)}, ES habilitados {len(es)}, archivos ES {len(streams)}")
     for error in errors:

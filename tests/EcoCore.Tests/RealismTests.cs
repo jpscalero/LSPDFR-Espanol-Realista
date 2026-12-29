@@ -355,5 +355,34 @@ namespace EcoCore.Tests
             }
             finally { LspdfrBridge.Uninstall(); }
         }
+
+        [Fact]
+        public void Traffic_DefaultNoneBinding_IgnoresF8Key()
+        {
+            TestBridge bridge = new TestBridge();
+            LspdfrBridge.Install(bridge);
+            try
+            {
+                using (EcoTestHarness h = new EcoTestHarness(TestProfile.Es()))
+                {
+                    DirectoryInfo repo = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                    while (repo != null && !File.Exists(Path.Combine(repo.FullName, "EcoSystem.sln"))) repo = repo.Parent;
+                    Assert.NotNull(repo);
+                    string repoCfg = File.ReadAllText(Path.Combine(repo.FullName, "src", "EcoTraffic", "config.json"), System.Text.Encoding.UTF8);
+                    Assert.Contains("\"toggleKey\": \"None\"", repoCfg);
+
+                    string dir = h.PrepareDirectory("EcoTraffic",
+                        "{\"enabled\":true,\"radarEnabled\":true,\"toggleKey\":\"None\",\"hudEnabled\":false,\"alprEnabled\":false}");
+                    EcoTrafficResource traffic = new EcoTrafficResource();
+                    h.Load(traffic, dir);
+                    Assert.True(traffic.IsRadarActive);
+
+                    bridge.PressKey(EcoKey.F8);
+                    traffic.OnTick();
+                    Assert.True(traffic.IsRadarActive);
+                }
+            }
+            finally { LspdfrBridge.Uninstall(); }
+        }
     }
 }
