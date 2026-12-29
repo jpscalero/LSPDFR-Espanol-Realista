@@ -104,6 +104,7 @@
     <Compile Include="SimpleJsonTests.cs" />
     <Compile Include="AmbientAITests.cs" />
     <Compile Include="CitationsAndContractsTests.cs" />
+    <Compile Include="RealtimeRadioTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\EcoCore.API\EcoCore.API.csproj">

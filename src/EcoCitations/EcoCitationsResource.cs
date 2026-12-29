@@ -531,6 +531,8 @@ namespace EcoCore.Resources.EcoCitations
                 "Consulta en tiempo real EcoRecords sobre el vehículo o ciudadano actual.", live != null ? live.VehiclePlate : ""));
             items.Add(new StationMenuItem("cases", "Expedientes y Contratos Policiales",
                 "Gestiona investigaciones multisesión, declaraciones y atestados.", cases.Count + " recientes"));
+            items.Add(new StationMenuItem("radio_talk", "Comunicar por radio con Sala 091 / COS (En directo)",
+                "Inicia diálogo policial bidireccional por voz sobre el vehículo/escena actual (≤ 3 min).", "RADIO"));
             items.Add(new StationMenuItem("docs", "Últimos documentos oficiales A4",
                 "Resumen de boletines, expedientes y actas persistidas en BD/HTML.", "documents/index.html"));
             items.Add(new StationMenuItem("officer", "Perfil del Agente (" + officer.Corp + " · " + officer.Badge + ")",
@@ -552,6 +554,13 @@ namespace EcoCore.Resources.EcoCitations
                     OpenMainMenu(menu);
                 }
                 else if (id == "cases") OpenCasesMenu(menu, live);
+                else if (id == "radio_talk")
+                {
+                    menu.CloseStationMenu();
+                    string topic = live != null && !string.IsNullOrWhiteSpace(live.VehiclePlate) ? "control" : "patrulla";
+                    _core.Events.Publish(new ConsoleCommandEvent("radio", "dialogo " + topic));
+                    Notify("Transmisión en directo iniciada con Sala y patrulla de apoyo.");
+                }
                 else if (id == "docs") OpenDocsMenu(menu);
                 else if (id == "officer") OpenOfficerMenu(menu);
             });

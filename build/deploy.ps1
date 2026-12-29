@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$GtaDir = "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V",
     [string]$Configuration = "Release",
     [string]$NuGet = "nuget.exe",
@@ -321,6 +321,29 @@ foreach ($resource in $resources) {
             $keyConfig.toggleKey = "None"
             [System.IO.File]::WriteAllText($targetConfig, ($keyConfig | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
             Write-Host "Actualizada $($resource.Name) toggleKey $legacyKey -> None."
+        }
+    }
+
+    if ($resource.Name -eq "EcoComms" -and (Test-Path $targetConfig)) {
+        $commsDefaults = Get-Content -LiteralPath (Join-Path $projectDir "config.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+        $commsLive = Get-Content -LiteralPath $targetConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+        $commsChanged = $false
+        if ($commsLive.dynamicTtsEnabled -ne $true) {
+            $commsLive | Add-Member -NotePropertyName "dynamicTtsEnabled" -NotePropertyValue $true -Force
+            $commsChanged = $true
+        }
+        foreach ($prop in $commsDefaults.PSObject.Properties) {
+            if ($prop.Name -like "realtime*" -or $prop.Name -like "llm*") {
+                if (-not $commsLive.PSObject.Properties[$prop.Name]) {
+                    $commsLive | Add-Member -NotePropertyName $prop.Name -NotePropertyValue $prop.Value -Force
+                    $commsChanged = $true
+                }
+            }
+        }
+        if ($commsChanged) {
+            Copy-Item -LiteralPath $targetConfig -Destination ($targetConfig + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
+            [System.IO.File]::WriteAllText($targetConfig, ($commsLive | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "Actualizada config de EcoComms (TTS dinámico y diálogo bidireccional <= 3 min)."
         }
     }
 
