@@ -117,7 +117,7 @@ namespace EcoCore.Plugin
                 SubscribeLspdfrRadioEvents();
                 try
                 {
-                    _stopThePedBridge = new StopThePedEventsBridge(PublishDialogueEvent, delegate(string line) { try { if (_kernel != null) _kernel.Log.Warn(line); } catch { } });
+                    _stopThePedBridge = new StopThePedEventsBridge(PublishDialogueEvent, delegate(string line) { try { if (_kernel != null) _kernel.Log.Warn(line); } catch { } }, OnStopThePedEntityEvent);
                     _stopThePedBridge.Bind();
                 }
                 catch (Exception ex) { try { if (_kernel != null) _kernel.Log.Warn("StopThePedEventsBridge no disponible: " + ex.Message); } catch { } }
@@ -351,6 +351,8 @@ namespace EcoCore.Plugin
                 LSPD_First_Response.Mod.API.Events.OnPursuitEnded += OnLspdfrPursuitEnded;
                 LSPD_First_Response.Mod.API.Events.OnPulloverStarted += OnLspdfrPulloverStarted;
                 LSPD_First_Response.Mod.API.Events.OnPulloverDriverStopped += OnLspdfrPulloverDriverStopped;
+                LSPD_First_Response.Mod.API.Events.OnPulloverOfficerApproachDriver += OnLspdfrPulloverApproach;
+                LSPD_First_Response.Mod.API.Events.OnPedStopped += OnLspdfrPedStopped;
                 LSPD_First_Response.Mod.API.Events.OnPedArrested += OnLspdfrPedArrested;
                 LSPD_First_Response.Mod.API.Events.OnBackupUnitCreated += OnLspdfrBackupUnitCreated;
                 LSPD_First_Response.Mod.API.Events.OnPursuitPedHasVisualChanged += OnLspdfrPursuitPedHasVisualChanged;
@@ -432,6 +434,7 @@ namespace EcoCore.Plugin
                         try { v = suspect.CurrentVehicle; } catch { }
                         if (v == null || !v.IsValid()) { try { v = suspect.LastVehicle; } catch { } }
                         ExtractVehicleMetadata(v, out plate, out vehType, out vehColor);
+                        if (_bridge != null) _bridge.CaptureLiveSubject(suspect, v, "LSPDFR.Pullover");
                     }
                 }
                 catch { }
@@ -443,13 +446,87 @@ namespace EcoCore.Plugin
             catch { }
         }
 
+        private void OnLspdfrPulloverApproach(LHandle handle)
+        {
+            try
+            {
+                Ped suspect = Functions.GetPulloverSuspect(handle);
+                if (suspect != null && suspect.IsValid() && _bridge != null)
+                {
+                    Vehicle v = null;
+                    try { v = suspect.CurrentVehicle; } catch { }
+                    if (v == null || !v.IsValid()) { try { v = suspect.LastVehicle; } catch { } }
+                    EcoLiveSubjectSnapshot snap = _bridge.CaptureLiveSubject(suspect, v, "LSPDFR.PulloverApproach");
+                    if (snap != null) PublishDialogueEvent(new LiveSubjectIdentifiedEvent(snap, "LSPDFR") { Source = "LSPDFR" });
+                }
+            }
+            catch { }
+        }
+
+        private void OnLspdfrPedStopped(Ped ped)
+        {
+            try
+            {
+                if (ped != null && ped.IsValid() && _bridge != null)
+                {
+                    Vehicle v = null;
+                    try { v = ped.LastVehicle; } catch { }
+                    EcoLiveSubjectSnapshot snap = _bridge.CaptureLiveSubject(ped, v, "LSPDFR.PedStopped");
+                    if (snap != null) PublishDialogueEvent(new LiveSubjectIdentifiedEvent(snap, "LSPDFR") { Source = "LSPDFR" });
+                }
+            }
+            catch { }
+        }
+
+        private void OnStopThePedEntityEvent(string eventName, object entity)
+        {
+            try
+            {
+                if (_bridge == null || string.IsNullOrEmpty(eventName)) return;
+                Ped ped = entity as Ped;
+                Vehicle veh = entity as Vehicle;
+                EcoLiveSubjectSnapshot snap = null;
+                if (ped != null && ped.IsValid())
+                {
+                    Vehicle pv = null;
+                    try { pv = ped.CurrentVehicle ?? ped.LastVehicle; } catch { }
+                    snap = _bridge.CaptureLiveSubject(ped, pv, "StopThePed." + eventName);
+                }
+                else if (veh != null && veh.IsValid())
+                {
+                    Ped drv = null;
+                    try { drv = veh.Driver; } catch { }
+                    snap = _bridge.CaptureLiveSubject(drv, veh, "StopThePed." + eventName);
+                }
+                else
+                {
+                    EcoLiveSubjectSnapshot scanned;
+                    if (_bridge.TryScanClosestStoppedSubject(6.0, out scanned)) snap = scanned;
+                }
+                if (snap != null) PublishDialogueEvent(new LiveSubjectIdentifiedEvent(snap, "StopThePed") { Source = "StopThePed" });
+            }
+            catch { }
+        }
+
         private void OnLspdfrPedArrested(Ped suspect, Ped arrestingOfficer)
         {
             try
             {
                 string officer = string.Empty;
+                string suspectName = "Detenido";
                 try { if (Game.LocalPlayer != null) officer = Game.LocalPlayer.Name ?? string.Empty; } catch { }
-                PublishDialogueEvent(new RightsReadEvent(officer, "Detenido", "Art. 520 LECrim") { Source = "LSPDFR" });
+                if (suspect != null && suspect.IsValid() && _bridge != null)
+                {
+                    Vehicle v = null;
+                    try { v = suspect.LastVehicle; } catch { }
+                    EcoLiveSubjectSnapshot snap = _bridge.CaptureLiveSubject(suspect, v, "LSPDFR.PedArrested");
+                    if (snap != null && !string.IsNullOrWhiteSpace(snap.FullName))
+                    {
+                        suspectName = snap.FullName;
+                        PublishDialogueEvent(new LiveSubjectIdentifiedEvent(snap, "LSPDFR.Arrest") { Source = "LSPDFR" });
+                    }
+                }
+                PublishDialogueEvent(new RightsReadEvent(officer, suspectName, "Art. 520 LECrim") { Source = "LSPDFR" });
             }
             catch { }
         }
@@ -487,6 +564,13 @@ namespace EcoCore.Plugin
                     try { stolen = veh.IsStolen; } catch { }
                 }
                 string status = stolen ? "stolen" : "checked";
+                if (_bridge != null && veh != null && veh.IsValid())
+                {
+                    Ped drv = null;
+                    try { drv = veh.Driver; } catch { }
+                    EcoLiveSubjectSnapshot snap = _bridge.CaptureLiveSubject(drv, veh, "LSPDFR.VehicleLookup");
+                    if (snap != null) PublishDialogueEvent(new LiveSubjectIdentifiedEvent(snap, "LSPDFR") { Source = "LSPDFR" });
+                }
                 PublishDialogueEvent(new PlateQueriedEvent(plate, string.Empty, modelName, status, true, vehType, vehColor) { Source = "LSPDFR" });
             }
             catch { }
@@ -660,6 +744,8 @@ namespace EcoCore.Plugin
                     LSPD_First_Response.Mod.API.Events.OnPursuitEnded -= OnLspdfrPursuitEnded;
                     LSPD_First_Response.Mod.API.Events.OnPulloverStarted -= OnLspdfrPulloverStarted;
                     LSPD_First_Response.Mod.API.Events.OnPulloverDriverStopped -= OnLspdfrPulloverDriverStopped;
+                    LSPD_First_Response.Mod.API.Events.OnPulloverOfficerApproachDriver -= OnLspdfrPulloverApproach;
+                    LSPD_First_Response.Mod.API.Events.OnPedStopped -= OnLspdfrPedStopped;
                     LSPD_First_Response.Mod.API.Events.OnPedArrested -= OnLspdfrPedArrested;
                     LSPD_First_Response.Mod.API.Events.OnBackupUnitCreated -= OnLspdfrBackupUnitCreated;
                     LSPD_First_Response.Mod.API.Events.OnPursuitPedHasVisualChanged -= OnLspdfrPursuitPedHasVisualChanged;

@@ -12,11 +12,14 @@ using System.Windows.Forms;
 namespace EcoCore.Plugin
 {
     /// <summary>Real implementation of the LSPDFR/RAGE bridge installed by the host.</summary>
-    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld, IEcoZoneContext, IEcoSceneWorld, IEcoStationMenu, IEcoEmergencyWork, IEcoStationInteriors
+    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld, IEcoZoneContext, IEcoSceneWorld, IEcoStationMenu, IEcoEmergencyWork, IEcoStationInteriors, IEcoLiveContextProvider, IEcoStationWork
     {
         private sealed class HudEntry
         {
             public string Text;
+            public float X;
+            public float Y;
+            public float Scale;
             public DateTime ExpiresUtc;
         }
 
@@ -328,7 +331,7 @@ namespace EcoCore.Plugin
 
         private RAGENativeUI.MenuPool _stationPool;
         private RAGENativeUI.UIMenu _stationMenu;
-        private Dictionary<RAGENativeUI.Elements.UIMenuItem, string> _stationActions;
+        private Dictionary<RAGENativeUI.Elements.UIMenuItem, StationMenuItem> _stationActions;
         private Action<string> _stationSelected;
         private bool _stationMenuOpen;
         public bool IsStationMenuOpen { get { return _stationMenuOpen && _stationMenu != null && _stationMenu.Visible; } }
@@ -340,12 +343,15 @@ namespace EcoCore.Plugin
             _stationMenu = new RAGENativeUI.UIMenu(title, subtitle);
             try { _stationMenu.WidthOffset = 120; } catch { }
             try { _stationMenu.MouseControlsEnabled = false; } catch { }
-            _stationActions = new Dictionary<RAGENativeUI.Elements.UIMenuItem, string>();
+            _stationActions = new Dictionary<RAGENativeUI.Elements.UIMenuItem, StationMenuItem>();
             _stationSelected = selected;
             foreach (StationMenuItem option in items)
             {
-                var item = new RAGENativeUI.Elements.UIMenuItem(option.Label);
-                _stationActions[item] = option.Id;
+                var item = string.IsNullOrWhiteSpace(option.Description)
+                    ? new RAGENativeUI.Elements.UIMenuItem(option.Label)
+                    : new RAGENativeUI.Elements.UIMenuItem(option.Label, option.Description);
+                if (!string.IsNullOrWhiteSpace(option.RightLabel)) item.RightLabel = option.RightLabel;
+                _stationActions[item] = option;
                 _stationMenu.AddItem(item);
             }
             _stationMenu.OnItemSelect += OnStationItem;
@@ -353,15 +359,16 @@ namespace EcoCore.Plugin
             try { _stationMenu.RefreshIndex(); } catch { }
             _stationMenu.Visible = true;
             _stationMenuOpen = true;
+            DrawHudText("EcoStations", string.Empty, 0f, 0f, 0f);
         }
 
         private void OnStationItem(RAGENativeUI.UIMenu menu, RAGENativeUI.Elements.UIMenuItem item, int index)
         {
-            string id;
-            if (_stationActions == null || !_stationActions.TryGetValue(item, out id)) return;
+            StationMenuItem option;
+            if (_stationActions == null || !_stationActions.TryGetValue(item, out option)) return;
             Action<string> callback = _stationSelected;
-            // Do not force-close before invoking the callback: submenus (OpenStationMenu) close the current one.
-            if (callback != null) callback(id);
+            if (option.CloseOnSelect) CloseStationMenu();
+            if (callback != null) callback(option.Id);
         }
 
         public void TickStationMenu()
@@ -816,10 +823,14 @@ namespace EcoCore.Plugin
         private readonly Dictionary<int, Rage.Blip> _stationBlips = new Dictionary<int, Rage.Blip>();
         private int _nextStationBlipId = -1;
         private readonly Dictionary<int, Rage.Entity> _stationEntities = new Dictionary<int, Rage.Entity>();
+        private readonly Dictionary<int, Rage.Ped> _cellPrisoners = new Dictionary<int, Rage.Ped>();
+        private int _nextPrisonerId = 10000;
+        private EcoLiveSubjectSnapshot _lastLiveSubject;
+        private readonly object _liveSync = new object();
 
         public void DrawStationMarker(EcoVector3 position)
         {
-            DrawStationMarker(position, null, 1.2f);
+            DrawStationMarker(position, null, 1.8f);
         }
 
         public void DrawStationMarker(EcoVector3 position, string label, float radius)
@@ -829,20 +840,36 @@ namespace EcoCore.Plugin
                 float groundZ = (float)position.Z;
                 try
                 {
-                    float gz = Rage.Native.NativeFunction.CallByName<float>("GET_GROUND_Z_FOR_3D_COORD", (float)position.X, (float)position.Y, (float)position.Z);
-                    if (Math.Abs(gz - (float)position.Z) <= 1.2f) groundZ = gz;
+                    float gz;
+                    bool found = Rage.Native.NativeFunction.Natives.GET_GROUND_Z_FOR_3D_COORD<bool>((float)position.X, (float)position.Y, (float)position.Z + 0.6f, out gz, false);
+                    if (found && Math.Abs(gz - (float)position.Z) <= 1.25f) groundZ = gz;
                 }
                 catch { }
-                float r = radius <= 0f ? 1.2f : radius;
+                float r = radius <= 0f ? 1.8f : radius;
+                float dia = Math.Max(1.0f, Math.Min(4.2f, r * 1.4f));
                 Rage.Native.NativeFunction.Natives.DRAW_MARKER(1, (float)position.X, (float)position.Y, groundZ + 0.03f,
-                    0f, 0f, 0f, 0f, 0f, 0f, r, r, .35f, 60, 135, 220, 95,
+                    0f, 0f, 0f, 0f, 0f, 0f, dia, dia, .20f, 45, 145, 255, 115,
                     false, false, 2, false, 0, 0, false);
                 if (!string.IsNullOrWhiteSpace(label))
                 {
-                    // 3D floating text via SET_DRAW_ORIGIN is only drawn close to the player.
+                    EcoVector3 player = _world.GetPlayerPosition();
+                    double dx = player.X - position.X, dy = player.Y - position.Y;
+                    if (dx * dx + dy * dy <= 64.0 && Math.Abs(player.Z - position.Z) <= 2.2)
+                    {
+                        Rage.Native.NativeFunction.Natives.SET_DRAW_ORIGIN((float)position.X, (float)position.Y, groundZ + 1.05f, 0);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_FONT(0);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_SCALE(0.32f, 0.32f);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_COLOUR(255, 255, 255, 240);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_CENTRE(true);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_OUTLINE();
+                        Rage.Native.NativeFunction.Natives.BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+                        Rage.Native.NativeFunction.Natives.ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(label);
+                        Rage.Native.NativeFunction.Natives.END_TEXT_COMMAND_DISPLAY_TEXT(0f, 0f);
+                        Rage.Native.NativeFunction.Natives.CLEAR_DRAW_ORIGIN();
+                    }
                 }
             }
-            catch { }
+            catch { try { Rage.Native.NativeFunction.Natives.CLEAR_DRAW_ORIGIN(); } catch { } }
         }
 
         private readonly Dictionary<int, Rage.Object> _sceneProps = new Dictionary<int, Rage.Object>();
@@ -883,6 +910,7 @@ namespace EcoCore.Plugin
             UpdateStationDoors(null);
             foreach (int id in new List<int>(_spawnedUnits.Keys)) DismissEmergencyUnit(id);
             foreach (int id in new List<int>(_sceneProps.Keys)) DeleteSceneProp(id);
+            foreach (int id in new List<int>(_cellPrisoners.Keys)) ReleaseStationPrisoner(id);
             foreach (int id in new List<int>(_stationBlips.Keys)) ReleaseStationEntity(id);
             foreach (int id in new List<int>(_stationEntities.Keys)) ReleaseStationEntity(id);
             if (_mixer != null) _mixer.Dispose();
@@ -1081,13 +1109,33 @@ namespace EcoCore.Plugin
             catch { return false; }
         }
 
+        private bool _helpVisibleByHost;
+
         public bool DrawHudText(string id, string text, float x, float y, float scale)
         {
             try
             {
                 if (string.IsNullOrWhiteSpace(id)) return false;
-                if (string.IsNullOrWhiteSpace(text)) { HudEntry removed; _hud.TryRemove(id, out removed); return true; }
-                _hud[id] = new HudEntry { Text = text, ExpiresUtc = DateTime.UtcNow.AddMilliseconds(1200) };
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    HudEntry removed;
+                    _hud.TryRemove(id, out removed);
+                    if ((string.Equals(id, "EcoStations", StringComparison.OrdinalIgnoreCase) || string.Equals(id, "EcoCitations", StringComparison.OrdinalIgnoreCase)) && _helpVisibleByHost)
+                    {
+                        _helpVisibleByHost = false;
+                        _lastHudText = string.Empty;
+                        try { Rage.Native.NativeFunction.Natives.CLEAR_HELP(true); } catch { }
+                    }
+                    return true;
+                }
+                _hud[id] = new HudEntry
+                {
+                    Text = text,
+                    X = x > 0f && x < 1f ? x : 0.02f,
+                    Y = y > 0f && y < 1f ? y : 0.06f,
+                    Scale = scale > 0.1f && scale <= 1.0f ? scale : 0.36f,
+                    ExpiresUtc = DateTime.UtcNow.AddMilliseconds(900)
+                };
                 return true;
             }
             catch { return false; }
@@ -1159,28 +1207,360 @@ namespace EcoCore.Plugin
             try { if (_mixer != null) _mixer.Tick(); } catch { }
         }
 
-        /// <summary>Renders queued HUD text lines into the game help box; called each frame from the game fiber.</summary>
+        /// <summary>Renders telemetry overlays with native screen text (no flicker) and station prompts cleanly in GTA Help.</summary>
         public void RenderHud()
         {
             try
             {
-                if (_hud.IsEmpty) return;
+                if (_hud.IsEmpty)
+                {
+                    if (_helpVisibleByHost) { _helpVisibleByHost = false; _lastHudText = string.Empty; }
+                    return;
+                }
                 DateTime now = DateTime.UtcNow;
-                List<string> lines = new List<string>();
+                List<string> helpLines = new List<string>();
                 foreach (KeyValuePair<string, HudEntry> pair in _hud)
                 {
                     HudEntry entry = pair.Value;
                     if (entry == null || entry.ExpiresUtc <= now) { HudEntry removed; _hud.TryRemove(pair.Key, out removed); continue; }
-                    lines.Add(entry.Text);
+                    if (string.Equals(pair.Key, "EcoStations", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(pair.Key, "EcoCitations", StringComparison.OrdinalIgnoreCase))
+                    {
+                        helpLines.Add(entry.Text);
+                    }
+                    else
+                    {
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_FONT(4);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_SCALE(entry.Scale, entry.Scale);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_COLOUR(235, 245, 255, 235);
+                        Rage.Native.NativeFunction.Natives.SET_TEXT_OUTLINE();
+                        Rage.Native.NativeFunction.Natives.BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+                        Rage.Native.NativeFunction.Natives.ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(entry.Text);
+                        Rage.Native.NativeFunction.Natives.END_TEXT_COMMAND_DISPLAY_TEXT(entry.X, entry.Y);
+                    }
                 }
-                if (lines.Count == 0) return;
-                string combined = string.Join("\n", lines.ToArray());
-                if (combined == _lastHudText && (now - _lastHudShowUtc).TotalMilliseconds < 300) return;
+                if (helpLines.Count == 0)
+                {
+                    if (_helpVisibleByHost)
+                    {
+                        _helpVisibleByHost = false;
+                        _lastHudText = string.Empty;
+                        try { Rage.Native.NativeFunction.Natives.CLEAR_HELP(true); } catch { }
+                    }
+                    return;
+                }
+                string combined = string.Join("\n", helpLines.ToArray());
+                if (combined == _lastHudText && (now - _lastHudShowUtc).TotalMilliseconds < 250) return;
                 _lastHudText = combined;
                 _lastHudShowUtc = now;
-                Rage.Game.DisplayHelp(combined, 350);
+                _helpVisibleByHost = true;
+                Rage.Game.DisplayHelp(combined, 450);
             }
             catch { }
+        }
+
+        // -------------------- Live Subject Capture & Station Work --------------------
+
+        public EcoLiveSubjectSnapshot CaptureLiveSubject(Rage.Ped ped, Rage.Vehicle vehicle, string sourcePlugin)
+        {
+            try
+            {
+                EcoLiveSubjectSnapshot snap = new EcoLiveSubjectSnapshot();
+                snap.SourcePlugin = sourcePlugin ?? "LSPDFR";
+                snap.CapturedUtc = DateTime.UtcNow;
+                snap.FromLiveGame = true;
+                EcoVector3 playerPos = _world.GetPlayerPosition();
+                snap.Position = playerPos;
+                snap.StreetName = _world.GetStreetName(playerPos);
+                snap.ZoneName = GetPlayerZoneCode();
+
+                if (ped != null && ped.IsValid())
+                {
+                    snap.Position = ToEcoVector3(ped.Position);
+                    snap.StreetName = _world.GetStreetName(snap.Position);
+                    try { snap.IsInVehicle = ped.IsInAnyVehicle(false); } catch { }
+                    try
+                    {
+                        var persona = Functions.GetPersonaForPed(ped);
+                        if (persona != null)
+                        {
+                            snap.Forename = persona.Forename ?? string.Empty;
+                            snap.Surname = persona.Surname ?? string.Empty;
+                            snap.FullName = !string.IsNullOrWhiteSpace(persona.FullName) ? persona.FullName : (snap.Forename + " " + snap.Surname).Trim();
+                            snap.Gender = persona.Gender.ToString();
+                            snap.BirthDate = persona.Birthday.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                            snap.LicenseState = persona.ELicenseState.ToString();
+                            snap.Wanted = persona.Wanted;
+                            snap.PriorsCount = persona.Citations;
+                        }
+                    }
+                    catch { }
+                }
+                if (vehicle != null && vehicle.IsValid())
+                {
+                    try { snap.VehiclePlate = (vehicle.LicensePlate ?? string.Empty).Trim(); } catch { }
+                    try { snap.VehicleModel = vehicle.Model.Name ?? string.Empty; } catch { }
+                    try { snap.VehicleStolen = vehicle.IsStolen; } catch { }
+                    try { snap.VehicleOwner = Functions.GetVehicleOwnerName(vehicle) ?? string.Empty; } catch { }
+                    try
+                    {
+                        System.Drawing.Color c = vehicle.PrimaryColor;
+                        int max = Math.Max(c.R, Math.Max(c.G, c.B)), min = Math.Min(c.R, Math.Min(c.G, c.B));
+                        snap.VehicleColor = max < 48 ? "negro" : min > 205 ? "blanco" : (max - min < 28 ? "gris" : (c.R > c.G + 45 && c.R > c.B + 45 ? "rojo" : (c.B > c.R + 30 ? "azul" : "plata")));
+                    }
+                    catch { }
+                }
+                lock (_liveSync) { _lastLiveSubject = snap; }
+                return snap;
+            }
+            catch { return null; }
+        }
+
+        public bool TryGetLatestContext(out EcoLiveSubjectSnapshot snapshot)
+        {
+            lock (_liveSync)
+            {
+                snapshot = _lastLiveSubject;
+                return snapshot != null && (DateTime.UtcNow - snapshot.CapturedUtc).TotalMinutes <= 20d;
+            }
+        }
+
+        public bool TryScanClosestStoppedSubject(double maxRadius, out EcoLiveSubjectSnapshot snapshot)
+        {
+            snapshot = null;
+            try
+            {
+                Rage.Ped player = PlayerCharacter();
+                if (player == null || !player.IsValid()) return false;
+                Vector3 p = player.Position;
+                Rage.Entity[] peds = Rage.World.GetEntities(p, (float)Math.Max(2d, maxRadius), Rage.GetEntitiesFlags.ConsiderHumanPeds | Rage.GetEntitiesFlags.ExcludePlayerPed);
+                Rage.Ped bestPed = null;
+                double bestDist = double.MaxValue;
+                for (int i = 0; i < peds.Length; i++)
+                {
+                    Rage.Ped candidate = peds[i] as Rage.Ped;
+                    if (candidate == null || !candidate.IsValid() || candidate.IsDead) continue;
+                    bool interesting = false;
+                    try { interesting = Functions.IsPedStoppedByPlayer(candidate) || Functions.IsPedArrested(candidate) || candidate.IsInAnyVehicle(false); } catch { }
+                    if (!interesting && peds.Length > 4) continue;
+                    double d = candidate.Position.DistanceTo(p);
+                    if (d < bestDist) { bestDist = d; bestPed = candidate; }
+                }
+                Rage.Vehicle bestVeh = null;
+                if (bestPed != null)
+                {
+                    try { bestVeh = bestPed.CurrentVehicle ?? bestPed.LastVehicle; } catch { }
+                }
+                if (bestVeh == null)
+                {
+                    Rage.Entity[] vehs = Rage.World.GetEntities(p, (float)Math.Max(4d, maxRadius), Rage.GetEntitiesFlags.ConsiderAllVehicles);
+                    double vd = double.MaxValue;
+                    for (int i = 0; i < vehs.Length; i++)
+                    {
+                        Rage.Vehicle v = vehs[i] as Rage.Vehicle;
+                        if (v == null || !v.IsValid()) continue;
+                        if (player.CurrentVehicle != null && player.CurrentVehicle.Handle == v.Handle) continue;
+                        double d = v.Position.DistanceTo(p);
+                        if (d < vd) { vd = d; bestVeh = v; }
+                    }
+                    if (bestPed == null && bestVeh != null)
+                    {
+                        try { bestPed = bestVeh.Driver; } catch { }
+                    }
+                }
+                if (bestPed == null && bestVeh == null) return false;
+                snapshot = CaptureLiveSubject(bestPed, bestVeh, "World.Scan");
+                return snapshot != null;
+            }
+            catch { return false; }
+        }
+
+        public bool TryGetPlayerVehicleState(out string modelName, out string plate, out double fuelPercent, out double bodyHealthPercent, out double engineHealthPercent)
+        {
+            modelName = string.Empty; plate = string.Empty; fuelPercent = 100d; bodyHealthPercent = 100d; engineHealthPercent = 100d;
+            try
+            {
+                Rage.Ped player = PlayerCharacter();
+                Rage.Vehicle v = player != null && player.IsValid() ? (player.CurrentVehicle ?? player.LastVehicle) : null;
+                if (v == null || !v.IsValid()) return false;
+                try { modelName = v.Model.Name ?? string.Empty; } catch { }
+                try { plate = (v.LicensePlate ?? string.Empty).Trim(); } catch { }
+                try { fuelPercent = Math.Max(0d, Math.Min(100d, Rage.Native.NativeFunction.Natives.GET_VEHICLE_PETROL_TANK_HEALTH<float>(v) / 10.0)); } catch { }
+                try { bodyHealthPercent = Math.Max(0d, Math.Min(100d, Rage.Native.NativeFunction.Natives.GET_VEHICLE_BODY_HEALTH<float>(v) / 10.0)); } catch { }
+                try { engineHealthPercent = Math.Max(0d, Math.Min(100d, v.EngineHealth / 10.0)); } catch { }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public bool EquipArmoryLoadout(string corp, string loadoutId, out string summary, out string error)
+        {
+            summary = string.Empty; error = null;
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid()) { error = "Agente no disponible."; return false; }
+                string key = (loadoutId ?? "sc").Trim().ToLowerInvariant();
+                try { Rage.Native.NativeFunction.Natives.REMOVE_ALL_PED_WEAPONS(ped, true); } catch { }
+                GiveWeaponWithAttachment(ped, "WEAPON_FLASHLIGHT", 1, null);
+                GiveWeaponWithAttachment(ped, "WEAPON_NIGHTSTICK", 1, null);
+                GiveWeaponWithAttachment(ped, "WEAPON_STUNGUN", 1, null);
+                GiveWeaponWithAttachment(ped, "WEAPON_COMBATPISTOL", 120, "COMPONENT_AT_PI_FLSH");
+                int armor = 100;
+                if (key == "traffic" || key == "trafico")
+                {
+                    GiveWeaponWithAttachment(ped, "WEAPON_FLARE", 10, null);
+                    armor = 65;
+                    summary = "Pistola reglamentaria + linterna, Táser, Defensa, Bengalas de señalización, Chaleco ligero";
+                }
+                else if (key == "upr" || key == "usecic")
+                {
+                    GiveWeaponWithAttachment(ped, "WEAPON_PUMPSHOTGUN", 48, "COMPONENT_AT_AR_FLSH");
+                    GiveWeaponWithAttachment(ped, "WEAPON_SMG", 180, "COMPONENT_AT_AR_FLSH");
+                    summary = "Pistola reglamentaria, Táser, Defensa, Escopeta táctica, Subfusil MP5, Chaleco nivel IIIA";
+                }
+                else if (key == "uip" || key == "grs" || key == "geo")
+                {
+                    GiveWeaponWithAttachment(ped, "WEAPON_CARBINERIFLE", 240, "COMPONENT_AT_AR_FLSH");
+                    GiveWeaponWithAttachment(ped, "WEAPON_PUMPSHOTGUN", 48, "COMPONENT_AT_AR_FLSH");
+                    GiveWeaponWithAttachment(ped, "WEAPON_SMOKEGRENADE", 6, null);
+                    summary = "Carabina táctica + óptica/linterna, Escopeta, Botes fumígenos, Pistola, Táser, Chaleco pesado";
+                }
+                else if (key == "plainclothes" || key == "paisano")
+                {
+                    try { Rage.Native.NativeFunction.Natives.REMOVE_ALL_PED_WEAPONS(ped, true); } catch { }
+                    GiveWeaponWithAttachment(ped, "WEAPON_COMBATPISTOL", 90, "COMPONENT_AT_PI_FLSH");
+                    GiveWeaponWithAttachment(ped, "WEAPON_FLASHLIGHT", 1, null);
+                    armor = 50;
+                    summary = "Arma corta oculta (9mm) + cargadores + linterna + chaleco discreto";
+                }
+                else
+                {
+                    summary = "Dotación Seguridad Ciudadana: Pistola 9mm + linterna, Táser, Defensa extensible, Linterna";
+                }
+                try { Rage.Native.NativeFunction.Natives.SET_PED_ARMOUR(ped, armor); } catch { }
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        private static void GiveWeaponWithAttachment(Rage.Ped ped, string weaponName, int ammo, string componentName)
+        {
+            uint wHash = Rage.Game.GetHashKey(weaponName);
+            Rage.Native.NativeFunction.Natives.GIVE_WEAPON_TO_PED(ped, wHash, ammo, false, false);
+            if (!string.IsNullOrWhiteSpace(componentName))
+            {
+                try { Rage.Native.NativeFunction.Natives.GIVE_WEAPON_COMPONENT_TO_PED(ped, wHash, Rage.Game.GetHashKey(componentName)); } catch { }
+            }
+        }
+
+        public bool ReturnArmoryWeapons(out string error)
+        {
+            error = null;
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid()) { error = "Agente no disponible."; return false; }
+                Rage.Native.NativeFunction.Natives.REMOVE_ALL_PED_WEAPONS(ped, true);
+                Rage.Native.NativeFunction.Natives.SET_PED_ARMOUR(ped, 0);
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        public bool CleanAndRestorePlayer(bool fullArmor, out string error)
+        {
+            error = null;
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid() || !ped.IsAlive) { error = "Agente no disponible."; return false; }
+                ped.Health = ped.MaxHealth;
+                try { Rage.Native.NativeFunction.Natives.CLEAR_PED_BLOOD_DAMAGE(ped); } catch { }
+                try { Rage.Native.NativeFunction.Natives.RESET_PED_VISIBLE_DAMAGE(ped); } catch { }
+                if (fullArmor) Rage.Native.NativeFunction.Natives.SET_PED_ARMOUR(ped, 100);
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        public bool ServicePlayerVehicle(bool repair, bool wash, bool refuel, int windowTint, out string summary, out string error)
+        {
+            summary = string.Empty; error = null;
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                Rage.Vehicle v = ped != null && ped.IsValid() ? (ped.CurrentVehicle ?? ped.LastVehicle) : null;
+                if (v == null || !v.IsValid()) { error = "Acércate o súbete al vehículo de servicio."; return false; }
+                List<string> done = new List<string>();
+                if (repair)
+                {
+                    try { v.Repair(); } catch { try { Rage.Native.NativeFunction.Natives.SET_VEHICLE_FIXED(v); } catch { } }
+                    try { v.EngineHealth = 1000f; } catch { }
+                    done.Add("reparado");
+                }
+                if (wash)
+                {
+                    try { Rage.Native.NativeFunction.Natives.SET_VEHICLE_DIRT_LEVEL(v, 0f); } catch { }
+                    done.Add("lavado");
+                }
+                if (refuel)
+                {
+                    try { Rage.Native.NativeFunction.Natives.SET_VEHICLE_PETROL_TANK_HEALTH(v, 1000f); } catch { }
+                    done.Add("repostado 100%");
+                }
+                if (windowTint >= 0)
+                {
+                    try { Rage.Native.NativeFunction.Natives.SET_VEHICLE_WINDOW_TINT(v, windowTint); } catch { }
+                    done.Add("lunas tinte=" + windowTint);
+                }
+                summary = done.Count > 0 ? string.Join(", ", done.ToArray()) : "revisado";
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        public bool SpawnStationPrisoner(string caseNumber, string name, EcoVector3 cellPosition, out int handle, out string error)
+        {
+            handle = 0; error = null;
+            try
+            {
+                if (_cellPrisoners.Count >= 6) { error = "Calabozos al completo."; return false; }
+                Rage.Model model = new Rage.Model("a_m_y_stlat_01");
+                if (!model.IsValid || !model.IsInCdImage) { error = "Modelo no disponible."; return false; }
+                if (!model.IsLoaded) { model.Load(); error = "Cargando interno, reintente en un segundo."; return false; }
+                Rage.Ped ped = new Rage.Ped(model, new Vector3((float)cellPosition.X, (float)cellPosition.Y, (float)cellPosition.Z), 0f);
+                if (!ped.IsValid()) { error = "No se pudo asignar el calabozo físico."; return false; }
+                ped.IsPersistent = true;
+                ped.BlockPermanentEvents = true;
+                try { Rage.Native.NativeFunction.Natives.TASK_START_SCENARIO_IN_PLACE(ped, "WORLD_HUMAN_LEANING", 0, true); } catch { }
+                handle = ++_nextPrisonerId;
+                _cellPrisoners[handle] = ped;
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        public bool ReleaseStationPrisoner(int handle)
+        {
+            Rage.Ped ped;
+            if (!_cellPrisoners.TryGetValue(handle, out ped)) return false;
+            _cellPrisoners.Remove(handle);
+            try { if (ped != null && ped.IsValid()) ped.Delete(); return true; }
+            catch { return false; }
+        }
+
+        public bool TrySitAtComputer(EcoVector3 deskPosition, float heading)
+        {
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid() || ped.IsInAnyVehicle(false)) return false;
+                Rage.Native.NativeFunction.Natives.TASK_START_SCENARIO_AT_POSITION(ped, "PROP_HUMAN_SEAT_COMPUTER",
+                    (float)deskPosition.X, (float)deskPosition.Y, (float)deskPosition.Z, heading, 0, true, false);
+                return true;
+            }
+            catch { return false; }
         }
 
         private static bool InvokeExternalApi(string assemblySimpleName, string typeName, string methodName, out string error)

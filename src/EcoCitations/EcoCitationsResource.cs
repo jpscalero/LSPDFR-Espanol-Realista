@@ -170,7 +170,7 @@ namespace EcoCore.Resources.EcoCitations
             IssueCitation(offender, dni, amount, reason, string.Empty, string.Empty);
         }
 
-        public string IssueCitation(string offenderName, string offenderDni, double amount, string reason, string locationStreet, string caseNumber)
+        public string IssueCitation(string offenderName, string offenderDni, double amount, string reason, string locationStreet, string caseNumber, int pointsDeducted = 0, bool vehicleImmobilized = false)
         {
             if (_core == null) return string.Empty;
             lock (_sync)
@@ -178,20 +178,49 @@ namespace EcoCore.Resources.EcoCitations
                 string number = NextNumber("BD");
                 string csv = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
                 DateTimeOffset now = DateTimeOffset.UtcNow;
+                // DGT points deduction
+                int pointsBefore = 12;
+                int pointsAfter = 12;
+                if (!string.IsNullOrWhiteSpace(offenderDni))
+                {
+                    try
+                    {
+                        EcoRow existing = _core.Database.QuerySingle("SELECT license_points FROM rms_citizens WHERE dni_nie = @d OR identifier = @d", EcoParams.From(new { d = offenderDni }));
+                        int penalty = existing != null ? existing.GetInt("license_points") : 0;
+                        pointsBefore = Math.Max(0, 12 - penalty);
+                        if (pointsDeducted > 0)
+                        {
+                            _core.Database.Execute("UPDATE rms_citizens SET license_points = license_points + @p, updated_at_utc = @now WHERE dni_nie = @d OR identifier = @d",
+                                EcoParams.From(new { p = pointsDeducted, now = now, d = offenderDni }));
+                            // revoke if reached threshold
+                            EcoRow after = _core.Database.QuerySingle("SELECT license_points FROM rms_citizens WHERE dni_nie = @d OR identifier = @d", EcoParams.From(new { d = offenderDni }));
+                            int newPenalty = after != null ? after.GetInt("license_points") : penalty + pointsDeducted;
+                            if (newPenalty >= 12)
+                                _core.Database.Execute("UPDATE rms_citizens SET license_status = 'revoked', points_revoked_count = points_revoked_count + 1, updated_at_utc = @now WHERE dni_nie = @d OR identifier = @d",
+                                    EcoParams.From(new { now = now, d = offenderDni }));
+                            pointsAfter = Math.Max(0, 12 - newPenalty);
+                        }
+                        else
+                        {
+                            pointsAfter = pointsBefore;
+                        }
+                    }
+                    catch { }
+                }
                 string docPath = Path.Combine(DocumentsRoot(), "boletines", number + ".html");
                 try { Directory.CreateDirectory(Path.GetDirectoryName(docPath)); } catch { }
                 string html = BuildCitationHtml(number, csv, offenderName, offenderDni, amount, reason, locationStreet, caseNumber, now);
                 try { File.WriteAllText(docPath, html, new UTF8Encoding(false)); } catch { }
                 _core.Database.Execute(@"INSERT INTO official_citations
                     (citation_number, case_number, created_at_utc, local_datetime_text, corp, station_id, officer_name, officer_badge, officer_callsign, officer_rank,
-                     offender_name, offender_dni, offender_data_source, location_street, location_zone, category, reason_summary, amount_eur, prompt_pay_eur, points_deducted, status, csv_code, document_path)
-                    VALUES (@n,@case,@now,@dt,@corp,@station,@officer,@badge,@callsign,@rank,@oname,@odni,@osrc,@street,@zone,@cat,@reason,@amt,@prompt,0,'notificada',@csv,@path)",
+                     offender_name, offender_dni, offender_data_source, location_street, location_zone, category, reason_summary, amount_eur, prompt_pay_eur, points_deducted, offender_points_before, offender_points_after, vehicle_immobilized, status, csv_code, document_path)
+                    VALUES (@n,@case,@now,@dt,@corp,@station,@officer,@badge,@callsign,@rank,@oname,@odni,@osrc,@street,@zone,@cat,@reason,@amt,@prompt,@pts,@pb,@pa,@vi,'notificada',@csv,@path)",
                     EcoParams.From(new
                     {
                         n = number, @case = caseNumber, now = now, dt = now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
                         corp = _corp, station = _stationId, officer = "Agente", badge = "TIP-0001", callsign = "1", rank = "Agente",
                         oname = offenderName, odni = offenderDni, osrc = "generated", street = locationStreet, zone = "",
-                        cat = "traffic", reason = reason, amt = amount, prompt = amount * 0.5, csv = csv, path = docPath
+                        cat = "traffic", reason = reason, amt = amount, prompt = amount * 0.5, pts = pointsDeducted, pb = pointsBefore, pa = pointsAfter, vi = vehicleImmobilized ? 1 : 0, csv = csv, path = docPath
                     }));
                 _core.Database.Execute(@"INSERT INTO official_documents (entity_type, entity_number, csv_code, html_path, summary_text, payload_json, created_at_utc)
                     VALUES (@t,@n,@csv,@path,@summary,@payload,@now)",

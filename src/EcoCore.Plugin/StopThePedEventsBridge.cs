@@ -37,15 +37,17 @@ namespace EcoCore.Plugin
 
         private readonly Action<IEcoEvent> _publish;
         private readonly Action<string> _log;
+        private readonly Action<string, object> _entityCapture;
         private readonly List<KeyValuePair<EventInfo, Delegate>> _bound = new List<KeyValuePair<EventInfo, Delegate>>();
         private readonly HashSet<string> _failedLogged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private DateTime _nextRetryUtc = DateTime.MinValue;
         private bool _disposed;
 
-        public StopThePedEventsBridge(Action<IEcoEvent> publish, Action<string> log)
+        public StopThePedEventsBridge(Action<IEcoEvent> publish, Action<string> log, Action<string, object> entityCapture = null)
         {
             _publish = publish;
             _log = log;
+            _entityCapture = entityCapture;
         }
 
         public int BoundCount { get { return _bound.Count; } }
@@ -152,17 +154,24 @@ namespace EcoCore.Plugin
             ParameterInfo[] parameters = invoke.GetParameters();
             ParameterExpression[] expressions = new ParameterExpression[parameters.Length];
             for (int i = 0; i < parameters.Length; i++) expressions[i] = Expression.Parameter(parameters[i].ParameterType, parameters[i].Name);
+            Expression firstArg = parameters.Length > 0 && !parameters[0].ParameterType.IsByRef
+                ? (Expression)Expression.Convert(expressions[0], typeof(object))
+                : Expression.Constant(null, typeof(object));
             MethodInfo callback = typeof(StopThePedEventsBridge).GetMethod("OnStopThePedEvent", BindingFlags.Instance | BindingFlags.NonPublic);
-            Expression body = Expression.Call(Expression.Constant(this), callback, Expression.Constant(eventName));
+            Expression body = Expression.Call(Expression.Constant(this), callback, Expression.Constant(eventName), firstArg);
             if (invoke.ReturnType != typeof(void)) body = Expression.Block(body, Expression.Default(invoke.ReturnType));
             return Expression.Lambda(delegateType, body, expressions).Compile();
         }
 
-        private void OnStopThePedEvent(string eventName)
+        private void OnStopThePedEvent(string eventName, object entity)
         {
             try
             {
                 if (_disposed) return;
+                if (_entityCapture != null)
+                {
+                    try { _entityCapture(eventName, entity); } catch { }
+                }
                 string dialogueId;
                 if (!EventToDialogue.TryGetValue(eventName, out dialogueId)) return;
                 bool pedIsDead = string.Equals(eventName, "callCoronerEvent", StringComparison.OrdinalIgnoreCase);
