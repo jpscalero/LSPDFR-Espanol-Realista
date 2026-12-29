@@ -52,6 +52,8 @@ namespace EcoCore.Resources.EcoComms
     {
         public const int LruSize = 12;
         public const double DialogueCooldownSeconds = 15d;
+        public const double GlobalDialogueCooldownSeconds = 90d;
+        private DateTime _lastBackupDialogueUtc = DateTime.MinValue;
 
         private sealed class TurnDef
         {
@@ -160,6 +162,7 @@ namespace EcoCore.Resources.EcoComms
                 _turnsByDialogue.Clear();
                 _recentVariants.Clear();
                 _cooldown.Clear();
+                _lastBackupDialogueUtc = DateTime.MinValue;
                 _castingLocks.Clear();
                 _speakerRotation.Clear();
                 _speakerService.Clear();
@@ -173,8 +176,8 @@ namespace EcoCore.Resources.EcoComms
                 LoadDialoguesLocked();
                 LoadV5DialoguesLocked();
                 LoadManifestLocked();
-                ApplyVoicePatchLocked();
                 LoadV5BankLocked();
+                ApplyVoicePatchLocked();
                 if (!_bankAvailable && _core != null)
                     _core.Log.Warn("EcoDialogueRunner: sin banco v2 en '" + _bankPath + "'; EcoComms usara el banco antiguo.");
             }
@@ -286,7 +289,18 @@ namespace EcoCore.Resources.EcoComms
                             if (variant.Turns.Count > 0) def.Variants.Add(variant);
                         }
                     }
-                    if (def.Variants.Count > 0) _dialogues[id] = def;
+                    if (def.Variants.Count > 0)
+                    {
+                        DialogueDef existing;
+                        if (!_dialogues.TryGetValue(id, out existing)) _dialogues[id] = def;
+                        else
+                        {
+                            existing.RequiresDead |= def.RequiresDead;
+                            foreach (VariantDef variant in def.Variants)
+                                if (!existing.Variants.Exists(v => v.Variant == variant.Variant))
+                                    existing.Variants.Add(variant);
+                        }
+                    }
                 }
                 _dialoguesAvailable = _dialogues.Count > 0;
             }
@@ -397,6 +411,7 @@ namespace EcoCore.Resources.EcoComms
                 string cooldownKey = incidentId.ToString(CultureInfo.InvariantCulture) + "|" + dialogueId;
                 DateTime last;
                 if (_cooldown.TryGetValue(cooldownKey, out last) && (nowUtc - last).TotalSeconds < DialogueCooldownSeconds) return false;
+                if (IsGlobalBackupDialogue(dialogueId) && (nowUtc - _lastBackupDialogueUtc).TotalSeconds < GlobalDialogueCooldownSeconds) return false;
                 if (!_bankAvailable) return false;
                 List<BankTurn> bankTurns;
                 if (!_turnsByDialogue.TryGetValue(dialogueId, out bankTurns) || bankTurns.Count == 0) return false;
@@ -438,6 +453,7 @@ namespace EcoCore.Resources.EcoComms
             int variantNumber = ChooseVariantLocked(def, dialogueId, incidentId);
             string cooldownKey = incidentId.ToString(CultureInfo.InvariantCulture) + "|" + dialogueId;
             _cooldown[cooldownKey] = nowUtc;
+            if (IsGlobalBackupDialogue(dialogueId)) _lastBackupDialogueUtc = nowUtc;
             if (_cooldown.Count > 512) _cooldown.Clear();
             _activeIncidentId = incidentId;
             _activeDialogueId = dialogueId;
@@ -454,6 +470,11 @@ namespace EcoCore.Resources.EcoComms
             return true;
         }
 
+        private static bool IsGlobalBackupDialogue(string id)
+        {
+            return string.Equals(id, "pol_backup_responding", StringComparison.OrdinalIgnoreCase);
+        }
+
         private int ChooseVariantLocked(DialogueDef def, string dialogueId, long incidentId)
         {
             Queue<string> recent;
@@ -461,12 +482,19 @@ namespace EcoCore.Resources.EcoComms
             long seed = Math.Abs(incidentId) + (long)(DateTime.UtcNow.Ticks & 0xffff);
             int start = (int)(seed % def.Variants.Count);
             int chosen = def.Variants[start].Variant;
+            string previous = recent.Count > 0 ? new List<string>(recent)[recent.Count - 1] : null;
+            int fallback = chosen;
+            bool found = false;
             for (int attempt = 0; attempt < def.Variants.Count; attempt++)
             {
                 int idx = (start + attempt) % def.Variants.Count;
-                string key = dialogueId + "#" + def.Variants[idx].Variant;
-                if (!recent.Contains(key)) { chosen = def.Variants[idx].Variant; break; }
+                int candidate = def.Variants[idx].Variant;
+                string key = dialogueId + "#" + candidate;
+                if (key == previous && def.Variants.Count > 1) continue;
+                fallback = candidate;
+                if (!recent.Contains(key)) { chosen = candidate; found = true; break; }
             }
+            if (!found) chosen = fallback;
             recent.Enqueue(dialogueId + "#" + chosen);
             while (recent.Count > LruSize) recent.Dequeue();
             return chosen;

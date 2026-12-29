@@ -74,7 +74,6 @@ namespace EcoCore.Plugin
         private bool _shutdownDone;
         private DateTime _nextShotsPollUtc = DateTime.MinValue;
         private DateTime _lastShotsFiredUtc = DateTime.MinValue;
-        private DateTime _lastBackupUtc = DateTime.MinValue;
         private DateTime _lastVisualUtc = DateTime.MinValue;
         private DateTime _lastPulloverUtc = DateTime.MinValue;
         private DateTime _lastContrabandUtc = DateTime.MinValue;
@@ -97,6 +96,7 @@ namespace EcoCore.Plugin
                 // The bridge is installed before the kernel starts so resources can register
                 // callouts or request backup during OnLoad.
                 _bridge = new LspdfrBridgeImpl(delegate(string line) { _consoleLines.Enqueue("[EcoCore] " + line); });
+                _bridge.PoliceBackupRequested = delegate { PublishPoliceRadio("backup", false); };
                 LspdfrBridge.Install(_bridge);
 
                 // Background threads (HTTP, timers) post work here so events and game calls run on the main fiber.
@@ -446,11 +446,8 @@ namespace EcoCore.Plugin
 
         private void OnLspdfrBackupUnitCreated(Vehicle veh, Vector3 spawnPoint, LSPD_First_Response.EBackupResponseType responseType, LSPD_First_Response.EBackupUnitType unitType, string agencyScriptName)
         {
-            if (!_isOnDuty) return;
-            DateTime now = DateTime.UtcNow;
-            if ((now - _lastBackupUtc).TotalSeconds < 15d) return;
-            _lastBackupUtc = now;
-            PublishPoliceRadio("backup", false);
+            // LSPDFR also raises this event for ambient units. Explicit requests
+            // made through our bridge are announced when the request succeeds.
         }
 
         private void OnLspdfrPursuitPedHasVisualChanged(LHandle pursuit, Ped ped, bool hasVisual, bool hasVisualIncludingHelicopters)

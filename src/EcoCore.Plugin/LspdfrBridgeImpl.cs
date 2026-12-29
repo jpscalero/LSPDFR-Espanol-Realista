@@ -23,6 +23,7 @@ namespace EcoCore.Plugin
         private readonly object _sync = new object();
         private readonly HashSet<Type> _registeredCallouts = new HashSet<Type>();
         private readonly Action<string> _log;
+        public Action PoliceBackupRequested { get; set; }
         private readonly GameAccessor _game = new GameAccessor();
         private readonly WorldAccessor _world = new WorldAccessor();
         private readonly PedAccessor _ped = new PedAccessor();
@@ -114,6 +115,20 @@ namespace EcoCore.Plugin
             catch (Exception ex) { Log("Mapas multijugador: " + ex.Message); }
         }
 
+        // Deterministic unique hash per door instance (model hash + position). Cached to avoid hashing every tick.
+        private readonly Dictionary<string,uint> _doorHashCache = new Dictionary<string,uint>();
+        private uint DoorCustomHash(StationDoor door)
+        {
+            string key=string.Format(System.Globalization.CultureInfo.InvariantCulture,"ecodoor_{0:X8}_{1:F1}_{2:F1}_{3:F1}",
+                door.Id,door.Position.X,door.Position.Y,door.Position.Z);
+            uint hash;
+            if (_doorHashCache.TryGetValue(key,out hash)) return hash;
+            try { hash=Rage.Native.NativeFunction.CallByName<uint>("GET_HASH_KEY",key); } catch { hash=0; }
+            if (_doorHashCache.Count>1024) _doorHashCache.Clear();
+            _doorHashCache[key]=hash;
+            return hash;
+        }
+
         public void UpdateStationDoors(IReadOnlyList<StationDoor> doors)
         {
             var active=new HashSet<uint>();
@@ -123,14 +138,26 @@ namespace EcoCore.Plugin
                 if (doors!=null) foreach (var door in doors)
                 {
                     if (door==null || door.Id==0 || player.DistanceTo(door.Position)>=80) continue;
-                    if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id)) continue;
-                    active.Add(door.Id);
-                    if (_doorStates.ContainsKey(door.Id)) continue;
-                    int state=Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",door.Id);
-                    if (state!=0)
+                    var hashes=new List<uint>(2);
+                    if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id)) hashes.Add(door.Id);
+                    uint custom=DoorCustomHash(door);
+                    if (custom!=0 && custom!=door.Id)
                     {
-                        Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),door.Id,0,false,false);
-                        _doorStates[door.Id]=state;
+                        if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom))
+                            Rage.Native.NativeFunction.CallByName("ADD_DOOR_TO_SYSTEM",typeof(void),custom,door.Id,(float)door.Position.X,(float)door.Position.Y,(float)door.Position.Z,false,false,false);
+                        if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom)) hashes.Add(custom);
+                    }
+                    foreach (uint id in hashes)
+                    {
+                        active.Add(id);
+                        if (_doorStates.ContainsKey(id)) continue;
+                        int state=Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id);
+                        if (state!=0)
+                        {
+                            // Soft unlock: state 0, no toggle request, force update so the door opens smoothly.
+                            Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),id,0,false,true);
+                            _doorStates[id]=state;
+                        }
                     }
                 }
             }
@@ -408,6 +435,10 @@ namespace EcoCore.Plugin
                 {
                     error = "LSPDFR no devolvió ninguna unidad de refuerzo.";
                     return false;
+                }
+                if (unitType == EcoBackupUnitType.LocalUnit || unitType == EcoBackupUnitType.StateUnit)
+                {
+                    if (PoliceBackupRequested != null) PoliceBackupRequested();
                 }
                 return true;
             }

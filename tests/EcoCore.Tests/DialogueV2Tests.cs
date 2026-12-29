@@ -538,5 +538,204 @@ namespace EcoCore.Tests
             foreach (KeyValuePair<string, int> item in counts) Assert.True(item.Value >= 12, item.Key);
             Assert.InRange(texts.Count, 1350, 1550);
         }
+
+        /// <summary>Builds a synthetic v2-style manifest bank for dialogues taken from v3/v5 JSON files.</summary>
+        private static string BuildBankFromDialogues(string dir, string[] dialogueFiles, params string[] dialogueIds)
+        {
+            Directory.CreateDirectory(dir);
+            HashSet<string> wanted = new HashSet<string>(dialogueIds, StringComparer.OrdinalIgnoreCase);
+            List<object> entries = new List<object>();
+            foreach (string file in dialogueFiles)
+            {
+                object parsed;
+                Assert.True(EcoJson.TryParse(File.ReadAllText(file, Encoding.UTF8), out parsed));
+                foreach (object rawDialogue in EcoJson.AsArray(Obj(parsed)["dialogues"]))
+                {
+                    Dictionary<string, object> d = Obj(rawDialogue);
+                    string id = EcoJson.GetString(d, "id", string.Empty);
+                    if (!wanted.Contains(id)) continue;
+                    foreach (object rawVariant in EcoJson.AsArray(d["variants"]))
+                    {
+                        Dictionary<string, object> v = Obj(rawVariant);
+                        int variant = (int)EcoJson.GetDouble(v, "variant", 1);
+                        int ti = 0;
+                        foreach (object rawTurn in EcoJson.AsArray(v["turns"]))
+                        {
+                            Dictionary<string, object> t = Obj(rawTurn);
+                            string service = EcoJson.GetString(t, "service", string.Empty);
+                            string role = EcoJson.GetString(t, "role", string.Empty);
+                            string speaker = EcoJson.GetString(t, "speaker_id", string.Empty);
+                            for (int take = 1; take <= 2; take++)
+                            {
+                                string fileWav = "dlg_" + id + "_v" + variant + "_t" + ti + "_k" + take + ".wav";
+                                File.WriteAllBytes(Path.Combine(dir, fileWav), new byte[64]);
+                                Dictionary<string, object> e = new Dictionary<string, object>();
+                                e["file"] = fileWav;
+                                e["dialogue_id"] = id;
+                                e["variant"] = variant;
+                                e["turn_index"] = ti;
+                                e["take"] = take;
+                                e["speaker_id"] = !string.IsNullOrEmpty(speaker) && take == 1 ? speaker : SpeakerPair(service, take);
+                                e["service"] = service;
+                                e["role"] = role;
+                                e["prefer"] = EcoJson.GetString(t, "prefer", string.Empty);
+                                e["emotion"] = EcoJson.GetString(t, "emotion", "routine");
+                                e["dsp_profile"] = ProfileFor(service);
+                                e["text"] = EcoJson.GetString(t, "text", string.Empty);
+                                e["duration_ms"] = 1000;
+                                e["pause_after_ms"] = 400;
+                                entries.Add(e);
+                            }
+                            ti++;
+                        }
+                    }
+                }
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{\"version\":2,\"entries\":[");
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(EcoJson.Serialize(entries[i]));
+            }
+            sb.Append("]}");
+            File.WriteAllText(Path.Combine(dir, "voices_manifest.json"), sb.ToString(), new UTF8Encoding(false));
+            return dir;
+        }
+
+        [Fact]
+        public void Runner_GlobalCooldown90s_AppliesToBackupDialogue()
+        {
+            TestBridge bridge = new TestBridge();
+            LspdfrBridge.Install(bridge);
+            try
+            {
+                string dir = Path.Combine(Path.GetTempPath(), "ecov2_" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    string v3 = Path.Combine(RepoRoot(), "src", "EcoComms", "data", "dialogues_es_es_v3.json");
+                    string v5 = Path.Combine(RepoRoot(), "src", "EcoComms", "data", "dialogues_es_es_v5.json");
+                    BuildBankFromDialogues(dir, new[] { v3, v5 }, "pol_backup_responding");
+                    EcoDialogueRunner runner = new EcoDialogueRunner(null, dir, "voices_manifest.json", v3);
+                    runner.Load();
+                    Assert.Equal(90d, EcoDialogueRunner.GlobalDialogueCooldownSeconds);
+                    DateTime now = T0;
+                    Assert.True(runner.Start("pol_backup_responding", 1, false, now));
+                    RunToEnd(runner, ref now);
+                    Assert.False(runner.Start("pol_backup_responding", 2, false, T0.AddSeconds(20)));
+                    Assert.False(runner.Start("pol_backup_responding", 3, false, T0.AddSeconds(80)));
+                    DateTime late = T0.AddSeconds(95);
+                    Assert.True(runner.Start("pol_backup_responding", 4, false, late));
+                    RunToEnd(runner, ref late);
+                }
+                finally { try { Directory.Delete(dir, true); } catch { } }
+            }
+            finally { LspdfrBridge.Uninstall(); }
+        }
+
+        [Fact]
+        public void Runner_MergesV3AndV5DialoguesAndBanks()
+        {
+            TestBridge bridge = new TestBridge();
+            LspdfrBridge.Install(bridge);
+            try
+            {
+                string root = Path.Combine(Path.GetTempPath(), "ecov2_" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    string v3 = Path.Combine(RepoRoot(), "src", "EcoComms", "data", "dialogues_es_es_v3.json");
+                    string v5 = Path.Combine(RepoRoot(), "src", "EcoComms", "data", "dialogues_es_es_v5.json");
+                    string dataDir = Path.Combine(root, "data");
+                    Directory.CreateDirectory(dataDir);
+                    File.Copy(v3, Path.Combine(dataDir, "dialogues_es_es_v3.json"), true);
+                    File.Copy(v5, Path.Combine(dataDir, "dialogues_es_es_v5.json"), true);
+                    string bank = Path.Combine(root, "voices_es_es_v3");
+                    BuildBankFromDialogues(bank, new[] { v3, v5 }, "pol_callout_assign", "gc_patrol_assign");
+                    EcoDialogueRunner runner = new EcoDialogueRunner(null, bank, "voices_manifest.json", Path.Combine(dataDir, "dialogues_es_es_v3.json"));
+                    runner.Load();
+                    Assert.True(runner.BankAvailable);
+                    Assert.Equal(44, runner.LoadedDialogueCount);
+                    DateTime now = T0;
+                    Assert.True(runner.Start("gc_patrol_assign", 1, false, now));
+                    RunToEnd(runner, ref now);
+                    now = now.AddSeconds(30);
+                    Assert.True(runner.Start("pol_callout_assign", 2, false, now));
+                    RunToEnd(runner, ref now);
+                }
+                finally { try { Directory.Delete(root, true); } catch { } }
+            }
+            finally { LspdfrBridge.Uninstall(); }
+        }
+
+        [Fact]
+        public void Runner_DoesNotRepeatVariantConsecutively_AfterExhaustingVariants()
+        {
+            TestBridge bridge = new TestBridge();
+            LspdfrBridge.Install(bridge);
+            try
+            {
+                string dir = Path.Combine(Path.GetTempPath(), "ecov2_" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    BuildDialogueBank(dir, "pol_callout_assign");
+                    EcoDialogueRunner runner = new EcoDialogueRunner(null, dir, "voices_manifest.json", DialoguesPath());
+                    runner.Load();
+                    int previous = -1;
+                    HashSet<int> seen = new HashSet<int>();
+                    DateTime now = T0;
+                    for (int incident = 1; incident <= 12; incident++)
+                    {
+                        Assert.True(runner.Start("pol_callout_assign", incident, false, now));
+                        int variant = runner.LastVariant;
+                        Assert.NotEqual(previous, variant);
+                        seen.Add(variant);
+                        previous = variant;
+                        RunToEnd(runner, ref now);
+                        now = now.AddSeconds(20);
+                    }
+                    Assert.Equal(4, seen.Count);
+                }
+                finally { try { Directory.Delete(dir, true); } catch { } }
+            }
+            finally { LspdfrBridge.Uninstall(); }
+        }
+
+        [Fact]
+        public void AmbientDspProfiles_AreAssignedByServiceOrPrefix()
+        {
+            Assert.Equal("police_vhf", EcoCommsResource.AmbientProfileFor("police", "pol_z_m1", "ambient_police_00.wav"));
+            Assert.Equal("fire_vhf", EcoCommsResource.AmbientProfileFor("fire", "fire_cmd_m1", "ambient_fire_00.wav"));
+            Assert.Equal("ems_vhf", EcoCommsResource.AmbientProfileFor("ems", "ems_doc_m1", "ambient_ems_00.wav"));
+            Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("dispatch_112", "disp_f1", "ambient_dispatch_112_00.wav"));
+            Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("forensics", "for_doc_m1", "ambient_forensics_00.wav"));
+            Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("tow", "tow_hvy_m1", "ambient_tow_00.wav"));
+            Assert.Equal("police_vhf", EcoCommsResource.AmbientProfileFor("", "pol_z_m2", "ambient_police_01.wav"));
+            Assert.Equal("fire_vhf", EcoCommsResource.AmbientProfileFor("", "for_team_f1", "ambient_fire_02.wav"));
+            Assert.Equal("ems_vhf", EcoCommsResource.AmbientProfileFor("", "ems_tes_m1", "ambient_ems_03.wav"));
+            Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("", "tow_urb_m1", "ambient_tow_04.wav"));
+            string manifest = Path.Combine(RepoRoot(), "audio", "voices_es_es_v4_extra", "ambient", "voices_manifest.json");
+            if (File.Exists(manifest))
+            {
+                object parsed;
+                Assert.True(EcoJson.TryParse(File.ReadAllText(manifest, Encoding.UTF8), out parsed));
+                List<object> entries = EcoJson.AsArray(Obj(parsed)["entries"]);
+                Assert.Equal(96, entries.Count);
+                Dictionary<string, int> counts = new Dictionary<string, int>();
+                foreach (object raw in entries)
+                {
+                    Dictionary<string, object> e = Obj(raw);
+                    string prof = EcoJson.GetString(e, "dsp_profile", "");
+                    Assert.False(string.IsNullOrEmpty(prof));
+                    Assert.False(string.IsNullOrEmpty(EcoJson.GetString(e, "service", "")));
+                    Assert.Contains(prof, new[] { "police_vhf", "fire_vhf", "ems_vhf", "radio_room" });
+                    if (!counts.ContainsKey(prof)) counts[prof] = 0;
+                    counts[prof]++;
+                }
+                Assert.Equal(16, counts["police_vhf"]);
+                Assert.Equal(16, counts["fire_vhf"]);
+                Assert.Equal(16, counts["ems_vhf"]);
+                Assert.Equal(48, counts["radio_room"]);
+            }
+        }
     }
 }

@@ -93,3 +93,18 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 5. En una parada: `eco bac`, `eco fst`, `eco drugtest`; si procede, `eco booking <doc> <código>`.
 6. Recoge evidencia: `eco evidence collect shell_casing CASE-1 Calle Mayor`; abre la bodycam con `F10` o deja que se active por sirena/desenfunde/10-99.
 7. Cierra el turno con `eco career end` y revisa `EcoSystem\logs\*.log` y `ecocore.db`.
+
+## Cambios de teclas y controles (29-12-2026)
+
+| Mod | Antes | Ahora | Motivo |
+|---|---|---|---|
+| `ELS.ini` | `Toggle_SECL = 75` (`K`) | `Toggle_SECL = 80` (`P`) | `K` abre el menú de `SuperCallouts` (`PluginManager = K`). `P` queda libre en ELS. |
+| `ELS.ini` | `ElsTrafCtrlOn = true` | `ElsTrafCtrlOn = false` | Evita que ELS controle el patrullero de tráfico. |
+| `plugins\EUP\settings.ini` | `MenuToggle=Oemplus` | `MenuToggle=Add` | La tecla `+` del bloque numérico en teclado ES-ES abre EUPMenu. `Oemplus` es la tecla `+` de la fila de números. |
+| `plugins\EUP\settings.ini` | `SkipInstallCheck=false`, `SkipDLCCheck=false` | `true`, `true` | Omite las comprobaciones de instalación y DLC de EUPMenu 2.3.0.0. |
+
+### Comisaría y puertas
+
+- `eco stations calibrate <estación> <tipo>` mueve un punto al lugar del jugador. `<tipo>` admite `duty`, `locker`, `garage`, `evidence`, `interview`, `cells`, `ops`, `office`, `mdt`, `entrance`, `staff` y `garage_spawn`. Guarda una copia `stations.json.bak_*`.
+- Las puertas de `stations.json` se registran con `ADD_DOOR_TO_SYSTEM` y un hash propio por puerta (modelo + posición) si el juego no las tiene registradas. Se desbloquean con estado 0 y se restauran al salir.
+- `SAPF` necesita **Modo ventana sin bordes** para bodycam y dashcam.

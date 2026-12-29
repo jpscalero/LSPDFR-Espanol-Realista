@@ -208,6 +208,7 @@ namespace EcoCore.Resources.EcoComms
                             Dictionary<string, object> item = EcoJson.AsObject(raw);
                             string name = EcoJson.GetString(item, "file", "");
                             string svc = EcoJson.GetString(item, "service", "").ToLowerInvariant();
+                            string spk = EcoJson.GetString(item, "speaker_id", "");
                             string prof = EcoJson.GetString(item, "dsp_profile", "");
                             if (name.Length > 0 && Path.GetFileName(name) == name)
                             {
@@ -215,7 +216,7 @@ namespace EcoCore.Resources.EcoComms
                                 if (File.Exists(full))
                                 {
                                     files.Add(full);
-                                    _ambientProfiles[full] = !string.IsNullOrWhiteSpace(prof) ? prof : DefaultProfile(svc);
+                                    _ambientProfiles[full] = !string.IsNullOrWhiteSpace(prof) ? prof : AmbientProfileFor(svc, spk, name);
                                 }
                             }
                         }
@@ -234,6 +235,7 @@ namespace EcoCore.Resources.EcoComms
                             if (!string.Equals(EcoJson.GetString(item, "intent", ""), "ambient", StringComparison.OrdinalIgnoreCase)) continue;
                             string name = EcoJson.GetString(item, "file", "");
                             string svc = EcoJson.GetString(item, "service", "").ToLowerInvariant();
+                            string spk = EcoJson.GetString(item, "speaker_id", "");
                             string prof = EcoJson.GetString(item, "dsp_profile", "");
                             if (name.Length > 0 && Path.GetFileName(name) == name)
                             {
@@ -241,7 +243,7 @@ namespace EcoCore.Resources.EcoComms
                                 if (File.Exists(full))
                                 {
                                     files.Add(full);
-                                    _ambientProfiles[full] = !string.IsNullOrWhiteSpace(prof) ? prof : DefaultProfile(svc);
+                                    _ambientProfiles[full] = !string.IsNullOrWhiteSpace(prof) ? prof : AmbientProfileFor(svc, spk, name);
                                 }
                             }
                         }
@@ -476,6 +478,22 @@ namespace EcoCore.Resources.EcoComms
             if (service == EmergencyService.Tow) return "tow_heavy_blocked_road";
             if (service == EmergencyService.Ems) return dead ? "death_forensics_lecr" : "ems_minor_assist";
             return string.Empty;
+        }
+
+        /// <summary>Returns the mixer DSP profile for an ambient clip from its manifest service or its file/speaker prefix.</summary>
+        public static string AmbientProfileFor(string service, string speakerId, string fileOrName)
+        {
+            string svc = (service ?? string.Empty).Trim().ToLowerInvariant();
+            if (svc == "police" || svc == "lspd" || svc == "sheriff" || svc == "sahp") return "police_vhf";
+            if (svc == "fire") return "fire_vhf";
+            if (svc == "ems" || svc == "ambulance") return "ems_vhf";
+            if (svc.Length > 0) return "radio_room";
+            string name = Path.GetFileName(fileOrName ?? string.Empty).ToLowerInvariant();
+            string spk = (speakerId ?? string.Empty).ToLowerInvariant();
+            if (name.IndexOf("police", StringComparison.Ordinal) >= 0 || spk.StartsWith("pol_", StringComparison.Ordinal)) return "police_vhf";
+            if (name.IndexOf("fire", StringComparison.Ordinal) >= 0 || spk.StartsWith("for_", StringComparison.Ordinal) || spk.StartsWith("fire_", StringComparison.Ordinal)) return "fire_vhf";
+            if (name.IndexOf("ems", StringComparison.Ordinal) >= 0 || spk.StartsWith("ems_", StringComparison.Ordinal) || spk.StartsWith("amb_", StringComparison.Ordinal)) return "ems_vhf";
+            return "radio_room";
         }
 
         private static string DefaultProfile(string service)

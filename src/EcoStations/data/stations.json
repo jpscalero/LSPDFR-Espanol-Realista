@@ -15,64 +15,552 @@
           "y": -990.7862,
           "z": 30.68962,
           "radius": 2.5,
-          "needsInGameCalibration": true,
+          "needsInGameCalibration": false,
           "coordinateSource": "downtownInterior/Position"
         },
         {
           "type": "locker",
-          "label": "Vestuario",
+          "label": "Taquilla",
+          "x": 441.92,
+          "y": -985.23,
+          "z": 31.67,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_LOCKER_ROOM"
         },
         {
           "type": "evidence",
-          "label": "Pruebas",
+          "label": "Armeria / Pruebas",
+          "x": 446.98,
+          "y": -983.84,
+          "z": 31.33,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_ARMOURY_ROOM"
         },
         {
           "type": "interview",
           "label": "Entrevista",
+          "x": 444.7,
+          "y": -985.12,
+          "z": 30.16,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_EXTSTRS_ROOM004"
         },
         {
           "type": "cells",
-          "label": "Custodia",
+          "label": "Celdas",
+          "x": 461.81,
+          "y": -1001.3,
+          "z": 25.06,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json entidad v_ilev_ph_cellgate"
         },
         {
           "type": "ops",
-          "label": "Sala de operaciones",
+          "label": "Briefing",
+          "x": 436.7,
+          "y": -984.1,
+          "z": 30.83,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_MUSTER_ROOM"
         },
         {
           "type": "office",
-          "label": "Oficina",
+          "label": "Oficina / Ordenador",
+          "x": 443.46,
+          "y": -984.12,
+          "z": 31.67,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_OFFICE_ROOM"
+        },
+        {
+          "type": "entrance",
+          "label": "Recepcion",
+          "x": 443.91,
+          "y": -983.6,
+          "z": 32.06,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_LOBBY_ROOM"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje",
+          "x": 435.76,
+          "y": -1017.744,
+          "z": 28.48,
+          "radius": 3.0,
+          "needsInGameCalibration": false,
+          "coordinateSource": "spawnPosition"
         }
       ],
       "spawnPosition": {
         "x": 435.76,
         "y": -1017.744,
         "z": 28.48
-      }
+      },
+      "doors": [
+        {
+          "id": "0x0B11BA3D",
+          "model": "v_ilev_ph_gendoor005",
+          "x": 450.1,
+          "y": -984.09,
+          "z": 30.84
+        },
+        {
+          "id": "0xB7912C6D",
+          "model": "v_ilev_ph_door01",
+          "x": 434.75,
+          "y": -980.62,
+          "z": 30.84
+        },
+        {
+          "id": "0x13196BFD",
+          "model": "v_ilev_ph_door002",
+          "x": 434.75,
+          "y": -983.22,
+          "z": 30.84
+        },
+        {
+          "id": "0x5CCFDDB8",
+          "model": "v_ilev_ph_gendoor004",
+          "x": 450.1,
+          "y": -985.74,
+          "z": 30.84
+        },
+        {
+          "id": "0x0B11BA3D",
+          "model": "v_ilev_ph_gendoor005",
+          "x": 450.1,
+          "y": -981.49,
+          "z": 30.84
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 443.03,
+          "y": -994.54,
+          "z": 30.84
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 443.03,
+          "y": -991.94,
+          "z": 30.84
+        },
+        {
+          "id": "0x0B11BA3D",
+          "model": "v_ilev_ph_gendoor005",
+          "x": 446.01,
+          "y": -989.45,
+          "z": 30.84
+        },
+        {
+          "id": "0x0B11BA3D",
+          "model": "v_ilev_ph_gendoor005",
+          "x": 443.41,
+          "y": -989.45,
+          "z": 30.84
+        },
+        {
+          "id": "0xB14506A5",
+          "model": "v_ilev_ph_gendoor002",
+          "x": 446.57,
+          "y": -980.01,
+          "z": 30.84
+        },
+        {
+          "id": "0x2CB1C701",
+          "model": "v_ilev_arm_secdoor",
+          "x": 461.29,
+          "y": -985.32,
+          "z": 30.84
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": 461.81,
+          "y": -1001.3,
+          "z": 25.06
+        },
+        {
+          "id": "0x4FEE93F7",
+          "model": "hei_heist_corridor02_gate02",
+          "x": 461.86,
+          "y": -997.86,
+          "z": 25.39
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": 461.81,
+          "y": -997.66,
+          "z": 25.06
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": 461.81,
+          "y": -994.41,
+          "z": 25.06
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": 464.57,
+          "y": -992.66,
+          "z": 25.06
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 469.97,
+          "y": -1014.45,
+          "z": 26.54
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 467.37,
+          "y": -1014.45,
+          "z": 26.54
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 454.21,
+          "y": -987.36,
+          "z": 30.84
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 460.82,
+          "y": -989.53,
+          "z": 30.84
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 460.82,
+          "y": -992.12,
+          "z": 30.84
+        },
+        {
+          "id": "0x1E3B77FC",
+          "model": "slb2k11_secdoor",
+          "x": 464.16,
+          "y": -1011.26,
+          "z": 33.01
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 446.12,
+          "y": -985.2,
+          "z": 26.82
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 446.13,
+          "y": -987.79,
+          "z": 26.82
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 453.39,
+          "y": -983.89,
+          "z": 26.84
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 450.79,
+          "y": -983.89,
+          "z": 26.84
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 470.02,
+          "y": -1011.74,
+          "z": 26.54
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 470.02,
+          "y": -1009.15,
+          "z": 26.54
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 465.57,
+          "y": -991.3,
+          "z": 25.07
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 465.57,
+          "y": -988.7,
+          "z": 25.07
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 444.19,
+          "y": -979.55,
+          "z": 26.82
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 452.64,
+          "y": -979.55,
+          "z": 26.82
+        },
+        {
+          "id": "0xDF9AE350",
+          "model": "v_ilev_ph_gendoor003",
+          "x": 438.47,
+          "y": -979.55,
+          "z": 26.82
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 453.4,
+          "y": -989.03,
+          "z": 26.82
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 450.8,
+          "y": -989.03,
+          "z": 26.82
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 451.33,
+          "y": -987.37,
+          "z": 30.84
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 444.63,
+          "y": -997.04,
+          "z": 30.84
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": 447.23,
+          "y": -997.04,
+          "z": 30.84
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 463.7,
+          "y": -983.38,
+          "z": 35.99
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 463.7,
+          "y": -989.63,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 459.92,
+          "y": -995.39,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 459.91,
+          "y": -998.37,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 449.8,
+          "y": -992.07,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 449.84,
+          "y": -982.47,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 444.75,
+          "y": -988.84,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 451.3,
+          "y": -980.25,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 461.95,
+          "y": -980.26,
+          "z": 36.05
+        },
+        {
+          "id": "0xB14506A5",
+          "model": "v_ilev_ph_gendoor002",
+          "x": 463.42,
+          "y": -1001.01,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 474.62,
+          "y": -991.97,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 484.04,
+          "y": -992.0,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 468.43,
+          "y": -997.06,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 477.88,
+          "y": -1000.4,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 477.88,
+          "y": -1009.68,
+          "z": 36.05
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 471.32,
+          "y": -986.11,
+          "z": 25.06
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 463.61,
+          "y": -980.58,
+          "z": 25.06
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 467.59,
+          "y": -977.99,
+          "z": 25.06
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 442.05,
+          "y": -986.61,
+          "z": 26.82
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 442.66,
+          "y": -988.24,
+          "z": 26.82
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 466.06,
+          "y": -996.36,
+          "z": 30.18
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 466.47,
+          "y": -1004.78,
+          "z": 30.16
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 466.79,
+          "y": -1004.53,
+          "z": 30.16
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 464.28,
+          "y": -1004.53,
+          "z": 30.16
+        },
+        {
+          "id": "0xDC0E96C9",
+          "model": "slb2k11_glassdoor",
+          "x": 429.2,
+          "y": -994.05,
+          "z": 36.17
+        },
+        {
+          "id": "0xDC0E96C9",
+          "model": "slb2k11_glassdoor",
+          "x": 429.17,
+          "y": -996.23,
+          "z": 36.17
+        },
+        {
+          "id": "0xF82C9473",
+          "model": "v_ilev_ph_gendoor006",
+          "x": 470.91,
+          "y": -998.69,
+          "z": 36.05
+        }
+      ]
     },
     {
       "id": "lspd-del-perro",
@@ -94,17 +582,43 @@
         },
         {
           "type": "locker",
-          "label": "Vestuario",
+          "label": "Taquilla",
+          "x": -1618.03,
+          "y": -1022.85,
+          "z": 14.02,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_locker"
+        },
+        {
+          "type": "cells",
+          "label": "Celdas",
+          "x": -1624.07,
+          "y": -1029.37,
+          "z": 14.02,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_cell"
+        },
+        {
+          "type": "office",
+          "label": "Recepcion / Ordenador",
+          "x": -1633.16,
+          "y": -1021.88,
+          "z": 14.02,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_entry"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "x": -1625.348,
+          "y": -1013.786,
+          "z": 12.72369,
+          "radius": 3.0,
+          "needsInGameCalibration": false,
+          "coordinateSource": "spawnPosition"
         },
         {
           "type": "evidence",
@@ -121,22 +635,8 @@
           "coordinateSource": "pending in-game calibration"
         },
         {
-          "type": "cells",
-          "label": "Custodia",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
           "type": "ops",
           "label": "Sala de operaciones",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "office",
-          "label": "Oficina",
           "radius": 2.5,
           "needsInGameCalibration": true,
           "coordinateSource": "pending in-game calibration"
@@ -146,7 +646,65 @@
         "x": -1625.348,
         "y": -1013.786,
         "z": 12.72369
-      }
+      },
+      "doors": [
+        {
+          "id": "0x04E1544B",
+          "model": "wolf_c_pier_pol_cell_gate",
+          "x": -1624.04,
+          "y": -1031.77,
+          "z": 13.63
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": -1623.14,
+          "y": -1023.38,
+          "z": 13.31
+        },
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": -1629.95,
+          "y": -1030.57,
+          "z": 13.31
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": -1622.96,
+          "y": -1030.55,
+          "z": 13.31
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": -1625.3,
+          "y": -1033.34,
+          "z": 13.31
+        },
+        {
+          "id": "0x6127A1AD",
+          "model": "wolf_c_pier_pol_turnstyle",
+          "x": -1629.53,
+          "y": -1020.95,
+          "z": 12.69
+        },
+        {
+          "id": "0xFF782FE5",
+          "model": "wolf_c_pier_pol_door_l",
+          "x": -1631.72,
+          "y": -1016.54,
+          "z": 13.37
+        },
+        {
+          "id": "0x62A67644",
+          "model": "wolf_c_pier_pol_door_r",
+          "x": -1633.17,
+          "y": -1015.32,
+          "z": 13.37
+        }
+      ]
     },
     {
       "id": "bcso-paleto",
@@ -163,64 +721,150 @@
           "y": 6008.23,
           "z": 31.72,
           "radius": 2.5,
-          "needsInGameCalibration": true,
+          "needsInGameCalibration": false,
           "coordinateSource": "paletoSheriff/Position"
         },
         {
           "type": "locker",
-          "label": "Vestuario",
+          "label": "Taquilla",
+          "x": -446.5,
+          "y": 6012.7,
+          "z": 32.2,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef GtaMloRoom005"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing",
+          "x": -439.7,
+          "y": 6004.64,
+          "z": 32.2,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef 2hall"
+        },
+        {
+          "type": "interview",
+          "label": "Sala de testigos",
+          "x": -454.12,
+          "y": 6014.51,
+          "z": 32.2,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef 3witness"
+        },
+        {
+          "type": "office",
+          "label": "Oficina / Ordenador",
+          "x": -436.5,
+          "y": 6003.7,
+          "z": 32.2,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef 4office"
+        },
+        {
+          "type": "cells",
+          "label": "Celdas",
+          "x": -430.52,
+          "y": 5997.78,
+          "z": 32.2,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef 5cells"
+        },
+        {
+          "type": "evidence",
+          "label": "Armeria / Pruebas",
+          "x": -440.31,
+          "y": 5989.02,
+          "z": 32.2,
+          "radius": 2.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef 6armory"
         },
         {
           "type": "garage",
           "label": "Garaje",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "evidence",
-          "label": "Pruebas",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "interview",
-          "label": "Entrevista",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "cells",
-          "label": "Custodia",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "ops",
-          "label": "Sala de operaciones",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
-        },
-        {
-          "type": "office",
-          "label": "Oficina",
-          "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "x": -438.5157,
+          "y": 6028.824,
+          "z": 30.94723,
+          "radius": 3.0,
+          "needsInGameCalibration": false,
+          "coordinateSource": "spawnPosition"
         }
       ],
       "spawnPosition": {
         "x": -438.5157,
         "y": 6028.824,
         "z": 30.94723
-      }
+      },
+      "doors": [
+        {
+          "id": "0x875FF540",
+          "model": "v_ilev_rc_door2",
+          "x": -449.79,
+          "y": 6015.45,
+          "z": 31.87
+        },
+        {
+          "id": "0x4FEE93F7",
+          "model": "hei_heist_corridor02_gate02",
+          "x": -432.36,
+          "y": 5992.23,
+          "z": 32.19
+        },
+        {
+          "id": "0x4FEE93F7",
+          "model": "hei_heist_corridor02_gate02",
+          "x": -428.25,
+          "y": 5996.77,
+          "z": 32.19
+        },
+        {
+          "id": "0x4FEE93F7",
+          "model": "hei_heist_corridor02_gate02",
+          "x": -431.37,
+          "y": 5999.84,
+          "z": 32.19
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": -431.19,
+          "y": 5999.74,
+          "z": 31.87
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": -432.18,
+          "y": 5992.12,
+          "z": 31.87
+        },
+        {
+          "id": "0x25A5AAF7",
+          "model": "v_ilev_ph_cellgate",
+          "x": -428.06,
+          "y": 5996.67,
+          "z": 31.87
+        },
+        {
+          "id": "0x435D1316",
+          "model": "v_47_cage06",
+          "x": -440.9,
+          "y": 5988.5,
+          "z": 32.47
+        },
+        {
+          "id": "0x901FAC9A",
+          "model": "v_47_cage05",
+          "x": -424.63,
+          "y": 5999.18,
+          "z": 32.65
+        }
+      ]
     },
     {
       "id": "bcso-davis",

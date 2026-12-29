@@ -168,7 +168,10 @@ def verify(gta):
     require(eup_ini.is_file(), "Falta Plugins/EUP/settings.ini")
     if eup_ini.is_file():
         eup_text = eup_ini.read_text(encoding="utf-8-sig")
-        require("MenuToggle=Oemplus" in eup_text, "MenuToggle debe ser exactamente Oemplus")
+        require("MenuToggle=Add" in eup_text or "MenuToggle=Oemplus" in eup_text,
+                "MenuToggle debe ser Add (teclado ES) u Oemplus")
+        require("SkipInstallCheck=true" in eup_text and "SkipDLCCheck=true" in eup_text,
+                "EUP debe omitir las comprobaciones de instalacion y DLC")
 
     cp = configparser.ConfigParser()
     ecocore_ini = gta / "plugins/LSPDFR/EcoSystem/ecocore.ini"
@@ -186,8 +189,17 @@ def verify(gta):
     patrol_lspd = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd"
                    for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
                    for v in l.findall("./Vehicles/Vehicle")]
-    require({"police", "c4stella", "police4", "police3"} <= set(patrol_lspd),
+    require({"police", "c4stella", "police4"} <= set(patrol_lspd),
             f"Faltan modelos en Patrol Unit lspd: {patrol_lspd}")
+    require("police3" not in patrol_lspd, "police3 debe quedar reservado para lspd_swat (UIP)")
+    swat_veh = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd_swat"
+                for v in a.findall(".//Vehicles/Vehicle")]
+    require("police3" in swat_veh, f"lspd_swat debe usar police3: {swat_veh}")
+    motor = {a.findtext("ScriptName"): [v.text for l in a.findall("Loadout") if l.findtext("Name") == "Motor Unit"
+                                        for v in l.findall("./Vehicles/Vehicle")]
+             for a in agency.findall("Agency") if a.findtext("ScriptName") in ("lspd", "lssd")}
+    require("policeb" in motor.get("lspd", []), f"Motor Unit lspd debe usar policeb: {motor.get('lspd')}")
+    require("gcbmw" in motor.get("lssd", []), f"Motor Unit lssd debe usar gcbmw: {motor.get('lssd')}")
     patrol_lssd = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lssd"
                    for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
                    for v in l.findall("./Vehicles/Vehicle")]
