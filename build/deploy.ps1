@@ -302,6 +302,16 @@ foreach ($resource in $resources) {
         }
     }
 
+    if ($resource.Name -eq "EcoRadio" -and (Test-Path $targetConfig)) {
+        $radioConfig = Get-Content -LiteralPath $targetConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($radioConfig.toggleKey -eq "F7") {
+            Copy-Item -LiteralPath $targetConfig -Destination ($targetConfig + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
+            $radioConfig.toggleKey = "None"
+            [System.IO.File]::WriteAllText($targetConfig, ($radioConfig | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "Actualizada EcoRadio toggleKey F7 -> None."
+        }
+    }
+
     $sourceData = Join-Path $projectDir "data"
     if (Test-Path $sourceData) {
         $targetData = Join-Path $targetDir "data"

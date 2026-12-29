@@ -187,6 +187,23 @@ namespace EcoCore.Tests
                     h.Bus.Publish(new PlayerOnDutyChangedEvent(false));
                     Assert.Equal("OffDuty", radio.CurrentStatus);
                 }
+
+                // Default / None binding must ignore F7 cleanly.
+                using (EcoTestHarness h2 = new EcoTestHarness(TestProfile.Es()))
+                {
+                    DirectoryInfo repo = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                    while (repo != null && !File.Exists(Path.Combine(repo.FullName, "EcoSystem.sln"))) repo = repo.Parent;
+                    Assert.NotNull(repo);
+                    string repoCfg = File.ReadAllText(Path.Combine(repo.FullName, "src", "EcoRadio", "config.json"), System.Text.Encoding.UTF8);
+                    Assert.Contains("\"toggleKey\": \"None\"", repoCfg);
+
+                    string dir2 = h2.PrepareDirectory("EcoRadio", "{\"enabled\":true,\"unitId\":\"Z-01\",\"initialStatus\":\"Available\",\"toggleKey\":\"None\",\"automaticSirenCutout\":false}");
+                    EcoRadioResource radio2 = new EcoRadioResource();
+                    h2.Load(radio2, dir2);
+                    bridge.PressKey(EcoKey.F7);
+                    radio2.OnTick();
+                    Assert.Equal("Available", radio2.CurrentStatus);
+                }
             }
             finally { LspdfrBridge.Uninstall(); }
         }

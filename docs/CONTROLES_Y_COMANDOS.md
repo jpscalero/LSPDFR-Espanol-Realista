@@ -6,7 +6,7 @@ Todas las teclas viven en el `config.json` de su recurso (o en `EcoSystem\DevToo
 
 | Tecla por defecto | Archivo | Clave | Acción |
 |---|---|---|---|
-| `F7` | `EcoSystem\Resources\EcoRadio\config.json` | `toggleKey` | Cicla el estado de unidad (10-code). |
+| `None` | `EcoSystem\Resources\EcoRadio\config.json` | `toggleKey` | Desactivada por defecto (`F7` libre). Usar `eco status <estado>`. |
 | `F8` | `EcoSystem\Resources\EcoTraffic\config.json` | `toggleKey` | Activa/desactiva radar + overlay HUD. |
 | `F9` | `EcoSystem\DevTools\config.json` | `panelKey` | Abre/cierra el panel EcoDevTools. |
 | `F10` | `EcoSystem\Resources\EcoCam\config.json` | `toggleKey` | Bodycam manual on/off. |

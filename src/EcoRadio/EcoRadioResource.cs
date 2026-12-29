@@ -25,7 +25,7 @@ namespace EcoCore.Resources.EcoRadio
         private bool _enabled = true;
         private string _unitId = "1-ADAM-12";
         private string _initialStatus = "OffDuty";
-        private EcoKey _toggleKey = EcoKey.F7;
+        private EcoKey _toggleKey = EcoKey.None;
         private bool _automaticSirenCutout = true;
         private int _code4AutoSeconds = 3;
         private int _panicAutoSeconds = 20;
@@ -70,7 +70,7 @@ namespace EcoCore.Resources.EcoRadio
             if (!_enabled) return;
             try
             {
-                if (LspdfrBridge.IsKeyPressed(_toggleKey)) CycleStatus();
+                if (_toggleKey != EcoKey.None && LspdfrBridge.IsKeyPressed(_toggleKey)) CycleStatus();
                 UpdateTimedTransitions();
                 UpdateAutomaticSirenCutout();
             }
@@ -129,7 +129,7 @@ namespace EcoCore.Resources.EcoRadio
             _enabled = _config.GetBool("enabled", true);
             _unitId = _config.GetString("unitId", "1-ADAM-12");
             _initialStatus = _config.GetString("initialStatus", "OffDuty");
-            _toggleKey = EcoKeys.Parse(_config.GetString("toggleKey", "F7"), EcoKey.F7);
+            _toggleKey = EcoKeys.Parse(_config.GetString("toggleKey", "None"), EcoKey.None);
             _automaticSirenCutout = _config.GetBool("automaticSirenCutout", true);
             _code4AutoSeconds = _config.GetInt("code4AutoAvailableSeconds", 3, 0, 600);
             _panicAutoSeconds = _config.GetInt("panicAutoResetSeconds", 20, 0, 600);

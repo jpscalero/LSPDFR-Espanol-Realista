@@ -16,7 +16,7 @@ Los recursos son DLLs independientes que se cargan en tiempo de ejecución. Se c
 | `src/EcoCore.Resources.PatrolStats` | Recurso | Estadísticas de patrulla a partir de eventos; no conoce a Dispatch. |
 | `src/EcoCore.Resources.EcoExampleCallout` | Recurso (LSPDFR) | Callout de ejemplo `SuspiciousVehicleCallout` con `[CalloutInfo]`. |
 | `src/EcoRecords` | Recurso | RMS persistente: ciudadanos, vehículos, antecedentes, órdenes y BOLOs (`rms_*`), reincidencia y puntos de licencia. |
-| `src/EcoRadio` | Recurso | Máquina de estados 10-code (`10-42`, `10-41`, `10-8`, `10-6`, `10-97`, `10-23`, `10-4`, `10-99`), sirena automática (`AutomaticSirenCutout`), cues WAV opcionales, tecla `F7`. |
+| `src/EcoRadio` | Recurso | Máquina de estados 10-code (`10-42`, `10-41`, `10-8`, `10-6`, `10-97`, `10-23`, `10-4`, `10-99`), sirena automática (`AutomaticSirenCutout`), cues WAV opcionales (tecla desactivada por defecto). |
 | `src/EcoTraffic` | Recurso | Radar dual con *fastest lock*, ALPR periódico con cooldown, alcoholemia (`%` / `mg/L`), FST y narcotest; overlay con tecla `F8`. |
 | `src/EcoJustice` | Recurso | Booking → juicio diferido → veredicto (`justice_*`), anulación de forma por infracción grave de SOP, actualización de antecedentes. |
 | `src/EcoSOP` | Recurso | Auditoría de uso de la fuerza, checklists (*Miranda* / *Art. 520 LECrim*), expedientes disciplinarios acumulativos (`sop_*`). |
@@ -81,7 +81,7 @@ Rename-Item "C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V\pl
 
 | Tecla | Recurso / archivo | Acción |
 |---|---|---|
-| `F7` | `EcoRadio/config.json` → `toggleKey` | Cicla estado de unidad (10-code). También `eco status <estado>`. |
+| `None` | `EcoRadio/config.json` → `toggleKey` | Tecla desactivada por defecto; usar consola `eco status <estado>`. |
 | `F8` | `EcoTraffic/config.json` → `toggleKey` | Enciende/apaga radar + overlay HUD. |
 | `F9` | `EcoSystem\DevTools\config.json` → `panelKey` | Abre/cierra el panel EcoDevTools (equivale a `eco panel`). |
 | `F10` | `EcoCam/config.json` → `toggleKey` | Activa/desactiva la bodycam manualmente. |
