@@ -337,7 +337,8 @@ foreach ($resource in $resources) {
                     $oldStation = $oldStations.stations | Where-Object { $_.id -eq $station.id } | Select-Object -First 1
                     if (-not $oldStation) { continue }
                     foreach ($point in $station.points) {
-                        $oldPoint = $oldStation.points | Where-Object { $_.type -eq $point.type -and $_.needsInGameCalibration -eq $false } | Select-Object -First 1
+                        # Only preserve coordinates explicitly calibrated by the player in-game.
+                        $oldPoint = $oldStation.points | Where-Object { $_.type -eq $point.type -and $_.coordinateSource -eq "in-game calibration" -and $_.needsInGameCalibration -eq $false } | Select-Object -First 1
                         if ($oldPoint -and $null -ne $oldPoint.x -and $null -ne $oldPoint.y -and $null -ne $oldPoint.z) {
                             foreach ($axis in @("x","y","z")) {
                                 $point | Add-Member -NotePropertyName $axis -NotePropertyValue $oldPoint.$axis -Force
@@ -346,10 +347,8 @@ foreach ($resource in $resources) {
                             $point.needsInGameCalibration = $false
                         }
                     }
-                    foreach ($property in @("staffPosition", "staffPositions", "ambientVehicles", "doors", "spawnPosition")) {
-                        if ($oldStation.PSObject.Properties[$property]) {
-                            $station | Add-Member -NotePropertyName $property -NotePropertyValue $oldStation.$property -Force
-                        }
+                    if ($oldStation.PSObject.Properties["doors"] -and $oldStation.doors -and -not ($station.PSObject.Properties["doors"] -and $station.doors.Count -gt 0)) {
+                        $station | Add-Member -NotePropertyName "doors" -NotePropertyValue $oldStation.doors -Force
                     }
                 }
                 Copy-Item -LiteralPath $destination -Destination ($destination + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))

@@ -508,10 +508,17 @@ def verify(gta):
     require(str(_ec2.get("quickKey", "")).strip().upper() == "F8", "EcoCitations quickKey debe ser F8")
     _es = json.loads((Path(__file__).resolve().parent.parent / "src/EcoStations/config.json").read_text(encoding="utf-8-sig"))
     require(str(_es.get("quickKey", "")).strip().upper() == "F6", "EcoStations quickKey debe ser F6")
-    # EcoStations tipos armory/archives
+    # EcoStations tipos armory/archives y calidad real sin stubs "auto"
     for _st in _stdata.get("stations", []):
         _types = {p.get("type") for p in _st.get("points", [])}
         require("armory" in _types and "archives" in _types, f"{_st.get('id')} sin armory/archives")
+        for _pt in _st.get("points", []):
+            require(str(_pt.get("coordinateSource", "")).lower() != "auto", f"Punto auto residual en {_st.get('id')}: {_pt.get('type')}")
+    # EcoCitations desplegado en GTA V + catalogo + carpeta documents
+    cit_res = gta / "plugins/LSPDFR/EcoSystem/Resources/EcoCitations"
+    require((cit_res / "EcoCore.Resources.EcoCitations.dll").is_file(), "Falta EcoCore.Resources.EcoCitations.dll desplegada en GTA V")
+    require((cit_res / "data/spanish_violations.json").is_file(), "Falta catalogo spanish_violations.json desplegado en GTA V")
+    require((gta / "plugins/LSPDFR/EcoSystem/documents").is_dir(), "Falta carpeta EcoSystem/documents en GTA V")
 
     print(f"Mods habilitados {len(enabled)}, ES habilitados {len(es)}, archivos ES {len(streams)}")
     for error in errors:

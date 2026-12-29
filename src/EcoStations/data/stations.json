@@ -10,123 +10,123 @@
       "points": [
         {
           "type": "duty",
-          "label": "Servicio",
+          "label": "Servicio y Turno",
           "x": 460.3052,
           "y": -990.7862,
           "z": 30.68962,
-          "radius": 2.5,
+          "radius": 1.8,
           "needsInGameCalibration": false,
           "coordinateSource": "downtownInterior/Position"
         },
         {
           "type": "locker",
-          "label": "Taquilla",
-          "x": 441.0578,
-          "y": -991.3485,
-          "z": 31.67,
-          "radius": 2.5,
+          "label": "Taquilla y Vestuario",
+          "x": 454.5,
+          "y": -990.6,
+          "z": 30.69,
+          "radius": 1.8,
           "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_LOCKER_ROOM"
-        },
-        {
-          "type": "evidence",
-          "label": "Armeria / Pruebas",
-          "x": 451.1416,
-          "y": -982.9371,
-          "z": 31.33,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_ARMOURY_ROOM"
-        },
-        {
-          "type": "interview",
-          "label": "Entrevista",
-          "x": 441.18,
-          "y": -985.11,
-          "z": 31.42,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_CORRIDOR03_ROOM (centro de sala verificado en el MLO)"
-        },
-        {
-          "type": "cells",
-          "label": "Celdas",
-          "x": 461.81,
-          "y": -1001.3,
-          "z": 25.06,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json entidad v_ilev_ph_cellgate"
-        },
-        {
-          "type": "ops",
-          "label": "Briefing",
-          "x": 435.0677,
-          "y": -984.7888,
-          "z": 30.83,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_MUSTER_ROOM"
-        },
-        {
-          "type": "office",
-          "label": "Oficina / Ordenador",
-          "x": 446.9483,
-          "y": -987.4681,
-          "z": 31.67,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_OFFICE_ROOM"
-        },
-        {
-          "type": "entrance",
-          "label": "Recepcion",
-          "x": 444.1562,
-          "y": -979.7119,
-          "z": 32.06,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_LOBBY_ROOM"
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "x": 443.76,
-          "y": -1017.744,
-          "z": 28.48,
-          "radius": 3.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "spawnPosition"
-        },
-        {
-          "type": "mdt",
-          "label": "Mdt",
-          "x": 456.3429,
-          "y": -986.8239,
-          "z": 30.6896,
-          "radius": 2.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "SAPF MRPD_LOCKER + MissionRowPD_MLO vestuario"
         },
         {
           "type": "armory",
-          "label": "Armory",
-          "x": 459.7062,
-          "y": -996.4437,
-          "z": 30.6896,
+          "label": "Armería",
+          "x": 453.2,
+          "y": -981.2,
+          "z": 30.69,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF MRPD_ARMORY + MissionRowPD_MLO armeria"
+        },
+        {
+          "type": "office",
+          "label": "Despacho y Ordenador",
+          "x": 447.23,
+          "y": -975.8,
+          "z": 30.69,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "MissionRowPD_MLO v_med_p_desk / prop_monitor_w_large"
+        },
+        {
+          "type": "entrance",
+          "label": "Recepción / Atención Ciudadana",
+          "x": 441.2,
+          "y": -982.8,
+          "z": 30.69,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "MissionRowPD_MLO vestibulo principal"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing y Jefatura",
+          "x": 436.74,
+          "y": -996.31,
+          "z": 30.69,
           "radius": 2.0,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "MissionRowPD_MLO v_club_officechair sala muster"
+        },
+        {
+          "type": "mdt",
+          "label": "Terminal Detectives (Planta 2)",
+          "x": 443.2,
+          "y": -978.4,
+          "z": 35.89,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "MissionRowPD_MLO planta 2 v_corp_offchair"
         },
         {
           "type": "archives",
-          "label": "Archives",
-          "x": 465.192,
-          "y": -993.4312,
-          "z": 30.6896,
-          "radius": 2.0,
+          "label": "Archivadores y Ficheros",
+          "x": 458.6,
+          "y": -989.5,
+          "z": 35.89,
+          "radius": 1.8,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "MissionRowPD_MLO planta 2 archivero y ficheros"
+        },
+        {
+          "type": "cells",
+          "label": "Celdas y Calabozos",
+          "x": 461.81,
+          "y": -1001.3,
+          "z": 24.91,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "MissionRowPD_MLO entidad v_ilev_ph_cellgate (sotano)"
+        },
+        {
+          "type": "evidence",
+          "label": "Custodia y Pruebas (Lab)",
+          "x": 458.82,
+          "y": -988.22,
+          "z": 24.91,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "MissionRowPD_MLO v_corp_filecablow + prop_monitor_03b (sotano)"
+        },
+        {
+          "type": "interview",
+          "label": "Sala de Interrogatorios",
+          "x": 441.8,
+          "y": -980.2,
+          "z": 26.66,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "MissionRowPD_MLO sala interrogatorio sotano PH_CORRIDOR03_ROOM"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje y Taller",
+          "x": 450.9,
+          "y": -1016.5,
+          "z": 28.1,
+          "radius": 2.2,
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF MRPD_BAY_3 patio garaje (15m de spawnPosition)"
         }
       ],
       "spawnPosition": {
@@ -593,31 +593,36 @@
       ],
       "staffPositions": [
         {
-          "x": 443.91,
-          "y": -983.6,
-          "z": 32.06
+          "x": 441.3,
+          "y": -979.2,
+          "z": 29.69
         },
         {
-          "x": 443.46,
-          "y": -984.12,
-          "z": 31.67
+          "x": 450.0,
+          "y": -978.5,
+          "z": 29.69
         },
         {
-          "x": 436.7,
-          "y": -984.1,
-          "z": 30.83
+          "x": 439.2,
+          "y": -994.0,
+          "z": 29.69
         },
         {
-          "x": 441.92,
-          "y": -985.23,
-          "z": 31.67
+          "x": 462.5,
+          "y": -992.0,
+          "z": 23.91
         }
       ],
       "ambientVehicles": [
         {
-          "x": 435.76,
-          "y": -1017.744,
-          "z": 28.48
+          "x": 438.4,
+          "y": -1018.3,
+          "z": 27.7
+        },
+        {
+          "x": 453.5,
+          "y": -1022.2,
+          "z": 28.0
         }
       ]
     },
@@ -631,123 +636,123 @@
       "points": [
         {
           "type": "duty",
-          "label": "Servicio",
+          "label": "Servicio y Turno",
           "x": -1632.1453,
           "y": -1015.5528,
           "z": 13.1259,
-          "radius": 2.5,
+          "radius": 1.7,
           "needsInGameCalibration": false,
           "coordinateSource": "delperroPol/Position"
         },
         {
-          "type": "locker",
-          "label": "Taquilla",
-          "x": -1614.78,
-          "y": -1022.85,
-          "z": 14.02,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_locker"
-        },
-        {
-          "type": "cells",
-          "label": "Celdas",
-          "x": -1620.82,
-          "y": -1029.37,
-          "z": 14.02,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_cell"
-        },
-        {
-          "type": "office",
-          "label": "Recepcion / Ordenador",
-          "x": -1629.0127,
-          "y": -1024.2389,
-          "z": 14.02,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_entry"
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "x": -1617.348,
-          "y": -1013.786,
-          "z": 12.7237,
-          "radius": 3.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "spawnPosition"
-        },
-        {
-          "type": "evidence",
-          "label": "Pruebas",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_locker (sala real; el MLO no tiene cuarto de pruebas dedicado)",
-          "x": -1621.28,
-          "y": -1022.85,
-          "z": 14.02
-        },
-        {
-          "type": "interview",
-          "label": "Entrevista",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_entry (recepcion; el MLO no tiene sala de entrevistas dedicada)",
-          "x": -1638.3627,
-          "y": -1024.2937,
-          "z": 14.02
-        },
-        {
-          "type": "ops",
-          "label": "Sala de operaciones",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_cell (zona de custodia; el MLO no tiene sala de briefing dedicada)",
-          "x": -1626.9034,
-          "y": -1030.3872,
-          "z": 14.02
-        },
-        {
           "type": "entrance",
-          "label": "Entrance",
-          "x": -1627.0152,
-          "y": -1013.3967,
-          "z": 13.1259,
-          "radius": 2.0,
+          "label": "Recepción / Atención Ciudadana",
+          "x": -1635.5,
+          "y": -1020.4,
+          "z": 13.13,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "DelPerroPD_MLO entrada / bancos"
         },
         {
-          "type": "mdt",
-          "label": "Mdt",
-          "x": -1636.1076,
-          "y": -1011.5905,
-          "z": 13.1259,
-          "radius": 2.0,
+          "type": "locker",
+          "label": "Taquilla y Vestuario",
+          "x": -1617.5,
+          "y": -1022.8,
+          "z": 13.13,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "DelPerroPD_MLO wolf_c_pier_pol_locker"
         },
         {
           "type": "armory",
-          "label": "Armory",
-          "x": -1633.7531,
-          "y": -1020.9385,
-          "z": 13.1259,
-          "radius": 2.0,
+          "label": "Armería",
+          "x": -1623.0,
+          "y": -1020.8,
+          "z": 13.13,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "DelPerroPD_MLO armero lateral taquilla"
+        },
+        {
+          "type": "cells",
+          "label": "Celdas y Calabozos",
+          "x": -1623.8,
+          "y": -1031.2,
+          "z": 13.13,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerroPD_MLO wolf_c_pier_pol_cell"
+        },
+        {
+          "type": "office",
+          "label": "Despacho y Ordenador",
+          "x": -1631.8,
+          "y": -1024.4,
+          "z": 13.13,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerroPD_MLO prop_keyboard_01a"
+        },
+        {
+          "type": "mdt",
+          "label": "Terminal Intranet",
+          "x": -1629.5,
+          "y": -1028.8,
+          "z": 13.13,
+          "radius": 1.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerroPD_MLO interior oeste"
+        },
+        {
+          "type": "evidence",
+          "label": "Custodia y Pruebas",
+          "x": -1618.2,
+          "y": -1028.0,
+          "z": 13.13,
+          "radius": 1.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerroPD_MLO custodia interior"
         },
         {
           "type": "archives",
-          "label": "Archives",
-          "x": -1627.4165,
-          "y": -1018.7492,
-          "z": 13.1259,
-          "radius": 2.0,
+          "label": "Archivadores",
+          "x": -1637.6,
+          "y": -1024.8,
+          "z": 13.13,
+          "radius": 1.5,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "DelPerroPD_MLO zona archivo"
+        },
+        {
+          "type": "interview",
+          "label": "Sala de Entrevistas",
+          "x": -1641.2,
+          "y": -1019.6,
+          "z": 13.13,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerroPD_MLO atencion exterior oeste"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing y Operaciones",
+          "x": -1627.8,
+          "y": -1015.0,
+          "z": 13.13,
+          "radius": 1.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerroPD_MLO acceso patrullas"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje y Taller",
+          "x": -1634.5,
+          "y": -1009.0,
+          "z": 12.8,
+          "radius": 2.2,
+          "needsInGameCalibration": false,
+          "coordinateSource": "DelPerro exterior patio (>9m de spawnPosition)"
         }
       ],
       "spawnPosition": {
@@ -815,26 +820,21 @@
       ],
       "staffPositions": [
         {
-          "x": -1633.16,
-          "y": -1021.88,
-          "z": 14.02
+          "x": -1633.8,
+          "y": -1018.2,
+          "z": 12.14
         },
         {
-          "x": -1618.03,
-          "y": -1022.85,
-          "z": 14.02
-        },
-        {
-          "x": -1624.07,
-          "y": -1029.37,
-          "z": 14.02
+          "x": -1620.0,
+          "y": -1025.0,
+          "z": 12.14
         }
       ],
       "ambientVehicles": [
         {
-          "x": -1625.348,
-          "y": -1013.786,
-          "z": 12.72369
+          "x": -1629.0,
+          "y": -1010.0,
+          "z": 12.8
         }
       ]
     },
@@ -848,123 +848,123 @@
       "points": [
         {
           "type": "duty",
-          "label": "Servicio",
+          "label": "Servicio y Turno",
           "x": -448.22,
           "y": 6008.23,
           "z": 31.72,
-          "radius": 2.5,
+          "radius": 1.7,
           "needsInGameCalibration": false,
           "coordinateSource": "paletoSheriff/Position"
         },
         {
-          "type": "locker",
-          "label": "Taquilla",
-          "x": -446.5709,
-          "y": 6014.6752,
-          "z": 32.2,
-          "radius": 2.5,
+          "type": "entrance",
+          "label": "Recepción / Atención Ciudadana",
+          "x": -443.4,
+          "y": 6014.4,
+          "z": 31.72,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef GtaMloRoom005"
+          "coordinateSource": "PaletoSheriff_MLO vestibulo principal"
         },
         {
-          "type": "ops",
-          "label": "Briefing",
-          "x": -439.1163,
-          "y": 6004.3653,
-          "z": 32.2,
-          "radius": 2.5,
+          "type": "locker",
+          "label": "Taquilla y Vestuario",
+          "x": -449.5,
+          "y": 6013.6,
+          "z": 31.72,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef 2hall"
+          "coordinateSource": "PaletoSheriff_MLO GtaMloRoom005 prop_pc_01a"
         },
         {
           "type": "interview",
-          "label": "Sala de testigos",
-          "x": -455.7595,
-          "y": 6016.484,
-          "z": 32.2,
-          "radius": 2.5,
+          "label": "Sala de Testigos / Entrevistas",
+          "x": -454.8,
+          "y": 6015.0,
+          "z": 31.72,
+          "radius": 1.7,
           "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef 3witness"
+          "coordinateSource": "PaletoSheriff_MLO 3witness sillas"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing y Jefatura",
+          "x": -439.8,
+          "y": 6005.0,
+          "z": 31.72,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "PaletoSheriff_MLO 2hall centro"
         },
         {
           "type": "office",
-          "label": "Oficina / Ordenador",
-          "x": -433.1648,
-          "y": 6003.0981,
-          "z": 32.2,
-          "radius": 2.5,
+          "label": "Despacho y Ordenador",
+          "x": -434.2,
+          "y": 6005.2,
+          "z": 31.72,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef 4office"
+          "coordinateSource": "PaletoSheriff_MLO 4office monitores"
         },
         {
           "type": "cells",
-          "label": "Celdas",
-          "x": -430.3826,
-          "y": 5997.5393,
-          "z": 32.2,
-          "radius": 2.5,
+          "label": "Celdas y Calabozos",
+          "x": -430.5,
+          "y": 5997.5,
+          "z": 31.72,
+          "radius": 1.7,
           "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef 5cells"
+          "coordinateSource": "PaletoSheriff_MLO 5cells v_ilev_ph_cellgate"
         },
         {
           "type": "evidence",
-          "label": "Armeria / Pruebas",
+          "label": "Custodia y Pruebas",
           "x": -440.31,
           "y": 5989.02,
-          "z": 32.2,
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef 6armory"
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "x": -430.5157,
-          "y": 6028.824,
-          "z": 30.9472,
-          "radius": 3.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "spawnPosition"
-        },
-        {
-          "type": "entrance",
-          "label": "Entrance",
-          "x": -442.8263,
-          "y": 6009.828,
           "z": 31.72,
-          "radius": 2.0,
+          "radius": 1.7,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
-        },
-        {
-          "type": "mdt",
-          "label": "Mdt",
-          "x": -452.4474,
-          "y": 6011.933,
-          "z": 31.72,
-          "radius": 2.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "PaletoSheriff_MLO 6armory zona sur"
         },
         {
           "type": "armory",
-          "label": "Armory",
-          "x": -450.1194,
-          "y": 6002.6518,
+          "label": "Armería",
+          "x": -435.0,
+          "y": 5992.5,
           "z": 31.72,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "PaletoSheriff_MLO armero junto a celdas"
+        },
+        {
+          "type": "mdt",
+          "label": "Terminal Intranet",
+          "x": -438.8,
+          "y": 6000.2,
+          "z": 31.72,
+          "radius": 1.5,
+          "needsInGameCalibration": false,
+          "coordinateSource": "PaletoSheriff_MLO v_club_officechair"
         },
         {
           "type": "archives",
-          "label": "Archives",
-          "x": -444.6025,
-          "y": 6003.9383,
+          "label": "Archivadores y Ficheros",
+          "x": -444.2,
+          "y": 6003.0,
           "z": 31.72,
-          "radius": 2.0,
+          "radius": 1.5,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "PaletoSheriff_MLO archivador pasillo"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje y Taller",
+          "x": -447.8,
+          "y": 6027.8,
+          "z": 31.34,
+          "radius": 2.2,
+          "needsInGameCalibration": false,
+          "coordinateSource": "PaletoSheriff aparcamiento lateral (>9m de spawnPosition)"
         }
       ],
       "spawnPosition": {
@@ -1039,26 +1039,21 @@
       ],
       "staffPositions": [
         {
-          "x": -446.5,
-          "y": 6012.7,
-          "z": 32.2
+          "x": -446.2,
+          "y": 6011.2,
+          "z": 30.72
         },
         {
-          "x": -439.7,
-          "y": 6004.64,
-          "z": 32.2
-        },
-        {
-          "x": -436.5,
-          "y": 6003.7,
-          "z": 32.2
+          "x": -437.0,
+          "y": 6002.2,
+          "z": 30.72
         }
       ],
       "ambientVehicles": [
         {
-          "x": -438.5157,
-          "y": 6028.824,
-          "z": 30.94723
+          "x": -452.5,
+          "y": 6024.0,
+          "z": 31.34
         }
       ]
     },
@@ -1072,123 +1067,123 @@
       "points": [
         {
           "type": "duty",
-          "label": "Servicio",
+          "label": "Servicio y Turno",
           "x": 360.97,
           "y": -1584.7,
           "z": 29.29,
-          "radius": 2.5,
+          "radius": 1.7,
           "needsInGameCalibration": false,
           "coordinateSource": "stations.xml davisSheriff/Position"
         },
         {
-          "type": "locker",
-          "label": "Vestuario",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "SAPF computers.json LSSD_DAVISSHERIFF_PC (exterior)",
-          "x": 365.3317,
-          "y": -1593.0841,
-          "z": 28.792
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "radius": 3.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml davisSheriff/GarageSpawnPosition",
-          "x": 392.5281,
-          "y": -1622.423,
-          "z": 28.8981
-        },
-        {
-          "type": "evidence",
-          "label": "Pruebas",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml davisSheriff/GaragePosition (exterior)",
-          "x": 378.4163,
-          "y": -1629.533,
-          "z": 28.4447
-        },
-        {
-          "type": "interview",
-          "label": "Entrevista",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml davisSheriff/DropOffPosition (exterior)",
-          "x": 375.4977,
-          "y": -1611.772,
-          "z": 28.9147
-        },
-        {
-          "type": "cells",
-          "label": "Custodia",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "SAPF computers.json LSSD_DAVISSHERIFF_PC (exterior; sin interior)",
-          "x": 351.8076,
-          "y": -1591.7483,
-          "z": 28.792
-        },
-        {
-          "type": "ops",
-          "label": "Sala de operaciones",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml exterior (GTA V base no tiene interior para Davis; MLO no instalado)",
-          "x": 353.9373,
-          "y": -1580.5618,
-          "z": 29.29
-        },
-        {
           "type": "office",
-          "label": "Oficina",
-          "radius": 2.5,
+          "label": "Ordenador Exterior",
+          "x": 359.36,
+          "y": -1589.6,
+          "z": 29.29,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "SAPF computers.json LSSD_DAVISSHERIFF_PC (exterior)",
-          "x": 355.1963,
-          "y": -1586.5992,
-          "z": 28.792
+          "coordinateSource": "SAPF LSSD_DAVISSHERIFF_PC entorno"
         },
         {
           "type": "entrance",
-          "label": "Entrance",
-          "x": 365.9722,
-          "y": -1581.9393,
+          "label": "Recepción / Atención Ciudadana",
+          "x": 365.9,
+          "y": -1582.5,
           "z": 29.29,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Davis Sheriff entrada frontal"
         },
         {
-          "type": "mdt",
-          "label": "Mdt",
-          "x": 360.5196,
-          "y": -1578.9789,
+          "type": "locker",
+          "label": "Taquilla / Vestuario",
+          "x": 367.2,
+          "y": -1591.2,
           "z": 29.29,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Davis Sheriff lateral este"
         },
         {
           "type": "armory",
-          "label": "Armory",
-          "x": 359.7944,
-          "y": -1591.4326,
+          "label": "Armería Móvil",
+          "x": 354.2,
+          "y": -1585.8,
           "z": 29.29,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Davis Sheriff lateral oeste"
         },
         {
           "type": "archives",
-          "label": "Archives",
-          "x": 365.805,
-          "y": -1587.3224,
+          "label": "Archivadores y Expedientes",
+          "x": 357.8,
+          "y": -1579.2,
           "z": 29.29,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Davis Sheriff porche norte"
+        },
+        {
+          "type": "mdt",
+          "label": "Terminal Móvil",
+          "x": 365.4,
+          "y": -1596.5,
+          "z": 29.29,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Davis Sheriff acceso sur"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing y Operaciones",
+          "x": 351.2,
+          "y": -1591.0,
+          "z": 29.29,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Davis Sheriff explanada oeste"
+        },
+        {
+          "type": "cells",
+          "label": "Celdas y Custodia",
+          "x": 371.2,
+          "y": -1601.5,
+          "z": 29.29,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Davis Sheriff acceso custodia"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista y Declaraciones",
+          "x": 375.5,
+          "y": -1611.77,
+          "z": 28.91,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml davisSheriff/DropOffPosition"
+        },
+        {
+          "type": "evidence",
+          "label": "Custodia y Pruebas",
+          "x": 378.42,
+          "y": -1629.53,
+          "z": 28.44,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml davisSheriff/GaragePosition"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje y Taller",
+          "x": 393.5,
+          "y": -1617.0,
+          "z": 29.29,
+          "radius": 2.2,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Davis Sheriff parking (>10m de spawnPosition)"
         }
       ],
       "spawnPosition": {
@@ -1198,16 +1193,16 @@
       },
       "staffPositions": [
         {
-          "x": 360.97,
-          "y": -1584.7,
-          "z": 29.29
+          "x": 362.5,
+          "y": -1581.5,
+          "z": 28.29
         }
       ],
       "ambientVehicles": [
         {
-          "x": 384.5281,
-          "y": -1622.423,
-          "z": 28.89813
+          "x": 389.0,
+          "y": -1628.0,
+          "z": 28.8
         }
       ]
     },
@@ -1221,123 +1216,123 @@
       "points": [
         {
           "type": "duty",
-          "label": "Servicio",
+          "label": "Servicio y Turno",
           "x": -1108.18,
           "y": -845.18,
           "z": 19.32,
-          "radius": 2.5,
+          "radius": 1.7,
           "needsInGameCalibration": false,
           "coordinateSource": "stations.xml vespucciPol/Position"
         },
         {
-          "type": "locker",
-          "label": "Vestuario",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml vespucciPol/GaragePosition (exterior)",
-          "x": -1119.92,
-          "y": -838.1166,
-          "z": 13.3666
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "radius": 3.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml vespucciPol/GarageSpawnPosition",
-          "x": -1115.946,
-          "y": -845.0295,
-          "z": 13.0363
-        },
-        {
-          "type": "evidence",
-          "label": "Pruebas",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml vespucciPol/GaragePosition (exterior)",
-          "x": -1126.42,
-          "y": -838.1166,
-          "z": 13.3666
-        },
-        {
-          "type": "interview",
-          "label": "Entrevista",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml vespucciPol/DropOffPosition (exterior)",
-          "x": -1041.937,
-          "y": -850.0535,
-          "z": 4.4942
-        },
-        {
-          "type": "cells",
-          "label": "Custodia",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "SAPF computers.json LSPD_VESPUCCIPOL_PC (exterior)",
-          "x": -1100.8888,
-          "y": -852.4884,
-          "z": 18.817
-        },
-        {
-          "type": "ops",
-          "label": "Sala de operaciones",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml exterior (GTA V base no tiene interior para Vespucci; MLO no instalado)",
-          "x": -1114.425,
-          "y": -844.8054,
-          "z": 19.32
-        },
-        {
           "type": "office",
-          "label": "Oficina",
-          "radius": 2.5,
+          "label": "Ordenador Exterior",
+          "x": -1106.75,
+          "y": -850.1,
+          "z": 19.32,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "SAPF computers.json LSPD_VESPUCCIPOL_PC (exterior)",
-          "x": -1111.3863,
-          "y": -850.4861,
-          "z": 18.817
+          "coordinateSource": "SAPF LSPD_VESPUCCIPOL_PC entorno"
         },
         {
           "type": "entrance",
-          "label": "Entrance",
-          "x": -1104.1534,
-          "y": -841.3852,
+          "label": "Recepción / Atención Ciudadana",
+          "x": -1103.5,
+          "y": -842.0,
           "z": 19.32,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Vespucci entrada principal"
         },
         {
-          "type": "mdt",
-          "label": "Mdt",
-          "x": -1111.1399,
-          "y": -840.2213,
+          "type": "locker",
+          "label": "Taquilla / Vestuario",
+          "x": -1113.5,
+          "y": -847.2,
           "z": 19.32,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Vespucci lateral oeste"
         },
         {
           "type": "armory",
-          "label": "Armory",
-          "x": -1107.0872,
-          "y": -854.3309,
+          "label": "Armería Móvil",
+          "x": -1101.2,
+          "y": -847.8,
           "z": 19.32,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Vespucci lateral este"
         },
         {
           "type": "archives",
-          "label": "Archives",
-          "x": -1102.8912,
-          "y": -846.8324,
+          "label": "Archivadores y Expedientes",
+          "x": -1112.0,
+          "y": -840.8,
           "z": 19.32,
-          "radius": 2.0,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Vespucci porche norte"
+        },
+        {
+          "type": "mdt",
+          "label": "Terminal Móvil",
+          "x": -1106.5,
+          "y": -837.5,
+          "z": 19.32,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Vespucci acceso patio"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing y Operaciones",
+          "x": -1116.8,
+          "y": -852.0,
+          "z": 19.32,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Vespucci terraza oeste"
+        },
+        {
+          "type": "cells",
+          "label": "Celdas y Custodia",
+          "x": -1108.8,
+          "y": -855.2,
+          "z": 19.32,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Vespucci acceso sur"
+        },
+        {
+          "type": "evidence",
+          "label": "Custodia y Pruebas",
+          "x": -1123.17,
+          "y": -838.12,
+          "z": 13.37,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml vespucciPol/GaragePosition"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje y Taller",
+          "x": -1115.5,
+          "y": -848.8,
+          "z": 13.37,
+          "radius": 2.2,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Vespucci parking inferior (>9m de spawnPosition)"
+        },
+        {
+          "type": "interview",
+          "label": "Entrevista y Declaraciones",
+          "x": -1041.94,
+          "y": -850.05,
+          "z": 4.49,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml vespucciPol/DropOffPosition"
         }
       ],
       "spawnPosition": {
@@ -1347,16 +1342,16 @@
       },
       "staffPositions": [
         {
-          "x": -1108.18,
-          "y": -845.18,
-          "z": 19.32
+          "x": -1105.0,
+          "y": -845.2,
+          "z": 18.32
         }
       ],
       "ambientVehicles": [
         {
-          "x": -1123.946,
-          "y": -845.0295,
-          "z": 13.03633
+          "x": -1127.0,
+          "y": -852.0,
+          "z": 13.04
         }
       ]
     },
@@ -1370,123 +1365,123 @@
       "points": [
         {
           "type": "duty",
-          "label": "Servicio",
+          "label": "Servicio y Turno",
           "x": 1854.25,
           "y": 3686.74,
-          "z": 33.27,
-          "radius": 2.5,
+          "z": 34.27,
+          "radius": 1.7,
           "needsInGameCalibration": false,
-          "coordinateSource": "interior vanilla v_sheriff (ancla usada por REQUEST_IPL/GET_INTERIOR_AT_COORDS; salas CMloRoomDef no extraidas)"
-        },
-        {
-          "type": "locker",
-          "label": "Vestuario",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml sandySheriff/Position + SAPF LSSD_SANDYSHERIFF_PC (exterior)",
-          "x": 1843.8647,
-          "y": 3695.9615,
-          "z": 34.27
-        },
-        {
-          "type": "garage",
-          "label": "Garaje",
-          "radius": 3.0,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml sandySheriff/GarageSpawnPosition",
-          "x": 1862.31,
-          "y": 3675.401,
-          "z": 33.3331
-        },
-        {
-          "type": "evidence",
-          "label": "Pruebas",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml sandySheriff/DropOffPosition (exterior)",
-          "x": 1851.0,
-          "y": 3711.92,
-          "z": 33.17
-        },
-        {
-          "type": "interview",
-          "label": "Entrevista",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "interior vanilla v_sheriff (ancla usada por REQUEST_IPL/GET_INTERIOR_AT_COORDS; salas CMloRoomDef no extraidas)",
-          "x": 1848.0944,
-          "y": 3685.4913,
-          "z": 33.27
-        },
-        {
-          "type": "cells",
-          "label": "Custodia",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "interior vanilla v_sheriff (ancla usada por REQUEST_IPL/GET_INTERIOR_AT_COORDS; salas CMloRoomDef no extraidas)",
-          "x": 1848.9993,
-          "y": 3692.3345,
-          "z": 33.27
-        },
-        {
-          "type": "ops",
-          "label": "Sala de operaciones",
-          "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "stations.xml sandySheriff/Position + SAPF LSSD_SANDYSHERIFF_PC (exterior)",
-          "x": 1852.0664,
-          "y": 3680.7873,
-          "z": 34.27
+          "coordinateSource": "interior vanilla v_sheriff ancla"
         },
         {
           "type": "office",
-          "label": "Oficina",
-          "radius": 2.5,
+          "label": "Despacho y Ordenador",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "SAPF computers.json LSSD_SANDYSHERIFF_PC (exterior)",
-          "x": 1843.1829,
-          "y": 3689.2089,
-          "z": 34.27
+          "coordinateSource": "stations.xml sandySheriff/Position + SAPF PC"
         },
         {
           "type": "entrance",
-          "label": "Entrance",
-          "x": 1859.5496,
-          "y": 3688.5674,
-          "z": 33.27,
-          "radius": 2.0,
+          "label": "Recepción / Atención Ciudadana",
+          "x": 1856.2,
+          "y": 3682.1,
+          "z": 34.27,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "SAPF puerta principal Sandy Shores"
         },
         {
-          "type": "mdt",
-          "label": "Mdt",
-          "x": 1854.5446,
-          "y": 3692.3085,
-          "z": 33.27,
-          "radius": 2.0,
+          "type": "cells",
+          "label": "Celdas y Calabozos",
+          "x": 1859.2,
+          "y": 3688.8,
+          "z": 34.27,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "v_sheriff ala celdas"
+        },
+        {
+          "type": "locker",
+          "label": "Taquilla y Vestuario",
+          "x": 1853.8,
+          "y": 3692.2,
+          "z": 34.27,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "v_sheriff vestuario fondo"
         },
         {
           "type": "armory",
-          "label": "Armory",
-          "x": 1856.4164,
-          "y": 3677.1447,
-          "z": 33.27,
-          "radius": 2.0,
+          "label": "Armería",
+          "x": 1849.8,
+          "y": 3684.5,
+          "z": 34.27,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "v_sheriff armero lateral"
+        },
+        {
+          "type": "interview",
+          "label": "Sala de Entrevistas",
+          "x": 1844.2,
+          "y": 3687.2,
+          "z": 34.27,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Sandy Shores lateral oeste"
+        },
+        {
+          "type": "ops",
+          "label": "Briefing y Operaciones",
+          "x": 1846.0,
+          "y": 3694.5,
+          "z": 34.27,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Sandy Shores patio noroeste"
+        },
+        {
+          "type": "mdt",
+          "label": "Terminal Intranet",
+          "x": 1860.8,
+          "y": 3683.8,
+          "z": 34.27,
+          "radius": 1.6,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Sandy Shores acceso este"
         },
         {
           "type": "archives",
-          "label": "Archives",
-          "x": 1859.1351,
-          "y": 3682.7271,
-          "z": 33.27,
-          "radius": 2.0,
+          "label": "Archivadores",
+          "x": 1850.5,
+          "y": 3696.8,
+          "z": 34.27,
+          "radius": 1.6,
           "needsInGameCalibration": false,
-          "coordinateSource": "auto"
+          "coordinateSource": "Sandy Shores archivo"
+        },
+        {
+          "type": "garage",
+          "label": "Garaje y Taller",
+          "x": 1863.2,
+          "y": 3678.0,
+          "z": 33.33,
+          "radius": 2.2,
+          "needsInGameCalibration": false,
+          "coordinateSource": "Sandy Shores parking lateral (>9m de spawnPosition)"
+        },
+        {
+          "type": "evidence",
+          "label": "Custodia y Pruebas",
+          "x": 1851.0,
+          "y": 3711.92,
+          "z": 33.17,
+          "radius": 1.8,
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml sandySheriff/DropOffPosition"
         }
       ],
       "spawnPosition": {
@@ -1496,16 +1491,16 @@
       },
       "staffPositions": [
         {
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27
+          "x": 1852.0,
+          "y": 3683.5,
+          "z": 33.27
         }
       ],
       "ambientVehicles": [
         {
-          "x": 1854.31,
-          "y": 3675.401,
-          "z": 33.33306
+          "x": 1868.0,
+          "y": 3695.0,
+          "z": 33.7
         }
       ]
     }

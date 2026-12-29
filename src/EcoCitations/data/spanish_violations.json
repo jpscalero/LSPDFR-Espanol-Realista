@@ -1,0 +1,343 @@
+{
+  "catalogVersion": "2026.1-ES",
+  "categories": [
+    { "id": "velocidad", "label": "Velocidad (LSV / RGC / CP)" },
+    { "id": "alcohol_drogas", "label": "Alcohol y Drogas (LSV / CP)" },
+    { "id": "documentacion", "label": "Documentación, ITV y Seguro (RGV / SOA)" },
+    { "id": "conduccion", "label": "Conducción y Seguridad Vial (RGC / LSV)" },
+    { "id": "estacionamiento", "label": "Estacionamiento y Vía Pública (RGC)" },
+    { "id": "seguridad_ciudadana", "label": "Seguridad Ciudadana (LO 4/2015)" }
+  ],
+  "violations": [
+    {
+      "id": "VEL-100",
+      "category": "velocidad",
+      "code": "Art. 50 RGC · Art. 76.a LSV",
+      "title": "Exceso de velocidad leve (+1 a +20 km/h)",
+      "description": "Circular superando la velocidad máxima genérica o específica establecida entre 1 y 20 km/h.",
+      "amountEur": 100,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "VEL-300",
+      "category": "velocidad",
+      "code": "Art. 50 RGC · Art. 76.a LSV",
+      "title": "Exceso de velocidad grave (+21 a +30 km/h)",
+      "description": "Circular superando la velocidad máxima establecida en más de 20 km/h hasta 30 km/h.",
+      "amountEur": 300,
+      "points": 2,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "VEL-400",
+      "category": "velocidad",
+      "code": "Art. 50 RGC · Art. 76.a LSV",
+      "title": "Exceso de velocidad grave (+31 a +40 km/h)",
+      "description": "Circular superando el límite reglamentario de velocidad generando riesgo vial significativo.",
+      "amountEur": 400,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "VEL-500",
+      "category": "velocidad",
+      "code": "Art. 50 RGC · Art. 77.a LSV",
+      "title": "Exceso de velocidad muy grave (+41 km/h o más)",
+      "description": "Infracción muy grave por exceso de velocidad muy superior al límite de la vía.",
+      "amountEur": 500,
+      "points": 6,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "VEL-600",
+      "category": "velocidad",
+      "code": "Art. 379.1 Código Penal",
+      "title": "Delito contra la seguridad vial por exceso extremo",
+      "description": "Superar la velocidad permitida en más de 60 km/h en vía urbana o 80 km/h en interurbana.",
+      "amountEur": 600,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": true
+    },
+    {
+      "id": "ALC-500",
+      "category": "alcohol_drogas",
+      "code": "Art. 20 RGC · Art. 77.c LSV",
+      "title": "Alcoholemia positiva (0,26 a 0,50 mg/l aire)",
+      "description": "Conducir con tasa de alcohol en aire espirado superior al límite reglamentario (0,25 mg/l general; 0,15 noveles/profesionales).",
+      "amountEur": 500,
+      "points": 4,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "ALC-1000",
+      "category": "alcohol_drogas",
+      "code": "Art. 20 RGC · Art. 77.c LSV",
+      "title": "Alcoholemia muy grave (> 0,50 mg/l o reincidencia)",
+      "description": "Conducir superando 0,50 mg/l en aire espirado o siendo reincidente sancionado en el último año.",
+      "amountEur": 1000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "ALC-CP",
+      "category": "alcohol_drogas",
+      "code": "Art. 379.2 Código Penal",
+      "title": "Delito de alcoholemia (> 0,60 mg/l o sintomatología)",
+      "description": "Conducción bajo la influencia de bebidas alcohólicas o con tasa superior a 0,60 mg/l en aire espirado.",
+      "amountEur": 1000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": true
+    },
+    {
+      "id": "DRG-1000",
+      "category": "alcohol_drogas",
+      "code": "Art. 14.1 LSV · Art. 77.c LSV",
+      "title": "Presencia de drogas en el organismo al volante",
+      "description": "Conducir con presencia de estupefacientes o sustancias psicotrópicas detectadas en prueba indiciaria salival.",
+      "amountEur": 1000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "NEG-PRU",
+      "category": "alcohol_drogas",
+      "code": "Art. 383 CP · Art. 77.d LSV",
+      "title": "Negativa a realizar pruebas de alcohol o drogas",
+      "description": "Desobediencia grave al negarse al requerimiento legal de someterse a las pruebas de detección reglamentarias.",
+      "amountEur": 1000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": true
+    },
+    {
+      "id": "ITV-200",
+      "category": "documentacion",
+      "code": "Art. 10.1 RGV · Art. 76.o LSV",
+      "title": "Circular con ITV caducada o desfavorable",
+      "description": "El vehículo reseñado carece de inspección técnica periódica en vigor en la fecha del control.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "ITV-500",
+      "category": "documentacion",
+      "code": "Art. 10.3 RGV · Art. 77.ll LSV",
+      "title": "Circular con ITV negativa (defecto muy grave)",
+      "description": "Circulación prohibida por presentar defectos que suponen peligro directo e inminente; procede inmovilización.",
+      "amountEur": 500,
+      "points": 0,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "SOA-1500",
+      "category": "documentacion",
+      "code": "Art. 2 RDL 8/2004 LRCSCVM",
+      "title": "Circular sin Seguro Obligatorio (SOA)",
+      "description": "Incumplimiento de la obligación de asegurar el vehículo a motor en el fichero FIVA.",
+      "amountEur": 1500,
+      "points": 0,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "PERM-500",
+      "category": "documentacion",
+      "code": "Art. 1.1 RGCond · Art. 384 CP",
+      "title": "Conducir sin permiso o con pérdida total de puntos",
+      "description": "Conducción careciendo de autorización administrativa vigente o tras pérdida de vigencia por agotamiento de puntos DGT.",
+      "amountEur": 500,
+      "points": 0,
+      "immobilize": true,
+      "criminalOffense": true
+    },
+    {
+      "id": "PERM-200",
+      "category": "documentacion",
+      "code": "Art. 12 RGCond · Art. 76 LSV",
+      "title": "Permiso de conducción caducado o sin validar",
+      "description": "Circular haciendo uso de permiso de conducción cuya vigencia administrativa ha expirado.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "MAT-200",
+      "category": "documentacion",
+      "code": "Art. 49 RGV · Art. 76.p LSV",
+      "title": "Placas de matrícula ilegibles u ocultas",
+      "description": "Circular con placas deterioradas, manipuladas o que impiden su correcta lectura e identificación.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "MOV-200",
+      "category": "conduccion",
+      "code": "Art. 18.2 RGC · Art. 76.g LSV",
+      "title": "Conducir sujetando teléfono móvil con la mano",
+      "description": "Utilizar, sujetando con la mano, dispositivos de telefonía móvil mientras se conduce.",
+      "amountEur": 200,
+      "points": 6,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "CIN-200",
+      "category": "conduccion",
+      "code": "Art. 117/118 RGC · Art. 76.h LSV",
+      "title": "No utilizar cinturón de seguridad o casco",
+      "description": "Circular sin hacer uso reglamentario o abrochado correctamente del sistema de retención o casco de protección.",
+      "amountEur": 200,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SEM-200",
+      "category": "conduccion",
+      "code": "Art. 146/151 RGC · Art. 76.k LSV",
+      "title": "No respetar semáforo en rojo o señal de STOP",
+      "description": "Rebasar intersección incumpliendo detención obligatoria ordenada por señal lumínica o vertical.",
+      "amountEur": 200,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "TEM-500",
+      "category": "conduccion",
+      "code": "Art. 3.1 RGC · Art. 77.e LSV",
+      "title": "Conducción temeraria o en sentido contrario",
+      "description": "Conducir de forma manifiestamente temeraria poniendo en concreto peligro la vida o integridad de los usuarios.",
+      "amountEur": 500,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "DET-200",
+      "category": "conduccion",
+      "code": "Art. 143.1 RGC · Art. 76.j LSV",
+      "title": "No respetar señales u órdenes de los agentes",
+      "description": "Omitir las indicaciones acústicas, lumínicas o manuales efectuadas por los agentes encargados de la vigilancia.",
+      "amountEur": 200,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "FUG-CP",
+      "category": "conduccion",
+      "code": "Art. 382 bis CP · Art. 51 LSV",
+      "title": "Abandono del lugar o fuga ante control policial",
+      "description": "Huir o ausentarse voluntariamente del lugar tras un siniestro o alto policial reglamentario.",
+      "amountEur": 500,
+      "points": 6,
+      "immobilize": false,
+      "criminalOffense": true
+    },
+    {
+      "id": "EST-200",
+      "category": "estacionamiento",
+      "code": "Art. 94.2 RGC · Art. 76.d LSV",
+      "title": "Estacionar en paso de peatones, carril bus o vado",
+      "description": "Estacionamiento prohibido creando riesgo o grave obstaculización en zona señalizada de paso prioritario.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "EST-MIN",
+      "category": "estacionamiento",
+      "code": "Art. 94.2 RGC · Art. 76.d LSV",
+      "title": "Estacionar en plaza de movilidad reducida",
+      "description": "Ocupar sin tarjeta acreditativa plaza reservada a personas con movilidad reducida.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "DOB-200",
+      "category": "estacionamiento",
+      "code": "Art. 94 RGC · Art. 76.d LSV",
+      "title": "Estacionamiento en doble fila obstaculizando tráfico",
+      "description": "Detener o estacionar el vehículo en doble fila afectando gravemente a la fluidez y visibilidad.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SC-DES",
+      "category": "seguridad_ciudadana",
+      "code": "Art. 36.6 LO 4/2015 Seg. Ciudadana",
+      "title": "Desobediencia o resistencia a los agentes",
+      "description": "Negativa a identificarse o desobediencia a la autoridad o sus agentes en el ejercicio de sus funciones.",
+      "amountEur": 601,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SC-RES",
+      "category": "seguridad_ciudadana",
+      "code": "Art. 37.4 LO 4/2015 Seg. Ciudadana",
+      "title": "Faltas de respeto y consideración a agente FFCCS",
+      "description": "Expresiones o actitudes despectivas hacia miembro de las Fuerzas y Cuerpos de Seguridad en acto de servicio.",
+      "amountEur": 100,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SC-ARM",
+      "category": "seguridad_ciudadana",
+      "code": "Art. 36.10 LO 4/2015 Seg. Ciudadana",
+      "title": "Portar armas prohibidas u objetos peligrosos",
+      "description": "Portar, exhibir o usar armas prohibidas o instrumentos peligrosos sin autorización en la vía pública.",
+      "amountEur": 601,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SC-DRG",
+      "category": "seguridad_ciudadana",
+      "code": "Art. 36.16 LO 4/2015 Seg. Ciudadana",
+      "title": "Consumo o tenencia ilícita de drogas en vía pública",
+      "description": "Consumo o tenencia ilícita de drogas tóxicas, estupefacientes o psicotrópicos en lugares o transportes públicos.",
+      "amountEur": 601,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SC-ALT",
+      "category": "seguridad_ciudadana",
+      "code": "Art. 36.1 / 37.1 LO 4/2015",
+      "title": "Perturbación grave de la seguridad ciudadana",
+      "description": "Alteración relevante del orden público o desórdenes en vía o establecimiento público.",
+      "amountEur": 601,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    }
+  ]
+}

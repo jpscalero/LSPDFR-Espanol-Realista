@@ -103,6 +103,7 @@
     <Compile Include="ResourceManagerTests.cs" />
     <Compile Include="SimpleJsonTests.cs" />
     <Compile Include="AmbientAITests.cs" />
+    <Compile Include="CitationsAndContractsTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\EcoCore.API\EcoCore.API.csproj">
@@ -181,6 +182,10 @@
   <ProjectReference Include="..\..\src\EcoAmbientAI\EcoCore.Resources.EcoAmbientAI.csproj">
     <Project>{A1B2C3D4-0024-4A10-9E01-EC0C0A000024}</Project>
     <Name>EcoCore.Resources.EcoAmbientAI</Name>
+  </ProjectReference>
+  <ProjectReference Include="..\..\src\EcoCitations\EcoCore.Resources.EcoCitations.csproj">
+    <Project>{A1B2C3D4-0025-4A10-9E01-EC0C0A000025}</Project>
+    <Name>EcoCore.Resources.EcoCitations</Name>
   </ProjectReference>
   </ItemGroup>
   <ItemGroup>

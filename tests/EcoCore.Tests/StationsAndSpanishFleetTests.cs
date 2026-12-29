@@ -317,7 +317,7 @@ namespace EcoCore.Tests
             }
             Assert.NotNull(interview);
             Assert.True(EcoJson.GetDouble(interview, "x", 0) > 440 && EcoJson.GetDouble(interview, "x", 0) < 442);
-            Assert.True(EcoJson.GetDouble(interview, "z", 0) > 30.5 && EcoJson.GetDouble(interview, "z", 0) < 32.5);
+            Assert.True(EcoJson.GetDouble(interview, "z", 0) > 25.0 && EcoJson.GetDouble(interview, "z", 0) < 28.0);
             Assert.False(EcoJson.GetBool(interview, "needsInGameCalibration", false));
             Assert.DoesNotContain("\"needsInGameCalibration\": true", text);
             Assert.DoesNotContain("pending in-game calibration", text);
