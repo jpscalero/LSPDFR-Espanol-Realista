@@ -360,6 +360,10 @@ namespace EcoCore.Resources.EcoStations
         private void OpenMenu(Station station,string type,IEcoStationMenu menu)
         {
             int generation=++_menuGeneration;
+            var availableModels=new List<string>();
+            if (type=="garage" && LspdfrBridge.Current!=null)
+                foreach (string model in Models)
+                    if (LspdfrBridge.Current.IsModelAvailable(model)) availableModels.Add(model);
             _menuReads.RemoveAll(t => t.IsCompleted);
             _menuReads.Add(Task.Run(delegate
             {
@@ -374,7 +378,7 @@ namespace EcoCore.Resources.EcoStations
                             Add(items,"available","Alternar disponibilidad para avisos"); break;
                         case "locker": Add(items,"restore","Restaurar salud"); Add(items,"eup","Información del vestuario EUP"); break;
                         case "garage":
-                            foreach (string model in Models) Add(items,"spawn:"+model,"Preparar "+model);
+                            foreach (string model in availableModels) Add(items,"spawn:"+model,"Preparar "+model);
                             break;
                         case "evidence":
                             foreach (var row in _core.Database.Query("SELECT id, evidence_type, status FROM ev_items WHERE status IN (@a,@b,@c) ORDER BY id DESC LIMIT 50",
@@ -431,7 +435,7 @@ namespace EcoCore.Resources.EcoStations
                     bool available=!_available;
                     if (menu.SetAvailableForCalls(available)) { _available=available; Notify(available ? "Disponible para avisos." : "No disponible para avisos."); }
                     break;
-                case "restore": Notify(menu.RestorePlayerCondition() ? "Salud restaurada." : "No se pudo restaurar la salud."); break;
+                case "restore": Notify(menu.RestorePlayerCondition() ? "Salud y protección restauradas." : "No se pudo restaurar la condición."); break;
                 case "eup": Notify("Abra EUPMenu desde su menú habitual para elegir uniforme."); break;
                 case "spawn":
                     int previousVehicle=_vehicle;

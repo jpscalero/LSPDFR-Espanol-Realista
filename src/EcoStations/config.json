@@ -10,5 +10,5 @@
   "ambientStaff": true,
   "maxAmbientPeds": 6,
   "maxAmbientVehicles": 4,
-  "garageModels": ["police", "police2", "police3", "policeb", "polmav", "fbi", "fbi2", "sheriff", "sheriff2"]
+  "garageModels": ["police", "police2", "police3", "policeb", "fbi", "fbi2", "sheriff", "sheriff2", "pathfigc", "pathfigar", "pathfiff", "sprintersamur", "bmwsamur", "porschesamur", "ambulance", "firetruk", "towtruck"]
 }

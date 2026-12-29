@@ -223,6 +223,7 @@ namespace EcoCore.Plugin
                 Rage.Ped ped = PlayerCharacter();
                 if (ped == null || !ped.IsValid() || !ped.IsAlive) return false;
                 ped.Health = ped.MaxHealth;
+                Rage.Native.NativeFunction.CallByName("SET_PED_ARMOUR",typeof(void),ped,100);
                 return true;
             }
             catch { return false; }

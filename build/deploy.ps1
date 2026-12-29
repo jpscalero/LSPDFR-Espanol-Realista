@@ -249,8 +249,18 @@ foreach ($resource in $resources) {
 
     if ($resource.Name -eq "EcoStations" -and (Test-Path $targetConfig)) {
         $stationConfig = Get-Content -LiteralPath $targetConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+        $stationChanged = $false
         if ($stationConfig.quickKey -eq "F7") {
             $stationConfig.quickKey = "F6"
+            $stationChanged = $true
+        }
+        $defaults = Get-Content -LiteralPath (Join-Path $projectDir "config.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+        $models = @($stationConfig.garageModels | Where-Object { $_ })
+        foreach ($model in $defaults.garageModels) {
+            if ($model -notin $models) { $models += $model; $stationChanged = $true }
+        }
+        if ($stationChanged) {
+            $stationConfig | Add-Member -NotePropertyName "garageModels" -NotePropertyValue $models -Force
             Copy-Item -LiteralPath $targetConfig -Destination ($targetConfig + ".bak_es_" + (Get-Date -Format "yyyyMMdd_HHmmss_fff"))
             [System.IO.File]::WriteAllText($targetConfig, ($stationConfig | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
         }
@@ -270,8 +280,11 @@ foreach ($resource in $resources) {
                     if (-not $oldStation) { continue }
                     foreach ($point in $station.points) {
                         $oldPoint = $oldStation.points | Where-Object { $_.type -eq $point.type -and $_.needsInGameCalibration -eq $false } | Select-Object -First 1
-                        if ($oldPoint) {
-                            $point.x = $oldPoint.x; $point.y = $oldPoint.y; $point.z = $oldPoint.z
+                        if ($oldPoint -and $null -ne $oldPoint.x -and $null -ne $oldPoint.y -and $null -ne $oldPoint.z) {
+                            foreach ($axis in @("x","y","z")) {
+                                $point | Add-Member -NotePropertyName $axis -NotePropertyValue $oldPoint.$axis -Force
+                            }
+                            $point.coordinateSource = $oldPoint.coordinateSource
                             $point.needsInGameCalibration = $false
                         }
                     }
