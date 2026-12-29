@@ -333,7 +333,7 @@ namespace EcoCore.Resources.EcoStations
             switch (type.ToLowerInvariant())
             {
                 case "duty": Notify("Servicio actualizado."); break;
-                case "locker": Notify("Vestuario: '+' (junto a Enter) abre EUPMenu | Pausa -> LSPDFR -> Personaje para CNP UPR/UIP y GC USECIC."); break;
+                case "locker": Notify("Vestuario: F6 aquí para CNP UPR / UIP / GC / SAMUR, '+' (junto a Enter) abre EUPMenu US o 'eco uniform cnp'."); break;
                 case "garage": Notify("Garaje. Use eco stations spawn <modelo>."); break;
                 case "evidence":
                     Notify("Pruebas pendientes de análisis: "+_core.Database.Scalar<long>("SELECT COUNT(*) FROM ev_items WHERE status IN (@collected,@queued)", EcoParams.From(new { collected="collected", queued="queued_lab" }))); break;
@@ -377,10 +377,17 @@ namespace EcoCore.Resources.EcoStations
                     switch (type)
                     {
                         case "duty":
-                            long active=_core.Database.Scalar<long>("SELECT COUNT(*) FROM career_shifts WHERE status=@status",EcoParams.From(new { status="active" }));
-                            Add(items,active>0 ? "end" : "start",active>0 ? "Finalizar turno" : "Iniciar turno");
-                            Add(items,"available","Alternar disponibilidad para avisos"); break;
-                        case "locker": Add(items,"restore","Restaurar salud"); Add(items,"eup","Información del vestuario EUP"); break;
+                            long active = 0;
+                            try { active = _core.Database.Scalar<long>("SELECT COUNT(*) FROM career_shifts WHERE status=@status", EcoParams.From(new { status = "active" })); } catch { }
+                            Add(items, active > 0 ? "end" : "start", active > 0 ? "Finalizar turno" : "Iniciar turno");
+                            Add(items, "available", "Alternar disponibilidad para avisos");
+                            AddUniformItems(items);
+                            break;
+                        case "locker":
+                            AddUniformItems(items);
+                            Add(items,"restore","Restaurar salud y protección");
+                            Add(items,"eup","Ayuda EUPMenu (+) y Selector LSPDFR");
+                            break;
                         case "garage":
                             foreach (string model in availableModels) Add(items,"spawn:"+model,"Preparar "+model);
                             break;
@@ -439,8 +446,11 @@ namespace EcoCore.Resources.EcoStations
                     bool available=!_available;
                     if (menu.SetAvailableForCalls(available)) { _available=available; Notify(available ? "Disponible para avisos." : "No disponible para avisos."); }
                     break;
+                case "uniform":
+                    Notify(ApplyUniformChoice(value, menu));
+                    break;
                 case "restore": Notify(menu.RestorePlayerCondition() ? "Salud y protección restauradas." : "No se pudo restaurar la condición."); break;
-                case "eup": Notify("Pulse '+' (junto a Enter) para EUPMenu, o Pausa -> LSPDFR -> Personaje para CNP UPR/UIP y GC USECIC."); break;
+                case "eup": Notify("En este vestuario equipa CNP/UIP/GC/SAMUR o usa 'eco uniform cnp'. '+' abre EUPMenu (EE.UU.) y Pausa -> LSPDFR -> Personaje permite cambiar preset."); break;
                 case "spawn":
                     int previousVehicle=_vehicle;
                     Publish("stations","spawn "+value);
@@ -475,10 +485,75 @@ namespace EcoCore.Resources.EcoStations
         }
         private bool _available = true;
 
+        private static void AddUniformItems(List<StationMenuItem> items)
+        {
+            Add(items, "uniform:cnp", "Uniforme Policía Nacional (CNP UPR)");
+            Add(items, "uniform:cnp_gorra", "Uniforme Policía Nacional (CNP + Gorra)");
+            Add(items, "uniform:uip", "Uniforme Policía Nacional (UIP Antidisturbios)");
+            Add(items, "uniform:gc", "Uniforme Guardia Civil (USECIC)");
+            Add(items, "uniform:samur", "Uniforme SAMUR-PC (Sanitario)");
+        }
+
+        public static bool TryResolveUniform(string key, out string modelName, out bool withHeadgear, out string label)
+        {
+            string k = (key ?? string.Empty).Trim().ToLowerInvariant();
+            if (k.Length == 0 || k == "cnp" || k == "cnp_upr" || k == "upr" || k == "policia" || k == "policia_nacional")
+            {
+                modelName = "s_m_y_cop_01"; withHeadgear = false; label = "Policía Nacional (CNP UPR)"; return true;
+            }
+            if (k == "cnp_gorra" || k == "cnp_cap" || k == "gorra")
+            {
+                modelName = "s_m_y_cop_01"; withHeadgear = true; label = "Policía Nacional (CNP UPR con gorra)"; return true;
+            }
+            if (k == "uip" || k == "cnp_uip" || k == "antidisturbios")
+            {
+                modelName = "s_m_y_swat_01"; withHeadgear = true; label = "Policía Nacional (UIP Antidisturbios)"; return true;
+            }
+            if (k == "gc" || k == "usecic" || k == "guardia_civil")
+            {
+                modelName = "s_m_y_sheriff_01"; withHeadgear = true; label = "Guardia Civil (USECIC)"; return true;
+            }
+            if (k == "samur" || k == "ems" || k == "sanitario")
+            {
+                modelName = "s_m_m_paramedic_01"; withHeadgear = false; label = "SAMUR-PC (Sanitario)"; return true;
+            }
+            modelName = null; withHeadgear = false; label = null; return false;
+        }
+
+        private string ApplyUniformChoice(string key, IEcoStationMenu menu)
+        {
+            string modelName, label;
+            bool withHeadgear;
+            if (!TryResolveUniform(key, out modelName, out withHeadgear, out label))
+                return "Uso: eco uniform <cnp|cnp_gorra|uip|gc|samur>";
+            if (menu == null)
+                return "Vestuario no disponible en este entorno.";
+            string error;
+            if (menu.ApplyPlayerModelUniform(modelName, withHeadgear, out error))
+            {
+                _core.Log.Info("EcoStations uniforme equipado: " + label + " (" + modelName + ")");
+                return "Uniforme equipado: " + label + ".";
+            }
+            return "No se pudo equipar '" + label + "': " + (error ?? "error desconocido");
+        }
+
         private void OnCommand(ConsoleCommandEvent evt)
         {
-            if (!_enabled || evt == null || !string.Equals(evt.Command,"stations",StringComparison.OrdinalIgnoreCase)) return;
+            if (!_enabled || evt == null) return;
+            if (string.Equals(evt.Command, "uniform", StringComparison.OrdinalIgnoreCase))
+            {
+                var uniformMenu = LspdfrBridge.Current as IEcoStationMenu;
+                Notify(ApplyUniformChoice(evt.Argument, uniformMenu));
+                return;
+            }
+            if (!string.Equals(evt.Command,"stations",StringComparison.OrdinalIgnoreCase)) return;
             string[] a=(evt.Argument ?? "").Trim().Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
+            if (a.Length > 0 && string.Equals(a[0], "uniform", StringComparison.OrdinalIgnoreCase))
+            {
+                var uniformMenu = LspdfrBridge.Current as IEcoStationMenu;
+                Notify(ApplyUniformChoice(a.Length > 1 ? a[1] : "", uniformMenu));
+                return;
+            }
             if (a.Length == 0 || a[0]=="here")
             {
                 if (LspdfrBridge.World != null) Notify("Posición: "+LspdfrBridge.World.GetPlayerPosition());
@@ -543,7 +618,7 @@ namespace EcoCore.Resources.EcoStations
                         Notify("Cancelación solicitada."); return;
                     }
                 }
-                Notify("Uso: eco stations use <tipo> | spawn <modelo> | book <expediente> | dispatch <servicio> | cancel <id> | calibrate <estación> <tipo>");
+                Notify("Uso: eco stations use <tipo> | spawn <modelo> | uniform <cnp|cnp_gorra|uip|gc|samur> | book <expediente> | dispatch <servicio> | cancel <id> | calibrate <estación> <tipo>");
             }
             catch (Exception ex) { _core.Log.Warn("EcoStations comando: "+ex.Message); Notify("No se pudo completar la operación."); }
         }

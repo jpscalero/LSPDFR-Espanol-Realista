@@ -6,6 +6,7 @@ Todas las teclas viven en el `config.json` de su recurso (o en `EcoSystem\DevToo
 
 | Tecla por defecto | Archivo | Clave | Acción |
 |---|---|---|---|
+| `F6` | `EcoSystem\Resources\EcoStations\config.json` | `quickKey` | Menú de comisaría (`duty`, `locker` con uniformes CNP/UIP/GC/SAMUR, `garage`, etc.). |
 | `None` | `EcoSystem\Resources\EcoRadio\config.json` | `toggleKey` | Desactivada por defecto (`F7` libre). Usar `eco status <estado>`. |
 | `None` | `EcoSystem\Resources\EcoTraffic\config.json` | `toggleKey` | Desactivada por defecto (`F8` libre). Usar `eco radar`. |
 | `F9` | `EcoSystem\DevTools\config.json` | `panelKey` | Abre/cierra el panel EcoDevTools. |
@@ -31,6 +32,8 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 | `eco diag` / `eco` | Diagnóstico: recursos, suscripciones, memoria, ranking `OnTick` y `OverBudgetCount`. |
 | `eco reload <Recurso>` | Recarga en caliente un recurso (descarga, recarga `config.json` y `OnLoad`). |
 | `eco panel` | Abre/cierra el panel RAGENativeUI. |
+| `eco uniform <cnp\|cnp_gorra\|uip\|gc\|samur>` | Cambia el modelo del jugador al uniforme español seleccionado (mantiene armas/chaleco). |
+| `eco stations <use\|spawn\|uniform\|...>` | Interactúa con puntos de comisaría o equipa uniforme (`eco stations uniform cnp`). |
 | `eco help` | Lista de subcomandos. |
 
 ### Fase 1 — Realismo

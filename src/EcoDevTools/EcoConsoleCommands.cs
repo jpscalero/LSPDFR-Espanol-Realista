@@ -8,10 +8,10 @@ namespace EcoDevTools
     /// </summary>
     public static class EcoConsoleCommands
     {
-        [ConsoleCommand(Name = "eco", Description = "EcoCore DevTools. Uso: eco diag | eco reload <ResourceName> | eco panel")]
+        [ConsoleCommand(Name = "eco", Description = "EcoCore DevTools. Uso: eco diag | eco reload <ResourceName> | eco panel | eco uniform <cnp|cnp_gorra|uip|gc|samur>")]
         public static void Command_Eco(
-            [ConsoleCommandParameter(Description = "Subcomando: diag, reload o panel. Por defecto diag.")] string action = "diag",
-            [ConsoleCommandParameter(Description = "Nombre del recurso (para reload).")] string argument = "")
+            [ConsoleCommandParameter(Description = "Subcomando: diag, reload, panel, uniform o stations. Por defecto diag.")] string action = "diag",
+            [ConsoleCommandParameter(Description = "Argumento del subcomando (ej. recurso o uniforme cnp/cnp_gorra/uip/gc/samur).")] string argument = "")
         {
             DevTools.HandleConsoleCommand(action, argument);
         }

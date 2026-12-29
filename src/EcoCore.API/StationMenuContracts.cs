@@ -18,6 +18,7 @@ namespace EcoCore.API
         bool SetAvailableForCalls(bool available);
         bool RestorePlayerCondition();
         bool EnterStationVehicle(int handle);
+        bool ApplyPlayerModelUniform(string modelName, bool withHeadgear, out string error);
     }
 
     public sealed class StationDoor

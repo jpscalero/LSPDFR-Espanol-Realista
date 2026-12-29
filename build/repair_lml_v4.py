@@ -66,6 +66,34 @@ def make_addon_install(name, mount_name):
     return xml_bytes(root, declaration=True)
 
 
+def make_visualsettings_install():
+    root = ET.Element("EasyInstall")
+    ET.SubElement(root, "Name").text = "ES_VisualSettings"
+    ET.SubElement(root, "Author").text = "Local"
+    ET.SubElement(root, "Version").text = "1.0"
+    ET.SubElement(root, "Link")
+    ET.SubElement(root, "Metadata")
+    resources = ET.SubElement(root, "Resources")
+    resource = ET.SubElement(resources, "Resource", name="ES_VisualSettings", scriptName="es_visualsettings")
+    rep = ET.SubElement(resource, "FileReplacement")
+    ET.SubElement(rep, "GamePath").text = "update:/common/data/visualsettings.dat"
+    ET.SubElement(rep, "FilePath").text = "replace/update/common/data/visualsettings.dat"
+    return xml_bytes(root, declaration=True)
+
+
+def make_datafiles_install(name, script_name, folder="data"):
+    root = ET.Element("EasyInstall")
+    ET.SubElement(root, "Name").text = name
+    ET.SubElement(root, "Author").text = "Local"
+    ET.SubElement(root, "Version").text = "1.0"
+    ET.SubElement(root, "Link")
+    ET.SubElement(root, "Metadata")
+    resources = ET.SubElement(root, "Resources")
+    resource = ET.SubElement(resources, "Resource", name=name, scriptName=script_name)
+    ET.SubElement(resource, "DataFiles").text = folder
+    return xml_bytes(root, declaration=True)
+
+
 def update_ini_lines(path, updates):
     raw = path.read_text(encoding="utf-8-sig")
     newline = "\r\n" if "\r\n" in raw else "\n"
@@ -151,8 +179,21 @@ def build_plan(gta, repo):
     for n in us:
         by_name[n].find("Enabled").text = "false"
 
-    for es_mod in ("ES_PM_Mondeo", "ES_CNP_Altea", "ES_GC_BMW", "ES_DGT_Zafira", "ES_CNP_C4_Stella"):
+    for es_mod in ("ES_PM_Mondeo", "ES_CNP_Altea", "ES_GC_BMW", "ES_DGT_Zafira", "ES_CNP_C4_Stella", "ES_VisualSettings", "ES_Fleet_Lighting"):
         ensure_mod_entry(mods, by_name, es_mod)
+
+    managed_mods = {"ES_VisualSettings", "ES_Fleet_Lighting"}
+    vs_src = repo / "config/els_es/visualsettings.dat"
+    if not vs_src.is_file():
+        raise ValueError(f"Falta visualsettings.dat en {vs_src}")
+    put(lml / "ES_VisualSettings/install.xml", make_visualsettings_install())
+    put(lml / "ES_VisualSettings/replace/update/common/data/visualsettings.dat", vs_src)
+
+    cv_src = repo / "config/els_es/carvariations.meta"
+    if not cv_src.is_file() or read_xml(cv_src).getroot().tag != "CVehicleModelInfoVariation":
+        raise ValueError(f"carvariations.meta inválido en {cv_src}")
+    put(lml / "ES_Fleet_Lighting/install.xml", make_datafiles_install("ES_Fleet_Lighting", "es_fleet_lighting"))
+    put(lml / "ES_Fleet_Lighting/data/carvariations.meta", cv_src)
 
     addon_sources = {
         "ES_GC_BMW": ("gcbmw", repo / ".local/built_addons/gcbmw/dlc.rpf"),
@@ -174,7 +215,7 @@ def build_plan(gta, repo):
     existing = [m.text for m in order.findall("Mod")]
     enabled = [n for n, m in by_name.items() if m.findtext("Enabled", "").lower() == "true"]
     for n in enabled:
-        if n not in addon_sources and not (lml / n / "install.xml").is_file():
+        if n not in addon_sources and n not in managed_mods and not (lml / n / "install.xml").is_file():
             raise ValueError(f"Falta install.xml de {n}")
     new_order = []
     for n in existing + enabled:
@@ -188,7 +229,7 @@ def build_plan(gta, repo):
     put(lml / "mods.xml", xml_bytes(root, declaration=True))
 
     for n in by_name:
-        if not n or not n.startswith("ES_") or n in addon_sources:
+        if not n or not n.startswith("ES_") or n in addon_sources or n in managed_mods:
             continue
         path = lml / n / "install.xml"
         install = read_xml(path).getroot()
@@ -247,23 +288,15 @@ def build_plan(gta, repo):
         elif not dest.is_file():
             raise ValueError(f"Falta archivo Altea en police4: {old_name}")
 
-    mondeo_vcf = [p for p in (repo / ".local/spanish_downloads/47f70d").rglob("*")
-                  if p.is_file() and p.name.lower() == "police3.xml"]
-    if len(mondeo_vcf) != 1 or read_xml(mondeo_vcf[0]).getroot().tag.lower() != "vcfroot":
-        raise ValueError("No se encontró un VCF único y válido del Mondeo")
-    put(gta / "ELS/pack_default/POLICE2.xml", mondeo_vcf[0])
-
-    altea_vcf = [p for p in (repo / ".local/spanish_downloads/a7f8d6").rglob("*")
-                 if p.is_file() and p.name.lower() == "police3.xml"]
-    if len(altea_vcf) != 1 or read_xml(altea_vcf[0]).getroot().tag.lower() != "vcfroot":
-        raise ValueError("No se encontró un VCF único y válido del Seat Altea")
-    put(gta / "ELS/pack_default/POLICE4.xml", altea_vcf[0])
-
-    stella_vcf = [p for p in (repo / ".local/spanish_downloads/a9f371").rglob("*")
-                  if p.is_file() and p.name.lower() == "police.xml"]
-    if len(stella_vcf) != 1 or read_xml(stella_vcf[0]).getroot().tag.lower() != "vcfroot":
-        raise ValueError("No se encontró un VCF único y válido del C4 Stella")
-    put(gta / "ELS/pack_default/C4STELLA.xml", stella_vcf[0])
+    els_dir = repo / "config/els_es"
+    for vcf_name in (
+        "POLICE.xml", "C4STELLA.xml", "POLICE2.xml", "POLICE3.xml", "POLICE4.xml",
+        "GCBMW.xml", "sheriff.xml", "pathfigc.xml", "pathfigar.xml", "pathfiff.xml",
+    ):
+        vcf_src = els_dir / vcf_name
+        if not vcf_src.is_file() or read_xml(vcf_src).getroot().tag.lower() != "vcfroot":
+            raise ValueError(f"VCF inválido en config/els_es: {vcf_name}")
+        put(gta / "ELS/pack_default" / vcf_name, vcf_src)
 
     prop_copies = [
         (repo / ".local/spanish_downloads/90d91d/uniforme uip - unidad de intervencion policial/casco/s_m_y_swat_01_p.ydd",

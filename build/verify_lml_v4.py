@@ -37,6 +37,8 @@ def verify(gta):
         for resource in resources:
             stream = resource.findtext("StreamingFiles")
             dlc = resource.findtext("DlcRpf")
+            data_files = resource.findtext("DataFiles")
+            file_rep = resource.find("FileReplacement")
             if stream:
                 directory = folder / stream
                 require(directory.is_dir(), f"StreamingFiles ausente: {n}")
@@ -50,6 +52,11 @@ def verify(gta):
                         streams[key] = n
             elif dlc:
                 require((folder / dlc).is_file(), f"DLC ausente: {n}")
+            elif data_files:
+                require((folder / data_files).is_dir(), f"DataFiles ausente: {n}")
+            elif file_rep is not None:
+                fp = file_rep.findtext("FilePath")
+                require(bool(fp) and (folder / fp).is_file(), f"FileReplacement ausente: {n}")
             else:
                 errors.append(f"Recurso sin archivos: {n}")
 
@@ -95,10 +102,50 @@ def verify(gta):
     require("ES_GC_USECIC_Uniforme" in es and streams.get("s_m_y_sheriff_01_p.ydd") == "ES_GC_USECIC_Uniforme",
             "Faltan props de prenda de cabeza USECIC (s_m_y_sheriff_01_p.ydd)")
 
-    for vcf_name in ("POLICE2.xml", "POLICE4.xml", "C4STELLA.xml"):
+    for vcf_name in (
+        "POLICE.xml", "C4STELLA.xml", "POLICE2.xml", "POLICE3.xml", "POLICE4.xml",
+        "GCBMW.xml", "sheriff.xml", "pathfigc.xml", "pathfigar.xml", "pathfiff.xml",
+    ):
         vcf_path = gta / "ELS/pack_default" / vcf_name
-        require(vcf_path.is_file() and ET.parse(vcf_path).getroot().tag.lower() == "vcfroot",
-                f"VCF {vcf_name} inválido o ausente")
+        require(vcf_path.is_file(), f"VCF {vcf_name} ausente")
+        if vcf_path.is_file():
+            vroot = ET.parse(vcf_path).getroot()
+            require(vroot.tag.lower() == "vcfroot", f"VCF {vcf_name} raíz inválida")
+            prml2 = vroot.find("./PRML/PresetPatterns/Lstg2")
+            prml3 = vroot.find("./PRML/PresetPatterns/Lstg3")
+            secl3 = vroot.find("./SECL/PresetPatterns/Lstg3")
+            wrnl3 = vroot.find("./WRNL/PresetPatterns/Lstg3")
+            require(prml2 is not None and prml2.get("Enabled", "").lower() == "true" and prml2.get("Pattern", "0") != "0",
+                    f"VCF {vcf_name} PRML Lstg2 inactivo")
+            require(prml3 is not None and prml3.get("Enabled", "").lower() == "true" and prml3.get("Pattern", "0") != "0",
+                    f"VCF {vcf_name} PRML Lstg3 inactivo")
+            require(secl3 is not None and secl3.get("Enabled", "").lower() == "true" and secl3.get("Pattern", "0") != "0",
+                    f"VCF {vcf_name} SECL Lstg3 inactivo")
+            require(wrnl3 is not None and wrnl3.get("Enabled", "").lower() == "true" and wrnl3.get("Pattern", "0") != "0",
+                    f"VCF {vcf_name} WRNL Lstg3 inactivo")
+
+    require("ES_VisualSettings" in es and (lml / "ES_VisualSettings/replace/update/common/data/visualsettings.dat").is_file(),
+            "Falta ES_VisualSettings habilitado con visualsettings.dat")
+    fleet_cv = lml / "ES_Fleet_Lighting/data/carvariations.meta"
+    require("ES_Fleet_Lighting" in es and fleet_cv.is_file(), "Falta ES_Fleet_Lighting habilitado con carvariations.meta")
+    if fleet_cv.is_file():
+        cv_root = ET.parse(fleet_cv).getroot()
+        by_model = {it.findtext("modelName"): it.find("sirenSettings").get("value")
+                    for it in cv_root.findall("./variationData/Item") if it.find("sirenSettings") is not None}
+        require(by_model.get("policeb") == "13" and by_model.get("police2") == "13",
+                f"ES_Fleet_Lighting sirenSettings inesperados: {by_model}")
+
+    with (lml / "ES_DGT_Zafira/content/dlc.rpf").open("rb") as stream:
+        table = list(entries(stream))
+        cvm = next(e for e in table if e[0].lower() == "carvariations.meta")
+        z_cv = ET.fromstring(read_binary(stream, cvm).decode("utf-8"))
+        require(z_cv.find(".//sirenSettings").get("value") == "13", "ES_DGT_Zafira debe usar sirenSettings=13")
+
+    with (lml / "ES_GC_BMW/content/dlc.rpf").open("rb") as stream:
+        table = list(entries(stream))
+        vm = next(e for e in table if e[0].lower() == "vehicles.meta")
+        g_vm = ET.fromstring(read_binary(stream, vm).decode("utf-8"))
+        require("FLAG_LAW_ENFORCEMENT" in (g_vm.findtext(".//flags") or ""), "ES_GC_BMW debe incluir FLAG_LAW_ENFORCEMENT")
 
     no_decl_files = [
         "lspdfr/data/agency.xml",

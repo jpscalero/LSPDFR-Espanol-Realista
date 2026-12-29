@@ -110,7 +110,7 @@ namespace EcoCore.Plugin
         public void EnableMultiplayerMaps()
         {
             if (_mpMapsRequested) return;
-            try { Rage.Native.NativeFunction.CallByName("ON_ENTER_MP",typeof(void)); _mpMapsRequested=true; }
+            try { Rage.Native.NativeFunction.Natives.ON_ENTER_MP(); _mpMapsRequested=true; }
             catch (Exception ex) { Log("Mapas multijugador: " + ex.Message); }
         }
 
@@ -238,10 +238,103 @@ namespace EcoCore.Plugin
                 if (ped==null || !ped.IsValid() || !_stationEntities.TryGetValue(handle,out entity)) return false;
                 Rage.Vehicle vehicle=entity as Rage.Vehicle;
                 if (vehicle==null || !vehicle.IsValid() || !Rage.Native.NativeFunction.Natives.IS_VEHICLE_SEAT_FREE<bool>(vehicle, -1, false)) return false;
+                try { Rage.Native.NativeFunction.Natives.SET_VEHICLE_WINDOW_TINT(vehicle, 0); } catch { }
                 Rage.Native.NativeFunction.Natives.SET_PED_INTO_VEHICLE(ped,vehicle,-1);
                 return true;
             }
             catch { return false; }
+        }
+
+        public bool ApplyPlayerModelUniform(string modelName, bool withHeadgear, out string error)
+        {
+            error = null;
+            try
+            {
+                Rage.Player player = Rage.Game.LocalPlayer;
+                Rage.Ped ped = PlayerCharacter();
+                if (player == null || ped == null || !ped.IsValid()) { error = "Jugador no disponible."; return false; }
+                if (string.IsNullOrWhiteSpace(modelName)) { error = "Modelo vacío."; return false; }
+
+                string cleanModel = modelName.Trim();
+                Rage.Model model = new Rage.Model(cleanModel);
+                if (!model.IsValid || !model.IsInCdImage || !model.IsPed) { error = "Modelo '" + cleanModel + "' no disponible en el juego."; return false; }
+                if (!EnsureModelLoaded(model)) { error = "No se pudo cargar el modelo '" + cleanModel + "'."; return false; }
+
+                var weapons = new List<KeyValuePair<uint, int>>();
+                try
+                {
+                    foreach (Rage.WeaponDescriptor wd in ped.Inventory.Weapons)
+                    {
+                        if (wd != null) weapons.Add(new KeyValuePair<uint, int>(unchecked((uint)wd.Hash), wd.Ammo));
+                    }
+                }
+                catch { }
+
+                int armour = 0;
+                try { armour = Rage.Native.NativeFunction.Natives.GET_PED_ARMOUR<int>(ped); } catch { }
+                int health = ped.Health;
+                Rage.Vehicle prevVehicle = null;
+                int seatIndex = -2;
+                try
+                {
+                    if (ped.IsInAnyVehicle(false))
+                    {
+                        prevVehicle = ped.CurrentVehicle;
+                        seatIndex = ped.SeatIndex;
+                    }
+                }
+                catch { }
+
+                player.Model = model;
+                Rage.GameFiber.Yield();
+                Rage.Ped updated = PlayerCharacter();
+                if (updated == null || !updated.IsValid()) { error = "No se pudo completar el cambio de modelo."; return false; }
+
+                try { Rage.Native.NativeFunction.Natives.SET_PED_DEFAULT_COMPONENT_VARIATION(updated); } catch { }
+                try
+                {
+                    if (withHeadgear)
+                        Rage.Native.NativeFunction.Natives.SET_PED_PROP_INDEX(updated, 0, 0, 0, true);
+                    else
+                        Rage.Native.NativeFunction.Natives.CLEAR_PED_PROP(updated, 0);
+                }
+                catch { }
+
+                for (int i = 0; i < weapons.Count; i++)
+                {
+                    try
+                    {
+                        Rage.Native.NativeFunction.Natives.GIVE_WEAPON_TO_PED(
+                            updated, weapons[i].Key, Math.Max(0, weapons[i].Value), false, false);
+                    }
+                    catch { }
+                }
+
+                try
+                {
+                    if (health > 0) updated.Health = Math.Min(updated.MaxHealth, Math.Max(100, health));
+                    Rage.Native.NativeFunction.CallByName("SET_PED_ARMOUR", typeof(void), updated, armour > 0 ? armour : 100);
+                }
+                catch { }
+
+                if (prevVehicle != null && prevVehicle.IsValid() && seatIndex >= -1)
+                {
+                    try { Rage.Native.NativeFunction.Natives.SET_PED_INTO_VEHICLE(updated, prevVehicle, seatIndex); } catch { }
+                }
+
+                if (!string.Equals(cleanModel, "s_m_m_paramedic_01", StringComparison.OrdinalIgnoreCase))
+                {
+                    try { Functions.SetPedAsCop(updated); } catch { }
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                Log("ApplyPlayerModelUniform '" + modelName + "' error: " + ex.Message);
+                return false;
+            }
         }
 
         public ILspdfrGame Game { get { return _game; } }
@@ -633,6 +726,7 @@ namespace EcoCore.Plugin
                 if (Rage.World.GetEntities(pos, 5f, Rage.GetEntitiesFlags.ConsiderAllVehicles).Length != 0) return 0;
                 Rage.Vehicle vehicle = new Rage.Vehicle(model, pos, 0f);
                 if (!vehicle.IsValid()) return 0;
+                try { Rage.Native.NativeFunction.Natives.SET_VEHICLE_WINDOW_TINT(vehicle, 0); } catch { }
                 vehicle.IsPersistent = true;
                 int id = HandleToInt(vehicle.Handle);
                 _stationEntities[id] = vehicle;
