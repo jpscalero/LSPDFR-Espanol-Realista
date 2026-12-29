@@ -129,9 +129,13 @@ namespace EcoCore.Plugin
             return hash;
         }
 
+        private int _doorRecheckAt;
+
         public void UpdateStationDoors(IReadOnlyList<StationDoor> doors)
         {
             var active=new HashSet<uint>();
+            bool recheck=unchecked(Environment.TickCount-_doorRecheckAt)>=0;
+            if (recheck) _doorRecheckAt=Environment.TickCount+2000;
             try
             {
                 EcoVector3 player=_world.GetPlayerPosition();
@@ -150,7 +154,13 @@ namespace EcoCore.Plugin
                     foreach (uint id in hashes)
                     {
                         active.Add(id);
-                        if (_doorStates.ContainsKey(id)) continue;
+                        if (_doorStates.ContainsKey(id))
+                        {
+                            // Light re-check every ~2 s: unlock doors that a script re-locked or streamed in again.
+                            if (recheck && Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id)!=0)
+                                Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),id,0,false,true);
+                            continue;
+                        }
                         int state=Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id);
                         if (state!=0)
                         {

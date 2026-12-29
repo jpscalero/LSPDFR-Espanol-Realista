@@ -102,15 +102,52 @@ def verify(gta):
     require("ES_GC_USECIC_Uniforme" in es and streams.get("s_m_y_sheriff_01_p.ydd") == "ES_GC_USECIC_Uniforme",
             "Faltan props de prenda de cabeza USECIC (s_m_y_sheriff_01_p.ydd)")
 
-    for vcf_name in (
-        "POLICE.xml", "C4STELLA.xml", "POLICE2.xml", "POLICE3.xml", "POLICE4.xml",
-        "GCBMW.xml", "sheriff.xml", "pathfigc.xml", "pathfigar.xml", "pathfiff.xml",
-    ):
+    vcf_bones = {
+        "C4STELLA.xml": {1, 4, 5, 6, 7, 9},
+        "POLICE.xml": {1, 2, 3, 4, 5, 6, 7, 9},
+        "POLICE2.xml": {1, 2, 3, 4, 5, 6, 7, 9},
+        "POLICE3.xml": {1, 2, 3, 4, 5, 6, 7, 8},
+        "POLICE4.xml": {1, 3, 4, 5, 6, 7, 9},
+        "GCBMW.xml": {1, 2, 3, 6, 7, 9},
+        "sheriff.xml": {1, 4, 5, 6, 7, 8, 9},
+        "pathfigc.xml": {1, 4, 5, 6, 7, 8, 9},
+        "pathfigar.xml": {1, 2, 3, 4, 7, 9},
+        "pathfiff.xml": {1, 4, 5, 6, 7, 8, 9},
+        "ambulance.xml": {1, 2, 3, 4, 5, 6, 12},
+        "sprintersamur.xml": {1, 2, 3, 4, 5, 6, 12},
+        "bmwsamur.xml": {1, 2, 3, 4, 5, 6},
+        "porschesamur.xml": {1, 2, 3, 4, 5, 6},
+        "bmwdgpe.xml": {1, 2, 3, 4, 5, 6},
+    }
+    for vcf_name, bones in vcf_bones.items():
         vcf_path = gta / "ELS/pack_default" / vcf_name
         require(vcf_path.is_file(), f"VCF {vcf_name} ausente")
         if vcf_path.is_file():
             vroot = ET.parse(vcf_path).getroot()
             require(vroot.tag.lower() == "vcfroot", f"VCF {vcf_name} raíz inválida")
+            active = {int(el.tag[5:]) for el in vroot.findall("./EOVERRIDE/*") if el.get("IsElsControlled", "").lower() == "true"}
+            require(active == bones, f"VCF {vcf_name} extras activos {sorted(active)} != huesos {sorted(bones)}")
+            colors = {el.get("Color") for el in vroot.findall("./EOVERRIDE/*") if el.get("IsElsControlled", "").lower() == "true"}
+            require("red" not in colors, f"VCF {vcf_name} conserva extra rojo")
+            cruise = vroot.find("./CRUISE/UseExtras")
+            if cruise is not None:
+                for n in range(1, 5):
+                    require((cruise.get(f"Extra{n}", "false").lower() == "true") == (n in bones),
+                            f"VCF {vcf_name} CRUISE Extra{n} no coincide con huesos")
+            if vcf_name == "GCBMW.xml":
+                require(vroot.find("./PRML").get("ExtrasActiveAtLstg2") == "1and3", "GCBMW debe usar ExtrasActiveAtLstg2=1and3")
+            if vcf_name == "sheriff.xml":
+                for n in (5, 6):
+                    el = vroot.find(f"./EOVERRIDE/Extra{n:02d}")
+                    require(el is not None and el.get("Color") == "blue", f"sheriff Extra{n:02d} debe ser azul")
+            for n in (2, 3):
+                if vcf_name in ("sheriff.xml", "pathfigc.xml", "pathfiff.xml"):
+                    el = vroot.find(f"./EOVERRIDE/Extra{n:02d}")
+                    require(el is not None and el.get("IsElsControlled", "").lower() == "false", f"{vcf_name} Extra{n:02d} debe estar desactivado")
+        if not vcf_path.is_file():
+            continue
+        if vcf_path.is_file():
+            vroot = ET.parse(vcf_path).getroot()
             prml2 = vroot.find("./PRML/PresetPatterns/Lstg2")
             prml3 = vroot.find("./PRML/PresetPatterns/Lstg3")
             secl3 = vroot.find("./SECL/PresetPatterns/Lstg3")
@@ -234,6 +271,89 @@ def verify(gta):
         res_cfg = json.loads((gta / f"plugins/LSPDFR/EcoSystem/Resources/{resource_name}/config.json").read_text(encoding="utf-8-sig"))
         require(str(res_cfg.get("toggleKey", "")).strip().lower() != legacy_key,
                 f"{resource_name} sigue usando la tecla {legacy_key.upper()}")
+
+    els_ini = gta / "ELS.ini"
+    require(els_ini.is_file(), "Falta ELS.ini")
+    if els_ini.is_file():
+        els_text = els_ini.read_text(encoding="utf-8-sig", errors="replace")
+        import re as _re
+        def _key(name):
+            m = _re.search(rf"(?m)^{name}\s*=\s*(\d+)\s*$", els_text)
+            return m.group(1) if m else None
+        require(_key("Toggle_SECL") == "99", f"ELS.ini Toggle_SECL debe ser 99 (NumPad3): {_key('Toggle_SECL')}")
+        require(_key("ChgPat_SECL") == "97", f"ELS.ini ChgPat_SECL debe ser 97 (NumPad1): {_key('ChgPat_SECL')}")
+        require(_key("ChgPat_WRNL") == "98", f"ELS.ini ChgPat_WRNL debe ser 98 (NumPad2): {_key('ChgPat_WRNL')}")
+        require("ElsTrafCtrlOn = false" in els_text, "ELS.ini ElsTrafCtrlOn debe ser false")
+
+    fleet_vm = lml / "ES_Fleet_Lighting/data/vehicles.meta"
+    require(fleet_vm.is_file(), "Falta ES_Fleet_Lighting/data/vehicles.meta")
+    if fleet_vm.is_file():
+        fv_root = ET.parse(fleet_vm).getroot()
+        fv = {it.findtext("modelName"): it for it in fv_root.findall("./InitDatas/Item")}
+        for mdl in ("police", "c4stella", "police2", "police3", "police4", "sheriff"):
+            require(mdl in fv, f"vehicles.meta sin {mdl}")
+            if mdl in fv:
+                flags = (fv[mdl].findtext("flags") or "").split()
+                for need in ("FLAG_HAS_LIVERY", "FLAG_EXTRAS_ALL", "FLAG_EXTRAS_STRONG", "FLAG_LAW_ENFORCEMENT"):
+                    require(need in flags, f"vehicles.meta {mdl} sin {need}")
+        for mdl in ("police4", "policeb", "fbi2"):
+            require(mdl in fv and fv[mdl].find("diffuseTint") is not None and fv[mdl].find("diffuseTint").get("value") == "0x00FFFFFF",
+                    f"vehicles.meta {mdl} debe tener diffuseTint 0x00FFFFFF")
+        cv_root = ET.parse(fleet_cv).getroot() if fleet_cv.is_file() else None
+        if cv_root is not None:
+            by_model = {it.findtext("modelName"): (it.find("sirenSettings").get("value") if it.find("sirenSettings") is not None else None)
+                        for it in cv_root.findall("./variationData/Item")}
+            require(by_model.get("fbi2") == "13", f"ES_Fleet_Lighting fbi2 debe tener sirenSettings 13: {by_model}")
+
+    with (lml / "ES_CNP_C4_Stella/content/dlc.rpf").open("rb") as stream:
+        table = list(entries(stream))
+        cvm = next(e for e in table if e[0].lower() == "carvariations.meta")
+        st_cv = ET.fromstring(read_binary(stream, cvm).decode("utf-8-sig", errors="replace"))
+        require(st_cv.find(".//sirenSettings").get("value") == "0", "c4stella debe tener sirenSettings 0 (ELS puro)")
+    with (lml / "ES_SAMUR_Addon/content/dlc.rpf").open("rb") as stream:
+        table = list(entries(stream))
+        cvm = next(e for e in table if e[0].lower() == "carvariations.meta")
+        sa_cv = ET.fromstring(read_binary(stream, cvm).decode("utf-8-sig", errors="replace"))
+        sa_models = {it.findtext("modelName"): (it.find("sirenSettings").get("value") if it.find("sirenSettings") is not None else None)
+                     for it in sa_cv.findall("./variationData/Item")}
+        require(sa_models.get("bmwdgpe") == "4", f"SAMUR bmwdgpe ausente o con siren incorrecto: {sa_models}")
+        require(sa_models.get("bmwsamur") == "13" and sa_models.get("porschesamur") == "13" and sa_models.get("sprintersamur") == "4",
+                f"SAMUR sirenSettings inesperados: {sa_models}")
+
+    agency_text = (gta / "lspdfr/data/agency.xml").read_text(encoding="utf-8-sig")
+    require("<Ped" not in agency_text or ("s_f_y_cop_01" not in agency_text and "s_f_y_sheriff_01" not in agency_text),
+            "agency.xml conserva peds femeninos US")
+    for rel in ("plugins/LSPDFR/UltimateBackup/DefaultRegions.xml", "plugins/LSPDFR/UltimateBackup/SpecialUnits.xml"):
+        p = gta / rel
+        if p.is_file():
+            t = p.read_text(encoding="utf-8-sig", errors="replace")
+            require("s_f_y_cop_01" not in t and "s_f_y_sheriff_01" not in t, f"{rel} conserva peds femeninos US")
+
+    presets_ini = gta / "Plugins/EUP/presetoutfits.ini"
+    if presets_ini.is_file():
+        ptxt = presets_ini.read_text(encoding="utf-8-sig", errors="replace")
+        for name in ("[ES CNP Seguridad Ciudadana Male]", "[ES CNP Seguridad Ciudadana Female]",
+                     "[ES Guardia Civil Seguridad Ciudadana Male]", "[ES Guardia Civil Trafico Male]",
+                     "[ES Policia Municipal Male]", "[ES SAMUR Female]", "[ES CNP GEO Male]", "[ES CNP UIP Male]"):
+            require(name in ptxt, f"Falta preset EUP español {name}")
+
+    for rel, key, val in (("Plugins/PatrolDrive.ini", "Toggle", "F4"),
+                          ("plugins/LSPDFR/CalloutInterface.ini", "CalloutMenuKey", "F3"),
+                          ("plugins/LSPDFR/CalloutInterface.ini", "ForceCalloutKey", "F5")):
+        p = gta / rel
+        require(p.is_file(), f"Falta {rel}")
+        if p.is_file():
+            t = p.read_text(encoding="utf-8-sig", errors="replace")
+            require(f"{key}={val}" in t, f"{rel} debe tener {key}={val}")
+    for rel in ("plugins/LSPDFR/SAPF.dll", "Plugins/PatrolDrive.dll", "plugins/LSPDFR/Clearance.dll",
+                "plugins/LSPDFR/CalloutInterface.dll", "plugins/LSPDFR/NPCMemory.dll"):
+        require((gta / rel).is_file(), f"Falta mod instalado {rel}")
+    heap = gta / "HeapAdjuster.ini"
+    if heap.is_file():
+        require("HEAP_SIZE = 2000" in heap.read_text(encoding="utf-8-sig", errors="replace"), "HeapAdjuster debe usar HEAP_SIZE 2000")
+    st_json = (Path(__file__).resolve().parent.parent / "src/EcoStations/data/stations.json").read_text(encoding="utf-8")
+    require("Ã" not in st_json and "Â" not in st_json, "stations.json contiene mojibake")
+    require("PH_EXTSTRS_ROOM004" not in st_json and "PH_CORRIDOR03_ROOM" in st_json, "Entrevista de Mission Row sin sala real")
 
     print(f"Mods habilitados {len(enabled)}, ES habilitados {len(es)}, archivos ES {len(streams)}")
     for error in errors:

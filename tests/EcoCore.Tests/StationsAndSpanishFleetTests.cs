@@ -281,5 +281,49 @@ namespace EcoCore.Tests
             }
             finally { LspdfrBridge.Uninstall(bridge); }
         }
+
+        [Fact]
+        public void Stations_TextHasNoMojibake_AndInterviewRoomIsReal()
+        {
+            string text = File.ReadAllText(Path.Combine(Root(), "src", "EcoStations", "data", "stations.json"), Encoding.UTF8);
+            Assert.DoesNotContain("Ã", text);
+            Assert.DoesNotContain("Â", text);
+            Assert.Contains("Comisaría", text);
+            Assert.DoesNotContain("PH_EXTSTRS_ROOM004", text);
+            Assert.Contains("PH_CORRIDOR03_ROOM", text);
+            object parsed = EcoJson.Parse(text);
+            object mrpd = null;
+            foreach (object st in EcoJson.AsArray(EcoJson.AsObject(parsed)["stations"]))
+            {
+                Dictionary<string, object> sd = EcoJson.AsObject(st);
+                if (EcoJson.GetString(sd, "id", "") == "lspd-mission-row") { mrpd = sd; break; }
+            }
+            Assert.NotNull(mrpd);
+            Dictionary<string, object> interview = null;
+            foreach (object pt in EcoJson.AsArray(EcoJson.AsObject(mrpd)["points"]))
+            {
+                Dictionary<string, object> pd = EcoJson.AsObject(pt);
+                if (EcoJson.GetString(pd, "type", "") == "interview") { interview = pd; break; }
+            }
+            Assert.NotNull(interview);
+            Assert.True(EcoJson.GetDouble(interview, "x", 0) > 440 && EcoJson.GetDouble(interview, "x", 0) < 442);
+            Assert.True(EcoJson.GetDouble(interview, "z", 0) > 30.5 && EcoJson.GetDouble(interview, "z", 0) < 32.5);
+        }
+
+        [Fact]
+        public void EcoStations_FreemodeUniforms_ResolveMaleAndFemaleModels()
+        {
+            string model;
+            bool hat;
+            string label;
+            Assert.True(EcoStationsResource.TryResolveUniform("freemode_m", out model, out hat, out label));
+            Assert.Equal("mp_m_freemode_01", model);
+            Assert.False(hat);
+            Assert.True(EcoStationsResource.TryResolveUniform("freemode_f", out model, out hat, out label));
+            Assert.Equal("mp_f_freemode_01", model);
+            Assert.False(hat);
+            Assert.True(EcoStationsResource.TryResolveUniform("eup", out model, out hat, out label));
+            Assert.Equal("mp_m_freemode_01", model);
+        }
     }
 }

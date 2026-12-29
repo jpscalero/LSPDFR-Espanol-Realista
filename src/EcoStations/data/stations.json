@@ -41,12 +41,12 @@
         {
           "type": "interview",
           "label": "Entrevista",
-          "x": 444.7,
-          "y": -985.12,
-          "z": 30.16,
+          "x": 441.18,
+          "y": -985.11,
+          "z": 31.42,
           "radius": 2.5,
-          "needsInGameCalibration": false,
-          "coordinateSource": "mlo.json CMloRoomDef PH_EXTSTRS_ROOM004"
+          "needsInGameCalibration": true,
+          "coordinateSource": "mlo.json CMloRoomDef PH_CORRIDOR03_ROOM (pendiente de calibrar en juego)"
         },
         {
           "type": "cells",

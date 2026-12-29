@@ -333,7 +333,7 @@ namespace EcoCore.Resources.EcoStations
             switch (type.ToLowerInvariant())
             {
                 case "duty": Notify("Servicio actualizado."); break;
-                case "locker": Notify("Vestuario: F6 aquí para CNP UPR / UIP / GC / SAMUR, '+' (junto a Enter) abre EUPMenu US o 'eco uniform cnp'."); break;
+                case "locker": Notify("Vestuario: F6 aquí para CNP UPR / UIP / GC / SAMUR / EUP Freemode (Hombre/Mujer), '+' (Numpad Add) abre EUPMenu o 'eco uniform cnp'."); break;
                 case "garage": Notify("Garaje. Use eco stations spawn <modelo>."); break;
                 case "evidence":
                     Notify("Pruebas pendientes de análisis: "+_core.Database.Scalar<long>("SELECT COUNT(*) FROM ev_items WHERE status IN (@collected,@queued)", EcoParams.From(new { collected="collected", queued="queued_lab" }))); break;
@@ -450,7 +450,7 @@ namespace EcoCore.Resources.EcoStations
                     Notify(ApplyUniformChoice(value, menu));
                     break;
                 case "restore": Notify(menu.RestorePlayerCondition() ? "Salud y protección restauradas." : "No se pudo restaurar la condición."); break;
-                case "eup": Notify("En este vestuario equipa CNP/UIP/GC/SAMUR o usa 'eco uniform cnp'. '+' abre EUPMenu (EE.UU.) y Pausa -> LSPDFR -> Personaje permite cambiar preset."); break;
+                case "eup": Notify("En este vestuario equipa CNP/UIP/GC/SAMUR, cambia a 'Uniforme EUP (Freemode Hombre/Mujer)' o usa 'eco uniform freemode_m|freemode_f'. '+' (Numpad Add) abre EUPMenu."); break;
                 case "spawn":
                     int previousVehicle=_vehicle;
                     Publish("stations","spawn "+value);
@@ -492,6 +492,8 @@ namespace EcoCore.Resources.EcoStations
             Add(items, "uniform:uip", "Uniforme Policía Nacional (UIP Antidisturbios)");
             Add(items, "uniform:gc", "Uniforme Guardia Civil (USECIC)");
             Add(items, "uniform:samur", "Uniforme SAMUR-PC (Sanitario)");
+            Add(items, "uniform:freemode_m", "Uniforme EUP (Freemode Hombre)");
+            Add(items, "uniform:freemode_f", "Uniforme EUP (Freemode Mujer)");
         }
 
         public static bool TryResolveUniform(string key, out string modelName, out bool withHeadgear, out string label)
@@ -517,6 +519,14 @@ namespace EcoCore.Resources.EcoStations
             {
                 modelName = "s_m_m_paramedic_01"; withHeadgear = false; label = "SAMUR-PC (Sanitario)"; return true;
             }
+            if (k == "freemode_m" || k == "freemode_hombre" || k == "eup_m" || k == "eup")
+            {
+                modelName = "mp_m_freemode_01"; withHeadgear = false; label = "EUP Freemode Hombre"; return true;
+            }
+            if (k == "freemode_f" || k == "freemode_mujer" || k == "eup_f")
+            {
+                modelName = "mp_f_freemode_01"; withHeadgear = false; label = "EUP Freemode Mujer"; return true;
+            }
             modelName = null; withHeadgear = false; label = null; return false;
         }
 
@@ -525,7 +535,7 @@ namespace EcoCore.Resources.EcoStations
             string modelName, label;
             bool withHeadgear;
             if (!TryResolveUniform(key, out modelName, out withHeadgear, out label))
-                return "Uso: eco uniform <cnp|cnp_gorra|uip|gc|samur>";
+                return "Uso: eco uniform <cnp|cnp_gorra|uip|gc|samur|freemode_m|freemode_f>";
             if (menu == null)
                 return "Vestuario no disponible en este entorno.";
             string error;
@@ -618,7 +628,7 @@ namespace EcoCore.Resources.EcoStations
                         Notify("Cancelación solicitada."); return;
                     }
                 }
-                Notify("Uso: eco stations use <tipo> | spawn <modelo> | uniform <cnp|cnp_gorra|uip|gc|samur> | book <expediente> | dispatch <servicio> | cancel <id> | calibrate <estación> <tipo>");
+                Notify("Uso: eco stations use <tipo> | spawn <modelo> | uniform <cnp|cnp_gorra|uip|gc|samur|freemode_m|freemode_f> | book <expediente> | dispatch <servicio> | cancel <id> | calibrate <estación> <tipo>");
             }
             catch (Exception ex) { _core.Log.Warn("EcoStations comando: "+ex.Message); Notify("No se pudo completar la operación."); }
         }

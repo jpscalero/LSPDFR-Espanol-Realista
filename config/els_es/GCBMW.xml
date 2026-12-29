@@ -11,15 +11,15 @@
 		<Extra01 IsElsControlled="true" AllowEnvLight="true" Color="blue" OffsetX="-0.40" OffsetY="0.40" OffsetZ="0.20" />
 		<Extra02 IsElsControlled="true" AllowEnvLight="true" Color="blue" OffsetX="0.40" OffsetY="0.40" OffsetZ="0.20" />
 		<Extra03 IsElsControlled="true" AllowEnvLight="true" Color="blue" OffsetX="0.00" OffsetY="-0.70" OffsetZ="0.80" />
-		<Extra04 IsElsControlled="true" AllowEnvLight="true" Color="blue" OffsetX="0.00" OffsetY="0.50" OffsetZ="0.30" />
-		<Extra05 IsElsControlled="true" AllowEnvLight="true" Color="blue" OffsetX="-0.40" OffsetY="-0.70" OffsetZ="0.40" />
+		<Extra04 IsElsControlled="false" AllowEnvLight="false" Color="blue" OffsetX="0.00" OffsetY="0.50" OffsetZ="0.30" />
+		<Extra05 IsElsControlled="false" AllowEnvLight="false" Color="blue" OffsetX="-0.40" OffsetY="-0.70" OffsetZ="0.40" />
 		<Extra06 IsElsControlled="true" AllowEnvLight="true" Color="blue" OffsetX="0.40" OffsetY="-0.70" OffsetZ="0.40" />
 		<Extra07 IsElsControlled="true" AllowEnvLight="true" Color="amber" OffsetX="-0.30" OffsetY="-0.80" OffsetZ="0.40" />
-		<Extra08 IsElsControlled="true" AllowEnvLight="true" Color="amber" OffsetX="0.00" OffsetY="-0.80" OffsetZ="0.40" />
+		<Extra08 IsElsControlled="false" AllowEnvLight="false" Color="amber" OffsetX="0.00" OffsetY="-0.80" OffsetZ="0.40" />
 		<Extra09 IsElsControlled="true" AllowEnvLight="true" Color="amber" OffsetX="0.30" OffsetY="-0.80" OffsetZ="0.40" />
-		<Extra10 IsElsControlled="false" />
-		<Extra11 IsElsControlled="false" />
-		<Extra12 IsElsControlled="false" />
+		<Extra10 IsElsControlled="false"  AllowEnvLight="false"/>
+		<Extra11 IsElsControlled="false"  AllowEnvLight="false"/>
+		<Extra12 IsElsControlled="false"  AllowEnvLight="false"/>
 	</EOVERRIDE>
 	<MISC>
 		<VehicleIsSlicktop>false</VehicleIsSlicktop>
@@ -31,7 +31,7 @@
 	</MISC>
 	<CRUISE>
 		<DisableAtLstg3>true</DisableAtLstg3>
-		<UseExtras Extra1="true" Extra2="true" Extra3="false" Extra4="false" />
+		<UseExtras Extra1="true" Extra2="true" Extra3="true" Extra4="false" />
 	</CRUISE>
 	<ACORONAS>
 		<Headlights DfltPattern="1" ColorL="white" ColorR="white" />
@@ -70,7 +70,7 @@
 			<Pattern>0</Pattern>
 		</ScanPatternCustomPool>
 	</WRNL>
-	<PRML LightingFormat="leds" ExtrasActiveAtLstg2="1and4">
+	<PRML LightingFormat="leds" ExtrasActiveAtLstg2="1and3">
 		<PresetPatterns>
 			<Lstg2 Enabled="true" Pattern="52" />
 			<Lstg3 Enabled="true" Pattern="52" />

@@ -32,7 +32,7 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 | `eco diag` / `eco` | Diagnóstico: recursos, suscripciones, memoria, ranking `OnTick` y `OverBudgetCount`. |
 | `eco reload <Recurso>` | Recarga en caliente un recurso (descarga, recarga `config.json` y `OnLoad`). |
 | `eco panel` | Abre/cierra el panel RAGENativeUI. |
-| `eco uniform <cnp\|cnp_gorra\|uip\|gc\|samur>` | Cambia el modelo del jugador al uniforme español seleccionado (mantiene armas/chaleco). |
+| `eco uniform <cnp\|cnp_gorra\|uip\|gc\|samur\|freemode_m\|freemode_f>` | Cambia el modelo del jugador al uniforme español o a `mp_m_freemode_01` / `mp_f_freemode_01` para EUPMenu (mantiene armas/chaleco). |
 | `eco stations <use\|spawn\|uniform\|...>` | Interactúa con puntos de comisaría o equipa uniforme (`eco stations uniform cnp`). |
 | `eco help` | Lista de subcomandos. |
 
@@ -98,10 +98,31 @@ Se escriben en la consola de RAGE Plugin Hook (sin `/`). `EcoDevTools` también 
 
 | Mod | Antes | Ahora | Motivo |
 |---|---|---|---|
-| `ELS.ini` | `Toggle_SECL = 75` (`K`) | `Toggle_SECL = 80` (`P`) | `K` abre el menú de `SuperCallouts` (`PluginManager = K`). `P` queda libre en ELS. |
+| `ELS.ini` | `Toggle_SECL = 80` (`P`) | `Toggle_SECL = 99` (`NumPad 3`) | `P` abre la pausa de GTA V y choca con `NPCI`. `NumPad 3` queda libre. |
+| `ELS.ini` | `ChgPat_SECL = 73` (`I`) | `ChgPat_SECL = 97` (`NumPad 1`) | `I` es `Ignition` en `PatrolDrive`. |
+| `ELS.ini` | `ChgPat_WRNL = 79` (`O`) | `ChgPat_WRNL = 98` (`NumPad 2`) | `O` es `Seatbelt` en `PatrolDrive`. |
 | `ELS.ini` | `ElsTrafCtrlOn = true` | `ElsTrafCtrlOn = false` | Evita que ELS controle el patrullero de tráfico. |
+| `PatrolDrive.ini` | `Toggle=F2`, `SpeedUnit=Mph` | `Toggle=F4`, `SpeedUnit=Kmh` | `F2` es el menú de `chillLSCallouts`; velocidad en km/h. |
+| `CalloutInterface.ini` | `CalloutMenuKey=F8`, `ForceCalloutKey=F9` | `CalloutMenuKey=F3`, `ForceCalloutKey=F5` | `F8`/`F9` reservadas a EcoTraffic/EcoDevTools. |
 | `plugins\EUP\settings.ini` | `MenuToggle=Oemplus` | `MenuToggle=Add` | La tecla `+` del bloque numérico en teclado ES-ES abre EUPMenu. `Oemplus` es la tecla `+` de la fila de números. |
 | `plugins\EUP\settings.ini` | `SkipInstallCheck=false`, `SkipDLCCheck=false` | `true`, `true` | Omite las comprobaciones de instalación y DLC de EUPMenu 2.3.0.0. |
+
+### Tabla final de teclas (sin colisiones)
+
+| Tecla | Mod / recurso | Acción |
+|---|---|---|
+| `F3` | CalloutInterface | Menú de llamadas. |
+| `F4` | PatrolDrive | Activar/desactivar conducción asistida. |
+| `F5` | CalloutInterface (`LControl` + `F5`) | Forzar callout. |
+| `F6` | EcoStations | Menú de comisaría. |
+| `F9` | EcoDevTools | Panel de desarrollo. |
+| `F10` | EcoCam | Bodycam manual. |
+| `F11` | EcoCareer / EcoScene / EcoEvidence | Menú rápido. |
+| `NumPad 1` / `NumPad 2` / `NumPad 3` | ELS | Cambiar patrón PRML / WRNL / SECL. |
+| `+` (Numpad Add) | EUPMenu | Abrir menú EUP. |
+| `I` / `O` / `M` | PatrolDrive | Encendido / cinturón / control de crucero. |
+
+`SAPF` usa `F11` (doble pulsación) para grúa/incautación y choca con el menú rápido de EcoSystem: se cambia en `plugins\LSPDFR\SAPF\Config` (Settings → Integraciones) tras el primer arranque. `PatrolDrive` y `Clearance` leen ELS por API; no usan teclas de ELS.
 
 ### Comisaría y puertas
 
