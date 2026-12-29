@@ -233,6 +233,18 @@ namespace EcoDevTools
                 case "stations":
                 case "uniform":
                 case "windows":
+                case "multa":
+                case "citation":
+                case "citations":
+                case "expediente":
+                case "contrato":
+                case "agente":
+                case "officer":
+                case "documentos":
+                case "docs":
+                case "radio":
+                case "hablar":
+                case "ambient":
                     try
                     {
                         _kernel.Events.Publish(new ConsoleCommandEvent(request.Subcommand, request.Argument) { Source = "EcoDevTools" });
@@ -395,7 +407,7 @@ namespace EcoDevTools
 
         private void PrintUsage()
         {
-            Print("EcoCore DevTools. Uso: eco diag | eco reload <ResourceName> | eco panel | eco uniform <cnp|cnp_gorra|uip|gc|samur> | eco dialogue <matriz> | eco windows <down|up|toggle|status>");
+            Print("EcoCore DevTools. Uso: eco diag | eco reload <Recurso> | eco panel | eco stations | eco uniform <cnp|uip|gc|samur> | eco multa <codigo> | eco expediente <tipo> | eco agente | eco radio <dialogo|hablar|parar> | eco ambient <status|start|attach|abort> | eco windows <down|up|toggle>");
         }
 
         private void PrintLines(string text)

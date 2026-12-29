@@ -1,0 +1,67 @@
+name: EcoSystem Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  scripts-and-data-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile-check Python build and voice tooling
+        run: |
+          python -m compileall -q -x "(\.venv|hf_cache|models_|vendor|__pycache__)" build tools/audio tools/voice_gen
+
+      - name: Validate tracked JSON and XML files
+        run: |
+          python - << 'PY'
+          import json, pathlib, subprocess, xml.etree.ElementTree as ET
+          files = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          json_cnt = 0
+          xml_cnt = 0
+          for rel in files:
+              p = pathlib.Path(rel)
+              if not p.is_file():
+                  continue
+              if p.suffix.lower() == '.json':
+                  json.loads(p.read_text(encoding='utf-8-sig'))
+                  json_cnt += 1
+              elif p.suffix.lower() == '.xml':
+                  ET.parse(p)
+                  xml_cnt += 1
+          print(f'Audit OK: {json_cnt} JSON and {xml_cnt} XML tracked files validated.')
+          PY
+
+  dotnet-build-api-and-core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore EcoSystem.sln
+
+      - name: Build platform-independent libraries and resources
+        run: |
+          msbuild src/EcoCore.API/EcoCore.API.csproj /p:Configuration=Release /m
+          msbuild src/EcoCore/EcoCore.csproj /p:Configuration=Release /m
+          msbuild src/EcoRecords/EcoCore.Resources.EcoRecords.csproj /p:Configuration=Release /m
+          msbuild src/EcoCitations/EcoCore.Resources.EcoCitations.csproj /p:Configuration=Release /m
+          msbuild src/EcoStations/EcoCore.Resources.EcoStations.csproj /p:Configuration=Release /m
+          msbuild src/EcoComms/EcoCore.Resources.EcoComms.csproj /p:Configuration=Release /m
+          msbuild src/EcoVoiceAI/EcoCore.Resources.EcoVoiceAI.csproj /p:Configuration=Release /m
+          msbuild src/EcoEmergencyDispatch/EcoCore.Resources.EcoEmergencyDispatch.csproj /p:Configuration=Release /m
