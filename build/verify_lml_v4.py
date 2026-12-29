@@ -382,8 +382,35 @@ def verify(gta):
             t = p.read_text(encoding="utf-8-sig", errors="replace")
             require(f"{key}={val}" in t, f"{rel} debe tener {key}={val}")
     for rel in ("plugins/LSPDFR/SAPF.dll", "Plugins/PatrolDrive.dll", "plugins/LSPDFR/Clearance.dll",
-                "plugins/LSPDFR/CalloutInterface.dll", "plugins/LSPDFR/NPCMemory.dll"):
+                "plugins/LSPDFR/CalloutInterface.dll"):
         require((gta / rel).is_file(), f"Falta mod instalado {rel}")
+
+    # CalloutInterface 1.4.1: postal/, textures/ and audio/README.txt must be complete.
+    ci_dir = gta / "plugins/LSPDFR/CalloutInterface"
+    require((ci_dir / "postal/ocrp.xml").is_file(), "Falta CalloutInterface/postal/ocrp.xml (crash al entrar de servicio)")
+    for extra in ("postal/priest0802.xml", "postal/virus_city.xml", "postal/README.txt", "audio/README.txt"):
+        require((ci_dir / extra).is_file(), f"Falta CalloutInterface/{extra}")
+    ci_textures = ci_dir / "textures"
+    ci_pngs = sorted(ci_textures.rglob("*.png")) if ci_textures.is_dir() else []
+    require(len(ci_pngs) >= 114, f"Faltan PNG en CalloutInterface/textures: {len(ci_pngs)}/114")
+    for key_png in ("cursor/cursor_default.png", "plates/blue_27x55/char_0.png", "plates/yellow_27x55/char_0.png",
+                    "terminal/frames/normal.png", "terminal/tabs/active.png",
+                    "terminal/sprites/alpr_camera_active.png"):
+        if not (ci_textures / key_png).is_file():
+            # Names can vary per build; require the folder groups instead of one exact file name.
+            group = key_png.split("/", 1)[0]
+            require(ci_textures.joinpath(group).is_dir() and any((ci_textures / group).rglob("*.png")),
+                    f"Falta el grupo de texturas CalloutInterface/textures/{group}")
+    for group, minimum in (("cursor", 2), ("plates", 78), ("terminal", 34)):
+        group_pngs = list((ci_textures / group).rglob("*.png")) if (ci_textures / group).is_dir() else []
+        require(len(group_pngs) >= minimum,
+                f"Falta el grupo de texturas CalloutInterface/textures/{group}: {len(group_pngs)}/{minimum}")
+
+    # NPCMemory needs DamageTrackerLib 2.0.2.0 + NPCAI_API.dll (not installed): it must stay disabled.
+    npc_dll = gta / "plugins/LSPDFR/NPCMemory.dll"
+    npc_dis = gta / "plugins/LSPDFR/NPCMemory.dll.disabled"
+    require(not npc_dll.exists() and npc_dis.is_file(),
+            "NPCMemory.dll debe estar desactivado (NPCMemory.dll.disabled) sin DamageTrackerLib 2.0.2.0/NPCAI_API.dll")
     heap = gta / "HeapAdjuster.ini"
     if heap.is_file():
         require("HEAP_SIZE = 2000" in heap.read_text(encoding="utf-8-sig", errors="replace"), "HeapAdjuster debe usar HEAP_SIZE 2000")
