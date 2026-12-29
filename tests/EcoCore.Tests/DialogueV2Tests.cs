@@ -707,8 +707,8 @@ namespace EcoCore.Tests
             Assert.Equal("fire_vhf", EcoCommsResource.AmbientProfileFor("fire", "fire_cmd_m1", "ambient_fire_00.wav"));
             Assert.Equal("ems_vhf", EcoCommsResource.AmbientProfileFor("ems", "ems_doc_m1", "ambient_ems_00.wav"));
             Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("dispatch_112", "disp_f1", "ambient_dispatch_112_00.wav"));
-            Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("forensics", "for_doc_m1", "ambient_forensics_00.wav"));
-            Assert.Equal("radio_room", EcoCommsResource.AmbientProfileFor("tow", "tow_hvy_m1", "ambient_tow_00.wav"));
+            Assert.Equal("telephone_internal", EcoCommsResource.AmbientProfileFor("forensics", "for_doc_m1", "ambient_forensics_00.wav"));
+            Assert.Equal("telephone_commercial", EcoCommsResource.AmbientProfileFor("tow", "tow_hvy_m1", "ambient_tow_00.wav"));
             Assert.Equal("police_vhf", EcoCommsResource.AmbientProfileFor("", "pol_z_m2", "ambient_police_01.wav"));
             Assert.Equal("fire_vhf", EcoCommsResource.AmbientProfileFor("", "for_team_f1", "ambient_fire_02.wav"));
             Assert.Equal("ems_vhf", EcoCommsResource.AmbientProfileFor("", "ems_tes_m1", "ambient_ems_03.wav"));

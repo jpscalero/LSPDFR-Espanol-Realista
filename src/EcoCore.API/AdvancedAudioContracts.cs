@@ -6,8 +6,8 @@ namespace EcoCore.API
         public static bool IsStreet(string profile) { return profile=="police_vhf" || profile=="police_air" || profile=="fire_vhf" || profile=="ems_vhf"; }
         public static bool HasClick(string profile, bool requested, EcoAudioBus bus)
         {
-            return !IsTelephone(profile) && (bus==EcoAudioBus.Dispatch || bus==EcoAudioBus.Critical) &&
-                (requested || IsStreet(profile) || profile=="radio_room" || profile=="police_room");
+            return requested && !IsTelephone(profile) && (bus==EcoAudioBus.Dispatch || bus==EcoAudioBus.Critical) &&
+                (IsStreet(profile) || profile=="radio_room" || profile=="police_room");
         }
         public static bool HasSquelch(string profile) { return IsStreet(profile); }
     }

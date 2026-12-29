@@ -157,13 +157,14 @@ namespace EcoCore.Tests
             public bool IsModelAvailable(string modelName) { return Inner.IsModelAvailable(modelName); }
             public bool IsPedDead(int handle) { return Inner.IsPedDead(handle); }
 
+            public bool IsStationMenuOpen { get { return LastMenuSelected != null; } }
             public void OpenStationMenu(string title, string subtitle, IReadOnlyList<StationMenuItem> items, Action<string> selected)
             {
                 LastMenuItems.Clear();
                 if (items != null) LastMenuItems.AddRange(items);
                 LastMenuSelected = selected;
             }
-            public void CloseStationMenu() { }
+            public void CloseStationMenu() { LastMenuSelected = null; LastMenuItems.Clear(); }
             public bool SetStationPlayerPosition(EcoVector3 position) { Inner.WorldState.PlayerPosition = position; return true; }
             public bool SetAvailableForCalls(bool available) { return true; }
             public bool RestorePlayerCondition() { return true; }

@@ -80,6 +80,7 @@ namespace EcoCore.Resources.EcoComms
         private DateTime _nextGreetingUtc = DateTime.MinValue;
         private readonly HashSet<long> _enRouteIncidents = new HashSet<long>();
         private bool _ambienceBed;
+        private DateTime _nextEnvUtc = DateTime.MinValue;
 
         public string ResourceName { get { return "EcoComms"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
@@ -149,10 +150,15 @@ namespace EcoCore.Resources.EcoComms
                 {
                     if (item.Generation != Volatile.Read(ref _generation)) continue;
                     IEcoAudioBridge audio = LspdfrBridge.Audio;
-                    IEcoRadioEnvironment environment = audio as IEcoRadioEnvironment;
-                    if (environment != null) environment.SetRadioEnvironment(_ambienceBed, _enRouteIncidents.Count > 0);
                     if (audio == null) continue;
                     audio.PlayCue(item.Id, item.Path, item.Bus == "Critical" ? EcoAudioBus.Critical : EcoAudioBus.Dispatch, 8000, 2500, item.PttClick);
+                }
+                DateTime envNow = DateTime.UtcNow;
+                if (envNow >= _nextEnvUtc)
+                {
+                    _nextEnvUtc = envNow.AddSeconds(2d);
+                    IEcoRadioEnvironment environment = LspdfrBridge.Audio as IEcoRadioEnvironment;
+                    if (environment != null) environment.SetRadioEnvironment(_ambienceBed, _enRouteIncidents.Count > 0);
                 }
                 EcoDialogueRunner runner = _dialogueRunner;
                 if (runner != null) runner.Tick(DateTime.UtcNow);
@@ -352,7 +358,7 @@ namespace EcoCore.Resources.EcoComms
                     DirectoryInfo parent = Directory.GetParent(_bankPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
                     if (parent != null)
                     {
-                        foreach (string sibling in new[] { "voices_es_es_v5", "voices_es_es_v2", "voices_es_es" })
+                        foreach (string sibling in new[] { "voices_es_es_v6", "voices_es_es_v5", "voices_es_es_v2" })
                         {
                             string siblingDir = Path.Combine(parent.FullName, sibling);
                             if (string.Equals(siblingDir, _bankPath, StringComparison.OrdinalIgnoreCase)) continue;
@@ -487,6 +493,8 @@ namespace EcoCore.Resources.EcoComms
             if (svc == "police" || svc == "lspd" || svc == "sheriff" || svc == "sahp") return "police_vhf";
             if (svc == "fire") return "fire_vhf";
             if (svc == "ems" || svc == "ambulance") return "ems_vhf";
+            if (svc == "tow") return "telephone_commercial";
+            if (svc == "forensics") return "telephone_internal";
             if (svc.Length > 0) return "radio_room";
             string name = Path.GetFileName(fileOrName ?? string.Empty).ToLowerInvariant();
             string spk = (speakerId ?? string.Empty).ToLowerInvariant();

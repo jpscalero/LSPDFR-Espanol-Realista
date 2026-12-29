@@ -86,9 +86,11 @@ namespace EcoCore.Tests
         [Fact]
         public void RadioProfiles_KeepTelephoneCleanAndStreetSquelch()
         {
-            Assert.True(RadioAcoustics.HasClick("radio_room",false,EcoAudioBus.Dispatch));
+            Assert.False(RadioAcoustics.HasClick("radio_room",false,EcoAudioBus.Dispatch));
+            Assert.True(RadioAcoustics.HasClick("radio_room",true,EcoAudioBus.Dispatch));
             Assert.False(RadioAcoustics.HasSquelch("radio_room"));
-            Assert.True(RadioAcoustics.HasClick("police_vhf",false,EcoAudioBus.Dispatch));
+            Assert.False(RadioAcoustics.HasClick("police_vhf",false,EcoAudioBus.Dispatch));
+            Assert.True(RadioAcoustics.HasClick("police_vhf",true,EcoAudioBus.Dispatch));
             Assert.True(RadioAcoustics.HasSquelch("police_vhf"));
             foreach (string p in new[] {"telephone_internal","telephone_commercial"})
             {

@@ -33,6 +33,7 @@ namespace EcoCore.Resources.EcoRecords
             _core = core;
             _config = core.Config;
             core.Database.ExecuteScript(Schema);
+            MigrateSchema(core.Database);
             LoadContent();
             ApplyConfig();
             _config.Reloaded += OnConfigReloaded;
@@ -166,6 +167,36 @@ namespace EcoCore.Resources.EcoRecords
             }
         }
 
+        private void MigrateSchema(IEcoDatabase db)
+        {
+            try
+            {
+                AddColumnIfMissing(db, "rms_citizens", "dni_nie", "TEXT");
+                AddColumnIfMissing(db, "rms_citizens", "address_street", "TEXT");
+                AddColumnIfMissing(db, "rms_citizens", "license_class", "TEXT");
+                AddColumnIfMissing(db, "rms_citizens", "license_max_points", "INTEGER NOT NULL DEFAULT 12");
+                AddColumnIfMissing(db, "rms_citizens", "points_revoked_count", "INTEGER NOT NULL DEFAULT 0");
+                AddColumnIfMissing(db, "rms_vehicles", "brand_model", "TEXT");
+                AddColumnIfMissing(db, "rms_vehicles", "itv_status", "TEXT");
+                AddColumnIfMissing(db, "rms_vehicles", "itv_expiry", "TEXT");
+                AddColumnIfMissing(db, "rms_vehicles", "insurance_status", "TEXT");
+                AddColumnIfMissing(db, "rms_vehicles", "insurance_company", "TEXT");
+                AddColumnIfMissing(db, "rms_vehicles", "tax_status", "TEXT");
+            }
+            catch { }
+        }
+
+        private static void AddColumnIfMissing(IEcoDatabase db, string table, string column, string type)
+        {
+            bool exists = false;
+            foreach (var row in db.Query("PRAGMA table_info(" + table + ")"))
+            {
+                if (string.Equals(row.GetString("name"), column, StringComparison.OrdinalIgnoreCase)) { exists = true; break; }
+            }
+            if (exists) return;
+            db.Execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + type);
+        }
+
         private void EnsureCitizen(string identifier, uint hash)
         {
             EcoRow existing = _core.Database.QuerySingle("SELECT identifier FROM rms_citizens WHERE identifier = @id", EcoParams.From(new { id = identifier }));
@@ -177,8 +208,48 @@ namespace EcoCore.Resources.EcoRecords
                 (1 + (int)((hash >> 16) % 12)).ToString("00", CultureInfo.InvariantCulture) + "-" +
                 (1 + (int)((hash >> 20) % 28)).ToString("00", CultureInfo.InvariantCulture);
             DateTimeOffset now = DateTimeOffset.UtcNow;
-            _core.Database.Execute("INSERT OR IGNORE INTO rms_citizens (identifier, full_name, birth_date, gender, license_status, license_points, address, created_at_utc, updated_at_utc) VALUES (@id, @name, @birth, @gender, 'valid', 0, @address, @now, @now)",
-                EcoParams.From(new { id = identifier, name = fullName, birth = birthDate, gender = (hash & 1u) == 0 ? "M" : "F", address = "San Andreas", now = now }));
+            string dni = GenerateDni(identifier);
+            _core.Database.Execute("INSERT OR IGNORE INTO rms_citizens (identifier, full_name, birth_date, gender, license_status, license_points, license_max_points, points_revoked_count, dni_nie, address_street, license_class, address, created_at_utc, updated_at_utc) VALUES (@id, @name, @birth, @gender, 'valid', 0, 12, 0, @dni, @address, 'B', @address, @now, @now)",
+                EcoParams.From(new { id = identifier, name = fullName, birth = birthDate, gender = (hash & 1u) == 0 ? "M" : "F", dni = dni, address = "San Andreas", now = now }));
+        }
+
+        public int DeductLicensePoints(string identifier, int points)
+        {
+            if (_core == null || string.IsNullOrWhiteSpace(identifier)) return 0;
+            string key = NormalizeIdentifier(identifier);
+            lock (_sync)
+            {
+                EcoRow existing = _core.Database.QuerySingle("SELECT identifier FROM rms_citizens WHERE identifier = @id", EcoParams.From(new { id = key }));
+                if (existing == null) EnsureCitizen(key, StableHash(_seed + "|citizen|" + key));
+                if (points > 0)
+                {
+                    _core.Database.Execute("UPDATE rms_citizens SET license_points = license_points + @points, updated_at_utc = @now WHERE identifier = @id",
+                        EcoParams.From(new { points = points, now = DateTimeOffset.UtcNow, id = key }));
+                }
+                EcoRow row = _core.Database.QuerySingle("SELECT license_points FROM rms_citizens WHERE identifier = @id", EcoParams.From(new { id = key }));
+                int total = row != null ? row.GetInt("license_points") : points;
+                string status = total >= _suspensionPoints ? "revoked" : (total > 0 ? "valid" : "valid");
+                if (total >= _suspensionPoints)
+                    _core.Database.Execute("UPDATE rms_citizens SET license_status = 'revoked', points_revoked_count = points_revoked_count + 1, updated_at_utc = @now WHERE identifier = @id",
+                        EcoParams.From(new { now = DateTimeOffset.UtcNow, id = key }));
+                else
+                    _core.Database.Execute("UPDATE rms_citizens SET license_status = 'valid', updated_at_utc = @now WHERE identifier = @id",
+                        EcoParams.From(new { now = DateTimeOffset.UtcNow, id = key }));
+                return total;
+            }
+        }
+
+        public int DeductPoints(string identifier, int points) { return DeductLicensePoints(identifier, points); }
+        public int SubtractPoints(string identifier, int points) { return DeductLicensePoints(identifier, points); }
+        public int ApplyDgtPoints(string identifier, int points) { return DeductLicensePoints(identifier, points); }
+        public int DeductDgtPoints(string identifier, int points) { return DeductLicensePoints(identifier, points); }
+
+        public int GetLicensePoints(string identifier)
+        {
+            if (_core == null || string.IsNullOrWhiteSpace(identifier)) return 0;
+            string key = NormalizeIdentifier(identifier);
+            EcoRow row = _core.Database.QuerySingle("SELECT license_points FROM rms_citizens WHERE identifier = @id", EcoParams.From(new { id = key }));
+            return row != null ? row.GetInt("license_points") : 0;
         }
 
         private int CountPriors(string identifier)
@@ -279,6 +350,31 @@ namespace EcoCore.Resources.EcoRecords
             return identifier.Trim().ToUpperInvariant();
         }
 
+        private static readonly string[] DniLetters = { "T","R","W","A","G","M","Y","F","P","D","X","B","N","J","Z","S","Q","V","H","L","C","K","E" };
+
+        public static string GenerateDni(string seed)
+        {
+            uint hash = StableHash(seed ?? string.Empty);
+            int number = (int)(hash % 100000000u);
+            if (number < 10000000) number += 10000000;
+            return number.ToString("00000000", CultureInfo.InvariantCulture) + DniLetters[number % 23];
+        }
+        public static string GenerateSpanishDni(string seed) { return GenerateDni(seed); }
+        public static string GenerateDniNie(string seed) { return GenerateDni(seed); }
+        public static bool IsValidDni(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return false;
+            string v = value.Trim().ToUpperInvariant();
+            if (v.Length != 9) return false;
+            string digits = v.Substring(0, 8);
+            foreach (char c in digits) if (!char.IsDigit(c)) return false;
+            int number;
+            if (!int.TryParse(digits, NumberStyles.Integer, CultureInfo.InvariantCulture, out number)) return false;
+            return v[8] == DniLetters[number % 23][0];
+        }
+        public static bool IsValidSpanishDni(string value) { return IsValidDni(value); }
+        public static bool IsValidSpanishIdentifier(string value) { return IsValidDni(value); }
+
         private static uint StableHash(string text)
         {
             unchecked
@@ -299,6 +395,11 @@ CREATE TABLE IF NOT EXISTS rms_citizens (
     gender TEXT,
     license_status TEXT NOT NULL DEFAULT 'valid',
     license_points INTEGER NOT NULL DEFAULT 0,
+    license_max_points INTEGER NOT NULL DEFAULT 12,
+    points_revoked_count INTEGER NOT NULL DEFAULT 0,
+    dni_nie TEXT,
+    address_street TEXT,
+    license_class TEXT,
     address TEXT,
     created_at_utc TEXT NOT NULL,
     updated_at_utc TEXT NOT NULL
@@ -307,9 +408,15 @@ CREATE TABLE IF NOT EXISTS rms_vehicles (
     plate TEXT PRIMARY KEY,
     owner_identifier TEXT NOT NULL,
     model TEXT,
+    brand_model TEXT,
     color TEXT,
     year INTEGER,
     status TEXT NOT NULL DEFAULT 'clean',
+    itv_status TEXT,
+    itv_expiry TEXT,
+    insurance_status TEXT,
+    insurance_company TEXT,
+    tax_status TEXT,
     created_at_utc TEXT NOT NULL,
     updated_at_utc TEXT NOT NULL
 );

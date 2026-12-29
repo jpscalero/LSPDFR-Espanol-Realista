@@ -46,6 +46,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoComms"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoEmergencyDispatch", "src\EcoEmergencyDispatch\EcoCore.Resources.EcoEmergencyDispatch.csproj", "{A1B2C3D4-0023-4A10-9E01-EC0C0A000023}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoAmbientAI", "src\EcoAmbientAI\EcoCore.Resources.EcoAmbientAI.csproj", "{A1B2C3D4-0024-4A10-9E01-EC0C0A000024}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoCore.Resources.EcoCitations", "src\EcoCitations\EcoCore.Resources.EcoCitations.csproj", "{A1B2C3D4-0025-4A10-9E01-EC0C0A000025}"
+EndProject
+
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -140,6 +145,14 @@ Global
 		{A1B2C3D4-0023-4A10-9E01-EC0C0A000023}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A1B2C3D4-0023-4A10-9E01-EC0C0A000023}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A1B2C3D4-0023-4A10-9E01-EC0C0A000023}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-0024-4A10-9E01-EC0C0A000024}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-0024-4A10-9E01-EC0C0A000024}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-0024-4A10-9E01-EC0C0A000024}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-0024-4A10-9E01-EC0C0A000024}.Release|Any CPU.Build.0 = Release|Any CPU
+	{A1B2C3D4-0025-4A10-9E01-EC0C0A000025}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+	{A1B2C3D4-0025-4A10-9E01-EC0C0A000025}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+	{A1B2C3D4-0025-4A10-9E01-EC0C0A000025}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+	{A1B2C3D4-0025-4A10-9E01-EC0C0A000025}.Release|Any CPU.Build.0 = Release|AnyCPU
 EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

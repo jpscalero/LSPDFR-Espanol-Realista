@@ -470,6 +470,48 @@ def verify(gta):
     st_json = (Path(__file__).resolve().parent.parent / "src/EcoStations/data/stations.json").read_text(encoding="utf-8")
     require("Ã" not in st_json and "Â" not in st_json, "stations.json contiene mojibake")
     require("PH_EXTSTRS_ROOM004" not in st_json and "PH_CORRIDOR03_ROOM" in st_json, "Entrevista de Mission Row sin sala real")
+    # Solapes cero y garaje separado >= 6 m.
+    import math as _m
+    _stdata = json.loads(st_json)
+    for _st in _stdata.get("stations", []):
+        _pts = _st.get("points", [])
+        _solape = False
+        for _i in range(len(_pts)):
+            for _j in range(_i + 1, len(_pts)):
+                _a = _pts[_i]; _b = _pts[_j]
+                if not (isinstance(_a.get("x"), (int, float)) and isinstance(_b.get("x"), (int, float))):
+                    continue
+                if abs(_a["z"] - _b["z"]) >= 2.2:
+                    continue
+                _d2 = _m.hypot(_a["x"] - _b["x"], _a["y"] - _b["y"])
+                if _d2 < (_a.get("radius", 2.5) + _b.get("radius", 2.5) + 1.0):
+                    _solape = True
+                    break
+            if _solape:
+                break
+        require(not _solape, f"Solape en {_st.get('id')}")
+        _sp = _st.get("spawnPosition")
+        _gar = next((p for p in _pts if p.get("type") == "garage"), None)
+        if _sp and _gar and isinstance(_gar.get("x"), (int, float)):
+            _gd = _m.hypot(_sp["x"] - _gar["x"], _sp["y"] - _gar["y"])
+            require(_gd >= 6.0, f"Garaje demasiado cerca del spawn en {_st.get('id')}: {_gd}")
+    # EcoCitations presente
+    require((Path(__file__).resolve().parent.parent / "src/EcoCitations/EcoCore.Resources.EcoCitations.csproj").is_file(), "Falta proyecto EcoCitations")
+    require((Path(__file__).resolve().parent.parent / "src/EcoCitations/config.json").is_file(), "Falta config EcoCitations")
+    # documents folder (repo template)
+    _docs = Path(__file__).resolve().parent.parent / "plugins/LSPDFR/EcoSystem/documents"
+    # not required in repo; check at deploy time not here
+    # teclas
+    _ec = json.loads((Path(__file__).resolve().parent.parent / "src/EcoAmbientAI/config.json").read_text(encoding="utf-8-sig")) if (Path(__file__).resolve().parent.parent / "src/EcoAmbientAI/config.json").is_file() else {}
+    require(str(_ec.get("attachKey", _ec.get("quickKey", ""))).strip().upper() in ("F7", "NONE"), "EcoAmbientAI attachKey inesperado")
+    _ec2 = json.loads((Path(__file__).resolve().parent.parent / "src/EcoCitations/config.json").read_text(encoding="utf-8-sig"))
+    require(str(_ec2.get("quickKey", "")).strip().upper() == "F8", "EcoCitations quickKey debe ser F8")
+    _es = json.loads((Path(__file__).resolve().parent.parent / "src/EcoStations/config.json").read_text(encoding="utf-8-sig"))
+    require(str(_es.get("quickKey", "")).strip().upper() == "F6", "EcoStations quickKey debe ser F6")
+    # EcoStations tipos armory/archives
+    for _st in _stdata.get("stations", []):
+        _types = {p.get("type") for p in _st.get("points", [])}
+        require("armory" in _types and "archives" in _types, f"{_st.get('id')} sin armory/archives")
 
     print(f"Mods habilitados {len(enabled)}, ES habilitados {len(es)}, archivos ES {len(streams)}")
     for error in errors:

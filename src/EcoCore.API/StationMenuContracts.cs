@@ -5,13 +5,28 @@ namespace EcoCore.API
 {
     public sealed class StationMenuItem
     {
-        public StationMenuItem(string id, string label) { Id = id; Label = label; }
+        public StationMenuItem(string id, string label)
+            : this(id, label, string.Empty, string.Empty, false) { }
+
+        public StationMenuItem(string id, string label, string description, string rightLabel = "", bool closeOnSelect = false)
+        {
+            Id = id;
+            Label = label;
+            Description = description ?? string.Empty;
+            RightLabel = rightLabel ?? string.Empty;
+            CloseOnSelect = closeOnSelect;
+        }
+
         public string Id { get; private set; }
         public string Label { get; private set; }
+        public string Description { get; private set; }
+        public string RightLabel { get; private set; }
+        public bool CloseOnSelect { get; private set; }
     }
 
     public interface IEcoStationMenu
     {
+        bool IsStationMenuOpen { get; }
         void OpenStationMenu(string title, string subtitle, IReadOnlyList<StationMenuItem> items, Action<string> selected);
         void CloseStationMenu();
         bool SetStationPlayerPosition(EcoVector3 position);

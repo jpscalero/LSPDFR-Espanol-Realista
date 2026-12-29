@@ -268,4 +268,86 @@ namespace EcoCore.API.Events
         public string Command { get; private set; }
         public string Argument { get; private set; }
     }
+
+    /// <summary>Published when live subject or vehicle identity is captured from LSPDFR, StopThePed or a traffic stop.</summary>
+    public sealed class LiveSubjectIdentifiedEvent : EcoEventBase
+    {
+        public LiveSubjectIdentifiedEvent(EcoLiveSubjectSnapshot snapshot, string sourcePlugin) : base("live.subjectIdentified")
+        { Snapshot = snapshot; SourcePlugin = sourcePlugin ?? string.Empty; }
+        public EcoLiveSubjectSnapshot Snapshot { get; private set; }
+        public string SourcePlugin { get; private set; }
+    }
+
+    /// <summary>Published when an official Spanish citation/denuncia is issued and persisted.</summary>
+    public sealed class CitationIssuedEvent : EcoEventBase
+    {
+        public CitationIssuedEvent(string citationNumber, string offenderName, string offenderDni, string vehiclePlate, string legalCode, string reasonSummary, double amountEur, int pointsDeducted, int dgtPointsRemaining, string locationStreet, string officerBadge, string officerName, string documentPath)
+            : base("citations.issued")
+        {
+            CitationNumber = citationNumber ?? string.Empty;
+            OffenderName = offenderName ?? string.Empty;
+            OffenderDni = offenderDni ?? string.Empty;
+            VehiclePlate = vehiclePlate ?? string.Empty;
+            LegalCode = legalCode ?? string.Empty;
+            ReasonSummary = reasonSummary ?? string.Empty;
+            AmountEur = amountEur;
+            PointsDeducted = pointsDeducted;
+            DgtPointsRemaining = dgtPointsRemaining;
+            LocationStreet = locationStreet ?? string.Empty;
+            OfficerBadge = officerBadge ?? string.Empty;
+            OfficerName = officerName ?? string.Empty;
+            DocumentPath = documentPath ?? string.Empty;
+        }
+        public string CitationNumber { get; private set; }
+        public string OffenderName { get; private set; }
+        public string OffenderDni { get; private set; }
+        public string VehiclePlate { get; private set; }
+        public string LegalCode { get; private set; }
+        public string ReasonSummary { get; private set; }
+        public double AmountEur { get; private set; }
+        public int PointsDeducted { get; private set; }
+        public int DgtPointsRemaining { get; private set; }
+        public string LocationStreet { get; private set; }
+        public string OfficerBadge { get; private set; }
+        public string OfficerName { get; private set; }
+        public string DocumentPath { get; private set; }
+    }
+
+    /// <summary>Published when a multi-session police case / contract changes state.</summary>
+    public sealed class PoliceCaseUpdatedEvent : EcoEventBase
+    {
+        public PoliceCaseUpdatedEvent(string caseNumber, string contractType, string status, string summary, string officerBadge)
+            : base("citations.caseUpdated")
+        {
+            CaseNumber = caseNumber ?? string.Empty;
+            ContractType = contractType ?? string.Empty;
+            Status = status ?? string.Empty;
+            Summary = summary ?? string.Empty;
+            OfficerBadge = officerBadge ?? string.Empty;
+        }
+        public string CaseNumber { get; private set; }
+        public string ContractType { get; private set; }
+        public string Status { get; private set; }
+        public string Summary { get; private set; }
+        public string OfficerBadge { get; private set; }
+    }
+
+    /// <summary>Published when an officer performs substantive work inside a police station department.</summary>
+    public sealed class StationWorkEvent : EcoEventBase
+    {
+        public StationWorkEvent(string stationId, string department, string action, string summary, string officerBadge)
+            : base("stations.work")
+        {
+            StationId = stationId ?? string.Empty;
+            Department = department ?? string.Empty;
+            Action = action ?? string.Empty;
+            Summary = summary ?? string.Empty;
+            OfficerBadge = officerBadge ?? string.Empty;
+        }
+        public string StationId { get; private set; }
+        public string Department { get; private set; }
+        public string Action { get; private set; }
+        public string Summary { get; private set; }
+        public string OfficerBadge { get; private set; }
+    }
 }

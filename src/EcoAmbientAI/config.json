@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "ambientResponseEnabled": true,
+  "standingUnitsEnabled": true,
+  "rejectedCalloutAiEnabled": true,
+  "minIntervalSeconds": 180,
+  "maxIntervalSeconds": 300,
+  "minDistanceMeters": 200,
+  "maxDistanceMeters": 420,
+  "escalationProbabilityPercent": 35,
+  "airSupportProbabilityPercent": 25,
+  "maxActiveIncidents": 2,
+  "maxStandingUnits": 2,
+  "maxAmbientVehicles": 3,
+  "maxAmbientPeds": 8,
+  "attachKey": "F7",
+  "useSpanishAgenciesByZone": true
+}

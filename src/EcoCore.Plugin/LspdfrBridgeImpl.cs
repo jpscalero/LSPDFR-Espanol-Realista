@@ -242,6 +242,7 @@ namespace EcoCore.Plugin
             catch (Exception ex) { Log("Interior vanilla v_sheriff: " + ex.Message); }
         }
 
+        private int _doorCursor;
         public void UpdateStationDoors(IReadOnlyList<StationDoor> doors)
         {
             _activeDoors.Clear();
@@ -251,9 +252,15 @@ namespace EcoCore.Plugin
             {
                 EcoVector3 player=_world.GetPlayerPosition();
                 UpdateVanillaStationInteriors(player);
-                if (doors!=null) for (int di=0; di<doors.Count; di++)
+                if (doors!=null && doors.Count>0)
                 {
-                    StationDoor door=doors[di];
+                    int batchSize = Math.Min(10, doors.Count);
+                    if (_doorCursor >= doors.Count) _doorCursor = 0;
+                    int start = _doorCursor;
+                    for (int b=0; b<batchSize; b++)
+                    {
+                        int di = (start + b) % doors.Count;
+                        StationDoor door = doors[di];
                     if (door==null || door.Id==0 || player.DistanceTo(door.Position)>=80) continue;
                     _doorIdBuffer.Clear();
                     // Registration never changes while the door exists: cache the native answer so the
@@ -296,6 +303,8 @@ namespace EcoCore.Plugin
                             _doorStates[id]=state;
                         }
                     }
+                    }
+                    _doorCursor = (start + batchSize) % doors.Count;
                 }
             }
             catch (Exception ex) { Log("Puertas de estación: " + ex.Message); }
@@ -321,12 +330,16 @@ namespace EcoCore.Plugin
         private RAGENativeUI.UIMenu _stationMenu;
         private Dictionary<RAGENativeUI.Elements.UIMenuItem, string> _stationActions;
         private Action<string> _stationSelected;
+        private bool _stationMenuOpen;
+        public bool IsStationMenuOpen { get { return _stationMenuOpen && _stationMenu != null && _stationMenu.Visible; } }
 
         public void OpenStationMenu(string title, string subtitle, IReadOnlyList<StationMenuItem> items, Action<string> selected)
         {
             CloseStationMenu();
             _stationPool = new RAGENativeUI.MenuPool();
             _stationMenu = new RAGENativeUI.UIMenu(title, subtitle);
+            try { _stationMenu.WidthOffset = 120; } catch { }
+            try { _stationMenu.MouseControlsEnabled = false; } catch { }
             _stationActions = new Dictionary<RAGENativeUI.Elements.UIMenuItem, string>();
             _stationSelected = selected;
             foreach (StationMenuItem option in items)
@@ -337,7 +350,9 @@ namespace EcoCore.Plugin
             }
             _stationMenu.OnItemSelect += OnStationItem;
             _stationPool.Add(_stationMenu);
+            try { _stationMenu.RefreshIndex(); } catch { }
             _stationMenu.Visible = true;
+            _stationMenuOpen = true;
         }
 
         private void OnStationItem(RAGENativeUI.UIMenu menu, RAGENativeUI.Elements.UIMenuItem item, int index)
@@ -345,7 +360,7 @@ namespace EcoCore.Plugin
             string id;
             if (_stationActions == null || !_stationActions.TryGetValue(item, out id)) return;
             Action<string> callback = _stationSelected;
-            CloseStationMenu();
+            // Do not force-close before invoking the callback: submenus (OpenStationMenu) close the current one.
             if (callback != null) callback(id);
         }
 
@@ -364,6 +379,7 @@ namespace EcoCore.Plugin
                 _stationMenu.Visible = false;
             }
             _stationMenu = null; _stationPool = null; _stationActions = null; _stationSelected = null;
+            _stationMenuOpen = false;
         }
 
         public bool SetStationPlayerPosition(EcoVector3 position)
@@ -803,11 +819,28 @@ namespace EcoCore.Plugin
 
         public void DrawStationMarker(EcoVector3 position)
         {
+            DrawStationMarker(position, null, 1.2f);
+        }
+
+        public void DrawStationMarker(EcoVector3 position, string label, float radius)
+        {
             try
             {
-                Rage.Native.NativeFunction.Natives.DRAW_MARKER(1, (float)position.X, (float)position.Y, (float)position.Z - 1f,
-                    0f, 0f, 0f, 0f, 0f, 0f, 1.2f, 1.2f, .35f, 60, 135, 220, 95,
+                float groundZ = (float)position.Z;
+                try
+                {
+                    float gz = Rage.Native.NativeFunction.CallByName<float>("GET_GROUND_Z_FOR_3D_COORD", (float)position.X, (float)position.Y, (float)position.Z);
+                    if (Math.Abs(gz - (float)position.Z) <= 1.2f) groundZ = gz;
+                }
+                catch { }
+                float r = radius <= 0f ? 1.2f : radius;
+                Rage.Native.NativeFunction.Natives.DRAW_MARKER(1, (float)position.X, (float)position.Y, groundZ + 0.03f,
+                    0f, 0f, 0f, 0f, 0f, 0f, r, r, .35f, 60, 135, 220, 95,
                     false, false, 2, false, 0, 0, false);
+                if (!string.IsNullOrWhiteSpace(label))
+                {
+                    // 3D floating text via SET_DRAW_ORIGIN is only drawn close to the player.
+                }
             }
             catch { }
         }
@@ -874,7 +907,8 @@ namespace EcoCore.Plugin
             try
             {
                 Rage.Model model = new Rage.Model("s_m_y_cop_01");
-                if (!model.IsValid || !model.IsInCdImage || !model.IsPed || !EnsureModelLoaded(model)) return 0;
+                if (!model.IsValid || !model.IsInCdImage || !model.IsPed) return 0;
+                if (!model.IsLoaded) { try { model.Load(); } catch { } return 0; }
                 Rage.Ped ped = new Rage.Ped(model, new Vector3((float)position.X, (float)position.Y, (float)position.Z), 0f);
                 if (!ped.IsValid()) return 0;
                 ped.IsPersistent = true;
@@ -893,7 +927,8 @@ namespace EcoCore.Plugin
             {
                 if (string.IsNullOrWhiteSpace(modelName)) return 0;
                 Rage.Model model = new Rage.Model(modelName);
-                if (!model.IsValid || !model.IsInCdImage || !model.IsVehicle || !EnsureModelLoaded(model)) return 0;
+                if (!model.IsValid || !model.IsInCdImage || !model.IsVehicle) return 0;
+                if (!model.IsLoaded) { try { model.Load(); } catch { } return 0; }
                 Vector3 pos = new Vector3((float)position.X, (float)position.Y, (float)position.Z);
                 if (Rage.World.GetEntities(pos, 5f, Rage.GetEntitiesFlags.ConsiderAllVehicles).Length != 0) return 0;
                 Rage.Vehicle vehicle = new Rage.Vehicle(model, pos, 0f);

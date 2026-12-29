@@ -31,7 +31,7 @@ namespace EcoCore.Resources.EcoStations
         }
 
         private static readonly HashSet<string> Types = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        { "duty", "locker", "garage", "evidence", "interview", "cells", "ops", "office", "mdt", "entrance" };
+        { "duty", "locker", "garage", "evidence", "interview", "cells", "ops", "office", "mdt", "entrance", "armory", "archives" };
         private readonly HashSet<string> Models = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "police", "police2", "police3", "policeb", "polmav", "fbi", "fbi2", "sheriff", "sheriff2" };
         private readonly List<Station> _stations = new List<Station>();
@@ -49,7 +49,7 @@ namespace EcoCore.Resources.EcoStations
         private bool _enabled, _showBlips, _ambient, _spanish, _markers, _debugTeleport;
         private int _maxAmbientPeds = 6;
         private int _maxAmbientVehicles = 4;
-        private readonly List<EcoVector3> _markerPositions = new List<EcoVector3>();
+        private readonly List<Point> _markerPositions = new List<Point>();
         private readonly List<StationDoor> _doorBuffer = new List<StationDoor>();
         private Station _nearStation;
         private Point _nearPoint;
@@ -217,7 +217,10 @@ namespace EcoCore.Resources.EcoStations
                 foreach (Point p in s.Points)
                 {
                     if (type != null && !string.Equals(type,p.Type,StringComparison.OrdinalIgnoreCase)) continue;
-                    double d=p.Position.DistanceTo(player);
+                    double dz=Math.Abs(player.Z - p.Position.Z);
+                    if (dz > 1.8) continue;
+                    double dx=player.X - p.Position.X; double dy=player.Y - p.Position.Y;
+                    double d=Math.Sqrt(dx*dx+dy*dy);
                     if (d <= p.Radius && d < best) { best=d; result=s; point=p; }
                 }
             }
@@ -231,13 +234,18 @@ namespace EcoCore.Resources.EcoStations
             if (_markers && frameWorld != null)
             {
                 // Near markers are pre-filtered to 25 m on the 500 ms scan (typically < 10), so no per-tick timer is needed.
-                for (int mi=0; mi<_markerPositions.Count; mi++) frameWorld.DrawStationMarker(_markerPositions[mi]);
+                for (int mi=0; mi<_markerPositions.Count; mi++) frameWorld.DrawStationMarker(_markerPositions[mi].Position, "[F6] "+_markerPositions[mi].Label, (float)_markerPositions[mi].Radius);
             }
-            if ((DateTime.UtcNow-_scan).TotalMilliseconds < 500)
+            if ((DateTime.UtcNow-_scan).TotalMilliseconds < 80)
             {
                 if (_nearStation != null && _nearPoint != null && LspdfrBridge.IsKeyPressed(_key) &&
                     LspdfrBridge.World != null && _nearPoint.Position.DistanceTo(LspdfrBridge.World.GetPlayerPosition()) <= _nearPoint.Radius)
-                    Interact(_nearStation,_nearPoint.Type);
+                {
+                    // F6 toggles open/close with debounce handled in Interact/OnTick.
+                    var menuToggle = LspdfrBridge.Current as IEcoStationMenu;
+                    if (menuToggle != null && menuToggle.IsStationMenuOpen) menuToggle.CloseStationMenu();
+                    else Interact(_nearStation,_nearPoint.Type);
+                }
                 return;
             }
             _scan=DateTime.UtcNow;
@@ -300,11 +308,11 @@ namespace EcoCore.Resources.EcoStations
                     foreach (Point candidate in station.Points)
                     {
                         double distance=candidate.Position.DistanceTo(player);
-                        if (distance < 25) _markerPositions.Add(candidate.Position);
+                        if (distance < 25) _markerPositions.Add(candidate);
                     }
                 }
                 if (near == null) return;
-                LspdfrBridge.DrawHudText("EcoStations","["+_key+"] "+point.Label+" - "+Name(near)+" | eco stations use <tipo>",.02f,.06f,.4f);
+                LspdfrBridge.DrawHudText("EcoStations","["+_key+"] "+point.Label+" - "+Name(near),.02f,.06f,.4f);
                 if (LspdfrBridge.IsKeyPressed(_key)) Interact(near,point.Type);
 
             }
@@ -319,7 +327,7 @@ namespace EcoCore.Resources.EcoStations
 
         private void Interact(Station s, string type)
         {
-            if ((DateTime.UtcNow-_lastUse).TotalMilliseconds < 900) return;
+            if ((DateTime.UtcNow-_lastUse).TotalMilliseconds < 250) return;
             _lastUse=DateTime.UtcNow;
             if (string.Equals(type,"duty",StringComparison.OrdinalIgnoreCase) && s.NeedsCalibration)
                 Notify("Calibre los puntos en cada sala con eco stations calibrate "+s.Id+" <tipo>. En recepción use eco stations calibrate "+s.Id+" staff.");
@@ -344,6 +352,14 @@ namespace EcoCore.Resources.EcoStations
                     Notify("Expedientes pendientes: "+_core.Database.Scalar<long>("SELECT COUNT(*) FROM justice_cases WHERE status = @status",EcoParams.From(new { status="pending" }))+". Use eco stations book <expediente>."); break;
                 case "ops":
                     Notify("Incidentes activos: "+_core.Database.Scalar<long>("SELECT COUNT(*) FROM emergency_incidents WHERE state NOT IN ('Completed','Failed')")+". Use eco stations dispatch <servicio> o cancel <id>."); break;
+                case "entrance":
+                    Notify("Recepción: trámites ciudadanos, actas y verificación de requisitorias."); break;
+                case "mdt":
+                    Notify("Ordenador policial: consultas DGT, multas, contratos, documentos."); break;
+                case "armory":
+                    Notify("Armería: entrega de lotes y registro de series."); break;
+                case "archives":
+                    Notify("Archivadores: casos fríos y diligencias pendientes."); break;
                 case "office":
                     EcoRow officer = _core.Database.QuerySingle("SELECT officer_id, rank, fatigue FROM career_officers ORDER BY updated_at_utc DESC LIMIT 1");
                     if (officer == null) { Notify("No hay datos de carrera registrados."); break; }
@@ -416,6 +432,16 @@ namespace EcoCore.Resources.EcoStations
                             foreach (var row in _core.Database.Query("SELECT rank, fatigue FROM career_officers ORDER BY updated_at_utc DESC LIMIT 1"))
                                 Add(items,"career","Rango "+row.GetString("rank")+" · Fatiga "+row.GetDouble("fatigue").ToString("F0",CultureInfo.InvariantCulture));
                             Add(items,"career","Consultar carrera"); break;
+                        case "entrance":
+                            Add(items, "hub", "Menú completo de comisaría (Hub)");
+                            foreach (string t in new[] { "duty", "locker", "garage", "evidence", "interview", "cells", "ops", "office", "mdt", "armory", "archives" })
+                                Add(items, "open:" + t, "Abrir " + t);
+                            break;
+                        case "mdt":
+                        case "armory":
+                        case "archives":
+                            Add(items, "info", "Sección disponible en el ordenador/archivadores.");
+                            break;
                     }
                 }
                 catch (Exception ex) { _core.Log.Warn("Datos del menú de estación: "+ex.Message); }
@@ -469,6 +495,8 @@ namespace EcoCore.Resources.EcoStations
                 case "dispatch": Publish("stations","dispatch "+value); break;
                 case "cancel": Publish("stations","cancel "+value); break;
                 case "career": Publish("career","status"); break;
+                case "hub": Notify("Menú completo de comisaría (Hub)."); break;
+                case "open": Interact(station,value); break;
                 case "evidence": Publish("evidence","queue "+value); break;
                 case "interview":
                     string caseNumber=value;
@@ -597,7 +625,7 @@ namespace EcoCore.Resources.EcoStations
                 if (a[0]=="spawn" && a.Length==2)
                 {
                     IEcoStationWorld world=LspdfrBridge.Current as IEcoStationWorld;
-                    if (world == null || !Models.Contains(a[1]) || !LspdfrBridge.Current.IsModelAvailable(a[1]) || !s.Spawn.HasValue || s.Spawn.Value.DistanceTo(player)<5)
+                    if (world == null || !Models.Contains(a[1]) || !LspdfrBridge.Current.IsModelAvailable(a[1]) || !s.Spawn.HasValue)
                     { Notify("Modelo no permitido o punto de salida pendiente de calibración."); return; }
                     int id=world.CreateStationVehicle(a[1],s.Spawn.Value);
                     if (id==0) { Notify("No se pudo crear el vehículo. Compruebe el espacio."); return; }

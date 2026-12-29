@@ -64,6 +64,7 @@
     <Compile Include="PlayerWindowControl.cs" />
     <Compile Include="IEcoStationWorld.cs" />
     <Compile Include="SceneContracts.cs" />
+    <Compile Include="SpanishPolicingContracts.cs" />
     <Compile Include="StationMenuContracts.cs" />
   </ItemGroup>
   <ItemGroup>

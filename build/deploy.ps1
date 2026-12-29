@@ -30,7 +30,9 @@ $resources = @(
     @{ Name = "EcoComms"; Project = "EcoComms"; Dll = "EcoCore.Resources.EcoComms.dll" },
     @{ Name = "EcoEmergencyDispatch"; Project = "EcoEmergencyDispatch"; Dll = "EcoCore.Resources.EcoEmergencyDispatch.dll" },
     @{ Name = "EcoCalloutsPack"; Project = "EcoCalloutsPack"; Dll = "EcoCore.Resources.EcoCalloutsPack.dll" },
-    @{ Name = "EcoStations"; Project = "EcoStations"; Dll = "EcoCore.Resources.EcoStations.dll" }
+    @{ Name = "EcoStations"; Project = "EcoStations"; Dll = "EcoCore.Resources.EcoStations.dll" },
+    @{ Name = "EcoAmbientAI"; Project = "EcoAmbientAI"; Dll = "EcoCore.Resources.EcoAmbientAI.dll" },
+    @{ Name = "EcoCitations"; Project = "EcoCitations"; Dll = "EcoCore.Resources.EcoCitations.dll" }
 )
 
 if (-not (Test-Path (Join-Path $GtaDir "plugins\LSPD First Response.dll"))) {
@@ -106,6 +108,11 @@ New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "x64") | Out-Nul
 New-Item -ItemType Directory -Force -Path $resourcesRoot | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\profiles") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\DevTools") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\documents") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\documents\boletines") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\documents\atestados") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\documents\actas") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pluginDir "EcoSystem\documents\expedientes") | Out-Null
 
 function Copy-IfExists {
     param(
