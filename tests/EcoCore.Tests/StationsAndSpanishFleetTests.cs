@@ -35,14 +35,21 @@ namespace EcoCore.Tests
                 {
                     Dictionary<string, object> p = EcoJson.AsObject(rp);
                     types.Add(EcoJson.GetString(p, "type", ""));
-                    object pending;
-                    if (!p.ContainsKey("x") && p.TryGetValue("needsInGameCalibration",out pending) && Equals(pending,true)) continue;
+                    Assert.True(p.ContainsKey("x") && p.ContainsKey("y") && p.ContainsKey("z"),
+                        EcoJson.GetString(station, "id", "") + " tiene un punto sin coordenadas");
                     Assert.True(EcoStationsResource.IsValidPoint(EcoJson.GetDouble(p, "x", double.NaN),
                         EcoJson.GetDouble(p, "y", double.NaN), EcoJson.GetDouble(p, "z", double.NaN)));
-                    Assert.True(positions.Add(EcoJson.GetDouble(p,"x",0)+","+EcoJson.GetDouble(p,"y",0)+","+EcoJson.GetDouble(p,"z",0)));
+                    Assert.False(EcoJson.GetBool(p, "needsInGameCalibration", false),
+                        EcoJson.GetString(station, "id", "") + " conserva un punto pendiente de calibrar");
+                    Assert.False(string.IsNullOrWhiteSpace(EcoJson.GetString(p, "coordinateSource", string.Empty)),
+                        EcoJson.GetString(station, "id", "") + " sin fuente de coordenada");
+                    positions.Add(EcoJson.GetDouble(p,"x",0)+","+EcoJson.GetDouble(p,"y",0)+","+EcoJson.GetDouble(p,"z",0));
                     if (EcoJson.GetString(station, "id", "") == "lspd-del-perro")
                         Assert.InRange(EcoJson.GetDouble(p, "z", 0), 10d, 17d);
                 }
+                // Small MLO rooms host more than one service at the same real room center;
+                // exterior-only stations reuse their real facade/garage coordinates.
+                Assert.True(positions.Count >= 2, EcoJson.GetString(station, "id", "") + " sin coordenadas distintas");
                 foreach (string type in new[] { "duty", "locker", "garage", "evidence", "interview", "cells", "ops", "office" })
                     Assert.Contains(type, types);
             }
@@ -65,7 +72,9 @@ namespace EcoCore.Tests
                     h.Load(station, dir);
                     bridge.WorldState.PlayerPosition = new EcoVector3(460.3052, -990.7862, 30.68962);
                     h.Bus.Publish(new ConsoleCommandEvent("stations", "use duty"));
-                    Assert.Contains(bridge.GameState.Notifications, n => n.Contains("eco stations calibrate lspd-mission-row"));
+                    // All points are now calibrated: the duty interaction must not ask for calibration.
+                    Assert.Contains(bridge.GameState.Notifications, n => n.Contains("Servicio actualizado."));
+                    Assert.DoesNotContain(bridge.GameState.Notifications, n => n.Contains("ec stations calibrate"));
                     int requests = 0;
                     h.Bus.Subscribe<EmergencyServiceRequestedEvent>(delegate(EmergencyServiceRequestedEvent e) { requests++; });
                     h.Bus.Publish(new ConsoleCommandEvent("stations", "calibrate lspd-mission-row ops"));
@@ -308,6 +317,9 @@ namespace EcoCore.Tests
             Assert.NotNull(interview);
             Assert.True(EcoJson.GetDouble(interview, "x", 0) > 440 && EcoJson.GetDouble(interview, "x", 0) < 442);
             Assert.True(EcoJson.GetDouble(interview, "z", 0) > 30.5 && EcoJson.GetDouble(interview, "z", 0) < 32.5);
+            Assert.False(EcoJson.GetBool(interview, "needsInGameCalibration", false));
+            Assert.DoesNotContain("\"needsInGameCalibration\": true", text);
+            Assert.DoesNotContain("pending in-game calibration", text);
         }
 
         [Fact]

@@ -109,7 +109,7 @@ namespace EcoCore.Resources.EcoCam
                 }
                 else if (now >= _nextTriggerUtc)
                 {
-                    // Trigger checks (siren/armed/panic natives) are throttled to 4 Hz instead of every frame.
+                    // Trigger checks (siren/armed/panic natives) are throttled to about 1.6 Hz instead of every frame.
                     UpdateAutomaticTriggers(now);
                 }
 
@@ -192,7 +192,7 @@ namespace EcoCore.Resources.EcoCam
                 else if (string.Equals(_recordingReason, "panic", StringComparison.OrdinalIgnoreCase) && !panic) { StopRecordingLocked("auto_end"); changed = true; }
             }
             // After a state change, re-check on the next tick so auto start/stop reacts at once; otherwise 4 Hz.
-            _nextTriggerUtc = changed ? DateTime.MinValue : now.AddMilliseconds(250);
+            _nextTriggerUtc = changed ? DateTime.MinValue : now.AddMilliseconds(600);
         }
 
         private void OnUnitStatusChanged(UnitStatusChangedEvent evt)

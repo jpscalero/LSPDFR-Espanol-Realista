@@ -122,9 +122,9 @@ namespace EcoCore.Resources.EcoTraffic
                 {
                     if (now>=_nextSnapshot)
                     {
-                        // Cached snapshot: the native entity query runs every 750 ms instead of every radar pass.
+                        // Cached snapshot: the native vehicle-pool query runs every 1200 ms instead of every radar pass.
                         _snapshot=LspdfrBridge.GetNearbyVehicles(Math.Max(_radarRadius,_alprRadius));
-                        _nextSnapshot=now.AddMilliseconds(750);
+                        _nextSnapshot=now.AddMilliseconds(1200);
                     }
                     IReadOnlyList<EcoVehicleInfo> vehicles=_snapshot;
                     EcoVector3 playerPos = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3();

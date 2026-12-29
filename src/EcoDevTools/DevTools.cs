@@ -232,6 +232,7 @@ namespace EcoDevTools
                 case "dialogue":
                 case "stations":
                 case "uniform":
+                case "windows":
                     try
                     {
                         _kernel.Events.Publish(new ConsoleCommandEvent(request.Subcommand, request.Argument) { Source = "EcoDevTools" });
@@ -394,7 +395,7 @@ namespace EcoDevTools
 
         private void PrintUsage()
         {
-            Print("EcoCore DevTools. Uso: eco diag | eco reload <ResourceName> | eco panel | eco uniform <cnp|cnp_gorra|uip|gc|samur> | eco dialogue <matriz>");
+            Print("EcoCore DevTools. Uso: eco diag | eco reload <ResourceName> | eco panel | eco uniform <cnp|cnp_gorra|uip|gc|samur> | eco dialogue <matriz> | eco windows <down|up|toggle|status>");
         }
 
         private void PrintLines(string text)

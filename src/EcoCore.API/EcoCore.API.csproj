@@ -61,6 +61,7 @@
     <Compile Include="IEcoResource.cs" />
     <Compile Include="IEcoResourceRegistry.cs" />
     <Compile Include="LspdfrBridge.cs" />
+    <Compile Include="PlayerWindowControl.cs" />
     <Compile Include="IEcoStationWorld.cs" />
     <Compile Include="SceneContracts.cs" />
     <Compile Include="StationMenuContracts.cs" />

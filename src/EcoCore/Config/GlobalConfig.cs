@@ -42,6 +42,13 @@ TickBudgetMs=2
 DegradeSlowResources=false
 ; Perfil regional: us_sa | es
 RegionProfile=us_sa
+
+[Player]
+; Bajar la ventanilla del conductor al apuntar dentro de un vehiculo (true | false)
+; No modifica aceleracion, freno, direccion, peso, cinturon ni encendido.
+RollDownWindowOnAim=true
+; Retardo antes de subir la ventanilla al dejar de apuntar (0 - 5000 ms)
+RollUpWindowDelayMs=1000
 ";
 
         private readonly object _sync = new object();

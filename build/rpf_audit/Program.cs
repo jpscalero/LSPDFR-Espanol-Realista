@@ -10,6 +10,7 @@ if (mode == "rpf-cat") { VehicleAudit.RpfCat(args[1], args[2]); return; }
 if (mode == "rpf-put") { VehicleAudit.RpfPut(args[1], args[2], args[3]); return; }
 GTA5Keys.LoadFromPath(Path.GetFullPath(args[1]));
 if (mode == "validate") { MloAudit.Validate(args[1], args[2]); return; }
+if (mode == "find") { MloAudit.Find(args[2], args[3]); return; }
 if (mode == "inspect") { Directory.CreateDirectory(args[2]); MloAudit.Inspect(args[1], args[2]); }
 else if (mode == "repair") MloAudit.Repair(args[1], args[2]);
 else throw new ArgumentException("Modo desconocido.");

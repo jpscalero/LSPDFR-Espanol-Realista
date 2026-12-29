@@ -45,8 +45,8 @@
           "y": -985.11,
           "z": 31.42,
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "mlo.json CMloRoomDef PH_CORRIDOR03_ROOM (pendiente de calibrar en juego)"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef PH_CORRIDOR03_ROOM (centro de sala verificado en el MLO)"
         },
         {
           "type": "cells",
@@ -560,6 +560,35 @@
           "y": -998.69,
           "z": 36.05
         }
+      ],
+      "staffPositions": [
+        {
+          "x": 443.91,
+          "y": -983.6,
+          "z": 32.06
+        },
+        {
+          "x": 443.46,
+          "y": -984.12,
+          "z": 31.67
+        },
+        {
+          "x": 436.7,
+          "y": -984.1,
+          "z": 30.83
+        },
+        {
+          "x": 441.92,
+          "y": -985.23,
+          "z": 31.67
+        }
+      ],
+      "ambientVehicles": [
+        {
+          "x": 435.76,
+          "y": -1017.744,
+          "z": 28.48
+        }
       ]
     },
     {
@@ -624,22 +653,31 @@
           "type": "evidence",
           "label": "Pruebas",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_locker (sala real; el MLO no tiene cuarto de pruebas dedicado)",
+          "x": -1618.03,
+          "y": -1022.85,
+          "z": 14.02
         },
         {
           "type": "interview",
           "label": "Entrevista",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_entry (recepcion; el MLO no tiene sala de entrevistas dedicada)",
+          "x": -1633.16,
+          "y": -1021.88,
+          "z": 14.02
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "mlo.json CMloRoomDef wolf_c_pier_pol_cell (zona de custodia; el MLO no tiene sala de briefing dedicada)",
+          "x": -1624.07,
+          "y": -1029.37,
+          "z": 14.02
         }
       ],
       "spawnPosition": {
@@ -703,6 +741,30 @@
           "x": -1633.17,
           "y": -1015.32,
           "z": 13.37
+        }
+      ],
+      "staffPositions": [
+        {
+          "x": -1633.16,
+          "y": -1021.88,
+          "z": 14.02
+        },
+        {
+          "x": -1618.03,
+          "y": -1022.85,
+          "z": 14.02
+        },
+        {
+          "x": -1624.07,
+          "y": -1029.37,
+          "z": 14.02
+        }
+      ],
+      "ambientVehicles": [
+        {
+          "x": -1625.348,
+          "y": -1013.786,
+          "z": 12.72369
         }
       ]
     },
@@ -864,6 +926,30 @@
           "y": 5999.18,
           "z": 32.65
         }
+      ],
+      "staffPositions": [
+        {
+          "x": -446.5,
+          "y": 6012.7,
+          "z": 32.2
+        },
+        {
+          "x": -439.7,
+          "y": 6004.64,
+          "z": 32.2
+        },
+        {
+          "x": -436.5,
+          "y": 6003.7,
+          "z": 32.2
+        }
+      ],
+      "ambientVehicles": [
+        {
+          "x": -438.5157,
+          "y": 6028.824,
+          "z": 30.94723
+        }
       ]
     },
     {
@@ -882,63 +968,98 @@
           "z": 29.29,
           "radius": 2.5,
           "needsInGameCalibration": false,
-          "coordinateSource": "davisSheriff/Position"
+          "coordinateSource": "stations.xml davisSheriff/Position"
         },
         {
           "type": "locker",
           "label": "Vestuario",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF computers.json LSSD_DAVISSHERIFF_PC (exterior)",
+          "x": 359.363,
+          "y": -1586.615,
+          "z": 28.792
         },
         {
           "type": "garage",
           "label": "Garaje",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml davisSheriff/GarageSpawnPosition",
+          "x": 384.5281,
+          "y": -1622.423,
+          "z": 28.89813
         },
         {
           "type": "evidence",
           "label": "Pruebas",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml davisSheriff/GaragePosition (exterior)",
+          "x": 378.4163,
+          "y": -1629.533,
+          "z": 28.44473
         },
         {
           "type": "interview",
           "label": "Entrevista",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml davisSheriff/DropOffPosition (exterior)",
+          "x": 375.4977,
+          "y": -1611.772,
+          "z": 28.91472
         },
         {
           "type": "cells",
           "label": "Custodia",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF computers.json LSSD_DAVISSHERIFF_PC (exterior; sin interior)",
+          "x": 359.363,
+          "y": -1586.615,
+          "z": 28.792
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml exterior (GTA V base no tiene interior para Davis; MLO no instalado)",
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29
         },
         {
           "type": "office",
           "label": "Oficina",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF computers.json LSSD_DAVISSHERIFF_PC (exterior)",
+          "x": 359.363,
+          "y": -1586.615,
+          "z": 28.792
         }
       ],
       "spawnPosition": {
         "x": 384.5281,
         "y": -1622.423,
         "z": 28.89813
-      }
+      },
+      "staffPositions": [
+        {
+          "x": 360.97,
+          "y": -1584.7,
+          "z": 29.29
+        }
+      ],
+      "ambientVehicles": [
+        {
+          "x": 384.5281,
+          "y": -1622.423,
+          "z": 28.89813
+        }
+      ]
     },
     {
       "id": "lspd-vespucci",
@@ -956,63 +1077,98 @@
           "z": 19.32,
           "radius": 2.5,
           "needsInGameCalibration": false,
-          "coordinateSource": "vespucciPol/Position"
+          "coordinateSource": "stations.xml vespucciPol/Position"
         },
         {
           "type": "locker",
           "label": "Vestuario",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml vespucciPol/GaragePosition (exterior)",
+          "x": -1123.17,
+          "y": -838.1166,
+          "z": 13.36657
         },
         {
           "type": "garage",
           "label": "Garaje",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml vespucciPol/GarageSpawnPosition",
+          "x": -1123.946,
+          "y": -845.0295,
+          "z": 13.03633
         },
         {
           "type": "evidence",
           "label": "Pruebas",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml vespucciPol/GaragePosition (exterior)",
+          "x": -1123.17,
+          "y": -838.1166,
+          "z": 13.36657
         },
         {
           "type": "interview",
           "label": "Entrevista",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml vespucciPol/DropOffPosition (exterior)",
+          "x": -1041.937,
+          "y": -850.0535,
+          "z": 4.494214
         },
         {
           "type": "cells",
           "label": "Custodia",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF computers.json LSPD_VESPUCCIPOL_PC (exterior)",
+          "x": -1106.746,
+          "y": -847.228,
+          "z": 18.817
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml exterior (GTA V base no tiene interior para Vespucci; MLO no instalado)",
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32
         },
         {
           "type": "office",
           "label": "Oficina",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF computers.json LSPD_VESPUCCIPOL_PC (exterior)",
+          "x": -1106.746,
+          "y": -847.228,
+          "z": 18.817
         }
       ],
       "spawnPosition": {
         "x": -1123.946,
         "y": -845.0295,
         "z": 13.03633
-      }
+      },
+      "staffPositions": [
+        {
+          "x": -1108.18,
+          "y": -845.18,
+          "z": 19.32
+        }
+      ],
+      "ambientVehicles": [
+        {
+          "x": -1123.946,
+          "y": -845.0295,
+          "z": 13.03633
+        }
+      ]
     },
     {
       "id": "bcso-sandy",
@@ -1025,68 +1181,103 @@
         {
           "type": "duty",
           "label": "Servicio",
-          "x": 1848.73,
-          "y": 3689.98,
-          "z": 34.27,
+          "x": 1854.25,
+          "y": 3686.74,
+          "z": 33.27,
           "radius": 2.5,
           "needsInGameCalibration": false,
-          "coordinateSource": "sandySheriff/Position"
+          "coordinateSource": "interior vanilla v_sheriff (ancla usada por REQUEST_IPL/GET_INTERIOR_AT_COORDS; salas CMloRoomDef no extraidas)"
         },
         {
           "type": "locker",
           "label": "Vestuario",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml sandySheriff/Position + SAPF LSSD_SANDYSHERIFF_PC (exterior)",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27
         },
         {
           "type": "garage",
           "label": "Garaje",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml sandySheriff/GarageSpawnPosition",
+          "x": 1854.31,
+          "y": 3675.401,
+          "z": 33.33306
         },
         {
           "type": "evidence",
           "label": "Pruebas",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml sandySheriff/DropOffPosition (exterior)",
+          "x": 1851.0,
+          "y": 3711.92,
+          "z": 33.17
         },
         {
           "type": "interview",
           "label": "Entrevista",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "interior vanilla v_sheriff (ancla usada por REQUEST_IPL/GET_INTERIOR_AT_COORDS; salas CMloRoomDef no extraidas)",
+          "x": 1854.25,
+          "y": 3686.74,
+          "z": 33.27
         },
         {
           "type": "cells",
           "label": "Custodia",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "interior vanilla v_sheriff (ancla usada por REQUEST_IPL/GET_INTERIOR_AT_COORDS; salas CMloRoomDef no extraidas)",
+          "x": 1854.25,
+          "y": 3686.74,
+          "z": 33.27
         },
         {
           "type": "ops",
           "label": "Sala de operaciones",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "stations.xml sandySheriff/Position + SAPF LSSD_SANDYSHERIFF_PC (exterior)",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27
         },
         {
           "type": "office",
           "label": "Oficina",
           "radius": 2.5,
-          "needsInGameCalibration": true,
-          "coordinateSource": "pending in-game calibration"
+          "needsInGameCalibration": false,
+          "coordinateSource": "SAPF computers.json LSSD_SANDYSHERIFF_PC (exterior)",
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27
         }
       ],
       "spawnPosition": {
         "x": 1854.31,
         "y": 3675.401,
         "z": 33.33306
-      }
+      },
+      "staffPositions": [
+        {
+          "x": 1848.73,
+          "y": 3689.98,
+          "z": 34.27
+        }
+      ],
+      "ambientVehicles": [
+        {
+          "x": 1854.31,
+          "y": 3675.401,
+          "z": 33.33306
+        }
+      ]
     }
   ]
 }

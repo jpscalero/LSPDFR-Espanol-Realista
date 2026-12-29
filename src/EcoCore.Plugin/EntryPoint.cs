@@ -109,6 +109,8 @@ namespace EcoCore.Plugin
                 RegisterConsoleCommands();
 
                 _kernel.Start();
+                try { _bridge.ConfigurePlayerWindows(_kernel.Global); } catch { }
+                _kernel.Events.Subscribe<ConsoleCommandEvent>(OnEcoConsoleCommand);
 
                 Functions.OnOnDutyStateChanged += OnOnDutyStateChanged;
                 _dutySubscribed = true;
@@ -169,7 +171,7 @@ namespace EcoCore.Plugin
                         }
 
                         LspdfrBridgeImpl bridge = _bridge;
-                        if (bridge != null) { bridge.PollKeys(); bridge.TickAudio(); bridge.TickStationMenu(); }
+                        if (bridge != null) { bridge.PollKeys(); bridge.TickPlayerWindows(); bridge.TickAudio(); bridge.TickStationMenu(); }
 
                         StopThePedEventsBridge stpBridge = _stopThePedBridge;
                         if (stpBridge != null) stpBridge.PollBind();
@@ -295,6 +297,14 @@ namespace EcoCore.Plugin
                     }
                 }
             }
+        }
+
+        private void OnEcoConsoleCommand(ConsoleCommandEvent evt)
+        {
+            LspdfrBridgeImpl bridge = _bridge;
+            if (bridge == null || evt == null) return;
+            if (string.Equals(evt.Command, "windows", StringComparison.OrdinalIgnoreCase))
+                bridge.HandlePlayerWindowsCommand(evt.Argument);
         }
 
         private void OnOnDutyStateChanged(bool onDuty)

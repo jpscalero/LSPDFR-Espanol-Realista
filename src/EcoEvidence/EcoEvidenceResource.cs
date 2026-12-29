@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Collections.Concurrent;
+using System.Threading;
+using System.Threading.Tasks;
 using EcoCore.API;
 using EcoCore.API.Events;
 
@@ -53,10 +56,20 @@ namespace EcoCore.Resources.EcoEvidence
         private int _defaultLabDelaySeconds = 30;
         private int _seed = 1337;
         private DateTime _nextLabCheckUtc = DateTime.MinValue;
+        private int _labQueryRunning;
+        private volatile bool _labHasQueuedJobs;
+        private Task _labTask = Task.FromResult(0);
+        private sealed class LabResult
+        {
+            public long JobId, EvidenceId;
+            public string TestType, Result, Summary;
+            public DateTimeOffset CompletedUtc;
+        }
+        private readonly ConcurrentQueue<LabResult> _labResults = new ConcurrentQueue<LabResult>();
 
         public string ResourceName { get { return "EcoEvidence"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
-        private EcoKey _quickKey = EcoKey.F8;
+        private EcoKey _quickKey = EcoKey.None;
 
         public void OnLoad(IEcoCore core)
         {
@@ -76,6 +89,7 @@ namespace EcoCore.Resources.EcoEvidence
         public void OnUnload()
         {
             if (_config != null) _config.Reloaded -= OnConfigReloaded;
+            try { _labTask.Wait(1500); } catch { }
         }
 
         public void OnTick()
@@ -84,14 +98,21 @@ namespace EcoCore.Resources.EcoEvidence
             try
             {
                 if (LspdfrBridge.IsKeyPressed(_quickKey)) DescribePendingLabs();
+                DrainLabResults();
                 if (_labEnabled)
                 {
                     DateTime now = DateTime.UtcNow;
-                    if (now >= _nextLabCheckUtc)
+                    if (now >= _nextLabCheckUtc && Interlocked.CompareExchange(ref _labQueryRunning, 1, 0) == 0)
                     {
-                        // Idle backoff: the first tick after load always checks; with no queued jobs the DB is polled every 10 s.
-                        int seen = ProcessDueLabJobs();
-                        _nextLabCheckUtc = now.AddMilliseconds(seen > 0 ? 2000 : 10000);
+                        // SQLite polling/updates run on a worker thread; OnTick only publishes finished jobs.
+                        // Idle backoff: first tick after load always checks; no queued jobs -> poll every 10 s.
+                        _nextLabCheckUtc = now.AddMilliseconds(_labHasQueuedJobs ? 2000 : 10000);
+                        _labTask = Task.Run(delegate
+                        {
+                            try { ProcessDueLabJobs(); }
+                            catch (Exception ex) { if (_core != null) _core.Log.Debug("EcoEvidence lab: " + ex.Message); }
+                            finally { Interlocked.Exchange(ref _labQueryRunning, 0); }
+                        });
                     }
                 }
             }
@@ -139,7 +160,7 @@ namespace EcoCore.Resources.EcoEvidence
             _labEnabled = _config.GetBool("labEnabled", true);
             _defaultLabDelaySeconds = _config.GetInt("labDelaySeconds", 30, 0, 3600);
             _seed = _config.GetInt("seed", 1337, 0, int.MaxValue);
-            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F8"), EcoKey.F8);
+            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "None"), EcoKey.None);
         }
 
         private void OnConsoleCommand(ConsoleCommandEvent evt)
@@ -275,12 +296,27 @@ namespace EcoCore.Resources.EcoEvidence
             }
         }
 
+        private void DrainLabResults()
+        {
+            LabResult done;
+            while (_labResults.TryDequeue(out done))
+            {
+                try
+                {
+                    _core.Events.Publish(new EvidenceLabCompletedEvent(done.JobId, done.EvidenceId, done.TestType, done.Result, done.Summary));
+                    _core.Log.Info("Trabajo de laboratorio #" + done.JobId + " completado: " + done.Summary);
+                }
+                catch { }
+            }
+        }
+
         private int ProcessDueLabJobs()
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
             IReadOnlyList<EcoRow> jobs;
             try { jobs = _core.Database.Query("SELECT id, evidence_id, test_type, due_at_utc FROM ev_lab_jobs WHERE status = 'queued' ORDER BY due_at_utc LIMIT 8"); }
             catch { return 0; }
+            _labHasQueuedJobs = jobs.Count > 0;
             if (jobs.Count == 0) return 0;
             int processed = 0;
             for (int i = 0; i < jobs.Count && processed < 3; i++)
@@ -295,17 +331,23 @@ namespace EcoCore.Resources.EcoEvidence
                 string result = (Math.Abs((jobId * 31L + evidenceId * 17L) % 100L) < 65L) ? "confirmed" : "inconclusive";
                 string summary = testType + ": " + result + " (evidence #" + evidenceId.ToString(CultureInfo.InvariantCulture) + ")";
                 DateTimeOffset completed = DateTimeOffset.UtcNow;
+                int updated;
                 lock (_sync)
                 {
-                    _core.Database.Execute("UPDATE ev_lab_jobs SET status = 'completed', result = @result, summary = @summary, completed_at_utc = @now WHERE id = @id AND status = 'queued'",
+                    updated = _core.Database.Execute("UPDATE ev_lab_jobs SET status = 'completed', result = @result, summary = @summary, completed_at_utc = @now WHERE id = @id AND status = 'queued'",
                         EcoParams.From(new { result = result, summary = summary, now = completed, id = jobId }));
-                    _core.Database.Execute("UPDATE ev_items SET status = 'lab_completed', updated_at_utc = @now WHERE id = @evidenceId", EcoParams.From(new { now = completed, evidenceId = evidenceId }));
-                    _core.Database.Execute("INSERT INTO ev_custody_chain (evidence_id, action, officer, location, notes, occurred_at_utc) VALUES (@evidenceId, 'lab_completed', 'LAB', 'Forensic Lab', @notes, @now)",
-                        EcoParams.From(new { evidenceId = evidenceId, notes = summary, now = completed }));
-                    _core.Events.Publish(new EvidenceLabCompletedEvent(jobId, evidenceId, testType, result, summary));
-                    _core.Log.Info("Trabajo de laboratorio #" + jobId + " completado: " + summary);
+                    if (updated > 0)
+                    {
+                        _core.Database.Execute("UPDATE ev_items SET status = 'lab_completed', updated_at_utc = @now WHERE id = @evidenceId", EcoParams.From(new { now = completed, evidenceId = evidenceId }));
+                        _core.Database.Execute("INSERT INTO ev_custody_chain (evidence_id, action, officer, location, notes, occurred_at_utc) VALUES (@evidenceId, 'lab_completed', 'LAB', 'Forensic Lab', @notes, @now)",
+                            EcoParams.From(new { evidenceId = evidenceId, notes = summary, now = completed }));
+                    }
                 }
-                processed++;
+                if (updated > 0)
+                {
+                    _labResults.Enqueue(new LabResult { JobId = jobId, EvidenceId = evidenceId, TestType = testType, Result = result, Summary = summary, CompletedUtc = completed });
+                    processed++;
+                }
             }
             return jobs.Count;
         }

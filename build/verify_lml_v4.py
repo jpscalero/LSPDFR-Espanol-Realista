@@ -304,12 +304,66 @@ def verify(gta):
     if localizador_ini.is_file():
         ltxt = localizador_ini.read_text(encoding="utf-8-sig", errors="replace")
         require("TeclaMenu=F12" in ltxt, "LocalizadorCompuLiteES TeclaMenu debe ser F12")
-        require("TeclaRastreoDirecto=F7" in ltxt, "LocalizadorCompuLiteES TeclaRastreoDirecto debe ser F7")
+        require("TeclaRastreoDirecto=None" in ltxt and "TeclaRastreoDirecto=F7" not in ltxt,
+                "LocalizadorCompuLiteES TeclaRastreoDirecto debe ser None (F7 libre)")
 
     for resource_name in ("EcoCareer", "EcoScene", "EcoEvidence"):
         res_cfg = json.loads((gta / f"plugins/LSPDFR/EcoSystem/Resources/{resource_name}/config.json").read_text(encoding="utf-8-sig"))
-        require(str(res_cfg.get("quickKey", "")).strip().upper() == "F8",
-                f"{resource_name} quickKey debe ser F8 (F11 reservada a SAPF): {res_cfg.get('quickKey')}")
+        require(str(res_cfg.get("quickKey", "")).strip().upper() == "NONE",
+                f"{resource_name} quickKey debe ser None (F7/F8 libres): {res_cfg.get('quickKey')}")
+
+    # SAPF: duty follows clock disabled and interaction key moved off E (StopThePed/LSPDFR).
+    sapf_cfg = json.loads((gta / "plugins/LSPDFR/SAPF/Config/settings.json").read_text(encoding="utf-8-sig"))
+    require(sapf_cfg.get("dutyFollowsClock") is False, "SAPF dutyFollowsClock debe ser false")
+    require(str(sapf_cfg.get("interactionKey", "")).strip().upper() != "E",
+            "SAPF interactionKey no puede ser E (colisiona con StopThePed/LSPDFR)")
+    require(str(sapf_cfg.get("interactionKey", "")).strip().upper() != "NONE", "SAPF interactionKey debe tener tecla valida")
+    require(sapf_cfg.get("teleportToSeat") is True, "SAPF teleportToSeat debe ser true para evitar caminar hacia la silla con E")
+
+    # ecocore.ini: player window settings (light native roll down/up, no driving changes).
+    eco_ini_text = (gta / "plugins/LSPDFR/EcoSystem/ecocore.ini").read_text(encoding="utf-8-sig")
+    require("[Player]" in eco_ini_text and "RollDownWindowOnAim=true" in eco_ini_text,
+            "ecocore.ini debe incluir [Player] RollDownWindowOnAim=true")
+    require("RollUpWindowDelayMs=" in eco_ini_text, "ecocore.ini debe incluir RollUpWindowDelayMs")
+
+    # PatrolDrive must be fully removed.
+    for rel in ("Plugins/PatrolDrive.dll", "Plugins/PatrolDrive.ini"):
+        require(not (gta / rel).exists(), f"PatrolDrive sigue instalado: {rel}")
+    require(not (gta / "Plugins/PatrolDrive").exists(), "Sigue existiendo la carpeta Plugins/PatrolDrive")
+    for base in ("Plugins", "plugins/LSPDFR"):
+        strays = [str(p.relative_to(gta)) for p in (gta / base).rglob("*PatrolDrive*")]
+        require(not strays, f"Quedan restos de PatrolDrive: {strays}")
+
+    # ELS pack cleanup: only the 15 active VCFs, no Sample VCF and no orphan XMLs.
+    active_vcfs = {name.lower() for name in vcf_bones}
+    els_dir = gta / "ELS/pack_default"
+    els_xmls = {p.name.lower() for p in els_dir.glob("*.xml")} if els_dir.is_dir() else set()
+    require(els_xmls == active_vcfs, f"ELS/pack_default XML inesperados: {sorted(els_xmls - active_vcfs)} faltan: {sorted(active_vcfs - els_xmls)}")
+    require(not (els_dir / "POLICE5.xml").exists(), "ELS/pack_default conserva POLICE5.xml (Sample VCF)")
+    police5 = els_dir / "POLICE5.xml"
+    require(not police5.exists() or "Sample VCF" not in police5.read_text(encoding="utf-8-sig", errors="replace"),
+            "POLICE5.xml conserva Sample VCF")
+    for orphan in ("LSPD.xml", "LSPDEXP.xml", "LSPDSS.xml", "POLICE6.xml", "POLICE11.xml", "PORT1.xml", "PORT9.xml", "ghost22charger.xml"):
+        require(not (els_dir / orphan).exists(), f"VCF huerfano sigue presente: {orphan}")
+
+    # Zero typeof(void) dynamic calls in the bridge source.
+    bridge_src = (Path(__file__).resolve().parent.parent / "src/EcoCore.Plugin/LspdfrBridgeImpl.cs").read_text(encoding="utf-8")
+    require("typeof(void)" not in bridge_src, "LspdfrBridgeImpl.cs conserva typeof(void) en CallByName")
+    require("Natives.TASK_LEAVE_VEHICLE" in bridge_src and "Natives.ADD_DOOR_TO_SYSTEM" in bridge_src,
+            "Faltan llamadas nativas tipadas en LspdfrBridgeImpl.cs")
+
+    # Stations: zero pending points and real coordinate sources.
+    st_json = (Path(__file__).resolve().parent.parent / "src/EcoStations/data/stations.json").read_text(encoding="utf-8")
+    require("\"needsInGameCalibration\": true" not in st_json, "stations.json conserva puntos pendientes de calibrar")
+    require("pending in-game calibration" not in st_json, "stations.json conserva fuentes pendientes")
+    stations_data = json.loads(st_json)
+    for st in stations_data.get("stations", []):
+        require(bool(st.get("staffPositions")), f"stations.json {st.get('id')} sin staffPositions")
+        require(bool(st.get("ambientVehicles")), f"stations.json {st.get('id')} sin ambientVehicles")
+        for pt in st.get("points", []):
+            require(all(isinstance(pt.get(k), (int, float)) for k in ("x", "y", "z")),
+                    f"stations.json {st.get('id')}.{pt.get('type')} sin coordenadas numericas")
+            require(bool(pt.get("coordinateSource")), f"stations.json {st.get('id')}.{pt.get('type')} sin coordinateSource")
 
     fleet_vm = lml / "ES_Fleet_Lighting/data/vehicles.meta"
     require(fleet_vm.is_file(), "Falta ES_Fleet_Lighting/data/vehicles.meta")
@@ -373,15 +427,14 @@ def verify(gta):
         require("Category2=Espa\u00f1a" not in ptxt and "Espa\u00c3\u00b1a" not in ptxt,
                 "presetoutfits contiene Category2 con mojibake")
 
-    for rel, key, val in (("Plugins/PatrolDrive.ini", "Toggle", "F4"),
-                          ("plugins/LSPDFR/CalloutInterface.ini", "CalloutMenuKey", "F3"),
+    for rel, key, val in (("plugins/LSPDFR/CalloutInterface.ini", "CalloutMenuKey", "F3"),
                           ("plugins/LSPDFR/CalloutInterface.ini", "ForceCalloutKey", "F5")):
         p = gta / rel
         require(p.is_file(), f"Falta {rel}")
         if p.is_file():
             t = p.read_text(encoding="utf-8-sig", errors="replace")
             require(f"{key}={val}" in t, f"{rel} debe tener {key}={val}")
-    for rel in ("plugins/LSPDFR/SAPF.dll", "Plugins/PatrolDrive.dll", "plugins/LSPDFR/Clearance.dll",
+    for rel in ("plugins/LSPDFR/SAPF.dll", "plugins/LSPDFR/Clearance.dll",
                 "plugins/LSPDFR/CalloutInterface.dll"):
         require((gta / rel).is_file(), f"Falta mod instalado {rel}")
 

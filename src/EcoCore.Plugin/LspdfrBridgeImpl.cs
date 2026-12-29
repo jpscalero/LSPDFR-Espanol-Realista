@@ -64,16 +64,16 @@ namespace EcoCore.Plugin
                 {
                     case 0:
                         if (task.Service == EmergencyService.Tow) { task.Phase=3; break; }
-                        Rage.Native.NativeFunction.CallByName("TASK_LEAVE_VEHICLE", typeof(void), driver, vehicle, 0);
+                        Rage.Native.NativeFunction.Natives.TASK_LEAVE_VEHICLE(driver, vehicle, 0);
                         task.Phase=1; task.Next=DateTime.UtcNow.AddSeconds(3); break;
                     case 1:
-                        Rage.Native.NativeFunction.CallByName("TASK_GO_STRAIGHT_TO_COORD", typeof(void), driver,
+                        Rage.Native.NativeFunction.Natives.TASK_GO_STRAIGHT_TO_COORD(driver,
                             (float)task.Target.X,(float)task.Target.Y,(float)task.Target.Z,1f,6000,0f,.5f);
                         task.Phase=2; task.Next=DateTime.UtcNow.AddSeconds(5); break;
                     case 2:
                         string scenario = task.Service == EmergencyService.Ems ? "CODE_HUMAN_MEDIC_KNEEL" :
                             task.Service == EmergencyService.Forensics ? "WORLD_HUMAN_CLIPBOARD" : "WORLD_HUMAN_GUARD_STAND";
-                        Rage.Native.NativeFunction.CallByName("TASK_START_SCENARIO_IN_PLACE",typeof(void),driver,scenario,0,true);
+                        Rage.Native.NativeFunction.Natives.TASK_START_SCENARIO_IN_PLACE(driver,scenario,0,true);
                         task.Phase=3; break;
                 }
             }
@@ -90,12 +90,90 @@ namespace EcoCore.Plugin
             {
                 Rage.Ped driver;
                 if (_unitDrivers.TryGetValue(handle,out driver) && driver != null && driver.IsValid())
-                    Rage.Native.NativeFunction.CallByName("TASK_ENTER_VEHICLE",typeof(void),driver,vehicle,10000,-1,1f,1,0);
+                    Rage.Native.NativeFunction.Natives.TASK_ENTER_VEHICLE(driver,vehicle,10000,-1,1f,1,0);
             }
             catch (Exception ex) { Log("Regreso al vehículo: " + ex.Message); }
         }
         private DateTime _lastHudShowUtc = DateTime.MinValue;
         private string _lastHudText = string.Empty;
+        private PlayerWindowPolicy _windowPolicy;
+        private DateTime _nextWindowPollUtc = DateTime.MinValue;
+
+        /// <summary>Loads the [Player] window settings from ecocore.ini (no driving or physics changes).</summary>
+        public void ConfigurePlayerWindows(IEcoGlobalConfig global)
+        {
+            _windowPolicy = new PlayerWindowPolicy(PlayerWindowSettings.FromGlobal(global));
+        }
+
+        /// <summary>Rolls the driver window down while aiming and back up after a short delay.</summary>
+        public void TickPlayerWindows()
+        {
+            PlayerWindowPolicy policy = _windowPolicy;
+            if (policy == null) return;
+            DateTime now = DateTime.UtcNow;
+            if ((now - _nextWindowPollUtc).TotalMilliseconds < 100) return;
+            _nextWindowPollUtc = now;
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped == null || !ped.IsValid()) return;
+                Rage.Vehicle vehicle = null;
+                try { if (ped.IsInAnyVehicle(false)) vehicle = ped.CurrentVehicle; } catch { }
+                bool inVehicle = vehicle != null && vehicle.IsValid();
+                bool aiming = false;
+                if (inVehicle)
+                {
+                    try { aiming = Rage.Native.NativeFunction.Natives.IS_PLAYER_FREE_AIMING<bool>(Rage.Game.LocalPlayer); } catch { }
+                }
+                ApplyPlayerWindowAction(vehicle, policy.Update(inVehicle, aiming, now));
+            }
+            catch { }
+        }
+
+        /// <summary>Handles "eco windows [down|up|toggle|status]" on the game fiber.</summary>
+        public void HandlePlayerWindowsCommand(string argument)
+        {
+            PlayerWindowPolicy policy = _windowPolicy;
+            if (policy == null) return;
+            PlayerWindowCommand command = PlayerWindowPolicy.ParseCommand(argument);
+            if (command == PlayerWindowCommand.None)
+            {
+                EcoOutput.Print("[EcoCore] Uso: eco windows <down|up|toggle|status>");
+                return;
+            }
+            if (command == PlayerWindowCommand.Status)
+            {
+                EcoOutput.Print("[EcoCore] Ventanilla del conductor: " + (policy.IsWindowDown ? "bajada" : "subida") + ".");
+                return;
+            }
+            Rage.Vehicle vehicle = null;
+            try
+            {
+                Rage.Ped ped = PlayerCharacter();
+                if (ped != null && ped.IsValid() && ped.IsInAnyVehicle(false)) vehicle = ped.CurrentVehicle;
+            }
+            catch { }
+            if (vehicle == null || !vehicle.IsValid())
+            {
+                EcoOutput.Print("[EcoCore] Debes estar dentro de un vehículo para usar eco windows.");
+                return;
+            }
+            PlayerWindowAction action = command == PlayerWindowCommand.Down ? policy.ManualDown()
+                : command == PlayerWindowCommand.Up ? policy.ManualUp() : policy.ManualToggle();
+            ApplyPlayerWindowAction(vehicle, action);
+            EcoOutput.Print("[EcoCore] Ventanilla del conductor: " + (policy.IsWindowDown ? "bajada" : "subida") + ".");
+        }
+
+        private static void ApplyPlayerWindowAction(Rage.Vehicle vehicle, PlayerWindowAction action)
+        {
+            if (vehicle == null || !vehicle.IsValid()) return;
+            try
+            {
+                if (action == PlayerWindowAction.RollDown) Rage.Native.NativeFunction.Natives.ROLL_DOWN_WINDOW(vehicle, 0);
+                else if (action == PlayerWindowAction.RollUp) Rage.Native.NativeFunction.Natives.ROLL_UP_WINDOW(vehicle, 0);
+            }
+            catch { }
+        }
 
         public LspdfrBridgeImpl(Action<string> log)
         {
@@ -119,18 +197,24 @@ namespace EcoCore.Plugin
         private readonly Dictionary<string,uint> _doorHashCache = new Dictionary<string,uint>();
         private uint DoorCustomHash(StationDoor door)
         {
+            uint cached;
+            if (_doorHashByRef.TryGetValue(door,out cached)) return cached;
             string key=string.Format(System.Globalization.CultureInfo.InvariantCulture,"ecodoor_{0:X8}_{1:F1}_{2:F1}_{3:F1}",
                 door.Id,door.Position.X,door.Position.Y,door.Position.Z);
             uint hash;
-            if (_doorHashCache.TryGetValue(key,out hash)) return hash;
+            if (_doorHashCache.TryGetValue(key,out hash)) { if (_doorHashByRef.Count>4096) _doorHashByRef.Clear(); _doorHashByRef[door]=hash; return hash; }
             try { hash=Rage.Native.NativeFunction.CallByName<uint>("GET_HASH_KEY",key); } catch { hash=0; }
             if (_doorHashCache.Count>1024) _doorHashCache.Clear();
             _doorHashCache[key]=hash;
+            if (_doorHashByRef.Count>4096) _doorHashByRef.Clear();
+            _doorHashByRef[door]=hash;
             return hash;
         }
 
         private int _doorRecheckAt;
         private readonly HashSet<uint> _activeDoors=new HashSet<uint>();
+        private readonly HashSet<uint> _registeredDoors=new HashSet<uint>();
+        private readonly Dictionary<StationDoor,uint> _doorHashByRef=new Dictionary<StationDoor,uint>();
         private readonly List<uint> _doorIdBuffer=new List<uint>(2);
         private readonly List<uint> _doorsToRelease=new List<uint>();
         private bool _sandyInteriorRequested;
@@ -149,9 +233,9 @@ namespace EcoCore.Plugin
             if (dx*dx+dy*dy+dz*dz>140d*140d) return;
             try
             {
-                Rage.Native.NativeFunction.CallByName("REQUEST_IPL",typeof(void),"v_sheriff");
-                int interior=Rage.Native.NativeFunction.CallByName<int>("GET_INTERIOR_AT_COORDS",(float)SandyInteriorX,(float)SandyInteriorY,(float)SandyInteriorZ);
-                if (interior!=0) Rage.Native.NativeFunction.CallByName("PIN_INTERIOR_IN_MEMORY",typeof(void),interior);
+                Rage.Native.NativeFunction.Natives.REQUEST_IPL("v_sheriff");
+                int interior=Rage.Native.NativeFunction.Natives.GET_INTERIOR_AT_COORDS<int>((float)SandyInteriorX,(float)SandyInteriorY,(float)SandyInteriorZ);
+                if (interior!=0) Rage.Native.NativeFunction.Natives.PIN_INTERIOR_IN_MEMORY(interior);
                 _sandyInteriorRequested=true;
                 Log("Interior vanilla v_sheriff solicitado (Sandy Shores).");
             }
@@ -172,13 +256,26 @@ namespace EcoCore.Plugin
                     StationDoor door=doors[di];
                     if (door==null || door.Id==0 || player.DistanceTo(door.Position)>=80) continue;
                     _doorIdBuffer.Clear();
-                    if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id)) _doorIdBuffer.Add(door.Id);
+                    // Registration never changes while the door exists: cache the native answer so the
+                    // scan does not call IS_DOOR_REGISTERED_WITH_SYSTEM for every door on every pass.
+                    bool known=_registeredDoors.Contains(door.Id);
+                    if (known || Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",door.Id))
+                    {
+                        _registeredDoors.Add(door.Id);
+                        _doorIdBuffer.Add(door.Id);
+                    }
                     uint custom=DoorCustomHash(door);
                     if (custom!=0 && custom!=door.Id)
                     {
-                        if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom))
-                            Rage.Native.NativeFunction.CallByName("ADD_DOOR_TO_SYSTEM",typeof(void),custom,door.Id,(float)door.Position.X,(float)door.Position.Y,(float)door.Position.Z,false,false,false);
-                        if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom)) _doorIdBuffer.Add(custom);
+                        bool customKnown=_registeredDoors.Contains(custom);
+                        if (!customKnown)
+                        {
+                            if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom))
+                                Rage.Native.NativeFunction.Natives.ADD_DOOR_TO_SYSTEM(custom,door.Id,(float)door.Position.X,(float)door.Position.Y,(float)door.Position.Z,false,false,false);
+                            if (!Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",custom)) continue;
+                            _registeredDoors.Add(custom);
+                        }
+                        _doorIdBuffer.Add(custom);
                     }
                     for (int hi=0; hi<_doorIdBuffer.Count; hi++)
                     {
@@ -188,14 +285,14 @@ namespace EcoCore.Plugin
                         {
                             // Light re-check every ~2 s: unlock doors that a script re-locked or streamed in again.
                             if (recheck && Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id)!=0)
-                                Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),id,0,false,true);
+                                Rage.Native.NativeFunction.Natives.DOOR_SYSTEM_SET_DOOR_STATE(id,0,false,true);
                             continue;
                         }
                         int state=Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id);
                         if (state!=0)
                         {
                             // Soft unlock: state 0, no toggle request, force update so the door opens smoothly.
-                            Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),id,0,false,true);
+                            Rage.Native.NativeFunction.Natives.DOOR_SYSTEM_SET_DOOR_STATE(id,0,false,true);
                             _doorStates[id]=state;
                         }
                     }
@@ -213,7 +310,7 @@ namespace EcoCore.Plugin
                 {
                     if (Rage.Native.NativeFunction.CallByName<bool>("IS_DOOR_REGISTERED_WITH_SYSTEM",id) &&
                         Rage.Native.NativeFunction.CallByName<int>("DOOR_SYSTEM_GET_DOOR_STATE",id)==0)
-                        Rage.Native.NativeFunction.CallByName("DOOR_SYSTEM_SET_DOOR_STATE",typeof(void),id,_doorStates[id],false,false);
+                        Rage.Native.NativeFunction.Natives.DOOR_SYSTEM_SET_DOOR_STATE(id,_doorStates[id],false,false);
                 }
                 catch (Exception ex) { Log("Restauración de puerta: " + ex.Message); }
                 _doorStates.Remove(id);
@@ -294,7 +391,7 @@ namespace EcoCore.Plugin
                 Rage.Ped ped = PlayerCharacter();
                 if (ped == null || !ped.IsValid() || !ped.IsAlive) return false;
                 ped.Health = ped.MaxHealth;
-                Rage.Native.NativeFunction.CallByName("SET_PED_ARMOUR",typeof(void),ped,100);
+                Rage.Native.NativeFunction.Natives.SET_PED_ARMOUR(ped,100);
                 return true;
             }
             catch { return false; }
@@ -384,7 +481,7 @@ namespace EcoCore.Plugin
                 try
                 {
                     if (health > 0) updated.Health = Math.Min(updated.MaxHealth, Math.Max(100, health));
-                    Rage.Native.NativeFunction.CallByName("SET_PED_ARMOUR", typeof(void), updated, armour > 0 ? armour : 100);
+                    Rage.Native.NativeFunction.Natives.SET_PED_ARMOUR(updated, armour > 0 ? armour : 100);
                 }
                 catch { }
 
@@ -510,7 +607,7 @@ namespace EcoCore.Plugin
                 for (int i = 0; i < entities.Length; i++)
                 {
                     Rage.Vehicle vehicle = entities[i] as Rage.Vehicle;
-                    if (vehicle == null) continue;
+                    if (vehicle == null || !vehicle.IsValid()) continue;
                     try
                     {
                         string modelName = string.Empty;

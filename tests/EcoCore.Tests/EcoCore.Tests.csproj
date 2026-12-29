@@ -81,6 +81,7 @@
     <Compile Include="DiagnosticsTests.cs" />
     <Compile Include="EventBusTests.cs" />
     <Compile Include="ForensicsCamVoiceTests.cs" />
+    <Compile Include="PlayerWindowTests.cs" />
     <Compile Include="GlobalConfigTests.cs" />
     <Compile Include="HardeningTests.cs" />
     <Compile Include="IniFileTests.cs" />

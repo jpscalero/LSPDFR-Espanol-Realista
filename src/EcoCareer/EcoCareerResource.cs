@@ -27,7 +27,7 @@ namespace EcoCore.Resources.EcoCareer
         private int _shiftPoints = 15;
         private int _calloutPoints = 5;
         private double _fatiguePerMinute = 1.0d;
-        private EcoKey _quickKey = EcoKey.F8;
+        private EcoKey _quickKey = EcoKey.None;
         private string _vehicleId = "patrol-1";
         private string _vehicleModel = "police";
         private double _defaultFuel = 100d;
@@ -151,7 +151,7 @@ namespace EcoCore.Resources.EcoCareer
             _shiftPoints = _config.GetInt("shiftCompletionPoints", 15, 0, 100000);
             _calloutPoints = _config.GetInt("calloutCompletionPoints", 5, 0, 10000);
             _fatiguePerMinute = _config.GetDouble("fatiguePerMinute", 1.0d, 0d, 1000d);
-            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "F8"), EcoKey.F8);
+            _quickKey = EcoKeys.Parse(_config.GetString("quickKey", "None"), EcoKey.None);
             _vehicleId = _config.GetString("vehicleId", "patrol-1");
             _vehicleModel = _config.GetString("vehicleModel", "police");
             _defaultFuel = _config.GetDouble("fuel", 100d, 0d, 100d);

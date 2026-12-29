@@ -3,6 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using EcoCore.API;
 using EcoCore.API.Events;
 
@@ -22,6 +24,8 @@ namespace EcoCore.Resources.PatrolStats
         private int _maxWantedLogRows = 500;
         private bool _recordNotifications = true;
         private DateTime _lastTrimUtc = DateTime.MinValue;
+        private int _trimRunning;
+        private Task _trimTask = Task.FromResult(0);
 
         public string ResourceName { get { return "PatrolStats"; } }
         public Version Version { get { return new Version(1, 0, 0); } }
@@ -50,6 +54,7 @@ namespace EcoCore.Resources.PatrolStats
         public void OnUnload()
         {
             if (_config != null) { _config.Reloaded -= OnConfigReloaded; }
+            try { _trimTask.Wait(1000); } catch { }
             if (_core != null) _core.Log.Info("PatrolStats unloaded.");
         }
 
@@ -58,7 +63,14 @@ namespace EcoCore.Resources.PatrolStats
             DateTime now = DateTime.UtcNow;
             if ((now - _lastTrimUtc).TotalSeconds < 30) return;
             _lastTrimUtc = now;
-            TrimWantedLog();
+            // Trimming runs on a worker so SQLite never blocks the game thread.
+            if (Interlocked.CompareExchange(ref _trimRunning, 1, 0) != 0) return;
+            _trimTask = Task.Run(delegate
+            {
+                try { TrimWantedLog(); }
+                catch (Exception ex) { if (_core != null) _core.Log.Debug("PatrolStats trim: " + ex.Message); }
+                finally { Interlocked.Exchange(ref _trimRunning, 0); }
+            });
         }
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)

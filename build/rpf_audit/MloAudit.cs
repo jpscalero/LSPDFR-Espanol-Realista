@@ -20,6 +20,23 @@ internal static class MloAudit
         return rpf;
     }
 
+    internal static void Find(string rpfPath, string pattern)
+    {
+        var root = new RpfFile(Path.GetFullPath(rpfPath), Path.GetFileName(rpfPath));
+        root.ScanStructure(null, s => { });
+        if (root.LastException != null) throw root.LastException;
+        foreach (var archive in Archives(root))
+        {
+            foreach (var entry in archive.AllEntries ?? new List<RpfEntry>())
+            {
+                var file = entry as RpfFileEntry;
+                if (file == null) continue;
+                if (file.Path.IndexOf(pattern, StringComparison.OrdinalIgnoreCase) >= 0)
+                    Console.WriteLine(archive.Path + " :: " + file.Path);
+            }
+        }
+    }
+
     internal static void Inspect(string gta, string output)
     {
         var results = new List<object>();
@@ -99,8 +116,8 @@ internal static class MloAudit
                 var duplicate = Archives(root).SelectMany(a => a.AllEntries ?? new List<RpfEntry>())
                     .OfType<RpfFileEntry>().Where(f => f.NameLower == "hei_dlc_heist_police.ytyp" ||
                     (f.NameLower.StartsWith("hei_heist_dlc_police_txd") && f.NameLower.EndsWith(".ytd"))).ToList();
+                // Earlier repairs already removed the duplicated hei_dlc_heist_police files.
                 foreach (var f in duplicate) RpfFile.DeleteEntry(f);
-                if (duplicate.Count == 0) throw new Exception("No se encontraron duplicados de Paleto.");
             }
             var entries = Archives(root).SelectMany(a => a.AllEntries ?? new List<RpfEntry>()).OfType<RpfFileEntry>().ToList();
             if (folder == "MissionRowPD_MLO")
@@ -116,7 +133,21 @@ internal static class MloAudit
                 if (!doc.Descendants("filename").Any(e => e.Value.Contains("replacement.rpf", StringComparison.OrdinalIgnoreCase)))
                     throw new Exception("No se habilitó replacement.rpf.");
                 doc.Root.Element("dataFiles").Elements("Item").Where(e => ((string)e.Element("filename") ?? "").Contains("replacement.rpf")).Elements("disabled").ToList().ForEach(e => e.SetAttributeValue("value", "false"));
+                foreach (var cache in doc.Descendants("useCacheLoader").ToList()) cache.SetAttributeValue("value", "false");
                 RpfFile.CreateFile(content.Parent, content.Name, System.Text.Encoding.UTF8.GetBytes(doc.ToString(SaveOptions.DisableFormatting)));
+            }
+            else
+            {
+                // Paleto/Del Perro: avoid cacheLoaderData_DLC warnings in vfs.log.
+                var content = entries.SingleOrDefault(f => f.NameLower == "content.xml");
+                if (content != null)
+                {
+                    var doc = ParseXml(content);
+                    var caches = doc.Descendants("useCacheLoader").ToList();
+                    foreach (var cache in caches) cache.SetAttributeValue("value", "false");
+                    if (caches.Count > 0)
+                        RpfFile.CreateFile(content.Parent, content.Name, System.Text.Encoding.UTF8.GetBytes(doc.ToString(SaveOptions.DisableFormatting)));
+                }
             }
             var setup = entries.Single(f => f.NameLower == "setup2.xml");
             var xml = ParseXml(setup);
@@ -144,10 +175,31 @@ internal static class MloAudit
     internal static void Validate(string gta, string stage)
     {
         GTA5Keys.LoadFromPath(Path.GetFullPath(gta));
+        // Audit every enabled LML mod that ships a DLC archive (all active MLOs).
+        string modsXml = Path.Combine(gta, "lml", "mods.xml");
+        var enabledMlos = new List<string>();
+        if (File.Exists(modsXml))
+        {
+            var mods = XDocument.Load(modsXml);
+            foreach (var mod in mods.Descendants("Mod"))
+            {
+                if (((string)mod.Element("Enabled") ?? "").Trim().ToLowerInvariant() != "true") continue;
+                string folder = (string)mod.Attribute("folder");
+                // Vehicle DLCs also ship content/dlc.rpf; only map/MLO folders end with _MLO.
+                if (!string.IsNullOrEmpty(folder) && folder.EndsWith("_MLO", StringComparison.OrdinalIgnoreCase) &&
+                    File.Exists(Path.Combine(gta, "lml", folder, "content", "dlc.rpf")))
+                    enabledMlos.Add(folder);
+            }
+        }
         foreach (string folder in new[] { "MissionRowPD_MLO", "PaletoSheriff_MLO", "DelPerroPD_MLO" })
         {
-            string path = Path.Combine(stage, folder, "dlc.rpf");
-            // Validate the staged archive, not the installed one.
+            string staged = Path.Combine(stage, folder, "dlc.rpf");
+            string installed = Path.Combine(gta, "lml", folder, "content", "dlc.rpf");
+            string path = File.Exists(staged) ? staged : installed;
+            if (!File.Exists(path)) throw new Exception("Falta el DLC del MLO activo: " + folder);
+            if (!enabledMlos.Contains(folder)) throw new Exception("El MLO no figura habilitado en lml/mods.xml: " + folder);
+            enabledMlos.Remove(folder);
+            // Validate the staged archive when present, otherwise the installed archive.
             var root = Open(path);
             foreach (var archive in Archives(root))
                 if (archive.LastException != null) throw new Exception("Escaneo fallido en " + archive.Path + ": " + archive.LastException.Message);
@@ -181,8 +233,13 @@ internal static class MloAudit
                 if (autogen == null || !autogen.Descendants("filesToEnable").Elements("Item").Any(e => e.Value.Contains("replacement.rpf", StringComparison.OrdinalIgnoreCase)))
                     throw new Exception("MRPD_DLC_AUTOGEN no habilita replacement.rpf.");
                 if (!groups.Contains("GROUP_MAP_SP")) throw new Exception("MissionRow sin GROUP_MAP_SP.");
+                if (content.Descendants("useCacheLoader").Any(e => (string)e.Attribute("value") != "false"))
+                    throw new Exception("MissionRow conserva useCacheLoader=true (avisos cacheLoaderData_DLC).");
             }
+            if (folder == "PaletoSheriff_MLO" && content.Descendants("useCacheLoader").Any(e => (string)e.Attribute("value") != "false"))
+                throw new Exception("Paleto conserva useCacheLoader=true (avisos cacheLoaderData_DLC).");
             if (folder == "DelPerroPD_MLO" && groups.Contains("GROUP_MAP_SP")) throw new Exception("DelPerro duplica el changeset con GROUP_MAP_SP.");
         }
+        if (enabledMlos.Count > 0) throw new Exception("MLOs activos sin auditoria: " + string.Join(",", enabledMlos));
     }
 }

@@ -53,7 +53,7 @@ namespace EcoCore.Resources.EcoStations
         private readonly List<StationDoor> _doorBuffer = new List<StationDoor>();
         private Station _nearStation;
         private Point _nearPoint;
-        private DateTime _scan = DateTime.MinValue, _lastUse = DateTime.MinValue;
+        private DateTime _scan = DateTime.MinValue, _lastUse = DateTime.MinValue, _nextDoorUpdateUtc = DateTime.MinValue;
         private int _vehicle;
         public string ResourceName { get { return "EcoStations"; } }
         public Version Version { get { return new Version(3, 0, 0); } }
@@ -285,7 +285,12 @@ namespace EcoCore.Resources.EcoStations
                     }
                 }
                 var interiorWorld=LspdfrBridge.Current as IEcoStationInteriors;
-                if (interiorWorld!=null) interiorWorld.UpdateStationDoors(_doorBuffer);
+                if (interiorWorld!=null && DateTime.UtcNow>=_nextDoorUpdateUtc)
+                {
+                    // Door registration/unlock natives run once per second, not on every 500 ms scan.
+                    _nextDoorUpdateUtc=DateTime.UtcNow.AddMilliseconds(1000);
+                    interiorWorld.UpdateStationDoors(_doorBuffer);
+                }
                 Point point;
                 Station near=Nearby(null,player,out point);
                 _nearStation=near; _nearPoint=point; _markerPositions.Clear();

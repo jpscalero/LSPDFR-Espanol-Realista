@@ -65,7 +65,8 @@ namespace EcoCore.Tests
                 Assert.Empty(labDone);
 
                 h.Db.Execute("UPDATE ev_lab_jobs SET due_at_utc = @due WHERE status = 'queued'", EcoParams.From(new { due = DateTimeOffset.UtcNow.AddMinutes(-5) }));
-                h.Manager.Tick();
+                // Lab polling runs on a worker thread; tick until the completed job is published.
+                Assert.True(SpinWait.SpinUntil(delegate { h.Manager.Tick(); return labDone.Count >= 1; }, 5000));
                 Assert.Single(labDone);
                 long jobId = labDone[0].JobId;
                 Assert.Equal(evidenceId, labDone[0].EvidenceId);

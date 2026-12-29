@@ -6,5 +6,5 @@
   "labEnabled": true,
   "labDelaySeconds": 30,
   "seed": 1337,
-  "quickKey": "F8"
+  "quickKey": "None"
 }
