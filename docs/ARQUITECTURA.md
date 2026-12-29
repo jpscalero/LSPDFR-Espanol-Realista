@@ -70,11 +70,11 @@ Ningún recurso referencia a otro recurso. La comunicación entre módulos se re
 
 ## Base de datos (`EcoSystem\ecocore.db`)
 
-SQLite en modo `WAL`, `foreign_keys=ON` y `busy_timeout=5000` ms. Tablas principales:
+SQLite en modo `WAL`, `foreign_keys=ON` y `busy_timeout=5000` ms, con **50 tablas** protegidas mediante consultas parametrizadas (`EcoParams`):
 
-- **Núcleo**: `eco_resources`, `eco_kv`.
-- **Records**: `rms_citizens`, `rms_vehicles`, `rms_criminal_history`, `rms_warrants`, `rms_bolos`.
-- **Citations**: `officer_profile`, `official_citations`, `official_documents`, `police_cases`, `case_persons`, `case_vehicles`, `case_events`, `case_statements`, `document_audit_log`.
-- **Stations**: `station_interactions`, `station_custody_log`, `station_armory_log`, `station_fleet_log`.
-- **Justice / SOP / Evidence**: `justice_*`, `sop_*`, `ev_*` (triggers inmutables en `ev_custody_chain`).
-- **Cam / Career / Scene / Emergency / Dispatch**: `cam_*`, `career_*`, `scene_*`, `emergency_*`, `dispatch_calls`, `callout_history`, `patrol_*`.
+- **Núcleo (`3`)**: `eco_resources`, `eco_kv`, `eco_schema_migrations`.
+- **Records (`5`)**: `rms_citizens`, `rms_vehicles`, `rms_criminal_history`, `rms_warrants`, `rms_bolos`.
+- **Citations (`9`)**: `officer_profile`, `official_citations`, `official_documents`, `police_cases`, `case_persons`, `case_vehicles`, `case_events`, `case_statements`, `document_audit_log`.
+- **Stations (`4`)**: `station_interactions`, `station_custody_log`, `station_armory_log`, `station_fleet_log`.
+- **Justice / SOP / Evidence (`11`)**: `justice_cases`, `justice_case_charges`, `justice_bookings`, `justice_verdicts`, `sop_audits`, `sop_use_of_force`, `sop_disciplinary_actions`, `ev_inventory`, `ev_items`, `ev_custody_chain` *(triggers `BEFORE UPDATE/DELETE` inmutables)*, `ev_lab_jobs`.
+- **Cam / Career / Scene / Emergency / Dispatch (`18`)**: `cam_recordings`, `cam_timeline_events`, `career_officers`, `career_shifts`, `career_fleet`, `career_awards`, `scene_scenes`, `scene_units`, `emergency_incidents`, `emergency_dispatches`, `emergency_schema_version`, `dispatch_calls`, `callout_history`, `patrol_calls`, `patrol_wanted_log`, `patrol_callouts`, `patrol_dispatch_records`, `patrol_notifications`.
