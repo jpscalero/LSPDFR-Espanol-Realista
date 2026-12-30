@@ -268,6 +268,8 @@ namespace EcoCore.Resources.EcoCitations
 
                 int ptsBefore, ptsAfter;
                 _store.ApplyDgtPointDeduction(draft.OffenderDni, draft.OffenderName, draft.PointsDeducted, now, out ptsBefore, out ptsAfter);
+                if (draft.PointsDeducted != 0 || ptsAfter <= 0)
+                    _store.RecordDgtPointsHistory(draft.OffenderDni, draft.OffenderName, number, ptsBefore, ptsAfter, draft.PointsDeducted, draft.ReasonSummary, officer.Badge, now);
 
                 double promptPay = Math.Round(draft.AmountEur * 0.5d, 2);
                 string docPath = Path.Combine(DocumentsRoot(), "boletines", number + ".html");
@@ -289,6 +291,30 @@ namespace EcoCore.Resources.EcoCitations
                     draft.LegalCode, draft.ReasonSummary, draft.AmountEur,
                     draft.PointsDeducted, ptsAfter, draft.LocationStreet,
                     officer.Badge, officer.Name, docPath));
+
+                if (draft.PointsDeducted != 0 || (ptsBefore > 0 && ptsAfter <= 0))
+                {
+                    bool revokedNow = ptsBefore > 0 && ptsAfter <= 0;
+                    _core.Events.Publish(new DgtPointsChangedEvent(
+                        draft.OffenderDni, draft.OffenderName, ptsBefore, ptsAfter,
+                        -Math.Abs(draft.PointsDeducted), revokedNow, number));
+                    if (revokedNow)
+                    {
+                        _core.Events.Publish(new BoloCreatedEvent(
+                            "Permiso DGT Retirado",
+                            draft.OffenderName + " (" + draft.OffenderDni + ")",
+                            draft.VehiclePlate,
+                            "Pérdida total de saldo DGT (0 puntos) tras boletín " + number,
+                            officer.Corp, draft.LocationZone, "Alta"));
+                    }
+                }
+
+                if (draft.VehicleImmobilized && !string.IsNullOrWhiteSpace(draft.VehiclePlate))
+                {
+                    _core.Events.Publish(new VehicleImpoundRequestedEvent(
+                        draft.VehiclePlate, draft.VehicleModel, draft.ReasonSummary,
+                        number, draft.Position, officer.Corp));
+                }
 
                 if (_core.Log != null)
                     _core.Log.Info("Boletín oficial " + number + " emitido contra " + draft.OffenderName + " (" + draft.OffenderDni + "): " +

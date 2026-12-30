@@ -42,6 +42,7 @@ namespace EcoCore.Resources.EcoAmbientAI
             _config = core.Config;
             AmbientBus.Current = core.Events;
             _unloaded = false;
+            EnsureSchema();
             ApplyConfig();
             _config.Reloaded += OnConfigReloaded;
             _subscriptions.Add(core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand));
@@ -142,6 +143,7 @@ namespace EcoCore.Resources.EcoAmbientAI
             if (inc == null) return;
             _lastIncidentId = inc.Id;
             _coordinator.Advance(inc.Id, AmbientStage.Dispatched, now);
+            PublishState(inc, string.Empty);
             PublishRadio(inc, "dispatch");
             if (_core != null) _core.Log.Info("EcoAmbientAI: aviso no atendido reasignado a unidad IA #" + inc.Id + ".");
         }
@@ -244,6 +246,7 @@ namespace EcoCore.Resources.EcoAmbientAI
             else if ((now - inc.CreatedUtc).TotalSeconds < 20d) return;
             if (_coordinator.Advance(inc.Id, AmbientStage.OnScene, now))
             {
+                PublishState(inc, string.Empty);
                 PublishRadio(inc, "arrive");
                 if (inc.Scenario == AmbientScenario.ArmedDisturbanceES && !inc.Escalated && _coordinator.RollEscalation()) Escalate(inc, now);
             }
@@ -259,8 +262,67 @@ namespace EcoCore.Resources.EcoAmbientAI
         {
             if (!_coordinator.Advance(inc.Id, AmbientStage.Escalated, now)) return;
             inc.Escalated = true;
+            PublishState(inc, string.Empty);
             PublishDialogue("pol_weapon_shots_fired", inc);
             if (_core != null) _core.Log.Info("EcoAmbientAI #" + inc.Id + ": altercado grave escalado (posible huida).");
+        }
+
+        private void EnsureSchema()
+        {
+            if (_core == null || _core.Database == null) return;
+            try
+            {
+                _core.Database.ExecuteScript(@"
+CREATE TABLE IF NOT EXISTS ambient_incidents_log (
+    incident_id INTEGER PRIMARY KEY,
+    scenario TEXT NOT NULL,
+    agency TEXT NOT NULL,
+    zone TEXT,
+    stage TEXT NOT NULL,
+    vehicle_model TEXT,
+    escalated INTEGER NOT NULL DEFAULT 0,
+    air_support INTEGER NOT NULL DEFAULT 0,
+    created_at_utc TEXT NOT NULL,
+    updated_at_utc TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ambient_incidents_agency ON ambient_incidents_log(agency, stage);
+CREATE VIEW IF NOT EXISTS v_ambient_summary AS
+SELECT agency, stage, COUNT(*) AS total
+FROM ambient_incidents_log
+GROUP BY agency, stage;
+");
+            }
+            catch { }
+        }
+
+        private void PublishState(AmbientIncident inc, string vehicleModel)
+        {
+            if (_core == null || inc == null) return;
+            try
+            {
+                if (_core.Events != null)
+                    _core.Events.Publish(new AmbientIncidentStateChangedEvent(inc.Id, AmbientScenarios.Key(inc.Scenario), inc.Agency, inc.Zone, inc.Stage.ToString(), vehicleModel ?? string.Empty, inc.Escalated, inc.RequiresAirSupport));
+                if (_core.Database != null)
+                {
+                    _core.Database.Execute(
+                        @"INSERT INTO ambient_incidents_log (incident_id, scenario, agency, zone, stage, vehicle_model, escalated, air_support, created_at_utc, updated_at_utc)
+                          VALUES (@id, @sc, @ag, @zn, @st, @vm, @esc, @air, @now, @now)
+                          ON CONFLICT(incident_id) DO UPDATE SET stage=@st, vehicle_model=CASE WHEN @vm='' THEN vehicle_model ELSE @vm END, escalated=@esc, air_support=@air, updated_at_utc=@now",
+                        EcoParams.From(new
+                        {
+                            id = inc.Id,
+                            sc = AmbientScenarios.Key(inc.Scenario),
+                            ag = inc.Agency ?? "CNP",
+                            zn = inc.Zone ?? string.Empty,
+                            st = inc.Stage.ToString(),
+                            vm = vehicleModel ?? string.Empty,
+                            esc = inc.Escalated ? 1 : 0,
+                            air = inc.RequiresAirSupport ? 1 : 0,
+                            now = DateTimeOffset.UtcNow
+                        }));
+                }
+            }
+            catch { }
         }
 
         private void PublishRadio(AmbientIncident inc, string action)

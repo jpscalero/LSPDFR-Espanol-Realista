@@ -118,6 +118,19 @@ def verify(gta):
         "bmwsamur.xml": {1, 2, 3, 4, 5, 6},
         "porschesamur.xml": {1, 2, 3, 4, 5, 6},
         "bmwdgpe.xml": {1, 2, 3, 4, 5, 6},
+        "CNPLEON.xml": {1, 4, 5, 6, 7, 8, 9},
+        "CNPMONDEO.xml": {1, 2, 3, 4, 5, 6, 7, 9},
+        "CNPJUMPYUIP.xml": {1, 2, 3, 4, 5, 6, 7, 8},
+        "PMMC4.xml": {1, 2, 3, 4, 5, 6, 7, 9},
+        "PMMALTEA.xml": {1, 3, 4, 5, 6, 7, 9},
+        "PMMJUMPY.xml": {1, 2, 3, 4, 5, 6, 7, 8},
+        "PMMPATHF.xml": {1, 4, 5, 6, 7, 8, 9},
+        "GCALTEA.xml": {1, 3, 4, 5, 6, 7, 9},
+        "GCJUMPY.xml": {1, 2, 3, 4, 5, 6, 7, 8},
+        "GCMONDEO.xml": {1, 2, 3, 4, 5, 6, 7, 9},
+        "ATGCLEON.xml": {1, 4, 5, 6, 7, 8, 9},
+        "ATGCMOND.xml": {1, 2, 3, 4, 5, 6, 7, 9},
+        "ATGCJUMPY.xml": {1, 2, 3, 4, 5, 6, 7, 8},
     }
     for vcf_name, bones in vcf_bones.items():
         vcf_path = gta / "ELS/pack_default" / vcf_name
@@ -221,12 +234,13 @@ def verify(gta):
     agency = ET.parse(gta / "lspdfr/data/agency.xml").getroot()
     local = [l for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd"
              for l in a.findall("Loadout") if l.findtext("Name") == "Policía Local"]
-    require(len(local) == 1 and local[0].findtext("./Vehicles/Vehicle") == "police2",
-            "Falta el servicio Policía Local con police2")
+    local_vehs = [v.text for l in local for v in l.findall("./Vehicles/Vehicle")]
+    require(len(local) == 1 and {"police2", "pmmc4", "pmmaltea", "pmmjumpy", "pmmpathf"} <= set(local_vehs),
+            f"Falta flota Policía Local en agency.xml: {local_vehs}")
     patrol_lspd = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd"
                    for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
                    for v in l.findall("./Vehicles/Vehicle")]
-    require({"police", "c4stella", "police4"} <= set(patrol_lspd),
+    require({"police", "c4stella", "police4", "cnpleon", "cnpmondeo"} <= set(patrol_lspd),
             f"Faltan modelos en Patrol Unit lspd: {patrol_lspd}")
     require("police3" not in patrol_lspd, "police3 debe quedar reservado para lspd_swat (UIP)")
     swat_veh = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd_swat"
@@ -240,8 +254,13 @@ def verify(gta):
     patrol_lssd = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "lssd"
                    for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
                    for v in l.findall("./Vehicles/Vehicle")]
-    require({"sheriff", "pathfigc", "zafiradgt"} <= set(patrol_lssd),
+    require({"sheriff", "sheriff2", "gcaltea", "gcmondeo", "pathfigc", "gcjumpy"} <= set(patrol_lssd),
             f"Faltan modelos en Patrol Unit lssd: {patrol_lssd}")
+    patrol_sahp = [v.text for a in agency.findall("Agency") if a.findtext("ScriptName") == "sahp"
+                   for l in a.findall("Loadout") if l.findtext("Name") == "Patrol Unit"
+                   for v in l.findall("./Vehicles/Vehicle")]
+    require({"zafiradgt", "atgcleon", "atgcmond", "atgcjumpy"} <= set(patrol_sahp),
+            f"Faltan modelos en Patrol Unit sahp: {patrol_sahp}")
 
     presets = ET.parse(gta / "lspdfr/data/cop_presets.xml").getroot()
     preset_scripts = [p.findtext("ScriptName") for p in presets.findall("Preset")]
@@ -403,9 +422,11 @@ def verify(gta):
         require(sa_models.get("bmwsamur") == "13" and sa_models.get("porschesamur") == "13" and sa_models.get("sprintersamur") == "4",
                 f"SAMUR sirenSettings inesperados: {sa_models}")
 
+    # s_f_y_cop_01, s_f_y_sheriff_01, s_m_y_hwaycop_01, s_m_y_ranger_01 y s_f_y_ranger_01 deben tener texturas españolas reales en ES_Peds_Espana.
+    require("ES_Peds_Espana" in es, "ES_Peds_Espana no habilitado para peds femeninos y tráfico españoles")
+    for _ped_ytd in ("s_m_y_hwaycop_01.ytd", "s_f_y_cop_01.ytd", "s_f_y_sheriff_01.ytd", "s_m_y_ranger_01.ytd", "s_f_y_ranger_01.ytd"):
+        require((lml / "ES_Peds_Espana/stream" / _ped_ytd).is_file(), f"Falta textura ped español {_ped_ytd}")
     agency_text = (gta / "lspdfr/data/agency.xml").read_text(encoding="utf-8-sig")
-    require("<Ped" not in agency_text or ("s_f_y_cop_01" not in agency_text and "s_f_y_sheriff_01" not in agency_text),
-            "agency.xml conserva peds femeninos US")
     bare_freemode = [m.group(0) for m in __import__("re").finditer(r"<Ped\b([^>]*)>mp_f_freemode_01</Ped>", agency_text)
                      if "outfit=" not in m.group(1)]
     require(not bare_freemode, f"agency.xml tiene mp_f_freemode_01 sin outfit: {len(bare_freemode)} linea(s)")
@@ -413,7 +434,6 @@ def verify(gta):
         p = gta / rel
         if p.is_file():
             t = p.read_text(encoding="utf-8-sig", errors="replace")
-            require("s_f_y_cop_01" not in t and "s_f_y_sheriff_01" not in t, f"{rel} conserva peds femeninos US")
             require("mp_f_freemode_01" not in t, f"{rel} conserva mp_f_freemode_01 sin uniforme")
 
     presets_ini = gta / "Plugins/EUP/presetoutfits.ini"
@@ -519,6 +539,48 @@ def verify(gta):
     require((cit_res / "EcoCore.Resources.EcoCitations.dll").is_file(), "Falta EcoCore.Resources.EcoCitations.dll desplegada en GTA V")
     require((cit_res / "data/spanish_violations.json").is_file(), "Falta catalogo spanish_violations.json desplegado en GTA V")
     require((gta / "plugins/LSPDFR/EcoSystem/documents").is_dir(), "Falta carpeta EcoSystem/documents en GTA V")
+
+    # Paquetes españoles completos v6 (flota, taxi, peds, EUP, sirenas, comisarías)
+    new_es_pkgs = (
+        "ES_Taxi_Madrid", "ES_CNP_Flota_Addon", "ES_PMM_Flota_Addon", "ES_GC_Flota_Addon",
+        "ES_Bomberos_Mapfre_Addon", "ES_Peds_Espana", "ES_EUP_Espana_Pack",
+        "ES_Sirenas_Espanolas", "ES_Comisarias_CNP_Branding",
+    )
+    for _pkg in new_es_pkgs:
+        require(_pkg in enabled, f"Falta mod habilitado en lml/mods.xml: {_pkg}")
+        require((gta / "lml" / _pkg).is_dir(), f"Falta carpeta LML {_pkg}")
+    _awc = gta / "lml/ES_Sirenas_Espanolas/audio/vehicles.awc"
+    require(_awc.is_file() and _awc.stat().st_size > 10_000_000, "Falta audio/vehicles.awc español en ES_Sirenas_Espanolas")
+
+    for _els in (
+        "CNPLEON.xml", "CNPMONDEO.xml", "CNPJUMPYUIP.xml",
+        "PMMC4.xml", "PMMALTEA.xml", "PMMJUMPY.xml", "PMMPATHF.xml",
+        "GCALTEA.xml", "GCJUMPY.xml", "GCMONDEO.xml",
+        "ATGCLEON.xml", "ATGCMOND.xml", "ATGCJUMPY.xml",
+    ):
+        require((gta / "ELS/pack_default" / _els).is_file(), f"Falta VCF ELS {_els}")
+
+    # Jurisdicción estricta desplegada en UltimateBackup DefaultRegions.xml y SpecialUnits.xml
+    for _ub_name in ("DefaultRegions.xml", "SpecialUnits.xml"):
+        _ub_path = gta / "plugins/LSPDFR/UltimateBackup" / _ub_name
+        _ub_txt = _ub_path.read_text(encoding="utf-8-sig")
+        require("<?xml" not in _ub_txt, f"{_ub_name} contiene declaracion XML prohibida")
+        _ub_xml = ET.fromstring(_ub_txt)
+        for _reg in _ub_xml.findall(".//LosSantosCounty") + _ub_xml.findall(".//BlaineCounty"):
+            _v_list = [(v.text or "").strip().lower() for v in _reg.findall(".//Vehicle")]
+            require("police" not in _v_list, f"{_ub_name} contiene 'police' en {_reg.tag}")
+        for _sw in _ub_xml.findall("./LocalSWAT") + _ub_xml.findall("./NooseSWAT"):
+            _sv = [(v.text or "").strip().lower() for v in _sw.findall(".//Vehicle")]
+            require("fbi2" not in _sv, f"{_ub_name} contiene camion bombero 'fbi2' en {_sw.tag}")
+
+    # Comisarías y presets EUP españoles desplegados
+    _st_xml_txt = (gta / "lspdfr/data/stations.xml").read_text(encoding="utf-8-sig")
+    require("<?xml" not in _st_xml_txt, "stations.xml contiene declaracion XML prohibida")
+    require("Comisaría Principal CNP" in _st_xml_txt and "Paleto Bay" in _st_xml_txt and "Sheriff's" not in _st_xml_txt,
+            "stations.xml sin nombres de comisarías en español")
+    _eup_ini_txt = (gta / "Plugins/EUP/presetoutfits.ini").read_text(encoding="utf-8-sig", errors="replace")
+    for _sec in ("[ES CNP Cazadora Male]", "[ES Guardia Civil Polo Male]", "[ES Policia Municipal Cazadora Male]"):
+        require(_sec in _eup_ini_txt, f"Falta preset EUP {_sec} en presetoutfits.ini")
 
     print(f"Mods habilitados {len(enabled)}, ES habilitados {len(es)}, archivos ES {len(streams)}")
     for error in errors:

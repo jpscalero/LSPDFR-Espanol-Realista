@@ -271,6 +271,7 @@ namespace EcoCore
 
                 if (_databaseManager != null)
                 {
+                    try { _database.Execute("PRAGMA optimize;"); } catch { }
                     try { _databaseManager.Dispose(); }
                     catch (Exception ex) { _logger.Error("Error while disposing the database manager.", ex); }
                 }

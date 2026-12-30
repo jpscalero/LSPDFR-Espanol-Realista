@@ -12,7 +12,7 @@ using System.Windows.Forms;
 namespace EcoCore.Plugin
 {
     /// <summary>Real implementation of the LSPDFR/RAGE bridge installed by the host.</summary>
-    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld, IEcoZoneContext, IEcoSceneWorld, IEcoStationMenu, IEcoEmergencyWork, IEcoStationInteriors, IEcoLiveContextProvider, IEcoStationWork
+    internal sealed class LspdfrBridgeImpl : ILspdfrBridge, IEcoStationWorld, IEcoZoneContext, IEcoSceneWorld, IEcoStationMenu, IEcoEmergencyWork, IEcoStationInteriors, IEcoLiveContextProvider, IEcoStationWork, IEcoOutfitWearer
     {
         private sealed class HudEntry
         {
@@ -524,6 +524,58 @@ namespace EcoCore.Plugin
             {
                 error = ex.Message;
                 Log("ApplyPlayerModelUniform '" + modelName + "' error: " + ex.Message);
+                return false;
+            }
+        }
+
+        public bool ApplyPlayerOutfit(EcoOutfitSpec spec, out string error)
+        {
+            error = null;
+            if (spec == null || string.IsNullOrWhiteSpace(spec.ModelName))
+            {
+                error = "Especificación de uniforme vacía.";
+                return false;
+            }
+            if (!ApplyPlayerModelUniform(spec.ModelName, false, out error))
+                return false;
+            try
+            {
+                Rage.Ped updated = PlayerCharacter();
+                if (updated == null || !updated.IsValid()) { error = "Jugador no disponible tras cambio de modelo."; return false; }
+
+                if (spec.Components != null)
+                {
+                    for (int i = 0; i < spec.Components.Length; i++)
+                    {
+                        int[] c = spec.Components[i];
+                        if (c == null || c.Length < 3) continue;
+                        try { Rage.Native.NativeFunction.Natives.SET_PED_COMPONENT_VARIATION(updated, c[0], c[1], c[2], 0); } catch { }
+                    }
+                }
+                // Clear common head/eye props before applying outfit props cleanly.
+                foreach (int propSlot in new[] { 0, 1, 2 })
+                {
+                    try { Rage.Native.NativeFunction.Natives.CLEAR_PED_PROP(updated, propSlot); } catch { }
+                }
+                if (spec.Props != null)
+                {
+                    for (int i = 0; i < spec.Props.Length; i++)
+                    {
+                        int[] pr = spec.Props[i];
+                        if (pr == null || pr.Length < 3 || pr[1] < 0) continue;
+                        try { Rage.Native.NativeFunction.Natives.SET_PED_PROP_INDEX(updated, pr[0], pr[1], pr[2], true); } catch { }
+                    }
+                }
+                if (spec.IsCop)
+                {
+                    try { Functions.SetPedAsCop(updated); } catch { }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                Log("ApplyPlayerOutfit '" + spec.Id + "' error: " + ex.Message);
                 return false;
             }
         }

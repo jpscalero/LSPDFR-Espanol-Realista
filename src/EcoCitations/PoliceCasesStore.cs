@@ -219,6 +219,30 @@ namespace EcoCore.Resources.EcoCitations
             }
         }
 
+        public void RecordDgtPointsHistory(string dni, string offenderName, string citationNumber, int beforePts, int afterPts, int deducted, string reason, string officerBadge, DateTimeOffset now)
+        {
+            if (string.IsNullOrWhiteSpace(dni)) return;
+            try
+            {
+                _core.Database.Execute(
+                    @"INSERT INTO dgt_points_history (citizen_dni, offender_name, citation_number, points_delta, points_before, points_after, reason, officer_badge, recorded_at_utc)
+                      VALUES (@dni, @name, @cit, @delta, @before, @after, @reason, @badge, @now)",
+                    EcoParams.From(new
+                    {
+                        dni = dni,
+                        name = offenderName ?? string.Empty,
+                        cit = citationNumber ?? string.Empty,
+                        delta = -Math.Abs(deducted),
+                        before = beforePts,
+                        after = afterPts,
+                        reason = reason ?? string.Empty,
+                        badge = officerBadge ?? string.Empty,
+                        now = now
+                    }));
+            }
+            catch { }
+        }
+
         public void InsertCitation(CitationDraft d, OfficerProfile officer, string number, string csv, double promptPayEur, int ptsBefore, int ptsAfter, string docPath, DateTimeOffset now)
         {
             _core.Database.Execute(@"INSERT INTO official_citations
@@ -448,9 +472,33 @@ CREATE TABLE IF NOT EXISTS official_documents (
     payload_json TEXT,
     created_at_utc TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS dgt_points_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    citizen_dni TEXT NOT NULL,
+    offender_name TEXT,
+    citation_number TEXT,
+    points_delta INTEGER NOT NULL,
+    points_before INTEGER NOT NULL,
+    points_after INTEGER NOT NULL,
+    reason TEXT,
+    officer_badge TEXT,
+    recorded_at_utc TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_police_cases_status ON police_cases(status);
 CREATE INDEX IF NOT EXISTS idx_official_citations_dni ON official_citations(offender_dni);
+CREATE INDEX IF NOT EXISTS idx_official_citations_plate ON official_citations(vehicle_plate);
 CREATE INDEX IF NOT EXISTS idx_official_docs_created ON official_documents(id DESC);
+CREATE INDEX IF NOT EXISTS idx_dgt_points_history_dni ON dgt_points_history(citizen_dni, id DESC);
+CREATE INDEX IF NOT EXISTS idx_case_events_case ON case_events(case_id, id DESC);
+CREATE VIEW IF NOT EXISTS v_active_police_cases AS
+SELECT c.case_number, c.contract_type, c.title, c.status, c.priority, c.station_id, c.officer_badge, c.location_street, c.updated_at_utc
+FROM police_cases c
+WHERE c.status NOT IN ('resuelto','archivado');
+CREATE VIEW IF NOT EXISTS v_revoked_drivers AS
+SELECT d.citizen_dni, MAX(d.offender_name) AS offender_name, MIN(d.points_after) AS min_points, COUNT(*) AS deductions, MAX(d.recorded_at_utc) AS last_event_utc
+FROM dgt_points_history d
+WHERE d.points_after <= 0
+GROUP BY d.citizen_dni;
 ";
     }
 }

@@ -22,14 +22,21 @@ namespace EcoCore.Resources.EcoAmbientAI
             "PALHIGH","PROCOB","RGLEN","RT68","SANCHIA","SANDY","SLAB","TATAMO","TONGVAH","TONGVAV","WINDF","ZANCUDO","ZQ_UAR"
         };
 
-        private static readonly string[] CnpModels = { "police", "c4stella", "police4", "policeb" };
-        private static readonly string[] PlModels = { "police2", "policeb" };
-        private static readonly string[] GcModels = { "sheriff", "pathfigc", "zafiradgt", "gcbmw" };
+        private static readonly HashSet<string> AtgcZones = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "PALHIGH", "SENORA", "CHIL", "TATIAMO", "LACT", "OBSERV", "GREASY"
+        };
 
-        /// <summary>Returns "CNP", "PL" or "GC". Unknown zones default to CNP (city) unless the profile says otherwise.</summary>
+        private static readonly string[] CnpModels = { "police", "c4stella", "cnpleon", "cnpaltea", "cnpjumpy", "police4", "police3", "policeb" };
+        private static readonly string[] PlModels = { "police2", "pmmc4", "pmmaltea", "pmmjumpy", "pmmleon", "pmmpathf", "policeb" };
+        private static readonly string[] GcModels = { "sheriff", "sheriff2", "pranger", "pathfigc", "pathfigar", "pathfiff", "gcaltea", "gcjumpy", "gcmondeo", "gcbmw" };
+        private static readonly string[] AtgcModels = { "zafiradgt", "gcbmw", "atgcleon", "atgcmond", "atgcjumpy", "pathfigc" };
+
+        /// <summary>Returns "CNP", "PL", "GC" or "ATGC". Unknown zones default to CNP (city) unless the profile says otherwise.</summary>
         public static string AgencyForZone(string zoneCode)
         {
             string z = (zoneCode ?? string.Empty).Trim().ToUpperInvariant();
+            if (AtgcZones.Contains(z)) return "ATGC";
             if (GcZones.Contains(z)) return "GC";
             if (PlZones.Contains(z)) return "PL";
             return "CNP";
@@ -39,7 +46,8 @@ namespace EcoCore.Resources.EcoAmbientAI
         {
             switch ((agency ?? string.Empty).ToUpperInvariant())
             {
-                case "GC": return "062";
+                case "GC":
+                case "ATGC": return "062";
                 case "PL": return "092";
                 default: return "091";
             }
@@ -49,7 +57,8 @@ namespace EcoCore.Resources.EcoAmbientAI
         {
             switch ((agency ?? string.Empty).ToUpperInvariant())
             {
-                case "GC": return "Guardia Civil / ATGC";
+                case "ATGC": return "Guardia Civil de Tráfico (ATGC)";
+                case "GC": return "Guardia Civil / Rural";
                 case "PL": return "Policía Local";
                 default: return "Policía Nacional";
             }
@@ -59,6 +68,7 @@ namespace EcoCore.Resources.EcoAmbientAI
         {
             switch ((agency ?? string.Empty).ToUpperInvariant())
             {
+                case "ATGC": return (string[])AtgcModels.Clone();
                 case "GC": return (string[])GcModels.Clone();
                 case "PL": return (string[])PlModels.Clone();
                 default: return (string[])CnpModels.Clone();
@@ -78,7 +88,21 @@ namespace EcoCore.Resources.EcoAmbientAI
 
     public enum AmbientStage { Idle = 0, Dispatched = 1, EnRoute = 2, OnScene = 3, Escalated = 4, Resolving = 5, Clearing = 6, Completed = 7, Failed = 8 }
 
-    public enum AmbientScenario { ArrestWarrantES = 0, CitizenAssistES = 1, StreetBrawlES = 2, TrafficAccidentES = 3, FalseAlarmES = 4, ArmedDisturbanceES = 5 }
+    public enum AmbientScenario
+    {
+        ArrestWarrantES = 0,
+        CitizenAssistES = 1,
+        StreetBrawlES = 2,
+        TrafficAccidentES = 3,
+        FalseAlarmES = 4,
+        ArmedDisturbanceES = 5,
+        RadSpeedTrapAtgc = 6,
+        AlcoholCheckpointGc = 7,
+        UrbanRobberyCnpPmm = 8,
+        RuralSepronaPoaching = 9,
+        DomesticUrgency091 = 10,
+        MultiAgencyCrashSamur = 11
+    }
 
     public sealed class AmbientSettings
     {
@@ -105,7 +129,9 @@ namespace EcoCore.Resources.EcoAmbientAI
         public static readonly AmbientScenario[] All =
         {
             AmbientScenario.ArrestWarrantES, AmbientScenario.CitizenAssistES, AmbientScenario.StreetBrawlES,
-            AmbientScenario.TrafficAccidentES, AmbientScenario.FalseAlarmES, AmbientScenario.ArmedDisturbanceES
+            AmbientScenario.TrafficAccidentES, AmbientScenario.FalseAlarmES, AmbientScenario.ArmedDisturbanceES,
+            AmbientScenario.RadSpeedTrapAtgc, AmbientScenario.AlcoholCheckpointGc, AmbientScenario.UrbanRobberyCnpPmm,
+            AmbientScenario.RuralSepronaPoaching, AmbientScenario.DomesticUrgency091, AmbientScenario.MultiAgencyCrashSamur
         };
 
         public static string DisplayName(AmbientScenario scenario)
@@ -117,6 +143,12 @@ namespace EcoCore.Resources.EcoAmbientAI
                 case AmbientScenario.StreetBrawlES: return "Riña en vía pública";
                 case AmbientScenario.TrafficAccidentES: return "Accidente de tráfico leve";
                 case AmbientScenario.FalseAlarmES: return "Aviso por falsa alarma";
+                case AmbientScenario.RadSpeedTrapAtgc: return "Control de velocidad cinemómetro (ATGC)";
+                case AmbientScenario.AlcoholCheckpointGc: return "Control preventivo alcoholemia y drogas";
+                case AmbientScenario.UrbanRobberyCnpPmm: return "Hurto/robo con coordinación CNP 091 y PMM 092";
+                case AmbientScenario.RuralSepronaPoaching: return "Actuación medioambiental rural SEPRONA (062)";
+                case AmbientScenario.DomesticUrgency091: return "Requerimiento urgente domiciliario (091)";
+                case AmbientScenario.MultiAgencyCrashSamur: return "Siniestro vial grave con SAMUR y Bomberos";
                 default: return "Altercado grave con posible huida";
             }
         }

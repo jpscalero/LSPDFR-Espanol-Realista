@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using EcoCore.API;
+using EcoCore.API.Events;
 
 namespace EcoCore.Resources.EcoComms
 {
@@ -104,11 +105,51 @@ namespace EcoCore.Resources.EcoComms
             List<string> roles = new List<string>(roleSequence);
             while (roles.Count > _maxTurns) roles.RemoveAt(roles.Count - 1);
 
+            PublishStarted(sid, ctx);
+
             ThreadPool.QueueUserWorkItem(delegate
             {
                 ProduceConversationWorker(sid, ctx, roles, startUtc, prerecordedOpenerPath, prerecordedDurationMs, prerecordedDsp, prerecordedService);
             });
             return sid;
+        }
+
+        private void PublishStarted(long sid, RadioSceneContext ctx)
+        {
+            try
+            {
+                if (_core != null && _core.Events != null)
+                    _core.Events.Publish(new RadioDialogueStartedEvent(sid, ctx.Topic ?? "patrulla", ctx.Corp ?? "CNP", ctx.PlayerCallsign ?? "Z-104", ctx.CentralName ?? "Sala 091"));
+            }
+            catch { }
+        }
+
+        private void PersistAndPublishTurn(long sid, PreparedTurn turn)
+        {
+            try
+            {
+                if (_core == null || turn == null || turn.Spec == null) return;
+                if (_core.Events != null)
+                    _core.Events.Publish(new RadioDialogueTurnEvent(sid, turn.TurnIndex, turn.Spec.Role, turn.Spec.SpeakerTag, turn.Spec.Service, turn.Spec.Text, turn.DurationMs));
+                if (_core.Database != null)
+                {
+                    _core.Database.Execute(
+                        @"INSERT INTO radio_dialogue_log (session_id, turn_index, speaker_role, speaker_tag, service, text_es, duration_ms, created_at_utc)
+                          VALUES (@sid, @idx, @role, @tag, @svc, @txt, @dur, @now)",
+                        EcoParams.From(new
+                        {
+                            sid = sid,
+                            idx = turn.TurnIndex,
+                            role = turn.Spec.Role ?? string.Empty,
+                            tag = turn.Spec.SpeakerTag ?? string.Empty,
+                            svc = turn.Spec.Service ?? string.Empty,
+                            txt = turn.Spec.Text ?? string.Empty,
+                            dur = turn.DurationMs,
+                            now = DateTimeOffset.UtcNow
+                        }));
+                }
+            }
+            catch { }
         }
 
         private void ProduceConversationWorker(
@@ -242,6 +283,7 @@ namespace EcoCore.Resources.EcoComms
                     audio.PlayCue("rt_" + next.SessionId + "_" + next.TurnIndex, next.WavPath, EcoAudioBus.Dispatch, 15000, dur, ptt, next.Spec.DspProfile);
                     _nextPlayUtc = nowUtc.AddMilliseconds(dur + Math.Max(150, next.Spec.PauseAfterMs));
                     _playedTurnsCount++;
+                    PersistAndPublishTurn(next.SessionId, next);
 
                     if (_core != null && _core.Log != null)
                         _core.Log.Info("EcoComms [RT #" + next.SessionId + " T" + next.TurnIndex + " · " + next.Spec.SpeakerTag + "]: " + next.Spec.Text);
@@ -250,7 +292,15 @@ namespace EcoCore.Resources.EcoComms
 
                 if (_sessionFinishedAdding && _readyTurns.Count == 0 && nowUtc >= _nextPlayUtc)
                 {
+                    long endedSid = _activeSessionId;
+                    int turns = _playedTurnsCount;
                     _activeSessionId = 0;
+                    try
+                    {
+                        if (_core != null && _core.Events != null)
+                            _core.Events.Publish(new RadioDialogueEndedEvent(endedSid, turns, "completed"));
+                    }
+                    catch { }
                 }
             }
         }

@@ -600,6 +600,11 @@ CREATE TABLE IF NOT EXISTS rms_bolos (
     created_at_utc TEXT NOT NULL,
     cleared_at_utc TEXT
 );
+CREATE INDEX IF NOT EXISTS idx_rms_citizens_dni ON rms_citizens(dni_nie);
+CREATE INDEX IF NOT EXISTS idx_rms_vehicles_owner ON rms_vehicles(owner_identifier);
+CREATE INDEX IF NOT EXISTS idx_rms_warrants_status ON rms_warrants(identifier, status);
+CREATE INDEX IF NOT EXISTS idx_rms_bolos_plate ON rms_bolos(plate, status);
+CREATE INDEX IF NOT EXISTS idx_rms_history_id ON rms_criminal_history(identifier);
 ";
     }
 }

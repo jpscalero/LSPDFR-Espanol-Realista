@@ -172,7 +172,10 @@ CREATE TABLE IF NOT EXISTS station_fleet_log (
                     Add(items, "workshop:tint_clear", "[Taller] Lunas transparentes (Rotulado Z)", "Restaura cristales claros reglamentarios de patrulla.", "CLARO");
                     if (availableGarageModels != null)
                         foreach (string model in availableGarageModels)
-                            Add(items, "spawn:" + model, "Sacar vehículo: " + FriendlyModelName(model), "Prepara unidad española en la plaza exterior de salida (" + model + ").", model.ToUpperInvariant());
+                        {
+                            string lbl = StationSpanishCatalog.ExtraFriendlyName(model) ?? FriendlyModelName(model);
+                            Add(items, "spawn:" + model, "Sacar vehículo: " + lbl, "Prepara unidad española en la plaza exterior de salida (" + model + ").", model.ToUpperInvariant());
+                        }
                     break;
             }
 
@@ -450,6 +453,17 @@ CREATE TABLE IF NOT EXISTS station_fleet_log (
 
         private void HandleUniform(string value, IEcoStationMenu menu, Action<string> notify)
         {
+            EcoOutfitSpec spec;
+            if (StationSpanishCatalog.TryGetOutfit(value, out spec))
+            {
+                IEcoOutfitWearer wearer = LspdfrBridge.Current as IEcoOutfitWearer;
+                string errOutfit = null;
+                if (wearer != null && wearer.ApplyPlayerOutfit(spec, out errOutfit))
+                    notify("Uniforme EUP equipado: " + spec.DisplayName);
+                else
+                    notify("No se pudo equipar '" + spec.DisplayName + "': " + (errOutfit ?? "no disponible"));
+                return;
+            }
             string model, label;
             bool headgear;
             if (!EcoStationsResource.TryResolveUniform(value, out model, out headgear, out label))
@@ -527,17 +541,20 @@ CREATE TABLE IF NOT EXISTS station_fleet_log (
             if (pick == 0)
             {
                 _core.Events.Publish(new RightsReadEvent(station.Agency, "Detenido en celda", "Art. 520 LECrim verificado en ronda"));
+                _core.Events.Publish(new PrisonerCustodyCheckEvent(station.Id, station.Agency, "Derechos Art. 520 LECrim verificados sin novedades", false, false));
                 notify("Ronda de calabozos: derechos Art. 520 LECrim y custodia verificados sin novedades.");
             }
             else if (pick == 1)
             {
                 _core.Events.Publish(new StationWorkEvent(station.Id, "cells", "cell_round_lawyer", "Detenido solicita comunicación con abogado de oficio durante ronda.", station.Agency));
+                _core.Events.Publish(new PrisonerCustodyCheckEvent(station.Id, station.Agency, "Asistencia letrada de oficio solicitada por detenido", false, true));
                 notify("Ronda de calabozos: detenido solicita asistencia letrada de oficio (registrado).");
             }
             else
             {
                 EcoVector3 pos = station.PointPosition ?? (LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : new EcoVector3());
                 _core.Events.Publish(new EmergencyServiceRequestedEvent(EmergencyService.Ems, "Atención sanitaria en calabozos de " + station.NameEs, pos, false, true));
+                _core.Events.Publish(new PrisonerCustodyCheckEvent(station.Id, station.Agency, "Incidencia médica detectada; SAMUR-PC despachado", true, false));
                 notify("Ronda de calabozos: incidencia médica detectada -> SAMUR-PC despachado.");
             }
         }
@@ -608,6 +625,7 @@ CREATE TABLE IF NOT EXISTS station_fleet_log (
             _core.Database.Execute("INSERT INTO station_fleet_log (station_id, vehicle_model, action, summary, logged_at_utc) VALUES (@s,'player_vehicle',@a,@sum,@now)",
                 EcoParams.From(new { s = station.Id, a = "workshop_" + mode, sum = summary, now = DateTimeOffset.UtcNow }));
             _core.Events.Publish(new StationWorkEvent(station.Id, "garage", "workshop_" + mode, summary, station.Agency));
+            _core.Events.Publish(new VehicleServicePerformedEvent(station.Id, mode, "player_vehicle", summary));
             notify(summary);
         }
 
@@ -631,7 +649,7 @@ CREATE TABLE IF NOT EXISTS station_fleet_log (
                 return;
             }
             spawnedVehicleHandle = handle;
-            string friendly = FriendlyModelName(model);
+            string friendly = StationSpanishCatalog.ExtraFriendlyName(model) ?? FriendlyModelName(model);
             _core.Database.Execute("INSERT INTO station_fleet_log (station_id, vehicle_model, action, summary, logged_at_utc) VALUES (@s,@m,'spawn',@sum,@now)",
                 EcoParams.From(new { s = station.Id, m = model, sum = "Vehículo preparado: " + friendly, now = DateTimeOffset.UtcNow }));
             if (SafeTable("career_fleet"))
@@ -684,11 +702,14 @@ CREATE TABLE IF NOT EXISTS station_fleet_log (
 
         private static void AddUniformItems(List<StationMenuItem> items)
         {
-            Add(items, "uniform:cnp", "Uniforme Policía Nacional (CNP UPR)", "Patrulla Seguridad Ciudadana / UPR.");
-            Add(items, "uniform:cnp_gorra", "Uniforme Policía Nacional (CNP + Gorra)", "Patrulla con prenda de cabeza.");
-            Add(items, "uniform:uip", "Uniforme UIP Antidisturbios (CNP)", "Uniforme de intervención y chaleco táctico.");
-            Add(items, "uniform:gc", "Uniforme Guardia Civil (USECIC)", "Patrulla rural y seguridad ciudadana GC.");
-            Add(items, "uniform:samur", "Uniforme SAMUR-PC (Sanitario)", "Equipación de emergencias sanitarias.");
+            Add(items, "uniform:cnp", "Ped Policía Nacional (CNP UPR)", "Patrulla Seguridad Ciudadana / UPR.");
+            Add(items, "uniform:cnp_gorra", "Ped Policía Nacional (CNP + Gorra)", "Patrulla con prenda de cabeza.");
+            Add(items, "uniform:pmm", "Ped Policía Municipal de Madrid (PMM 092)", "Patrulla urbana Madrid 092.");
+            Add(items, "uniform:uip", "Ped UIP Antidisturbios (CNP)", "Uniforme de intervención y chaleco táctico.");
+            Add(items, "uniform:gc", "Ped Guardia Civil (USECIC)", "Patrulla rural y seguridad ciudadana GC.");
+            Add(items, "uniform:samur", "Ped SAMUR-PC (Sanitario)", "Equipación de emergencias sanitarias.");
+            foreach (EcoOutfitSpec spec in StationSpanishCatalog.AllOutfits())
+                Add(items, "uniform:" + spec.Id, spec.DisplayName, spec.Description, "EUP");
             Add(items, "uniform:freemode_m", "Modo EUP Freemode Hombre (+ EUPMenu)", "Cambia a ped freemode hombre para usar el menú '+'.");
             Add(items, "uniform:freemode_f", "Modo EUP Freemode Mujer (+ EUPMenu)", "Cambia a ped freemode mujer para usar el menú '+'.");
         }

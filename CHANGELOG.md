@@ -1,6 +1,27 @@
 # Historial completo de cambios (`CHANGELOG`)
 
-Registro técnico cronológico de **LSPDFR Español Realista · EcoSystem**, desde la creación inicial de la arquitectura modular hasta la versión **v5.0.0**.
+Registro técnico cronológico de **LSPDFR Español Realista · EcoSystem**, desde la creación inicial de la arquitectura modular hasta la versión **v6.0.0**.
+
+---
+
+## [v6.0.0] — Flota Española Completa, Taxi de Madrid, Sirenas Vama AS-320, Uniformes EUP/Peds y Comisarías 100 % Españolas
+
+### Añadido
+- **Jurisdicción española estricta ciudad / rural / autovía (`build/spanish_agencies.py` + `config/agencies_es/`)**
+  - Separación real entre **Policía Nacional (`091`) + Policía Municipal de Madrid (`092`)** en `LosSantosCity`, **Guardia Civil (`062`) + SEPRONA** en `LosSantosCounty` / `BlaineCounty` (sin modelos LSPD urbanos residuales) y **Guardia Civil de Tráfico (`ATGC`)** en carreteras (`StatePatrol` / `CustomRegions`).
+  - Integración completa de `Loadout` y `SpecialUnit` (`Unidad Motorizada` con `policeb` en ciudad y `gcbmw` en condados, `Supervisor`, `Unidad Interceptora`, `LocalAir` rural con `gcheli` y eliminación de `fbi2` en unidades SWAT).
+- **14 vehículos nuevos españoles + Taxi de Madrid (`build/build_spanish_fleet.py`) + 13 nuevos VCF ELS (`config/els_es/`)**
+  - Flota add-on LML modular (`ES_CNP_Flota_Addon`, `ES_PMM_Flota_Addon`, `ES_GC_Flota_Addon`, `ES_Bomberos_Mapfre_Addon`, `ES_Taxi_Madrid`): `cnpleon`, `cnpmondeo`, `cnpjumpyuip`, `policet`, `pmmc4`, `pmmaltea`, `pmmjumpy`, `pmmpathf`, `gcaltea`, `gcjumpy`, `gcmondeo`, `sheriff2`, `pranger`, `gcheli` (EC-145 SAER), `atgcleon`, `atgcmond`, `atgcjumpy`, `firetruk` (Autobomba española), `towtruck2` (Grúa Plataforma Mapfre) y **`taxi`** (Taxi de Madrid blanco con franja roja).
+  - **28 archivos VCF ELS** en azul/ámbar reglamentario alineados con los huesos reales de cada modelo y sincronizados en `StationSpanishCatalog` (42 modelos en garaje).
+- **Sirenas reales españolas (`build/build_spanish_sirens.py` + `build/rpf_audit/AwcAudit.cs`)**
+  - Paquete LML `ES_Sirenas_Espanolas` reemplazando los 14 streams principales de `audio:/sfx/resident/vehicles.awc` (`EasyInstall/Resources/FileReplacement`): **Vama AS-320** Wail/Yelp, bitonos **Hi-Lo** europeos (CNP, Guardia Civil, SAMUR, Bomberos) y airhorn sintetizados sin cortes de bucle.
+- **Uniformes españoles base, placas EUP `.ydr` y 29 presets (`build/build_spanish_uniforms.py`)**
+  - `ES_Peds_Espana`: texturas españolas reales sobre `s_m_y_hwaycop_01` (ATGC alta visibilidad), `s_f_y_cop_01` (CNP Mujer), `s_f_y_sheriff_01` (GC Mujer), `s_m_y_ranger_01` y `s_f_y_ranger_01` (Policía Municipal de Madrid).
+  - `ES_EUP_Espana_Pack`: 8 placas físicas españolas `.ydr` + `+hidr.ytd`, cazadoras, polos técnicos, chalecos UIP/USECIC/GEO/PMM, gorras y cinturones para `mp_m_freemode_01` / `mp_f_freemode_01`, 13 nuevos presets en `Plugins\EUP\presetoutfits.ini` (29 en total bajo `ESPANA`) y 8 nuevos conjuntos en `StationSpanishCatalog`.
+- **Comisarías y señalética 100 % españolas (`build/build_spanish_stations_branding.py` + `build/rpf_audit/VehicleAudit.cs`)**
+  - Soporte completo `ydr-list` / `ydr-export` / `ydr-import` con `CodeWalker.Core` para editar texturas embebidas en `.ydr` además de `.ytd`.
+  - Sustitución de escudos LSPD/Sheriff, banderas de EE. UU., murales y placas de salas en `MissionRowPD_MLO`, `PaletoSheriff_MLO` y comisarías base (`ES_Comisarias_CNP_Branding`), además de los 19 nombres de comisaría en `lspdfr/data/stations.xml` y `outfits.xml`.
+- **Suite ampliada a 189/189 pruebas xUnit (`tests/EcoCore.Tests/UpgradesV6Tests.cs`)** y cobertura integral en `build/verify_lml_v4.py` (**37 mods habilitados, 31 packs ES**).
 
 ---
 

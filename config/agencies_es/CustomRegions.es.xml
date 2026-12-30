@@ -1,37 +1,37 @@
 <UltimateBackup>
   <LocalPatrol>
-    <CustomRegion label="Los Santos Airport">
+    <CustomRegion label="Aeropuerto Madrid-Barajas (CNP)">
       <Zones>
         <Zone>AIRP</Zone>
       </Zones>
-      <VehicleSet chance="40">
+      <VehicleSet chance="45">
         <Vehicles>
-          <Vehicle chance="70" color="White" pax="1" pax_chance="25">police</Vehicle>
-          <Vehicle chance="30" color="White" pax="1" pax_chance="25">fbi2</Vehicle>
+          <Vehicle chance="40">police</Vehicle>
+          <Vehicle chance="30">cnpleon</Vehicle>
+          <Vehicle chance="30">c4stella</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_M_M_CIASEC_01</Ped>
+          <Ped chance="75">s_m_y_cop_01</Ped>
+          <Ped chance="25">s_f_y_cop_01</Ped>
         </Peds>
       </VehicleSet>
-      <VehicleSet chance="60">
+      <VehicleSet chance="55">
         <Vehicles>
-          <Vehicle chance="15">police</Vehicle>
-          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="50">police3</Vehicle>
+          <Vehicle chance="50">cnpjumpyuip</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="90" comp_shirt="2" comp_accessories="2" prop_hats="1" prop_glasses="4">S_M_Y_COP_01</Ped>
-          <Ped chance="10" comp_shirt="2" comp_accessories="2" prop_hats="1">S_F_Y_COP_01</Ped>
+          <Ped chance="80" comp_shirt="2" comp_accessories="2" prop_hats="1">S_M_Y_COP_01</Ped>
+          <Ped chance="20" comp_shirt="2" comp_accessories="2" prop_hats="1">S_F_Y_COP_01</Ped>
         </Peds>
       </VehicleSet>
     </CustomRegion>
-    <CustomRegion label="San Andreas Parks">
+    <CustomRegion label="Guardia Civil Rural y SEPRONA">
       <Zones>
         <Zone>CANNY</Zone>
         <Zone>MTCHIL</Zone>
         <Zone>CMSW</Zone>
         <Zone>SANCHIA</Zone>
-        <Zone>LACT</Zone>
-        <Zone>TATAMO</Zone>
         <Zone>CCREAK</Zone>
         <Zone>MTGORDO</Zone>
         <Zone>MTJOSE</Zone>
@@ -40,30 +40,55 @@
       </Zones>
       <VehicleSet>
         <Vehicles>
-          <Vehicle chance="80" pax="1" pax_chance="25">police</Vehicle>
-          <Vehicle chance="20" color="-16772601">fbi2</Vehicle>
+          <Vehicle chance="35">pranger</Vehicle>
+          <Vehicle chance="35">pathfigc</Vehicle>
+          <Vehicle chance="30">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="90">S_M_Y_RANGER_01</Ped>
-          <Ped chance="10">S_F_Y_RANGER_01</Ped>
+          <Ped chance="80">S_M_Y_SHERIFF_01</Ped>
+          <Ped chance="20">S_F_Y_SHERIFF_01</Ped>
         </Peds>
       </VehicleSet>
     </CustomRegion>
-    <CustomRegion label="High Crime Areas">
+    <CustomRegion label="Distrito Policía Municipal Madrid">
+      <Zones>
+        <Zone>DELPE</Zone>
+        <Zone>DELBE</Zone>
+        <Zone>VCANA</Zone>
+        <Zone>VESP</Zone>
+        <Zone>BEACH</Zone>
+        <Zone>MORN</Zone>
+        <Zone>ROCKF</Zone>
+      </Zones>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle chance="30">police2</Vehicle>
+          <Vehicle chance="25">pmmc4</Vehicle>
+          <Vehicle chance="20">pmmaltea</Vehicle>
+          <Vehicle chance="15">pmmpathf</Vehicle>
+          <Vehicle chance="10">pmmjumpy</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="75">S_M_Y_RANGER_01</Ped>
+          <Ped chance="25">S_F_Y_RANGER_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </CustomRegion>
+    <CustomRegion label="Zonas Alta Seguridad CNP / UIP">
       <Zones>
         <Zone>DAVIS</Zone>
         <Zone>STRAW</Zone>
       </Zones>
       <VehicleSet>
         <Vehicles>
-          <Vehicle chance="15">police</Vehicle>
-          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="30">cnpjumpyuip</Vehicle>
+          <Vehicle chance="25">cnpleon</Vehicle>
+          <Vehicle chance="25">police</Vehicle>
+          <Vehicle chance="20">cnpmondeo</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="10" comp_shirt="2" comp_accessories="2" comp_tasks="3" prop_hats="1" prop_glasses="4">S_M_Y_COP_01</Ped>
-          <Ped chance="30" comp_shirt="2" comp_tasks="3" prop_glasses="1">S_M_Y_COP_01</Ped>
-          <Ped chance="30" comp_tasks="3" prop_glasses="2">S_M_Y_COP_01</Ped>
-          <Ped chance="30" comp_tasks="3" prop_glasses="3">S_M_Y_COP_01</Ped>
+          <Ped chance="75" comp_shirt="2" comp_accessories="2" comp_tasks="3" prop_hats="1">S_M_Y_COP_01</Ped>
+          <Ped chance="25">S_F_Y_COP_01</Ped>
         </Peds>
         <NonLethals>
           <NonLethal>WEAPON_STUNGUN</NonLethal>
@@ -80,5 +105,29 @@
       </VehicleSet>
     </CustomRegion>
   </LocalPatrol>
-  <StatePatrol />
+  <StatePatrol>
+    <CustomRegion label="Guardia Civil de Tráfico Autovías">
+      <Zones>
+        <Zone>PALHIGH</Zone>
+        <Zone>SENORA</Zone>
+        <Zone>LACT</Zone>
+        <Zone>TATAMO</Zone>
+        <Zone>OBSERV</Zone>
+        <Zone>GREASY</Zone>
+      </Zones>
+      <VehicleSet>
+        <Vehicles>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="25">atgcleon</Vehicle>
+          <Vehicle chance="25">atgcmond</Vehicle>
+          <Vehicle chance="10">atgcjumpy</Vehicle>
+          <Vehicle chance="10">gcbmw</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="85">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="15">S_F_Y_SHERIFF_01</Ped>
+        </Peds>
+      </VehicleSet>
+    </CustomRegion>
+  </StatePatrol>
 </UltimateBackup>

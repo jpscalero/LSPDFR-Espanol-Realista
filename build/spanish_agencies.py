@@ -78,7 +78,9 @@ def fallback(key, old=""):
     if key.endswith("_asu"):
         return "polmav"
     if key == "lssd_motor":
-        return "policeb"
+        return "gcbmw" if "gcbmw" in VANILLA else "policeb"
+    if key == "pmm":
+        return "police2"
     if key == "lspd_motor":
         return "policeb"
     if key == "lspd_transport":
@@ -99,6 +101,17 @@ def fallback(key, old=""):
 def resolve_context_key(node, current_key, section_tag, special_name):
     if node.tag == "Agency" and node.find("ScriptName") is not None:
         return node.findtext("ScriptName", "").lower(), section_tag, special_name
+    if node.tag == "Loadout":
+        lname = (node.findtext("Name") or "").lower()
+        if "local" in lname or "municipal" in lname:
+            return "pmm", section_tag, special_name
+        if "motor" in lname:
+            return ("lssd_motor" if current_key == "lssd" else ("lssd_motor" if current_key == "sahp" else "lspd_motor")), section_tag, special_name
+        if "transport" in lname:
+            return ("lssd_transport" if current_key == "lssd" else "lspd_transport"), section_tag, special_name
+        if "off road" in lname:
+            return ("lssd_swat" if current_key == "lssd" else ("sahp" if current_key == "sahp" else "lspd_transport")), section_tag, special_name
+        return current_key, section_tag, special_name
     if node.tag in REGIONS:
         return REGIONS[node.tag], node.tag, special_name
     if node.tag == "SpecialUnit":
@@ -122,16 +135,41 @@ def resolve_context_key(node, current_key, section_tag, special_name):
         return "lspd", section_tag, sname
     if node.tag == "CustomRegion":
         label = (node.get("label") or "").lower()
-        if "park" in label:
+        if "park" in label or "seprona" in label:
             return "sapr", section_tag, special_name
+        if "tráfico" in label or "trafico" in label or "carretera" in label:
+            return "sahp", section_tag, special_name
+        if "municipal" in label or "local" in label:
+            return "pmm", section_tag, special_name
+        if "aeropuerto" in label or "alta seguridad" in label:
+            return "lspd", section_tag, special_name
         return current_key, section_tag, special_name
     if node.tag in ("LosSantosCounty", "BlaineCounty"):
-        if special_name and ("motorizada" in special_name.lower() or "motor" in special_name.lower()):
-            return "lssd_motor", section_tag, special_name
+        if special_name:
+            low = special_name.lower()
+            if "motor" in low:
+                return "lssd_motor", section_tag, special_name
+            if "air ambulance" in low:
+                return "air_ems", section_tag, special_name
+            if "air swat" in low:
+                return "lssd_asu", section_tag, special_name
+            if "military" in low:
+                return "military", section_tag, special_name
+            if "fib" in low:
+                return "fib", section_tag, special_name
+            if "medic" in low or "fire" in low:
+                return current_key, section_tag, special_name
+            if "intercep" in low:
+                return "sahp", section_tag, special_name
+            return "lssd", section_tag, special_name
+        if section_tag == "LocalAir":
+            return "lssd_asu", section_tag, special_name
         if section_tag in ("LocalPatrol", "FemaleLocalPatrol", "K9LocalPatrol", "PoliceTransport"):
             return "lssd", section_tag, special_name
         if section_tag == "LocalSWAT":
             return "lssd_swat", section_tag, special_name
+        if section_tag in ("StatePatrol", "FemaleStatePatrol", "K9StatePatrol"):
+            return "sahp", section_tag, special_name
     elif node.tag == "NorthYankton":
         if section_tag in ("LocalPatrol", "FemaleLocalPatrol", "K9LocalPatrol"):
             return "lssd", section_tag, special_name
@@ -154,8 +192,12 @@ def visit(node, key, models, available, apply_models, rotation=None, section_tag
             m.lower() for m in models.get(key, [])
             if isinstance(m, str) and re.fullmatch(r"[a-z0-9_]+", m.lower()) and m.lower() in available
         ]
+        if not chosen and key == "pmm":
+            chosen = [m.lower() for m in models.get("lspd", []) if isinstance(m, str) and re.fullmatch(r"[a-z0-9_]+", m.lower()) and m.lower() in available]
+        if not chosen and key == "lssd_asu":
+            chosen = [m.lower() for m in models.get("lssd", []) if isinstance(m, str) and m.lower() in available]
         if apply_models and chosen:
-            if old == "policet" and "policet" in available:
+            if old == "policet" and "policet" in available and key not in ("lssd", "lssd_swat", "lssd_motor"):
                 node.text = "policet"
             elif old == "police2" and key == "lspd" and "police2" in available:
                 node.text = "police2"

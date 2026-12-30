@@ -1,90 +1,63 @@
 <UltimateBackup>
   <LocalPatrol>
     <LosSantosCity>
-      <VehicleSet>
+      <VehicleSet chance="65">
         <Vehicles>
-          <Vehicle chance="35">police</Vehicle>
-          <Vehicle chance="25">c4stella</Vehicle>
-          <Vehicle chance="20">police4</Vehicle>
-          <Vehicle chance="20">police2</Vehicle>
+          <Vehicle chance="25">police</Vehicle>
+          <Vehicle chance="20">c4stella</Vehicle>
+          <Vehicle chance="25">cnpleon</Vehicle>
+          <Vehicle chance="15">cnpmondeo</Vehicle>
+          <Vehicle chance="15">police4</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="40" comp_pants="36" comp_shoes="26" comp_accessories="59" comp_shirtoverlay="56">s_m_y_cop_01</Ped>
-          <Ped chance="25" comp_shirt="2" comp_accessories="2" prop_hats="1" prop_glasses="4">S_M_Y_COP_01</Ped>
-          <Ped chance="25" random_props="True">S_M_Y_COP_01</Ped>
-          <Ped chance="5" comp_shirt="15" comp_pants="35" comp_shoes="26" comp_accessories="36" comp_shirtoverlay="49">s_f_y_cop_01</Ped>
-          <Ped chance="5" comp_shirt="2" comp_accessories="2" prop_hats="0">S_F_Y_COP_01</Ped>
-          <!-- peds with rain outfit will be chosen when the weather is rainy. The chance is grouped separately -->
-          <Ped rain_outfit="true" chance="90" comp_pants="36" comp_shoes="26" comp_accessories="6" comp_shirtoverlay="218" tex_shirtoverlay="6" prop_hats="47">s_m_y_cop_01</Ped>
-          <Ped rain_outfit="true" chance="10" comp_shirt="15" comp_pants="35" comp_shoes="26" comp_shirtoverlay="191" tex_shirtoverlay="4">s_f_y_cop_01</Ped>
-          <!-- peds with snow outfit will be chosen when the weather is snowy. The chance is grouped separately -->
-          <Ped snow_outfit="true" chance="90" comp_shirt="18" comp_pants="36" comp_shoes="26" comp_accessories="28" comp_shirtoverlay="71" tex_shirtoverlay="10" prop_hats="47">s_m_y_cop_01</Ped>
-          <Ped snow_outfit="true" chance="10" comp_shirt="15" comp_pants="35" comp_shoes="26" comp_accessories="102" comp_shirtoverlay="66" tex_shirtoverlay="11" prop_hats="47">s_f_y_cop_01</Ped>
+          <Ped chance="65">s_m_y_cop_01</Ped>
+          <Ped chance="35">s_f_y_cop_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="90" comp_1="COMPONENT_AT_PI_FLSH">WEAPON_PISTOL</HandGun>
-          <HandGun chance="10" comp_1="COMPONENT_AT_PI_FLSH">WEAPON_COMBATPISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67" comp_1="COMPONENT_AT_AR_FLSH">WEAPON_CARBINERIFLE</LongGun>
-          <LongGun chance="33" comp_1="COMPONENT_AT_AR_FLSH">WEAPON_PUMPSHOTGUN</LongGun>
-        </LongGuns>
+      </VehicleSet>
+      <VehicleSet chance="35">
+        <Vehicles>
+          <Vehicle chance="25">police2</Vehicle>
+          <Vehicle chance="25">pmmc4</Vehicle>
+          <Vehicle chance="20">pmmaltea</Vehicle>
+          <Vehicle chance="15">pmmjumpy</Vehicle>
+          <Vehicle chance="15">pmmpathf</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="65">s_m_y_ranger_01</Ped>
+          <Ped chance="35">s_f_y_ranger_01</Ped>
+        </Peds>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="22">police</Vehicle>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="4">sheriff</Vehicle>
-          <Vehicle chance="4">sheriff2</Vehicle>
+          <Vehicle chance="22">sheriff</Vehicle>
+          <Vehicle chance="20">sheriff2</Vehicle>
+          <Vehicle chance="20">gcaltea</Vehicle>
+          <Vehicle chance="18">gcmondeo</Vehicle>
+          <Vehicle chance="10">pathfigc</Vehicle>
+          <Vehicle chance="10">gcjumpy</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="90" comp_shirt="2" prop_hats="1" prop_glasses="2">S_M_Y_SHERIFF_01</Ped>
-          <Ped chance="10" comp_shirt="2" prop_hats="1">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="65">s_m_y_sheriff_01</Ped>
+          <Ped chance="35">s_f_y_sheriff_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="90" comp_1="COMPONENT_AT_PI_FLSH">WEAPON_PISTOL</HandGun>
-          <HandGun chance="10" comp_1="COMPONENT_AT_PI_FLSH">WEAPON_COMBATPISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67" comp_1="COMPONENT_AT_AR_FLSH">WEAPON_CARBINERIFLE</LongGun>
-          <LongGun chance="33" comp_1="COMPONENT_AT_AR_FLSH">WEAPON_PUMPSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="22">police</Vehicle>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="4">sheriff</Vehicle>
-          <Vehicle chance="4">sheriff2</Vehicle>
+          <Vehicle chance="22">sheriff</Vehicle>
+          <Vehicle chance="20">sheriff2</Vehicle>
+          <Vehicle chance="20">gcaltea</Vehicle>
+          <Vehicle chance="18">gcmondeo</Vehicle>
+          <Vehicle chance="10">pathfigc</Vehicle>
+          <Vehicle chance="10">gcjumpy</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="90" comp_shirt="2" prop_hats="1" prop_glasses="2">S_M_Y_SHERIFF_01</Ped>
-          <Ped chance="10" comp_shirt="2" prop_hats="1">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="65">s_m_y_sheriff_01</Ped>
+          <Ped chance="35">s_f_y_sheriff_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="90" comp_1="COMPONENT_AT_PI_FLSH">WEAPON_PISTOL</HandGun>
-          <HandGun chance="10" comp_1="COMPONENT_AT_PI_FLSH">WEAPON_COMBATPISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67" comp_1="COMPONENT_AT_AR_FLSH">WEAPON_CARBINERIFLE</LongGun>
-          <LongGun chance="33" comp_1="COMPONENT_AT_AR_FLSH">WEAPON_PUMPSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </BlaineCounty>
     <NorthYankton>
@@ -116,60 +89,66 @@
     <LosSantosCity>
       <VehicleSet chance="80">
         <Vehicles>
-          <Vehicle chance="50">zafiradgt</Vehicle>
-          <Vehicle chance="30">sheriff</Vehicle>
-          <Vehicle chance="20">pathfigc</Vehicle>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="30">atgcleon</Vehicle>
+          <Vehicle chance="25">atgcmond</Vehicle>
+          <Vehicle chance="15">atgcjumpy</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_shirt="1" comp_pants="2" comp_decals="1" prop_glasses="2" tex_glasses="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="75">s_m_y_hwaycop_01</Ped>
+          <Ped chance="25">s_f_y_sheriff_01</Ped>
         </Peds>
       </VehicleSet>
       <VehicleSet chance="20">
         <Vehicles>
-          <Vehicle>gcbmw</Vehicle>
+          <Vehicle chance="100">gcbmw</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="2" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="100">s_m_y_hwaycop_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
-      <VehicleSet chance="80">
+      <VehicleSet spawn_distance="150" chance="80">
         <Vehicles>
-          <Vehicle chance="50">zafiradgt</Vehicle>
-          <Vehicle chance="30">sheriff</Vehicle>
-          <Vehicle chance="20">pathfigc</Vehicle>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="30">atgcleon</Vehicle>
+          <Vehicle chance="25">atgcmond</Vehicle>
+          <Vehicle chance="15">atgcjumpy</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_pants="2" comp_decals="1" prop_glasses="2" tex_glasses="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="75">s_m_y_hwaycop_01</Ped>
+          <Ped chance="25">s_f_y_sheriff_01</Ped>
         </Peds>
       </VehicleSet>
-      <VehicleSet chance="20">
+      <VehicleSet spawn_distance="150" chance="20">
         <Vehicles>
-          <Vehicle>gcbmw</Vehicle>
+          <Vehicle chance="100">gcbmw</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="2" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="100">s_m_y_hwaycop_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
-      <VehicleSet chance="80">
+      <VehicleSet spawn_distance="150" chance="80">
         <Vehicles>
-          <Vehicle chance="50">zafiradgt</Vehicle>
-          <Vehicle chance="30">sheriff</Vehicle>
-          <Vehicle chance="20">pathfigc</Vehicle>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="30">atgcleon</Vehicle>
+          <Vehicle chance="25">atgcmond</Vehicle>
+          <Vehicle chance="15">atgcjumpy</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_pants="2" comp_decals="1" prop_glasses="2" tex_glasses="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="75">s_m_y_hwaycop_01</Ped>
+          <Ped chance="25">s_f_y_sheriff_01</Ped>
         </Peds>
       </VehicleSet>
-      <VehicleSet chance="20">
+      <VehicleSet spawn_distance="150" chance="20">
         <Vehicles>
-          <Vehicle>gcbmw</Vehicle>
+          <Vehicle chance="100">gcbmw</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_shirt="2" comp_pants="1" comp_decals="2" prop_glasses="1" tex_glasses="2" prop_hats="1">S_M_Y_HWAYCOP_01</Ped>
+          <Ped chance="100">s_m_y_hwaycop_01</Ped>
         </Peds>
       </VehicleSet>
     </BlaineCounty>
@@ -188,69 +167,41 @@
   </StatePatrol>
   <LocalSWAT>
     <LosSantosCity>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100" color="black">fbi2</Vehicle>
+          <Vehicle chance="45">cnpjumpyuip</Vehicle>
+          <Vehicle chance="35">police3</Vehicle>
+          <Vehicle chance="20">riot</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+          <Ped chance="100">S_M_Y_SWAT_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
-          <HandGun chance="25">WEAPON_PISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
-          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">sheriff2</Vehicle>
+          <Vehicle chance="45">gcjumpy</Vehicle>
+          <Vehicle chance="30">pathfigar</Vehicle>
+          <Vehicle chance="25">pathfiff</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+          <Ped chance="60">s_m_y_sheriff_01</Ped>
+          <Ped chance="40">S_M_Y_SWAT_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
-          <HandGun chance="25">WEAPON_PISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
-          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">sheriff2</Vehicle>
+          <Vehicle chance="45">gcjumpy</Vehicle>
+          <Vehicle chance="30">pathfigar</Vehicle>
+          <Vehicle chance="25">pathfiff</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_decals="1" tex_decals="1" prop_hats="1">S_M_Y_SWAT_01</Ped>
+          <Ped chance="60">s_m_y_sheriff_01</Ped>
+          <Ped chance="40">S_M_Y_SWAT_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
-          <HandGun chance="25">WEAPON_PISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
-          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </BlaineCounty>
     <NorthYankton>
@@ -281,67 +232,39 @@
     <LosSantosCity>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="7" pax_chance="100">fbi2</Vehicle>
+          <Vehicle chance="45">cnpjumpyuip</Vehicle>
+          <Vehicle chance="35">police3</Vehicle>
+          <Vehicle chance="20">riot</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_decals="1" tex_decals="2" prop_hats="1">S_M_Y_SWAT_01</Ped>
+          <Ped chance="100">S_M_Y_SWAT_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
-          <HandGun chance="25">WEAPON_PISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
-          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
-      <VehicleSet spawn_distance="200">
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="7" pax_chance="100">fbi2</Vehicle>
+          <Vehicle chance="45">gcjumpy</Vehicle>
+          <Vehicle chance="30">pathfigar</Vehicle>
+          <Vehicle chance="25">pathfiff</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_decals="1" tex_decals="2" prop_hats="1">S_M_Y_SWAT_01</Ped>
+          <Ped chance="60">s_m_y_sheriff_01</Ped>
+          <Ped chance="40">S_M_Y_SWAT_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
-          <HandGun chance="25">WEAPON_PISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
-          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
-      <VehicleSet spawn_distance="200">
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle pax="7" pax_chance="100">fbi2</Vehicle>
+          <Vehicle chance="45">gcjumpy</Vehicle>
+          <Vehicle chance="30">pathfigar</Vehicle>
+          <Vehicle chance="25">pathfiff</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_decals="1" tex_decals="2" prop_hats="1">S_M_Y_SWAT_01</Ped>
+          <Ped chance="60">s_m_y_sheriff_01</Ped>
+          <Ped chance="40">S_M_Y_SWAT_01</Ped>
         </Peds>
-        <NonLethals>
-          <NonLethal>WEAPON_STUNGUN</NonLethal>
-          <NonLethal>WEAPON_NIGHTSTICK</NonLethal>
-        </NonLethals>
-        <HandGuns>
-          <HandGun chance="75">WEAPON_COMBATPISTOL</HandGun>
-          <HandGun chance="25">WEAPON_PISTOL</HandGun>
-        </HandGuns>
-        <LongGuns>
-          <LongGun chance="67">WEAPON_ADVANCEDRIFLE</LongGun>
-          <LongGun chance="33">WEAPON_ASSAULTSHOTGUN</LongGun>
-        </LongGuns>
       </VehicleSet>
     </BlaineCounty>
     <NorthYankton>
@@ -371,7 +294,7 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle livery="1" pax="1" pax_chance="100">polmav</Vehicle>
+          <Vehicle>polmav</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_tasks="2" prop_hats="1">S_M_Y_PILOT_01</Ped>
@@ -381,7 +304,7 @@
     <LosSantosCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle livery="1" pax="1" pax_chance="100">polmav</Vehicle>
+          <Vehicle>gcheli</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_tasks="2" prop_hats="1">S_M_Y_PILOT_01</Ped>
@@ -391,7 +314,7 @@
     <BlaineCounty>
       <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle livery="1" pax="1" pax_chance="100">polmav</Vehicle>
+          <Vehicle>gcheli</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_tasks="2" prop_hats="1">S_M_Y_PILOT_01</Ped>
@@ -413,7 +336,7 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">polmav</Vehicle>
+          <Vehicle>polmav</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_decals="1" tex_decals="2" prop_hats="1">S_M_Y_SWAT_01</Ped>
@@ -423,7 +346,7 @@
     <LosSantosCounty>
       <VehicleSet>
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">polmav</Vehicle>
+          <Vehicle>gcheli</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_decals="1" tex_decals="2" prop_hats="1">S_M_Y_SWAT_01</Ped>
@@ -433,7 +356,7 @@
     <BlaineCounty>
       <VehicleSet>
         <Vehicles>
-          <Vehicle pax="3" pax_chance="100">polmav</Vehicle>
+          <Vehicle>gcheli</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_decals="1" tex_decals="2" prop_hats="1">S_M_Y_SWAT_01</Ped>
@@ -453,39 +376,51 @@
   </NooseAir>
   <FemaleLocalPatrol>
     <LosSantosCity>
-      <VehicleSet>
+      <VehicleSet chance="65">
         <Vehicles>
-          <Vehicle chance="10">police</Vehicle>
+          <Vehicle chance="25">police</Vehicle>
+          <Vehicle chance="25">c4stella</Vehicle>
+          <Vehicle chance="25">cnpleon</Vehicle>
+          <Vehicle chance="25">police4</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="60" comp_shirt="15" comp_pants="35" comp_shoes="26" comp_accessories="36" comp_shirtoverlay="49">s_f_y_cop_01</Ped>
-          <Ped chance="40" prop_hats="0">S_F_Y_COP_01</Ped>
+          <Ped chance="100">s_f_y_cop_01</Ped>
+        </Peds>
+      </VehicleSet>
+      <VehicleSet chance="35">
+        <Vehicles>
+          <Vehicle chance="35">police2</Vehicle>
+          <Vehicle chance="35">pmmc4</Vehicle>
+          <Vehicle chance="30">pmmaltea</Vehicle>
+        </Vehicles>
+        <Peds>
+          <Ped chance="100">s_f_y_ranger_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="22">police</Vehicle>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="4">sheriff</Vehicle>
-          <Vehicle chance="4">sheriff2</Vehicle>
+          <Vehicle chance="30">sheriff</Vehicle>
+          <Vehicle chance="25">gcaltea</Vehicle>
+          <Vehicle chance="25">gcmondeo</Vehicle>
+          <Vehicle chance="20">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_shirt="2" prop_hats="2">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="100">S_F_Y_SHERIFF_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="22">police</Vehicle>
-          <Vehicle chance="18">police</Vehicle>
-          <Vehicle chance="4">sheriff</Vehicle>
-          <Vehicle chance="4">sheriff2</Vehicle>
+          <Vehicle chance="30">sheriff</Vehicle>
+          <Vehicle chance="25">gcaltea</Vehicle>
+          <Vehicle chance="25">gcmondeo</Vehicle>
+          <Vehicle chance="20">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped comp_shirt="2" prop_hats="2">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="100">S_F_Y_SHERIFF_01</Ped>
         </Peds>
       </VehicleSet>
     </BlaineCounty>
@@ -505,30 +440,39 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle chance="15">police</Vehicle>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="35">atgcleon</Vehicle>
+          <Vehicle chance="35">atgcmond</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_F_Y_RANGER_01</Ped>
+          <Ped chance="70">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="30">s_m_y_hwaycop_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="15">police</Vehicle>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="35">atgcleon</Vehicle>
+          <Vehicle chance="35">atgcmond</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_F_Y_RANGER_01</Ped>
+          <Ped chance="70">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="30">s_m_y_hwaycop_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="15">police</Vehicle>
+          <Vehicle chance="30">zafiradgt</Vehicle>
+          <Vehicle chance="35">atgcleon</Vehicle>
+          <Vehicle chance="35">atgcmond</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped>S_F_Y_RANGER_01</Ped>
+          <Ped chance="70">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="30">s_m_y_hwaycop_01</Ped>
         </Peds>
       </VehicleSet>
     </BlaineCounty>
@@ -547,7 +491,9 @@
     <LosSantosCity>
       <VehicleSet k9_model="SHEPHERD" k9_tex_face="1" k9_tex_shirt="1" k9_tex_accessories="1">
         <Vehicles>
-          <Vehicle chance="25">police</Vehicle>
+          <Vehicle chance="40">police4</Vehicle>
+          <Vehicle chance="35">cnpmondeo</Vehicle>
+          <Vehicle chance="25">pmmjumpy</Vehicle>
         </Vehicles>
         <Peds>
           <Ped chance="90" comp_accessories="1" prop_glasses="4">S_M_Y_COP_01</Ped>
@@ -558,22 +504,26 @@
     <LosSantosCounty>
       <VehicleSet k9_model="ROTTWEILER" k9_tex_face="1" k9_tex_shirt="1" k9_tex_accessories="1">
         <Vehicles>
-          <Vehicle chance="25">police</Vehicle>
+          <Vehicle chance="40">pathfigc</Vehicle>
+          <Vehicle chance="35">gcjumpy</Vehicle>
+          <Vehicle chance="25">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="90" prop_glasses="2">S_M_Y_SHERIFF_01</Ped>
-          <Ped chance="10">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="65">s_m_y_sheriff_01</Ped>
+          <Ped chance="35">s_f_y_sheriff_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
       <VehicleSet k9_model="ROTTWEILER" k9_tex_face="1" k9_tex_shirt="1" k9_tex_accessories="1">
         <Vehicles>
-          <Vehicle chance="25">police</Vehicle>
+          <Vehicle chance="40">pathfigc</Vehicle>
+          <Vehicle chance="35">gcjumpy</Vehicle>
+          <Vehicle chance="25">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="90" comp_shirt="2" prop_hats="2" prop_glasses="2">S_M_Y_SHERIFF_01</Ped>
-          <Ped chance="10" comp_shirt="2" prop_hats="2">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="65">s_m_y_sheriff_01</Ped>
+          <Ped chance="35">s_f_y_sheriff_01</Ped>
         </Peds>
       </VehicleSet>
     </BlaineCounty>
@@ -593,7 +543,9 @@
     <LosSantosCity>
       <VehicleSet k9_model="HUSKY" k9_tex_face="1" k9_tex_shirt="1" k9_tex_accessories="1">
         <Vehicles>
-          <Vehicle chance="50">police</Vehicle>
+          <Vehicle chance="40">atgcjumpy</Vehicle>
+          <Vehicle chance="35">atgcmond</Vehicle>
+          <Vehicle chance="25">zafiradgt</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_pants="2" comp_decals="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
@@ -603,7 +555,9 @@
     <LosSantosCounty>
       <VehicleSet k9_model="RETRIEVER" k9_tex_face="1" k9_tex_shirt="1" k9_tex_accessories="1">
         <Vehicles>
-          <Vehicle chance="50">police</Vehicle>
+          <Vehicle chance="40">atgcjumpy</Vehicle>
+          <Vehicle chance="35">atgcmond</Vehicle>
+          <Vehicle chance="25">zafiradgt</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_pants="2" comp_decals="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
@@ -613,7 +567,9 @@
     <BlaineCounty>
       <VehicleSet k9_model="RETRIEVER" k9_tex_face="1" k9_tex_shirt="1" k9_tex_accessories="1">
         <Vehicles>
-          <Vehicle chance="50">police</Vehicle>
+          <Vehicle chance="40">atgcjumpy</Vehicle>
+          <Vehicle chance="35">atgcmond</Vehicle>
+          <Vehicle chance="25">zafiradgt</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_pants="2" comp_decals="1" prop_hats="0">S_M_Y_HWAYCOP_01</Ped>
@@ -635,7 +591,10 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle livery="2">ambulance</Vehicle>
+          <Vehicle chance="45">sprintersamur</Vehicle>
+          <Vehicle chance="30">ambulance</Vehicle>
+          <Vehicle chance="15">bmwsamur</Vehicle>
+          <Vehicle chance="10">porschesamur</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_PARAMEDIC_01</Ped>
@@ -645,7 +604,10 @@
     <LosSantosCounty>
       <VehicleSet>
         <Vehicles>
-          <Vehicle livery="3">ambulance</Vehicle>
+          <Vehicle chance="45">sprintersamur</Vehicle>
+          <Vehicle chance="30">ambulance</Vehicle>
+          <Vehicle chance="15">bmwsamur</Vehicle>
+          <Vehicle chance="10">porschesamur</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_PARAMEDIC_01</Ped>
@@ -655,7 +617,10 @@
     <BlaineCounty>
       <VehicleSet>
         <Vehicles>
-          <Vehicle livery="2">ambulance</Vehicle>
+          <Vehicle chance="45">sprintersamur</Vehicle>
+          <Vehicle chance="30">ambulance</Vehicle>
+          <Vehicle chance="15">bmwsamur</Vehicle>
+          <Vehicle chance="10">porschesamur</Vehicle>
         </Vehicles>
         <Peds>
           <Ped>S_M_M_PARAMEDIC_01</Ped>
@@ -677,7 +642,9 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle>firetruk</Vehicle>
+          <Vehicle chance="55">firetruk</Vehicle>
+          <Vehicle chance="30">fbi2</Vehicle>
+          <Vehicle chance="15">bmwdgpe</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="2" comp_accessories="3" prop_hats="1" tex_hats="1">S_M_Y_FIREMAN_01</Ped>
@@ -687,7 +654,9 @@
     <LosSantosCounty>
       <VehicleSet>
         <Vehicles>
-          <Vehicle>firetruk</Vehicle>
+          <Vehicle chance="55">firetruk</Vehicle>
+          <Vehicle chance="30">fbi2</Vehicle>
+          <Vehicle chance="15">bmwdgpe</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="2" comp_accessories="3" prop_hats="1" tex_hats="2">S_M_Y_FIREMAN_01</Ped>
@@ -697,7 +666,9 @@
     <BlaineCounty>
       <VehicleSet>
         <Vehicles>
-          <Vehicle>firetruk</Vehicle>
+          <Vehicle chance="55">firetruk</Vehicle>
+          <Vehicle chance="30">fbi2</Vehicle>
+          <Vehicle chance="15">bmwdgpe</Vehicle>
         </Vehicles>
         <Peds>
           <Ped comp_shirt="2" comp_accessories="3" prop_hats="1" tex_hats="2">S_M_Y_FIREMAN_01</Ped>
@@ -761,40 +732,39 @@
     <LosSantosCity>
       <VehicleSet>
         <Vehicles>
-          <Vehicle chance="40">policet</Vehicle>
-          <Vehicle chance="15">police</Vehicle>
+          <Vehicle chance="45">policet</Vehicle>
+          <Vehicle chance="35">cnpjumpyuip</Vehicle>
+          <Vehicle chance="20">police3</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="30">S_M_Y_COP_01</Ped>
-          <Ped chance="70">S_F_Y_COP_01</Ped>
+          <Ped chance="70">S_M_Y_COP_01</Ped>
+          <Ped chance="30">S_F_Y_COP_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCity>
     <LosSantosCounty>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="40">policet</Vehicle>
-          <Vehicle chance="25">police</Vehicle>
-          <Vehicle chance="20">police</Vehicle>
-          <Vehicle chance="15">sheriff</Vehicle>
+          <Vehicle chance="45">gcjumpy</Vehicle>
+          <Vehicle chance="30">pathfigc</Vehicle>
+          <Vehicle chance="25">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="30">S_M_Y_SHERIFF_01</Ped>
-          <Ped chance="70">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="70">S_M_Y_SHERIFF_01</Ped>
+          <Ped chance="30">S_F_Y_SHERIFF_01</Ped>
         </Peds>
       </VehicleSet>
     </LosSantosCounty>
     <BlaineCounty>
-      <VehicleSet>
+      <VehicleSet spawn_distance="150">
         <Vehicles>
-          <Vehicle chance="40">policet</Vehicle>
-          <Vehicle chance="25">police</Vehicle>
-          <Vehicle chance="20">police</Vehicle>
-          <Vehicle chance="15">sheriff</Vehicle>
+          <Vehicle chance="45">gcjumpy</Vehicle>
+          <Vehicle chance="30">pathfigc</Vehicle>
+          <Vehicle chance="25">sheriff2</Vehicle>
         </Vehicles>
         <Peds>
-          <Ped chance="30">S_M_Y_SHERIFF_01</Ped>
-          <Ped chance="70">S_F_Y_SHERIFF_01</Ped>
+          <Ped chance="70">S_M_Y_SHERIFF_01</Ped>
+          <Ped chance="30">S_F_Y_SHERIFF_01</Ped>
         </Peds>
       </VehicleSet>
     </BlaineCounty>

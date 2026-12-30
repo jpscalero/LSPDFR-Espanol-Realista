@@ -47,4 +47,22 @@ namespace EcoCore.API
         void EnableMultiplayerMaps();
         void UpdateStationDoors(IReadOnlyList<StationDoor> doors);
     }
+
+    /// <summary>Component/prop specification for applying authentic EUP freemode uniforms directly from C#.</summary>
+    public sealed class EcoOutfitSpec
+    {
+        public string Id { get; set; }
+        public string DisplayName { get; set; }
+        public string Description { get; set; }
+        public string ModelName { get; set; }
+        public bool IsCop { get; set; }
+        public int[][] Components { get; set; }
+        public int[][] Props { get; set; }
+    }
+
+    /// <summary>Optional capability on ILspdfrBridge implementations to apply full EUP freemode uniforms.</summary>
+    public interface IEcoOutfitWearer
+    {
+        bool ApplyPlayerOutfit(EcoOutfitSpec spec, out string error);
+    }
 }

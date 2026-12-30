@@ -1,16 +1,16 @@
 <div align="center">
 
-# LSPDFR Español Realista · EcoSystem `v5.0.0`
+# LSPDFR Español Realista · EcoSystem `v6.0.0`
 
 **Ecosistema integral de simulación policial y de emergencias españolas para GTA V Legacy (`LSPDFR 0.4.9+` · `RAGE Plugin Hook 1.131`)**
 
-*24 proyectos `.NET Framework 4.8 (x64)` · 19 recursos modulares desacoplados · Bus de eventos tipado · SQLite WAL (50 tablas) · Mezclador NAudio 4 buses DSP VHF · 48 voces `es-ES` + Diálogo policial bidireccional en tiempo real (`<= 3 min`) · Comisarías MLO interactivas · Boletines DGT / LO 4/2015 y expedientes A4 offline · Flota y agencias CNP / Guardia Civil / Policía Local / SAMUR / Bomberos*
+*24 proyectos `.NET Framework 4.8 (x64)` · 19 recursos modulares desacoplados · Bus de eventos tipado · SQLite WAL · Mezclador NAudio 4 buses DSP VHF · 48 voces `es-ES` + Diálogo policial bidireccional en tiempo real (`<= 3 min`) · Comisarías MLO españolas 100 % interactivas · Boletines DGT / LO 4/2015 y expedientes A4 offline · Flota completa CNP / Policía Municipal / Guardia Civil / ATGC / Taxi de Madrid · Sirenas reales Vama AS-320 · Uniformes EUP y Badges españoles · 28 VCF ELS*
 
 [![Verificación CI](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci.yml/badge.svg)](https://github.com/jpscalero/LSPDFR-Espanol-Realista/actions/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/Versi%C3%B3n-v5.0.0-0d2b52)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-v6.0.0-0d2b52)](CHANGELOG.md)
 [![Plataforma](https://img.shields.io/badge/GTA%20V%20Legacy-RPH%201.131%20%7C%20LSPDFR%200.4.9%2B-2ea44f)](#requisitos-e-instalación)
 [![Runtime](https://img.shields.io/badge/.NET%20Framework-4.8%20x64-512bd4)](#arquitectura-general)
-[![Pruebas xUnit](https://img.shields.io/badge/xUnit-184%2F184%20Debug%20%26%20Release-1f6feb)](#compilación-y-pruebas)
+[![Pruebas xUnit](https://img.shields.io/badge/xUnit-189%2F189%20Debug%20%26%20Release-1f6feb)](#compilación-y-pruebas)
 [![Licencia GPL v3](https://img.shields.io/badge/Licencia-GPLv3-blue)](LICENSE)
 
 </div>
@@ -18,7 +18,7 @@
 ---
 
 > [!NOTE]
-> **EcoSystem** es una arquitectura modular tipo FiveM (`QBCore` / `ox`) ejecutada nativamente dentro de **GTA V Legacy + LSPDFR**, **100 % gratuita** y plenamente operativa **sin conexión a internet ni GPU adicional**. Consulta [CHANGELOG.md](CHANGELOG.md) para ver la evolución técnica completa desde su creación (`v1.0`) hasta `v5.0.0`.
+> **EcoSystem** es una arquitectura modular tipo FiveM (`QBCore` / `ox`) ejecutada nativamente dentro de **GTA V Legacy + LSPDFR**, **100 % gratuita** y plenamente operativa **sin conexión a internet ni GPU adicional**. Consulta [CHANGELOG.md](CHANGELOG.md) para ver la evolución técnica completa desde su creación (`v1.0`) hasta `v6.0.0`.
 
 ---
 
@@ -110,7 +110,7 @@ Cada recurso reside en su propia DLL bajo `EcoSystem\Resources\<Nombre>\`. **Nin
 | `EcoCore` | `src/EcoCore` | Runtime principal: `EcoKernel`, `EventBus`, `SqliteDatabase`, `DatabaseManager`, `ConfigService`, `ResourceConfig`, `ConfigSchema`, `GlobalConfig`, `ProfileService`, `LogManager`, `EcoDiagnostics`, `ResourceManager`. |
 | `EcoCore.Plugin` | `src/EcoCore.Plugin` | Adaptador real RAGE/LSPDFR (`EntryPoint`, `LspdfrBridgeImpl`, `StopThePedEventsBridge`, `EcoAudioMixer`, `EcoSpeechComposer`, `NativeSqlite`, `PluginPaths`). Gestiona `GameFiber`, renderizado 3D/HUD, teclas `F1`–`F12`, puente StopThePed por reflexión, puertas MLO y mezclador NAudio. |
 | `EcoDevTools` | `src/EcoDevTools` | Consola (`eco`, `eco_diag`, `eco_reload`, `eco_panel`), panel RAGENativeUI (`F9`) con suscripciones y ranking de latencia `OnTick`, y enrutador de subcomandos `eco <subcomando>` hacia `ConsoleCommandEvent`. |
-| `EcoCore.Tests` | `tests/EcoCore.Tests` | Suite xUnit (**184 pruebas ejecutadas** en Debug y Release) que cubre núcleo, SQLite, migraciones, audio DSP, máquina de estados de emergencias, `EcoCitations`, `EcoStations`, `EcoAmbientAI`, DNI/DGT y motor de radio en tiempo real. |
+| `EcoCore.Tests` | `tests/EcoCore.Tests` | Suite xUnit (**189 pruebas ejecutadas** en Debug y Release) que cubre núcleo, SQLite, migraciones, audio DSP, máquina de estados de emergencias, `EcoCitations`, `EcoStations`, `EcoAmbientAI`, DNI/DGT, jurisdicción española y motor de radio en tiempo real. |
 
 ### Recursos modulares (19 recursos)
 
@@ -184,22 +184,30 @@ Pulsa **`F6`** dentro de cualquiera de las **6 dependencias** (`12` departamento
 | `lspd-vespucci` | Vespucci Police Station (CNP) | `LSPD` | 12 | — |
 | `bcso-sandy` | Sandy Shores Sheriff's Station (GC Sierra · `v_sheriff`) | `LSSD` | 12 | — |
 
-Departamentos reales con persistencia SQLite y `StationWorkEvent`: **Recepción ODAC** (`ACT-`), **Mostrador** (`career_shifts`), **Vestuario** (uniformes españoles y modo Freemode para `EUPMenu`), **Armería** (5 lotes con serie `ARM-`), **Terminal MDT**, **Archivo**, **Calabozos** (Art. 520 LECrim, preso físico y atestado `ATD-`), **Interrogatorios**, **Laboratorio** (`ACT-`), **Sala Ops** (`TRN-`) y **Garaje/Taller** (`station_fleet_log`). Más detalles en [docs/MLO_COMISARIAS.md](docs/MLO_COMISARIAS.md).
+Departamentos reales con persistencia SQLite y `StationWorkEvent`: **Recepción ODAC** (`ACT-`), **Mostrador** (`career_shifts`), **Vestuario** (uniformes españoles y modo Freemode para `EUPMenu`), **Armería** (5 lotes con serie `ARM-`), **Terminal MDT**, **Archivo**, **Calabozos** (Art. 520 LECrim, preso físico y atestado `ATD-`), **Interrogatorios**, **Laboratorio** (`ACT-`), **Sala Ops** (`TRN-`) y **Garaje/Taller** de **42 modelos** (`station_fleet_log`). Cartelería interior y exterior en `.ytd` y `.ydr` convertida a **Policía Nacional (`091`)**, **Guardia Civil (`062`)** y **19 nombres en español** en `stations.xml`. Más detalles en [docs/MLO_COMISARIAS.md](docs/MLO_COMISARIAS.md).
 
 ### 5. Patrulla Viva e Incidentes Ambientales (`EcoAmbientAI` + `EcoEmergencyDispatch`)
 
-- **`EcoAmbientAI` (`F7`)**: sustituto limpio de `AmbientAICallouts` con asignación española por zona (`CNP 091`, `PL 092`, `GC 062`), 6 escenarios en carretera/ciudad, unidades en espera, escalado aéreo y 4 callouts (`EcoAmbientOfficerDownCallout`, `EcoAmbientPursuitCallout`, `EcoAmbientAssistCallout`, `EcoAmbientShotsFiredCallout`).
+- **`EcoAmbientAI` (`F7`)**: sustituto limpio de `AmbientAICallouts` con asignación española por zona (`CNP 091`, `PL 092`, `GC 062`, `ATGC Tráfico 062`), 6 escenarios en carretera/ciudad, unidades en espera, escalado aéreo y 4 callouts (`EcoAmbientOfficerDownCallout`, `EcoAmbientPursuitCallout`, `EcoAmbientAssistCallout`, `EcoAmbientShotsFiredCallout`).
 - **`EcoEmergencyDispatch`**: FSM acotada para Bomberos, SAMUR, Grúa y Forense respetando topes seguros (`6` vehículos / `14` peds) y watchdog de atascos/retirada.
 
 ### 6. Tráfico, Bodycam, Justicia, SOP, Forense, Carrera y Callouts
 
 Todo el flujo policial queda conectado por eventos: `EcoTraffic` alimenta la radio de `EcoComms` y rellena denuncias en `EcoCitations`; las infracciones procesales de `EcoSOP` anulan condenas en `EcoJustice`; `EcoCam` (`F10`) graba un buffer previo de 30 s ante sirenas/armas; `EcoEvidence` protege la cadena de custodia con triggers SQLite inmutables; y `EcoCareer` gestiona rangos, fatiga y desgaste del vehículo.
 
-### 7. Flota Española, Luces ELS Azul/Ámbar, Uniformes EUP y Herramientas LML/RPF
+### 7. Flota Española, Taxis de Madrid, Sirenas Vama AS-320, Uniformes EUP y Señalética de Comisarías
 
-- **Agencias y flotas españolas** (`config/agencies_es/`): configuración XML limpia (sin cabecera XML incompatible con `ExpandableFileParser`), separando patrulla urbana CNP/PL (`police`, `c4stella`, `police2`, `police3`, `police4`) de zonas rurales y tráfico GC/ATGC (`sheriff`, `pathfigc`, `pathfigar`, `pathfiff`, `gcbmw`, `zafiradgt`) más `sprintersamur`, `bmwsamur`, `porschesamur`, `bmwdgpe`, `firetruk` y `towtruck`.
-- **Luces ELS (`config/els_es/`)**: **15 VCF ELS** configurados en azul/ámbar reglamentario, `visualsettings.dat` calibrado y corrección de tintado de cristales/puente en `.ytd` + `carvariations.meta`.
-- **Auditoría RPF e integridad**: `build/rpf_audit/` (C# con `CodeWalker.Core`), `build/file_transaction.py` (escritura atómica con rollback y hash) y `build/verify_lml_v4.py` (auditoría automatizada de toda la instalación).
+- **Agencias y jurisdicción estricta** (`config/agencies_es/` + `build/spanish_agencies.py`): configuración XML sin declaración `<?xml ...?>` para `ExpandableFileParser`, separando **ciudad (`CNP 091` + `Policía Municipal de Madrid 092`)**, **pueblos y entorno rural (`Guardia Civil 062` / `SEPRONA`, sin modelos urbanos LSPD)** y **autovías/carreteras (`Guardia Civil de Tráfico · ATGC`)**.
+- **Ampliación completa de flota y taxis (`build/build_spanish_fleet.py`)**:
+  - **CNP (`091`)**: `police` (C4 Picasso), `c4stella` (C4 Stella), `police4` (Altea XL), `police3` (Jumpy UIP), `cnpleon` (SEAT León Z), `cnpmondeo` (Ford Mondeo Z), `cnpjumpyuip` (Furgón UIP/UPR), `policet` (Furgón Celular UIP), `policeb` (BMW RT1200) y `polmav` (EC135 SMA).
+  - **Policía Municipal de Madrid (`092`)**: `police2` (Mondeo), `pmmc4` (C4 Picasso PMM), `pmmaltea` (Altea XL PMM), `pmmjumpy` (Furgón Integral), `pmmpathf` (Pathfinder UCE).
+  - **Guardia Civil y ATGC (`062`)**: `sheriff` (SEAT León), `sheriff2` (Todoterreno Rural), `pranger` (SEPRONA), `gcaltea`, `gcmondeo`, `gcjumpy`, `pathfigc`, `pathfigar`, `pathfiff`, `gcbmw`, `zafiradgt`, `gcheli` (EC-145 SAER), `atgcleon`, `atgcmond`, `atgcjumpy`.
+  - **Emergencias, Grúa y Taxi**: `sprintersamur`, `ambulance`, `bmwsamur`, `porschesamur`, `swift2`, `firetruk` (Autobomba española), `fbi2` (Land Rover Bomberos), `bmwdgpe`, `towtruck`, `towtruck2` (Grúa Plataforma Mapfre) y **`taxi` (Taxi de Madrid blanco con franja roja)** sustituyendo al taxi amarillo estadounidense.
+- **Sirenas reales españolas (`build/build_spanish_sirens.py` · `ES_Sirenas_Espanolas`)**: reemplazo de `audio:/sfx/resident/vehicles.awc` mediante LML (`EasyInstall/Resources/FileReplacement`) con **Vama AS-320** Wail/Yelp, bitono **Hi-Lo** europeo (CNP, Guardia Civil, SAMUR, Bomberos) y bocinas neumáticas sin cortes ni clics de bucle.
+- **Uniformes españoles base y EUP (`build/build_spanish_uniforms.py`)**: skins propios para `s_m_y_hwaycop_01` (ATGC alta visibilidad), `s_f_y_cop_01` (CNP Mujer), `s_f_y_sheriff_01` (Guardia Civil Mujer), `s_m_y_ranger_01` y `s_f_y_ranger_01` (Policía Municipal de Madrid); más **`ES_EUP_Espana_Pack`** con **8 placas españolas `.ydr`**, cazadoras/polos/chalecos tácticos/gorras para hombre y mujer y **29 presets españoles** en `Plugins\EUP\presetoutfits.ini`.
+- **Comisarías 100 % españolas (`build/build_spanish_stations_branding.py`)**: conversión integral de texturas `.ytd` y `.ydr` en `MissionRowPD_MLO`, `PaletoSheriff_MLO` y comisarías base (`ES_Comisarias_CNP_Branding`) sustituyendo escudos LSPD/Sheriff, banderas de EE. UU. y rótulos en inglés por insignias CNP/Guardia Civil, bandera de España y señalética en español.
+- **Luces ELS (`config/els_es/`)**: **28 VCF ELS** completos en azul/ámbar reglamentario, `visualsettings.dat` calibrado y corrección de tintado de cristales/puente en `.ytd` + `carvariations.meta`.
+- **Auditoría RPF/YDR/YTD e integridad**: `build/rpf_audit/` (C# con `CodeWalker.Core` + `ydr-list`/`ydr-export`/`ydr-import`), `build/dds_codec.py`, `build/es_gfx.py`, `build/file_transaction.py` (escritura atómica con rollback y hash) y `build/verify_lml_v4.py` (verificación completa de **37 mods habilitados**, flota, VCFs, EUP, comisarías y jurisdicción).
 
 ---
 
@@ -274,7 +282,7 @@ Ubicación en juego: `plugins\LSPDFR\EcoSystem\ecocore.ini` (referencia en [conf
 
 | Documento | Contenido |
 |---|---|
-| [CHANGELOG.md](CHANGELOG.md) | Historial completo desde la creación (`v1.0` / `040eb9a`) hasta `v5.0.0`. |
+| [CHANGELOG.md](CHANGELOG.md) | Historial completo desde la creación (`v1.0` / `040eb9a`) hasta `v6.0.0`. |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Arquitectura modular, ciclo de vida, hilos, NAudio y base de datos SQLite. |
 | [docs/EVENTOS.md](docs/EVENTOS.md) | Catálogo completo de eventos tipados en `EcoCore.API.Events`. |
 | [docs/CONTROLES_Y_COMANDOS.md](docs/CONTROLES_Y_COMANDOS.md) | Tabla integral de teclas, comandos `eco ...` y flujo de servicio recomendado. |
@@ -297,18 +305,20 @@ LSPDFR/
 ├── build/
 │   ├── EcoResource.targets         # Empaquetado MSBuild automático de recursos, config.json y data/*.json
 │   ├── deploy.ps1                  # Despliegue seguro en GTA V con backup automático (sin sobrescribir BD)
-│   ├── verify_lml_v4.py            # Verificador integral de LML, flota, ELS, EUP, teclas, MLOs y EcoSystem
+│   ├── verify_lml_v4.py            # Verificador integral de LML, flota, ELS, EUP, sirenas, MLOs y EcoSystem
+│   ├── build_spanish_*.py          # Generadores offline de flota/taxi, sirenas Vama AS-320, uniformes y cartelería
+│   ├── dds_codec.py / es_gfx.py    # Codificador NumPy DXT1/DXT5 DDS y gráficos vectoriales institucionales
 │   ├── file_transaction.py         # Motor de escritura atómica con rollback (.local/file_tx_backups)
-│   └── rpf_audit/                  # Auditor/reparador C# de RPF y MLOs basado en CodeWalker
+│   └── rpf_audit/                  # Auditor/reparador C# de RPF, AWC, YTD/YDR y MLOs basado en CodeWalker
 ├── config/
 │   ├── ecocore.ini                 # Configuración global de referencia
 │   ├── profiles/                   # Perfiles regionales us_sa.json, es.json y es_es.json
 │   ├── agencies_es/                # Plantillas agency/regions/duty_selection para flota española
-│   └── els_es/                     # 15 archivos VCF ELS azul/ámbar + carvariations.meta + visualsettings.dat
+│   └── els_es/                     # 28 archivos VCF ELS azul/ámbar + carvariations.meta + visualsettings.dat
 ├── docs/                           # Guías técnicas activas y archivo histórico en docs/archivo/
 ├── sql/schema.sql                  # Esquema base del núcleo SQLite
 ├── src/                            # Código fuente C# de los 23 proyectos de producción
-├── tests/EcoCore.Tests/            # Suite de 184 pruebas automatizadas xUnit
+├── tests/EcoCore.Tests/            # Suite de 189 pruebas automatizadas xUnit
 └── tools/                          # Auditoría PCM de audios y pipeline de generación de voces
 ```
 
@@ -334,7 +344,7 @@ nuget restore EcoSystem.sln
 msbuild EcoSystem.sln /t:Rebuild /p:Configuration=Debug /p:EcoPluginDir="$PWD\.local\stage_debug" /m
 msbuild EcoSystem.sln /t:Rebuild /p:Configuration=Release /p:EcoPluginDir="$PWD\.local\stage_release" /m
 
-# Ejecutar las 184 pruebas automatizadas xUnit en Debug y Release
+# Ejecutar las 189 pruebas automatizadas xUnit en Debug y Release
 .\packages\xunit.runner.console.2.9.3\tools\net48\xunit.console.exe tests\EcoCore.Tests\bin\Debug\EcoCore.Tests.dll -nologo
 .\packages\xunit.runner.console.2.9.3\tools\net48\xunit.console.exe tests\EcoCore.Tests\bin\Release\EcoCore.Tests.dll -nologo
 ```

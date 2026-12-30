@@ -102,9 +102,9 @@ namespace EcoCore.Resources.EcoEmergencyDispatch
             _allowFallbackSpawner = _config.GetBool("allowFallbackSpawner", true);
             _workSeconds = _config.GetInt("workSeconds", 15, 1, 600);
             _spawnOffsetMeters = _config.GetDouble("spawnOffsetMeters", 80d, 10d, 500d);
-            SetModels(EmergencyService.Fire, "fireModels", new[] { "firetruk" });
-            SetModels(EmergencyService.Ems, "emsModels", new[] { "ambulance" });
-            SetModels(EmergencyService.Tow, "towModels", new[] { "towtruck", "towtruck2", "flatbed" });
+            SetModels(EmergencyService.Fire, "fireModels", new[] { "firetruk1", "firetruk", "fbi2", "bmwdgpe" });
+            SetModels(EmergencyService.Ems, "emsModels", new[] { "sprintersamur", "ambulance", "bmwsamur", "porschesamur" });
+            SetModels(EmergencyService.Tow, "towModels", new[] { "poltowtruck", "towtruck", "towtruck2", "flatbed" });
             SetModels(EmergencyService.Forensics, "forensicsModels", new[] { "romero", "speedo" });
             // maxVehicles / maxPeds / departTimeoutSeconds / enRouteTimeoutSeconds are applied to the FSM core.
             int maxVehicles = _config.GetInt("maxVehicles", EcoEmergencyDispatchCore.MaxVehicles, 1, 50);
@@ -270,17 +270,17 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                 case EmergencyService.Fire:
                     ok = LspdfrBridge.RequestBackup(meta.Target, EcoBackupResponseType.Code3, EcoBackupUnitType.Firetruck, out error);
                     if (ok) { unitId = "BOMBA-" + incidentId.ToString(CultureInfo.InvariantCulture); engine = "ultimatebackup"; }
-                    else if (_allowFallbackSpawner) ok = TrySpawn(meta, new[] { "firetruk" }, out handle, out error);
+                    else if (_allowFallbackSpawner) ok = TrySpawn(meta, new[] { "firetruk1", "firetruk", "fbi2" }, out handle, out error);
                     break;
                 case EmergencyService.Ems:
                     ok = LspdfrBridge.RequestBackup(meta.Target, EcoBackupResponseType.Code2, EcoBackupUnitType.Ambulance, out error);
                     if (ok) { unitId = "SVA-" + incidentId.ToString(CultureInfo.InvariantCulture); engine = "ultimatebackup"; }
-                    else if (_allowFallbackSpawner) ok = TrySpawn(meta, new[] { "ambulance" }, out handle, out error);
+                    else if (_allowFallbackSpawner) ok = TrySpawn(meta, new[] { "sprintersamur", "ambulance", "bmwsamur" }, out handle, out error);
                     break;
                 case EmergencyService.Tow:
                     ok = LspdfrBridge.RequestBackup(meta.Target, EcoBackupResponseType.Code2, EcoBackupUnitType.Tow, out error);
                     if (ok) { unitId = "GRUA-" + incidentId.ToString(CultureInfo.InvariantCulture); engine = "stoptheped"; }
-                    else if (_allowFallbackSpawner) ok = TrySpawn(meta, new[] { "towtruck", "towtruck2", "flatbed" }, out handle, out error);
+                    else if (_allowFallbackSpawner) ok = TrySpawn(meta, new[] { "poltowtruck", "towtruck", "towtruck2", "flatbed" }, out handle, out error);
                     break;
                 case EmergencyService.Forensics:
                     ok = LspdfrBridge.RequestBackup(meta.Target, EcoBackupResponseType.Code2, EcoBackupUnitType.Forensics, out error);
@@ -319,6 +319,15 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
             PersistIncident(meta, EmergencyState.Dispatched, "dispatched", nowUtc);
             InsertDispatch(meta, unitId, engine, "Dispatched", nowUtc);
             Publish(incidentId, meta.Service, EmergencyState.Dispatched, unitId, 0d, meta.PedIsDead, meta.Target, engine);
+            try
+            {
+                if (_coreApi != null)
+                {
+                    EcoVector3 spawnApprox = LspdfrBridge.World != null ? LspdfrBridge.World.GetPlayerPosition() : meta.Target;
+                    _coreApi.Events.Publish(new EmergencyResponderSpawnedEvent(incidentId, meta.Service, unitId, engine, handle, spawnApprox, meta.Target));
+                }
+            }
+            catch { }
             if (handle > 0) LspdfrBridge.TaskUnitDriveTo(handle, meta.Target, 14d);
             if (_core.MarkEnRoute(incidentId, nowUtc))
             {
@@ -430,6 +439,12 @@ CREATE INDEX IF NOT EXISTS idx_emergency_dispatches_incident ON emergency_dispat
                 }
                 PersistIncident(meta, EmergencyState.Arrived, "arrived", nowUtc, distance);
                 Publish(meta.IncidentId, meta.Service, EmergencyState.Arrived, meta.UnitId, distance, dead, meta.Target, string.Empty);
+                try
+                {
+                    if (_coreApi != null)
+                        _coreApi.Events.Publish(new EmergencyUnitArrivedEvent(meta.IncidentId, meta.Service, meta.UnitId, distance));
+                }
+                catch { }
                 if (_core.MarkWorking(meta.IncidentId))
                 {
                     var work=LspdfrBridge.Current as IEcoEmergencyWork;

@@ -31,20 +31,38 @@ internal static class VehicleAudit
         return yft;
     }
 
+    private static YdrFile LoadLooseYdr(string path)
+    {
+        var ydr = new YdrFile();
+        ydr.Load(File.ReadAllBytes(path));
+        return ydr;
+    }
+
     public static void YtdList(string path, string filter)
     {
-        if (!IsRpf(path)) { DumpTextures(path, LoadLooseYtd(path)); return; }
+        if (!IsRpf(path)) { DumpTextureDict(path, LoadLooseYtd(path)?.TextureDict); return; }
         var root = MloAudit.Open(path);
         foreach (var (a, e) in SelectEntries(root, filter))
         {
             if (!e.NameLower.EndsWith(".ytd")) continue;
-            DumpTextures(e.Path, RpfFile.GetFile<YtdFile>(e));
+            DumpTextureDict(e.Path, RpfFile.GetFile<YtdFile>(e)?.TextureDict);
         }
     }
 
-    private static void DumpTextures(string label, YtdFile ytd)
+    public static void YdrList(string path, string filter)
     {
-        var items = ytd?.TextureDict?.Textures?.data_items ?? Array.Empty<Texture>();
+        if (!IsRpf(path)) { DumpTextureDict(path, LoadLooseYdr(path)?.Drawable?.ShaderGroup?.TextureDictionary); return; }
+        var root = MloAudit.Open(path);
+        foreach (var (a, e) in SelectEntries(root, filter))
+        {
+            if (!e.NameLower.EndsWith(".ydr")) continue;
+            DumpTextureDict(e.Path, RpfFile.GetFile<YdrFile>(e)?.Drawable?.ShaderGroup?.TextureDictionary);
+        }
+    }
+
+    private static void DumpTextureDict(string label, TextureDictionary dict)
+    {
+        var items = dict?.Textures?.data_items ?? Array.Empty<Texture>();
         foreach (var t in items)
         {
             if (t == null) continue;
@@ -55,18 +73,30 @@ internal static class VehicleAudit
     public static void YtdExport(string path, string outDir, string filter)
     {
         Directory.CreateDirectory(outDir);
-        if (!IsRpf(path)) { ExportTextures(LoadLooseYtd(path), outDir, Path.GetFileName(path)); return; }
+        if (!IsRpf(path)) { ExportTextureDict(LoadLooseYtd(path)?.TextureDict, outDir, Path.GetFileName(path)); return; }
         var root = MloAudit.Open(path);
         foreach (var (a, e) in SelectEntries(root, filter))
         {
             if (!e.NameLower.EndsWith(".ytd")) continue;
-            ExportTextures(RpfFile.GetFile<YtdFile>(e), outDir, e.NameLower);
+            ExportTextureDict(RpfFile.GetFile<YtdFile>(e)?.TextureDict, outDir, e.NameLower);
         }
     }
 
-    private static void ExportTextures(YtdFile ytd, string outDir, string tag)
+    public static void YdrExport(string path, string outDir, string filter)
     {
-        var items = ytd?.TextureDict?.Textures?.data_items ?? Array.Empty<Texture>();
+        Directory.CreateDirectory(outDir);
+        if (!IsRpf(path)) { ExportTextureDict(LoadLooseYdr(path)?.Drawable?.ShaderGroup?.TextureDictionary, outDir, Path.GetFileName(path)); return; }
+        var root = MloAudit.Open(path);
+        foreach (var (a, e) in SelectEntries(root, filter))
+        {
+            if (!e.NameLower.EndsWith(".ydr")) continue;
+            ExportTextureDict(RpfFile.GetFile<YdrFile>(e)?.Drawable?.ShaderGroup?.TextureDictionary, outDir, e.NameLower);
+        }
+    }
+
+    private static void ExportTextureDict(TextureDictionary dict, string outDir, string tag)
+    {
+        var items = dict?.Textures?.data_items ?? Array.Empty<Texture>();
         foreach (var t in items)
         {
             if (t == null || string.IsNullOrEmpty(t.Name)) continue;
@@ -84,7 +114,7 @@ internal static class VehicleAudit
         if (!IsRpf(path))
         {
             var ytd = LoadLooseYtd(path);
-            int changed = ImportTextures(ytd, ddsDir, Path.GetFileName(path));
+            int changed = ImportTextureDict(ytd?.TextureDict, ddsDir, Path.GetFileName(path));
             if (changed > 0)
             {
                 File.WriteAllBytes(path, ytd.Save());
@@ -97,7 +127,7 @@ internal static class VehicleAudit
         {
             if (!e.NameLower.EndsWith(".ytd")) continue;
             var ytd = RpfFile.GetFile<YtdFile>(e);
-            int changed = ImportTextures(ytd, ddsDir, e.NameLower);
+            int changed = ImportTextureDict(ytd?.TextureDict, ddsDir, e.NameLower);
             if (changed > 0)
             {
                 byte[] bytes = ytd.Save();
@@ -108,10 +138,39 @@ internal static class VehicleAudit
         }
     }
 
-    private static int ImportTextures(YtdFile ytd, string ddsDir, string tag)
+    public static void YdrImport(string path, string ddsDir, string filter)
+    {
+        if (!IsRpf(path))
+        {
+            var ydr = LoadLooseYdr(path);
+            int changed = ImportTextureDict(ydr?.Drawable?.ShaderGroup?.TextureDictionary, ddsDir, Path.GetFileName(path));
+            if (changed > 0)
+            {
+                File.WriteAllBytes(path, ydr.Save());
+                Console.WriteLine("SAVED\t" + path + "\tchanged=" + changed);
+            }
+            return;
+        }
+        var root = MloAudit.Open(path);
+        foreach (var (a, e) in SelectEntries(root, filter))
+        {
+            if (!e.NameLower.EndsWith(".ydr")) continue;
+            var ydr = RpfFile.GetFile<YdrFile>(e);
+            int changed = ImportTextureDict(ydr?.Drawable?.ShaderGroup?.TextureDictionary, ddsDir, e.NameLower);
+            if (changed > 0)
+            {
+                byte[] bytes = ydr.Save();
+                if (a.Encryption != RpfEncryption.OPEN) a.Encryption = RpfEncryption.OPEN;
+                RpfFile.CreateFile(e.Parent, e.Name, bytes);
+                Console.WriteLine("SAVED\t" + e.Path + "\tchanged=" + changed);
+            }
+        }
+    }
+
+    private static int ImportTextureDict(TextureDictionary dict, string ddsDir, string tag)
     {
         int changed = 0;
-        var items = ytd?.TextureDict?.Textures?.data_items ?? Array.Empty<Texture>();
+        var items = dict?.Textures?.data_items ?? Array.Empty<Texture>();
         foreach (var t in items)
         {
             if (t == null || string.IsNullOrEmpty(t.Name)) continue;

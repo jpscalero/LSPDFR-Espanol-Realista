@@ -9,6 +9,7 @@
     <Agency>lspd_asu</Agency>
     <Agency>lssd</Agency>
     <Agency>lssd_swat</Agency>
+    <Agency>lssd_asu</Agency>
     <Agency>sahp</Agency>
     <Agency>nysp</Agency>
     <Agency>noose</Agency>
@@ -33,29 +34,45 @@
   <VehicleDescriptions>
     <Description name="Citroën C4 Picasso (CNP Z)" fullName="Citroën C4 Picasso Radiopatrulla Z - Policía Nacional (Dracos)" agencyRef="lspd">police</Description>
     <Description name="Citroën C4 Picasso (CNP Z Stella)" fullName="Citroën C4 Picasso Radiopatrulla Z - Policía Nacional (Stella Osstan)" agencyRef="lspd">c4stella</Description>
-    <Description name="Ford Mondeo (Policía Local)" fullName="Ford Mondeo Patrulla - Policía Municipal de Madrid" agencyRef="lspd">police2</Description>
-    <Description name="Citroën Jumpy (CNP UPR)" fullName="Furgón Citroën Jumpy - Policía Nacional UPR" agencyRef="lspd">police3</Description>
     <Description name="Seat Altea XL (CNP Z)" fullName="Seat Altea XL Radiopatrulla Z - Policía Nacional" agencyRef="lspd">police4</Description>
+    <Description name="Seat León Cupra (CNP Z)" fullName="Seat León Patrulla Z - Policía Nacional" agencyRef="lspd">cnpleon</Description>
+    <Description name="Ford Mondeo (CNP Z)" fullName="Ford Mondeo Radiopatrulla Z - Policía Nacional" agencyRef="lspd">cnpmondeo</Description>
+    <Description name="Citroën Jumpy (CNP UPR)" fullName="Furgón Citroën Jumpy - Policía Nacional UPR" agencyRef="lspd">police3</Description>
+    <Description name="Furgón UIP Antidisturbios (CNP)" fullName="Furgón Citroën Jumpy UIP - Policía Nacional" agencyRef="lspd_swat">cnpjumpyuip</Description>
     <Description name="BMW R1200RT (CNP UPR)" fullName="Motocicleta BMW R1200RT - Policía Nacional UPR" agencyRef="lspd">policeb</Description>
-    <Description name="Furgón Traslado Detenidos" fullName="Furgón Celular de Conducción y Custodia CNP" agencyRef="lspd">policet</Description>
-    <Description name="Seat León (Guardia Civil)" fullName="Seat León Patrulla - Guardia Civil" agencyRef="lssd">sheriff</Description>
+    <Description name="Furgón Traslado Detenidos (CNP)" fullName="Furgón Celular de Conducción y Custodia CNP" agencyRef="lspd">policet</Description>
+    <Description name="Ford Mondeo (Policía Municipal)" fullName="Ford Mondeo Patrulla - Policía Municipal de Madrid" agencyRef="lspd">police2</Description>
+    <Description name="Citroën C4 (Policía Municipal)" fullName="Citroën C4 Picasso - Policía Municipal de Madrid (092)" agencyRef="lspd">pmmc4</Description>
+    <Description name="Seat Altea XL (Policía Municipal)" fullName="Seat Altea XL - Policía Municipal de Madrid (092)" agencyRef="lspd">pmmaltea</Description>
+    <Description name="Citroën Jumpy (Policía Municipal)" fullName="Furgón Citroën Jumpy - Policía Municipal de Madrid (092)" agencyRef="lspd">pmmjumpy</Description>
+    <Description name="Nissan Pathfinder (Policía Municipal)" fullName="Todoterreno 4x4 - Policía Municipal de Madrid (092)" agencyRef="lspd">pmmpathf</Description>
+    <Description name="Seat León (Guardia Civil)" fullName="Seat León Patrulla - Guardia Civil (062)" agencyRef="lssd">sheriff</Description>
+    <Description name="Todoterreno Rural (Guardia Civil)" fullName="Todoterreno 4x4 Puesto Rural - Guardia Civil (062)" agencyRef="lssd">sheriff2</Description>
+    <Description name="Seat Altea XL (Guardia Civil)" fullName="Seat Altea XL - Guardia Civil Seguridad Ciudadana (062)" agencyRef="lssd">gcaltea</Description>
+    <Description name="Ford Mondeo (Guardia Civil)" fullName="Ford Mondeo - Guardia Civil Seguridad Ciudadana (062)" agencyRef="lssd">gcmondeo</Description>
+    <Description name="Furgón USECIC (Guardia Civil)" fullName="Furgón Citroën Jumpy - Guardia Civil USECIC (062)" agencyRef="lssd">gcjumpy</Description>
     <Description name="Nissan Pathfinder (GC Seg. Ciudadana)" fullName="Nissan Pathfinder 4x4 - Guardia Civil Seguridad Ciudadana" agencyRef="lssd">pathfigc</Description>
     <Description name="Nissan Pathfinder (GC GAR)" fullName="Nissan Pathfinder 4x4 - Guardia Civil GAR" agencyRef="lssd_swat">pathfigar</Description>
     <Description name="Nissan Pathfinder (GC Fiscal)" fullName="Nissan Pathfinder 4x4 - Guardia Civil Fiscal y Fronteras" agencyRef="lssd_swat">pathfiff</Description>
     <Description name="BMW R1200RT (GC Tráfico)" fullName="Motocicleta BMW R1200RT - Guardia Civil Agrupación de Tráfico" agencyRef="sahp">gcbmw</Description>
     <Description name="Opel Zafira (GC Tráfico / DGT)" fullName="Opel Zafira Atestados y Control - Guardia Civil Tráfico / DGT" agencyRef="sahp">zafiradgt</Description>
+    <Description name="Seat León (GC Tráfico)" fullName="Seat León Interceptación - Guardia Civil Tráfico (ATGC)" agencyRef="sahp">atgcleon</Description>
+    <Description name="Ford Mondeo (GC Tráfico)" fullName="Ford Mondeo Alta Visibilidad - Guardia Civil Tráfico (ATGC)" agencyRef="sahp">atgcmond</Description>
+    <Description name="Furgón Atestados (GC Tráfico)" fullName="Furgón Citroën Jumpy Atestados - Guardia Civil Tráfico" agencyRef="sahp">atgcjumpy</Description>
     <Description name="BMW X5 (Protección Civil)" fullName="BMW X5 - Dirección General de Protección Civil y Emergencias" agencyRef="sapr">bmwdgpe</Description>
     <Description name="Eurocopter EC135 (CNP SMA)" fullName="Helicóptero EC135 - Servicio de Medios Aéreos CNP" agencyRef="lspd_asu">polmav</Description>
+    <Description name="Eurocopter EC145 (GC Aéreo)" fullName="Helicóptero EC145 - Servicio Aéreo Guardia Civil (062)" agencyRef="lssd_asu">gcheli</Description>
     <Description name="Ambulancia SAMUR Madrid" fullName="Ambulancia Soporte Vital Avanzado SAMUR-PC" agencyRef="lsfd">ambulance</Description>
     <Description name="Mercedes Sprinter (SAMUR-PC)" fullName="UVI Móvil Mercedes Sprinter - SAMUR Protección Civil" agencyRef="lsfd">sprintersamur</Description>
     <Description name="BMW X5 (SAMUR-PC)" fullName="Vehículo de Intervención Rápida BMW X5 - SAMUR-PC" agencyRef="lsfd">bmwsamur</Description>
     <Description name="Porsche Cayenne (SAMUR-PC)" fullName="Vehículo Mando / VIR Porsche Cayenne - SAMUR-PC" agencyRef="lsfd">porschesamur</Description>
     <Description name="Helicóptero SUMMA 112" fullName="Helicóptero Sanitario - SUMMA 112" agencyRef="lsfd">swift2</Description>
-    <Description name="Camión de Bomberos" fullName="Bomba Urbana Pesada - Cuerpo de Bomberos" agencyRef="lsfd_fire">firetruk</Description>
+    <Description name="Camión de Bomberos 112" fullName="Bomba Urbana Pesada - Cuerpo de Bomberos España" agencyRef="lsfd_fire">firetruk</Description>
     <Description name="Land Rover (Bomberos Madrid)" fullName="Todoterreno Mando Land Rover - Bomberos Madrid" agencyRef="lsfd_fire">fbi2</Description>
     <Description name="Vehículo Policía Judicial" fullName="Vehículo Camuflado Policía Judicial" agencyRef="fib">fbi</Description>
-    <Description name="Grúa Asistencia MAPFRE" fullName="Grúa de Auxilio en Carretera MAPFRE" agencyRef="lspd">towtruck</Description>
+    <Description name="Grúa Asistencia MAPFRE" fullName="Grúa Pesada de Auxilio en Carretera MAPFRE" agencyRef="lspd">towtruck</Description>
+    <Description name="Grúa Ligera MAPFRE" fullName="Grúa de Asistencia Rápida MAPFRE" agencyRef="lspd">towtruck2</Description>
     <Description name="Blindado UIP / GEO" fullName="Vehículo Blindado de Intervención UIP / GEO" agencyRef="noose">riot</Description>
-    <Description name="Todoterreno SEPRONA" fullName="Todoterreno Guardia Civil SEPRONA" agencyRef="sapr">pranger</Description>
+    <Description name="Todoterreno SEPRONA" fullName="Todoterreno Guardia Civil SEPRONA (062)" agencyRef="sapr">pranger</Description>
   </VehicleDescriptions>
 </Duty>

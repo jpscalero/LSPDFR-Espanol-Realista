@@ -96,11 +96,12 @@ namespace EcoCore.Tests
         }
 
         [Fact]
-        public void Scenarios_HaveSixEntriesAndSpanishNames()
+        public void Scenarios_HaveTwelveEntriesAndSpanishNames()
         {
-            Assert.Equal(6, AmbientScenarios.All.Length);
+            Assert.Equal(12, AmbientScenarios.All.Length);
             Assert.Equal("Identificación y orden de detención", AmbientScenarios.DisplayName(AmbientScenario.ArrestWarrantES));
             Assert.Equal("Altercado grave con posible huida", AmbientScenarios.DisplayName(AmbientScenario.ArmedDisturbanceES));
+            Assert.Equal("Control de velocidad cinemómetro (ATGC)", AmbientScenarios.DisplayName(AmbientScenario.RadSpeedTrapAtgc));
         }
     }
 }

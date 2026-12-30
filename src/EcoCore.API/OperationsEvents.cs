@@ -116,4 +116,44 @@ namespace EcoCore.API.Events
         public EcoVector3 Position { get; private set; }
         public bool HasPosition { get; private set; }
     }
+
+    /// <summary>Published when an emergency responder handle is spawned and dispatched toward a scene.</summary>
+    public sealed class EmergencyResponderSpawnedEvent : EcoEventBase
+    {
+        public EmergencyResponderSpawnedEvent(long incidentId, EmergencyService service, string unitId, string modelName, int handle, EcoVector3 spawnPosition, EcoVector3 targetPosition)
+            : base("emergency.responderSpawned")
+        {
+            IncidentId = incidentId;
+            Service = service;
+            UnitId = unitId ?? string.Empty;
+            ModelName = modelName ?? string.Empty;
+            Handle = handle;
+            SpawnPosition = spawnPosition;
+            TargetPosition = targetPosition;
+        }
+        public long IncidentId { get; private set; }
+        public EmergencyService Service { get; private set; }
+        public string UnitId { get; private set; }
+        public string ModelName { get; private set; }
+        public int Handle { get; private set; }
+        public EcoVector3 SpawnPosition { get; private set; }
+        public EcoVector3 TargetPosition { get; private set; }
+    }
+
+    /// <summary>Published when an emergency responder reaches the scene perimeter.</summary>
+    public sealed class EmergencyUnitArrivedEvent : EcoEventBase
+    {
+        public EmergencyUnitArrivedEvent(long incidentId, EmergencyService service, string unitId, double distanceMeters)
+            : base("emergency.unitArrived")
+        {
+            IncidentId = incidentId;
+            Service = service;
+            UnitId = unitId ?? string.Empty;
+            DistanceMeters = distanceMeters;
+        }
+        public long IncidentId { get; private set; }
+        public EmergencyService Service { get; private set; }
+        public string UnitId { get; private set; }
+        public double DistanceMeters { get; private set; }
+    }
 }

@@ -128,7 +128,7 @@ namespace EcoCore.Resources.EcoStations
             foreach (string model in _config.GetStringList("garageModels"))
                 if (!string.IsNullOrWhiteSpace(model)) Models.Add(model.Trim());
             if (Models.Count == 0)
-                foreach (string model in new[] { "police", "police2", "police3", "policeb", "polmav", "fbi", "fbi2", "sheriff", "sheriff2" }) Models.Add(model);
+                foreach (string model in StationSpanishCatalog.DefaultGarageModels) Models.Add(model);
         }
 
         private static EcoVector3 ReadPosition(Dictionary<string, object> p)
@@ -256,7 +256,7 @@ namespace EcoCore.Resources.EcoStations
                     frameWorld.DrawStationMarker(_markerPositions[mi].Position, "[" + _key + "] " + _markerPositions[mi].Label, (float)_markerPositions[mi].Radius);
             }
 
-            if ((DateTime.UtcNow - _scan).TotalMilliseconds < 80)
+            if ((DateTime.UtcNow - _scan).TotalMilliseconds < 150)
             {
                 if (_nearStation != null && _nearPoint != null && LspdfrBridge.IsKeyPressed(_key) &&
                     LspdfrBridge.World != null && IsWithinPoint(LspdfrBridge.World.GetPlayerPosition(), _nearPoint))
@@ -277,24 +277,26 @@ namespace EcoCore.Resources.EcoStations
                 EcoVector3 player = game.GetPlayerPosition();
                 IEcoStationWorld world = LspdfrBridge.Current as IEcoStationWorld;
                 _doorBuffer.Clear();
-                bool created = false;
+                bool created = (DateTime.UtcNow - _lastUse).TotalMilliseconds < 800;
                 if (world != null) foreach (Station s in _stations)
                 {
                     if (!s.Enabled || s.Points.Count == 0) continue;
                     int id;
-                    if (_showBlips && !created && budget.Elapsed.TotalMilliseconds < 2 && !_blips.ContainsKey(s.Id))
+                    if (_showBlips && !created && budget.Elapsed.TotalMilliseconds < 1.2 && !_blips.ContainsKey(s.Id))
                     {
                         id = world.CreateStationBlip(s.Points[0].Position, Name(s));
                         created = true;
                         if (id != 0) _blips[s.Id] = id;
                     }
-                    if (s.Points[0].Position.DistanceTo(player) < 80) _doorBuffer.AddRange(s.Doors);
+                    double stationDist = s.Points[0].Position.DistanceTo(player);
+                    if (stationDist < 140) _doorBuffer.AddRange(s.Doors);
+                    if (stationDist > 180 && _staff.Count == 0 && _parked.Count == 0) continue;
                     for (int i = 0; i < s.StaffPositions.Count; i++)
                     {
                         string key = s.Id + ":" + i; double dist = s.StaffPositions[i].DistanceTo(player);
                         if (_staff.TryGetValue(key, out id) && (!_ambient || dist > 160))
                         { world.ReleaseStationEntity(id); _staff.Remove(key); }
-                        else if (_ambient && !created && budget.Elapsed.TotalMilliseconds < 2 && dist > 5 && dist <= 120 && !_staff.ContainsKey(key) && _staff.Count < _maxAmbientPeds)
+                        else if (_ambient && !created && budget.Elapsed.TotalMilliseconds < 1.2 && dist > 5 && dist <= 110 && !_staff.ContainsKey(key) && _staff.Count < _maxAmbientPeds)
                         {
                             id = world.CreateStationStaff(s.StaffPositions[i]); created = true;
                             if (id != 0) _staff[key] = id;
@@ -305,10 +307,15 @@ namespace EcoCore.Resources.EcoStations
                         string key = s.Id + ":" + i; double dist = s.AmbientVehicles[i].DistanceTo(player);
                         if (_parked.TryGetValue(key, out id) && (!_ambient || dist > 160))
                         { world.ReleaseStationEntity(id); _parked.Remove(key); }
-                        else if (_ambient && !created && budget.Elapsed.TotalMilliseconds < 2 && dist > 5 && dist <= 120 && !_parked.ContainsKey(key) && _parked.Count < _maxAmbientVehicles)
+                        else if (_ambient && !created && budget.Elapsed.TotalMilliseconds < 1.2 && dist > 5 && dist <= 110 && !_parked.ContainsKey(key) && _parked.Count < _maxAmbientVehicles)
                         {
-                            id = world.CreateStationVehicle("police", s.AmbientVehicles[i]); created = true;
-                            if (id != 0) _parked[key] = id;
+                            string parkedModel = StationSpanishCatalog.PickParkedVehicle(s.Id, s.Agency, i);
+                            if (LspdfrBridge.IsModelAvailable(parkedModel))
+                            {
+                                id = world.CreateStationVehicle(parkedModel, s.AmbientVehicles[i]);
+                                created = true;
+                                if (id != 0) _parked[key] = id;
+                            }
                         }
                     }
                 }
@@ -488,19 +495,35 @@ namespace EcoCore.Resources.EcoStations
             { modelName = "s_m_y_sheriff_01"; withHeadgear = true; label = "Guardia Civil (USECIC)"; return true; }
             if (k == "samur" || k == "ems" || k == "sanitario")
             { modelName = "s_m_m_paramedic_01"; withHeadgear = false; label = "SAMUR-PC (Sanitario)"; return true; }
-            if (k == "freemode_m" || k == "freemode_hombre" || k == "eup_m" || k == "eup")
+            if (k == "eup" || k == "freemode_m" || k == "freemode_hombre" || k == "eup_m")
             { modelName = "mp_m_freemode_01"; withHeadgear = false; label = "EUP Freemode Hombre"; return true; }
             if (k == "freemode_f" || k == "freemode_mujer" || k == "eup_f")
             { modelName = "mp_f_freemode_01"; withHeadgear = false; label = "EUP Freemode Mujer"; return true; }
+            if (k == "pmm" || k == "pl" || k == "municipal" || k == "policia_local")
+            { modelName = "s_m_y_hwaycop_01"; withHeadgear = false; label = "Policía Municipal de Madrid (PMM 092)"; return true; }
+            if (k == "pmm_gorra")
+            { modelName = "s_m_y_hwaycop_01"; withHeadgear = true; label = "Policía Municipal de Madrid (PMM + Gorra)"; return true; }
             modelName = null; withHeadgear = false; label = null; return false;
         }
 
         private string ApplyUniformChoice(string key, IEcoStationMenu menu)
         {
+            EcoOutfitSpec spec;
+            if (StationSpanishCatalog.TryGetOutfit(key, out spec))
+            {
+                IEcoOutfitWearer wearer = LspdfrBridge.Current as IEcoOutfitWearer;
+                string outfitErr = null;
+                if (wearer != null && wearer.ApplyPlayerOutfit(spec, out outfitErr))
+                {
+                    _core.Log.Info("EcoStations uniforme EUP equipado: " + spec.DisplayName);
+                    return "Uniforme equipado: " + spec.DisplayName + ".";
+                }
+                return "No se pudo equipar '" + spec.DisplayName + "': " + (outfitErr ?? "vestuario EUP no disponible");
+            }
             string modelName, label;
             bool withHeadgear;
             if (!TryResolveUniform(key, out modelName, out withHeadgear, out label))
-                return "Uso: eco uniform <cnp|cnp_gorra|uip|gc|samur|freemode_m|freemode_f>";
+                return "Uso: eco uniform <cnp|cnp_gorra|pmm|uip|gc|samur|eup_cnp_sc_m|eup_gc_sc_m|eup_gc_atgc_m|eup_pmm_m|freemode_m|freemode_f>";
             if (menu == null) return "Vestuario no disponible en este entorno.";
             string error;
             if (menu.ApplyPlayerModelUniform(modelName, withHeadgear, out error))

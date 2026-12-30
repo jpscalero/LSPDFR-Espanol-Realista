@@ -359,13 +359,44 @@ namespace EcoCore.Resources.EcoComms
 
             if (closingPhase)
             {
-                if (nextRole == "central")
-                    return string.Format(CultureInfo.InvariantCulture,
-                        "Recibido {0}, anotado en novedades para {1}. Quedan libres en canal, buen servicio.",
-                        mentionedUnit, place);
-                return string.Format(CultureInfo.InvariantCulture,
+                string[] closingsCentral =
+                {
+                    "Recibido {0}, anotado en novedades para {1}. Quedan libres en canal, buen servicio.",
+                    "Copiado {0} desde {1}. Cerramos incidencia en libro de sala, mantengan patrulla activa.",
+                    "De acuerdo {0}, registrado cierre operativo en {1}. Sigan QAP en frecuencia ordinaria."
+                };
+                string[] closingsUnit =
+                {
                     "Conforme {0}, {1} mantiene vigilancia activa por {2}. Cortamos transmisión.",
-                    ctx.CentralName, nextRole == "partner" ? ctx.PartnerCallsign : ctx.PlayerCallsign, place);
+                    "Recibido {0}, {1} retomamos patrulla preventiva en {2}. Quedamos disponibles.",
+                    "Entendido {0}, {1} libres para siguiente requerimiento en sector de {2}."
+                };
+                if (nextRole == "central")
+                    return string.Format(CultureInfo.InvariantCulture, closingsCentral[Math.Abs(rng.Next()) % closingsCentral.Length], mentionedUnit, place);
+                return string.Format(CultureInfo.InvariantCulture, closingsUnit[Math.Abs(rng.Next()) % closingsUnit.Length], ctx.CentralName, nextRole == "partner" ? ctx.PartnerCallsign : ctx.PlayerCallsign, place);
+            }
+
+            if (topic == "trafico_atgc" || (ctx.IsRural && topic == "control"))
+            {
+                string plateText = string.IsNullOrWhiteSpace(ctx.Plate) ? "pendiente de lectura" : ctx.Plate;
+                if (turnIndex == 0)
+                    return string.Format(CultureInfo.InvariantCulture, "{0} a {1}, Agrupación de Tráfico efectuando control en {2}, detenido turismo matrícula {3}.", ctx.PlayerCallsign, ctx.CentralName, ctx.StreetName, plateText);
+                if (turnIndex == 1)
+                    return string.Format(CultureInfo.InvariantCulture, "Adelante {0}, verificación DGT y FIVA para {1}: ITV {2} y seguro {3}. Comprueben tasa de etilometría.", ctx.PlayerCallsign, plateText, string.IsNullOrWhiteSpace(ctx.ItvStatus) ? "en regla" : ctx.ItvStatus, string.IsNullOrWhiteSpace(ctx.InsuranceStatus) ? "en vigor" : ctx.InsuranceStatus);
+                if (turnIndex == 2)
+                    return string.Format(CultureInfo.InvariantCulture, "{0} a {1}, estamos con señalización luminosa metros atrás cubriendo el arcén en {2}.", ctx.PartnerCallsign, ctx.PlayerCallsign, ctx.StreetName);
+                return string.Format(CultureInfo.InvariantCulture, "Recibido {0}, boletín DGT tramitado sin incidencia de orden público en el control.", ctx.PartnerCallsign);
+            }
+
+            if (topic == "multi_agencia" || topic == "accidente_samur")
+            {
+                if (turnIndex == 0)
+                    return string.Format(CultureInfo.InvariantCulture, "{0} a {1}, siniestro vial en {2} con calzada ocupada; solicito presencia prioritaria de SAMUR y Bomberos.", ctx.PlayerCallsign, ctx.CentralName, ctx.StreetName);
+                if (turnIndex == 1)
+                    return string.Format(CultureInfo.InvariantCulture, "Recibido {0}, {1} activa protocolo de accidente grave en {2}. Ambulancia soporte vital y dotación en camino.", ctx.PlayerCallsign, ctx.CentralName, ctx.StreetName);
+                if (turnIndex == 2)
+                    return string.Format(CultureInfo.InvariantCulture, "{0} en zona de {1}, iniciamos desvío alternativo del tráfico y aseguramiento de perímetro.", ctx.PartnerCallsign, ctx.StreetName);
+                return string.Format(CultureInfo.InvariantCulture, "Copiado {0}, grúa de retirada en preaviso para despejar vía en cuanto finalice atención sanitaria.", ctx.PartnerCallsign);
             }
 
             // Responding directly to an ambient clip opener (eliminating 1-sided monologues).

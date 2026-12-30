@@ -1,12 +1,13 @@
 {
-  "catalogVersion": "2026.1-ES",
+  "catalogVersion": "2026.2-ES",
   "categories": [
     { "id": "velocidad", "label": "Velocidad (LSV / RGC / CP)" },
     { "id": "alcohol_drogas", "label": "Alcohol y Drogas (LSV / CP)" },
     { "id": "documentacion", "label": "Documentación, ITV y Seguro (RGV / SOA)" },
     { "id": "conduccion", "label": "Conducción y Seguridad Vial (RGC / LSV)" },
     { "id": "estacionamiento", "label": "Estacionamiento y Vía Pública (RGC)" },
-    { "id": "seguridad_ciudadana", "label": "Seguridad Ciudadana (LO 4/2015)" }
+    { "id": "seguridad_ciudadana", "label": "Seguridad Ciudadana (LO 4/2015)" },
+    { "id": "vmp_transporte", "label": "VMP, Movilidad y Transporte (RGC / LOTT)" }
   ],
   "violations": [
     {
@@ -65,11 +66,44 @@
       "criminalOffense": true
     },
     {
+      "id": "VEL-COMP",
+      "category": "velocidad",
+      "code": "Art. 20.5 RGC · Art. 77.g LSV",
+      "title": "Participar en carreras o competiciones no autorizadas",
+      "description": "Entablar competición de velocidad no autorizada en vía pública poniendo en riesgo a usuarios.",
+      "amountEur": 500,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": true
+    },
+    {
+      "id": "VEL-RAD",
+      "category": "velocidad",
+      "code": "Art. 77.h LSV",
+      "title": "Uso de inhibidores o mecanismos elusores de radar",
+      "description": "Conducir vehículo equipado con sistemas encaminados a eludir la vigilancia cinemométrica.",
+      "amountEur": 6000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
       "id": "ALC-500",
       "category": "alcohol_drogas",
       "code": "Art. 20 RGC · Art. 77.c LSV",
       "title": "Alcoholemia positiva (0,26 a 0,50 mg/l aire)",
       "description": "Conducir con tasa de alcohol en aire espirado superior al límite reglamentario (0,25 mg/l general; 0,15 noveles/profesionales).",
+      "amountEur": 500,
+      "points": 4,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "ALC-NOV",
+      "category": "alcohol_drogas",
+      "code": "Art. 20 RGC · Art. 77.c LSV",
+      "title": "Alcoholemia conductor novel o profesional (0,16 a 0,30 mg/l)",
+      "description": "Superar el límite específico de 0,15 mg/l en aire espirado siendo titular de permiso inferior a 2 años o transporte.",
       "amountEur": 500,
       "points": 4,
       "immobilize": true,
@@ -107,6 +141,17 @@
       "points": 6,
       "immobilize": true,
       "criminalOffense": false
+    },
+    {
+      "id": "DRG-CP",
+      "category": "alcohol_drogas",
+      "code": "Art. 379.2 Código Penal",
+      "title": "Delito de conducción bajo influencia de drogas tóxicas",
+      "description": "Conducción con afectación psicofísica evidente derivada de consumo de drogas tóxicas o estupefacientes.",
+      "amountEur": 1000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": true
     },
     {
       "id": "NEG-PRU",
@@ -186,6 +231,28 @@
       "criminalOffense": false
     },
     {
+      "id": "MAT-FAL",
+      "category": "documentacion",
+      "code": "Art. 392 CP · Art. 49 RGV",
+      "title": "Uso de placas de matrícula falsificadas o dobladas",
+      "description": "Portar placas no correspondientes al número de bastidor o alteradas para encubrir ilícito penal.",
+      "amountEur": 600,
+      "points": 0,
+      "immobilize": true,
+      "criminalOffense": true
+    },
+    {
+      "id": "REF-200",
+      "category": "documentacion",
+      "code": "Art. 7 RD 866/2010 · RGV",
+      "title": "Reformas de importancia no homologadas en ITV",
+      "description": "Circular con modificaciones estructurales, escapes o suspensiones no anotadas en tarjeta ITV.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
       "id": "MOV-200",
       "category": "conduccion",
       "code": "Art. 18.2 RGC · Art. 76.g LSV",
@@ -219,6 +286,50 @@
       "criminalOffense": false
     },
     {
+      "id": "PRIO-200",
+      "category": "conduccion",
+      "code": "Art. 67/68 RGC · Art. 76.c LSV",
+      "title": "No ceder el paso a vehículos prioritarios en servicio",
+      "description": "Obstaculizar o no facilitar el paso ante señales acústicas y luminosas de Policía, SAMUR o Bomberos.",
+      "amountEur": 200,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "ADE-200",
+      "category": "conduccion",
+      "code": "Art. 84/87 RGC · Art. 76.c LSV",
+      "title": "Adelantamiento antirreglamentario o con línea continua",
+      "description": "Adelantar poniendo en peligro a vehículos que circulan en sentido contrario o sin visibilidad.",
+      "amountEur": 200,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SEG-200",
+      "category": "conduccion",
+      "code": "Art. 54.1 RGC · Art. 76.c LSV",
+      "title": "No guardar la distancia mínima de seguridad",
+      "description": "Circular detrás de otro vehículo sin dejar espacio libre suficiente para detenerse sin colisión.",
+      "amountEur": 200,
+      "points": 4,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "ALUM-200",
+      "category": "conduccion",
+      "code": "Art. 101 RGC · Art. 76.e LSV",
+      "title": "Circular sin alumbrado reglamentario o deslumbrando",
+      "description": "Omitir encendido de luces de cruce de noche/túnel o causar deslumbramiento reiterado.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
       "id": "TEM-500",
       "category": "conduccion",
       "code": "Art. 3.1 RGC · Art. 77.e LSV",
@@ -228,6 +339,17 @@
       "points": 6,
       "immobilize": true,
       "criminalOffense": false
+    },
+    {
+      "id": "MAN-CP",
+      "category": "conduccion",
+      "code": "Art. 380 Código Penal",
+      "title": "Delito de conducción temeraria con manifiesto desprecio",
+      "description": "Conducir con temeridad manifiesta poniendo en concreto peligro la vida o la integridad de las personas.",
+      "amountEur": 1000,
+      "points": 6,
+      "immobilize": true,
+      "criminalOffense": true
     },
     {
       "id": "DET-200",
@@ -279,6 +401,17 @@
       "code": "Art. 94 RGC · Art. 76.d LSV",
       "title": "Estacionamiento en doble fila obstaculizando tráfico",
       "description": "Detener o estacionar el vehículo en doble fila afectando gravemente a la fluidez y visibilidad.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "EST-ACERA",
+      "category": "estacionamiento",
+      "code": "Art. 94.2.e RGC · Art. 76.d LSV",
+      "title": "Estacionar sobre acera, paseo o zona peatonal",
+      "description": "Estacionamiento indebido invadiendo zona exclusiva de peatones con obstaculización grave.",
       "amountEur": 200,
       "points": 0,
       "immobilize": false,
@@ -337,6 +470,50 @@
       "amountEur": 601,
       "points": 0,
       "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "SC-DAT",
+      "category": "seguridad_ciudadana",
+      "code": "Art. 36.6 / 36.23 LO 4/2015",
+      "title": "Falsedad de datos identificativos o uso indebido imágenes",
+      "description": "Aportar datos falsos en requerimiento de filiación o difundir imágenes comprometiendo operativo policial.",
+      "amountEur": 601,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "VMP-200",
+      "category": "vmp_transporte",
+      "code": "Art. 121 / 38 RGC · LSV",
+      "title": "Circular con VMP o bicicleta por acera o con auriculares",
+      "description": "Circular con vehículo de movilidad personal por zona peatonal o utilizando cascos/auriculares conectados.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": false,
+      "criminalOffense": false
+    },
+    {
+      "id": "TR-EST",
+      "category": "vmp_transporte",
+      "code": "Art. 14.1 RGC · Art. 76.r LSV",
+      "title": "Carga mal estibada o con peligro de caída a la vía",
+      "description": "Transportar carga sin sujeción reglamentaria pudiendo caer, desplazarse o arrojar objetos a la calzada.",
+      "amountEur": 200,
+      "points": 0,
+      "immobilize": true,
+      "criminalOffense": false
+    },
+    {
+      "id": "TR-TAC",
+      "category": "vmp_transporte",
+      "code": "Art. 140/141 LOTT · Reg. CE 561/2006",
+      "title": "Exceso tiempos conducción o carencia de tacógrafo en vigor",
+      "description": "Incumplimiento de pausas reglamentarias o ausencia/manipulación de tarjeta de tacógrafo en vehículo pesado.",
+      "amountEur": 1001,
+      "points": 0,
+      "immobilize": true,
       "criminalOffense": false
     }
   ]

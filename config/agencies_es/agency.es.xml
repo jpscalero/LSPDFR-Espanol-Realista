@@ -11,11 +11,11 @@
       <Vehicles>
         <Vehicle>police</Vehicle>
         <Vehicle>c4stella</Vehicle>
+        <Vehicle>cnpleon</Vehicle>
+        <Vehicle>cnpmondeo</Vehicle>
         <Vehicle>police4</Vehicle>
-        <Vehicle>police3</Vehicle>
       </Vehicles>
       <Peds>
-        <!-- 75% agentes masculinos, 25% femeninos sobre s_m_y_cop_01 / s_f_y_cop_01 -->
         <Ped chance="55" inventory="patrol">s_m_y_cop_01</Ped>
         <Ped chance="20" inventory="patrol_stun">s_m_y_cop_01</Ped>
         <Ped chance="20" inventory="patrol">s_f_y_cop_01</Ped>
@@ -24,23 +24,24 @@
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
         <Flag>SpawnsAmbiently</Flag>
-        <!-- Makes the unit eligible to spawn ambiently - e.g. on patrol in the area or outside of police stations -->
       </Flags>
     </Loadout>
-    <Loadout chance="30">
+    <Loadout chance="35">
       <Name>Policía Local</Name>
       <Vehicles>
         <Vehicle>police2</Vehicle>
+        <Vehicle>pmmc4</Vehicle>
+        <Vehicle>pmmaltea</Vehicle>
+        <Vehicle>pmmjumpy</Vehicle>
+        <Vehicle>pmmpathf</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="55" inventory="patrol">s_m_y_cop_01</Ped>
-        <Ped chance="20" inventory="patrol_stun">s_m_y_cop_01</Ped>
-        <Ped chance="20" inventory="patrol">s_f_y_cop_01</Ped>
-        <Ped chance="5" inventory="patrol_stun">s_f_y_cop_01</Ped>
+        <Ped chance="55" inventory="patrol">s_m_y_ranger_01</Ped>
+        <Ped chance="15" inventory="patrol_stun">s_m_y_ranger_01</Ped>
+        <Ped chance="20" inventory="patrol">s_f_y_ranger_01</Ped>
+        <Ped chance="10" inventory="patrol_stun">s_f_y_ranger_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags>
@@ -67,19 +68,19 @@
       <Name>Transport Unit</Name>
       <Vehicles>
         <Vehicle>policet</Vehicle>
+        <Vehicle>cnpjumpyuip</Vehicle>
         <Vehicle>police3</Vehicle>
-        <Vehicle>police4</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="100" inventory="patrol">s_m_y_cop_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>RespondsAsTransport</Flags>
-      <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
     </Loadout>
     <Loadout chance="10">
       <Name>Off Road Unit</Name>
       <Vehicles>
+        <Vehicle>cnpjumpyuip</Vehicle>
         <Vehicle>police3</Vehicle>
         <Vehicle>police4</Vehicle>
       </Vehicles>
@@ -99,6 +100,8 @@
     <Loadout chance="15">
       <Name>High Speed Unit</Name>
       <Vehicles>
+        <Vehicle>cnpmondeo</Vehicle>
+        <Vehicle>cnpleon</Vehicle>
         <Vehicle>police4</Vehicle>
         <Vehicle>c4stella</Vehicle>
         <Vehicle>police</Vehicle>
@@ -119,6 +122,7 @@
       <Name>Classic Unit</Name>
       <Vehicles>
         <Vehicle>police</Vehicle>
+        <Vehicle>cnpleon</Vehicle>
         <Vehicle>police4</Vehicle>
       </Vehicles>
       <Peds>
@@ -142,10 +146,11 @@
       <Name>Patrol Unit</Name>
       <Vehicles>
         <Vehicle>sheriff</Vehicle>
+        <Vehicle>sheriff2</Vehicle>
+        <Vehicle>gcaltea</Vehicle>
+        <Vehicle>gcmondeo</Vehicle>
         <Vehicle>pathfigc</Vehicle>
-        <Vehicle>pathfigar</Vehicle>
-        <Vehicle>pathfiff</Vehicle>
-        <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>gcjumpy</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
@@ -163,9 +168,11 @@
     <Loadout chance="18">
       <Name>Off Road Unit</Name>
       <Vehicles>
+        <Vehicle>sheriff2</Vehicle>
         <Vehicle>pathfigc</Vehicle>
         <Vehicle>pathfigar</Vehicle>
         <Vehicle>pathfiff</Vehicle>
+        <Vehicle>gcjumpy</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
@@ -189,9 +196,10 @@
         <Ped chance="5" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
       </Peds>
       <Vehicles>
+        <Vehicle>gcmondeo</Vehicle>
         <Vehicle>sheriff</Vehicle>
-        <Vehicle>zafiradgt</Vehicle>
         <Vehicle>pathfigc</Vehicle>
+        <Vehicle>gcaltea</Vehicle>
       </Vehicles>
       <NumPeds min="1" max="2" />
       <Flags>
@@ -205,7 +213,7 @@
         <Vehicle>gcbmw</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped inventory="biker">s_m_y_sheriff_01</Ped>
+        <Ped inventory="biker">s_m_y_hwaycop_01</Ped>
       </Peds>
       <NumPeds min="1" max="1" />
       <Flags>
@@ -217,6 +225,7 @@
       <Name>Classic Unit</Name>
       <Vehicles>
         <Vehicle>sheriff</Vehicle>
+        <Vehicle>gcaltea</Vehicle>
         <Vehicle>pathfigc</Vehicle>
       </Vehicles>
       <Peds>
@@ -255,12 +264,13 @@
       <Name>Patrol Unit</Name>
       <Vehicles>
         <Vehicle>zafiradgt</Vehicle>
-        <Vehicle>sheriff</Vehicle>
-        <Vehicle>pathfigc</Vehicle>
+        <Vehicle>atgcleon</Vehicle>
+        <Vehicle>atgcmond</Vehicle>
+        <Vehicle>atgcjumpy</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="70" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <Ped chance="30" inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="75" inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="25" inventory="patrol">s_f_y_sheriff_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
@@ -272,15 +282,13 @@
     <Loadout chance="12">
       <Name>Off Road Unit</Name>
       <Vehicles>
-        <Vehicle>pathfigc</Vehicle>
-        <Vehicle>pathfigar</Vehicle>
-        <Vehicle>pathfiff</Vehicle>
+        <Vehicle>atgcjumpy</Vehicle>
+        <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>atgcmond</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="60" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <Ped chance="15" inventory="patrol_stun">s_m_y_sheriff_01</Ped>
-        <Ped chance="20" inventory="patrol">s_f_y_sheriff_01</Ped>
-        <Ped chance="5" inventory="patrol_stun">s_f_y_sheriff_01</Ped>
+        <Ped chance="75" inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="25" inventory="patrol">s_f_y_sheriff_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
@@ -293,12 +301,13 @@
       <Name>High Speed Unit</Name>
       <Vehicles>
         <Vehicle>zafiradgt</Vehicle>
-        <Vehicle>sheriff</Vehicle>
-        <Vehicle>pathfigc</Vehicle>
+        <Vehicle>atgcleon</Vehicle>
+        <Vehicle>atgcmond</Vehicle>
+        <Vehicle>atgcjumpy</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped chance="70" inventory="patrol">s_m_y_sheriff_01</Ped>
-        <Ped chance="30" inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="75" inventory="patrol">s_m_y_hwaycop_01</Ped>
+        <Ped chance="25" inventory="patrol">s_f_y_sheriff_01</Ped>
       </Peds>
       <NumPeds min="1" max="2" />
       <Flags>
@@ -309,11 +318,11 @@
     <Loadout chance="5">
       <Name>Classic Unit</Name>
       <Vehicles>
-        <Vehicle>sheriff</Vehicle>
         <Vehicle>zafiradgt</Vehicle>
+        <Vehicle>atgcleon</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped inventory="patrol">s_m_y_sheriff_01</Ped>
+        <Ped inventory="patrol">s_m_y_hwaycop_01</Ped>
       </Peds>
       <NumPeds min="2" max="2" />
       <Flags />
@@ -339,9 +348,7 @@
       <NumPeds min="1" max="2" />
       <Flags>
         <Flag>RespondsAsTransport</Flag>
-        <!-- Makes the unit eligible to be called for prisoner transport.  Only use this if there will be free seats for prisoners. -->
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -354,7 +361,9 @@
     <Loadout>
       <Name>SWAT Unit</Name>
       <Vehicles>
-        <Vehicle extra_1="false" extra_2="false">police3</Vehicle>
+        <Vehicle>cnpjumpyuip</Vehicle>
+        <Vehicle>police3</Vehicle>
+        <Vehicle>policet</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="100" inventory="swat">s_m_y_swat_01</Ped>
@@ -375,6 +384,7 @@
     <Loadout>
       <Name>SWAT Unit</Name>
       <Vehicles>
+        <Vehicle>gcjumpy</Vehicle>
         <Vehicle>pathfigar</Vehicle>
         <Vehicle>pathfiff</Vehicle>
       </Vehicles>
@@ -398,6 +408,7 @@
     <Loadout>
       <Name>SWAT Unit</Name>
       <Vehicles>
+        <Vehicle>cnpjumpyuip</Vehicle>
         <Vehicle>police3</Vehicle>
         <Vehicle>riot</Vehicle>
       </Vehicles>
@@ -440,7 +451,8 @@
     <Loadout>
       <Name>Air Unit</Name>
       <Vehicles>
-        <Vehicle weapon="VEHICLE_WEAPON_PLAYER_BUZZARD">polmav</Vehicle>
+        <Vehicle>gcheli</Vehicle>
+        <Vehicle>polmav</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="50">s_m_y_pilot_01</Ped>
@@ -498,6 +510,7 @@
       <Name>Fire Truck (SCBA)</Name>
       <Vehicles>
         <Vehicle>firetruk</Vehicle>
+        <Vehicle>fbi2</Vehicle>
       </Vehicles>
       <Peds>
         <Ped chance="100" comp_uppr="0" comp_lowr="0" comp_accs="0" randomizeProps="true">s_m_y_fireman_01</Ped>
@@ -508,10 +521,9 @@
       </Flags>
     </Loadout>
   </Agency>
-  <!-- The following agencies do not patrol by default but are defined nonetheless.  By default, the DOA and SASPA will not be available as backup. -->
   <Agency>
-    <Name>Federal Investigation Bureau</Name>
-    <ShortName>FIB</ShortName>
+    <Name>Policía Judicial · U.D.E.F.</Name>
+    <ShortName>UDEF</ShortName>
     <ScriptName>fib</ScriptName>
     <TextureDictionary>s_m_m_fibsec_01</TextureDictionary>
     <TextureName>decl_diff_001_a_uni</TextureName>
@@ -565,8 +577,8 @@
     </Loadout>
   </Agency>
   <Agency>
-    <Name>International Affairs Agency</Name>
-    <ShortName>IAA</ShortName>
+    <Name>Centro Nacional de Inteligencia</Name>
+    <ShortName>CNI</ShortName>
     <ScriptName>iaa</ScriptName>
     <TextureDictionary>v_33_cur_of3_deta001+hidr</TextureDictionary>
     <TextureName>dm_iaa_01</TextureName>
@@ -586,7 +598,6 @@
       <NumPeds min="2" max="2" />
       <Flags>
         <Flag>RespondsAsBackup</Flag>
-        <!-- Makes the unit eligible to be called as either Code 2, Code 3 or Pursuit backup. -->
       </Flags>
     </Loadout>
   </Agency>
@@ -606,8 +617,8 @@
     </Loadout>
   </Agency>
   <Agency>
-    <Name>San Andreas State Prison Authority</Name>
-    <ShortName>SASPA</ShortName>
+    <Name>Instituciones Penitenciarias</Name>
+    <ShortName>II.PP.</ShortName>
     <ScriptName>saspa</ScriptName>
     <TextureDictionary>dia_security</TextureDictionary>
     <TextureName>dia_security</TextureName>
@@ -628,8 +639,8 @@
     </Loadout>
   </Agency>
   <Agency>
-    <Name>San Andreas Park Rangers</Name>
-    <ShortName>SAPR</ShortName>
+    <Name>Guardia Civil SEPRONA</Name>
+    <ShortName>SEPRONA</ShortName>
     <ScriptName>sapr</ScriptName>
     <TextureDictionary>dia_police</TextureDictionary>
     <TextureName>dia_police</TextureName>
@@ -637,14 +648,13 @@
     <Loadout>
       <Name>Patrol Unit</Name>
       <Vehicles>
+        <Vehicle>pranger</Vehicle>
         <Vehicle>pathfiff</Vehicle>
         <Vehicle>pathfigc</Vehicle>
-        <Vehicle>zafiradgt</Vehicle>
-        <Vehicle>bmwdgpe</Vehicle>
       </Vehicles>
       <Peds>
-        <Ped randomizeProps="true" comp_task="1">s_m_y_ranger_01</Ped>
-        <Ped randomizeProps="true" comp_task="1">s_f_y_ranger_01</Ped>
+        <Ped chance="75" inventory="patrol">s_m_y_sheriff_01</Ped>
+        <Ped chance="25" inventory="patrol">s_f_y_sheriff_01</Ped>
       </Peds>
       <NumPeds min="1" max="1" />
       <Flags>

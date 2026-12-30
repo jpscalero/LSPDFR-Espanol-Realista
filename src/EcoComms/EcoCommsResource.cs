@@ -127,6 +127,7 @@ namespace EcoCore.Resources.EcoComms
             _core = core;
             _config = core.Config;
             _unloaded = false;
+            EnsureSchema();
             ApplyConfig();
             LoadManifest();
             EnsureBankFallback();
@@ -981,6 +982,30 @@ namespace EcoCore.Resources.EcoComms
                 case EmergencyState.Failed: return pedIsDead ? string.Empty : string.Empty;
                 default: return string.Empty;
             }
+        }
+
+        private void EnsureSchema()
+        {
+            if (_core == null || _core.Database == null) return;
+            try
+            {
+                _core.Database.ExecuteScript(@"
+CREATE TABLE IF NOT EXISTS radio_dialogue_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL,
+    turn_index INTEGER NOT NULL,
+    speaker_role TEXT NOT NULL,
+    speaker_tag TEXT,
+    service TEXT,
+    text_es TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    created_at_utc TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_radio_dialogue_log_session ON radio_dialogue_log(session_id, turn_index);
+CREATE INDEX IF NOT EXISTS idx_radio_dialogue_log_time ON radio_dialogue_log(id DESC);
+");
+            }
+            catch { }
         }
 
         private void OnDispatchEvent(EmergencyDispatchEvent evt)

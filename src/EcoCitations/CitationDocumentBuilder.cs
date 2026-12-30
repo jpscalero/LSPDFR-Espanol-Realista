@@ -78,8 +78,8 @@ th{background:#f8fafc;color:#334155;width:24%;font-weight:600}
             StringBuilder sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Boletín Oficial ").Append(Esc(number)).Append("</title>");
             sb.Append(BaseCss()).Append("</head><body><div class=\"sheet\">");
-            sb.Append("<div class=\"hdr\"><div class=\"hdr-left\"><div class=\"corp\">").Append(Esc(ResolveCorpHeader(officer.Corp))).Append("</div>");
-            sb.Append("<div class=\"title\">BOLETÍN OFICIAL DE DENUNCIA Y SANCIÓN</div></div>");
+            sb.Append("<div class=\"hdr\"><div class=\"hdr-left\" style=\"display:flex;align-items:center;gap:12px;\">").Append(BuildCorpCrestSvg(officer.Corp)).Append("<div><div class=\"corp\">").Append(Esc(ResolveCorpHeader(officer.Corp))).Append("</div>");
+            sb.Append("<div class=\"title\">BOLETÍN OFICIAL DE DENUNCIA Y SANCIÓN</div></div></div>");
             sb.Append("<div class=\"hdr-right\"><div><strong>N.º EXP. BOLETÍN:</strong> ").Append(Esc(number)).Append("</div>");
             sb.Append("<div><strong>CSV:</strong> ").Append(Esc(csv)).Append("</div>");
             sb.Append("<div><strong>Fecha/Hora:</strong> ").Append(Esc(localTime)).Append("</div>");
@@ -132,8 +132,8 @@ th{background:#f8fafc;color:#334155;width:24%;font-weight:600}
             StringBuilder sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Expediente ").Append(Esc(c.CaseNumber)).Append("</title>");
             sb.Append(BaseCss()).Append("</head><body><div class=\"sheet\">");
-            sb.Append("<div class=\"hdr\"><div class=\"hdr-left\"><div class=\"corp\">").Append(Esc(ResolveCorpHeader(officer.Corp))).Append("</div>");
-            sb.Append("<div class=\"title\">EXPEDIENTE POLICIAL / DILIGENCIAS ").Append(Esc(c.CaseNumber)).Append("</div></div>");
+            sb.Append("<div class=\"hdr\"><div class=\"hdr-left\" style=\"display:flex;align-items:center;gap:12px;\">").Append(BuildCorpCrestSvg(officer.Corp)).Append("<div><div class=\"corp\">").Append(Esc(ResolveCorpHeader(officer.Corp))).Append("</div>");
+            sb.Append("<div class=\"title\">EXPEDIENTE POLICIAL / DILIGENCIAS ").Append(Esc(c.CaseNumber)).Append("</div></div></div>");
             sb.Append("<div class=\"hdr-right\"><div><strong>Tipo:</strong> ").Append(Esc(c.ContractType)).Append("</div>");
             sb.Append("<div><strong>Estado:</strong> <span class=\"pill\">").Append(Esc(c.Status.ToUpperInvariant())).Append("</span></div>");
             sb.Append("<div><strong>CSV:</strong> ").Append(Esc(csv)).Append("</div></div></div>");
@@ -194,8 +194,8 @@ th{background:#f8fafc;color:#334155;width:24%;font-weight:600}
             StringBuilder sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>").Append(Esc(docNumber)).Append("</title>");
             sb.Append(BaseCss()).Append("</head><body><div class=\"sheet\">");
-            sb.Append("<div class=\"hdr\"><div class=\"hdr-left\"><div class=\"corp\">").Append(Esc(ResolveCorpHeader(officer.Corp))).Append("</div>");
-            sb.Append("<div class=\"title\">").Append(Esc(docTitle)).Append("</div></div>");
+            sb.Append("<div class=\"hdr\"><div class=\"hdr-left\" style=\"display:flex;align-items:center;gap:12px;\">").Append(BuildCorpCrestSvg(officer.Corp)).Append("<div><div class=\"corp\">").Append(Esc(ResolveCorpHeader(officer.Corp))).Append("</div>");
+            sb.Append("<div class=\"title\">").Append(Esc(docTitle)).Append("</div></div></div>");
             sb.Append("<div class=\"hdr-right\"><div><strong>N.º DOC:</strong> ").Append(Esc(docNumber)).Append("</div>");
             sb.Append("<div><strong>CSV:</strong> ").Append(Esc(csv)).Append("</div>");
             sb.Append("<div><strong>Fecha:</strong> ").Append(Esc(issuedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture))).Append("</div></div></div>");
@@ -288,6 +288,32 @@ function render(){
 }
 render();
 </script></body></html>";
+        }
+
+        private static string BuildCorpCrestSvg(string corp)
+        {
+            string c = (corp ?? string.Empty).Trim().ToUpperInvariant();
+            if (c.Contains("GC") || c.Contains("GUARDIA"))
+            {
+                return "<svg width=\"48\" height=\"56\" viewBox=\"0 0 48 56\" xmlns=\"http://www.w3.org/2000/svg\">" +
+                       "<path d=\"M4 10 L44 10 L44 30 C44 43 24 53 24 53 C24 53 4 43 4 30 Z\" fill=\"#0e4b2b\" stroke=\"#d4af37\" stroke-width=\"2.5\"/>" +
+                       "<path d=\"M16 18 L32 38 M32 18 L16 38\" stroke=\"#d4af37\" stroke-width=\"3\" stroke-linecap=\"round\"/>" +
+                       "<rect x=\"22\" y=\"15\" width=\"4\" height=\"26\" fill=\"#f5e196\"/>" +
+                       "<text x=\"24\" y=\"47\" text-anchor=\"middle\" font-size=\"7\" font-weight=\"bold\" fill=\"#f5e196\" font-family=\"Arial\">GC</text></svg>";
+            }
+            if (c.Contains("PL") || c.Contains("LOCAL") || c.Contains("PM"))
+            {
+                return "<svg width=\"48\" height=\"56\" viewBox=\"0 0 48 56\" xmlns=\"http://www.w3.org/2000/svg\">" +
+                       "<path d=\"M4 10 L44 10 L44 30 C44 43 24 53 24 53 C24 53 4 43 4 30 Z\" fill=\"#0d3b8a\" stroke=\"#facc15\" stroke-width=\"2.5\"/>" +
+                       "<rect x=\"10\" y=\"14\" width=\"28\" height=\"5\" fill=\"#facc15\"/>" +
+                       "<circle cx=\"24\" cy=\"31\" r=\"8\" fill=\"#ffffff\" stroke=\"#facc15\" stroke-width=\"1.5\"/>" +
+                       "<text x=\"24\" y=\"34\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"bold\" fill=\"#0d3b8a\" font-family=\"Arial\">PMM</text></svg>";
+            }
+            return "<svg width=\"48\" height=\"56\" viewBox=\"0 0 48 56\" xmlns=\"http://www.w3.org/2000/svg\">" +
+                   "<path d=\"M4 10 L44 10 L44 30 C44 43 24 53 24 53 C24 53 4 43 4 30 Z\" fill=\"#0d2b52\" stroke=\"#d4af37\" stroke-width=\"2.5\"/>" +
+                   "<rect x=\"8\" y=\"14\" width=\"32\" height=\"4\" fill=\"#c60b1e\"/><rect x=\"8\" y=\"18\" width=\"32\" height=\"3\" fill=\"#ffc400\"/><rect x=\"8\" y=\"21\" width=\"32\" height=\"4\" fill=\"#c60b1e\"/>" +
+                   "<circle cx=\"24\" cy=\"35\" r=\"8\" fill=\"none\" stroke=\"#d4af37\" stroke-width=\"2\"/>" +
+                   "<text x=\"24\" y=\"38\" text-anchor=\"middle\" font-size=\"7.5\" font-weight=\"bold\" fill=\"#f5e196\" font-family=\"Arial\">CNP</text></svg>";
         }
     }
 }

@@ -350,4 +350,202 @@ namespace EcoCore.API.Events
         public string Summary { get; private set; }
         public string OfficerBadge { get; private set; }
     }
+
+    /// <summary>Published when a real-time multi-party radio dialogue session begins.</summary>
+    public sealed class RadioDialogueStartedEvent : EcoEventBase
+    {
+        public RadioDialogueStartedEvent(long sessionId, string scenarioId, string corp, string callsign, string centralName)
+            : base("comms.dialogueStarted")
+        {
+            SessionId = sessionId;
+            ScenarioId = scenarioId ?? string.Empty;
+            Corp = corp ?? string.Empty;
+            Callsign = callsign ?? string.Empty;
+            CentralName = centralName ?? string.Empty;
+        }
+        public long SessionId { get; private set; }
+        public string ScenarioId { get; private set; }
+        public string Corp { get; private set; }
+        public string Callsign { get; private set; }
+        public string CentralName { get; private set; }
+    }
+
+    /// <summary>Published each time a speaker transmits a validated Spanish radio turn.</summary>
+    public sealed class RadioDialogueTurnEvent : EcoEventBase
+    {
+        public RadioDialogueTurnEvent(long sessionId, int turnIndex, string role, string speakerTag, string service, string textEs, int durationMs)
+            : base("comms.dialogueTurn")
+        {
+            SessionId = sessionId;
+            TurnIndex = turnIndex;
+            Role = role ?? string.Empty;
+            SpeakerTag = speakerTag ?? string.Empty;
+            Service = service ?? string.Empty;
+            TextEs = textEs ?? string.Empty;
+            DurationMs = durationMs;
+        }
+        public long SessionId { get; private set; }
+        public int TurnIndex { get; private set; }
+        public string Role { get; private set; }
+        public string SpeakerTag { get; private set; }
+        public string Service { get; private set; }
+        public string TextEs { get; private set; }
+        public int DurationMs { get; private set; }
+    }
+
+    /// <summary>Published when a real-time dialogue session closes cleanly or stops.</summary>
+    public sealed class RadioDialogueEndedEvent : EcoEventBase
+    {
+        public RadioDialogueEndedEvent(long sessionId, int playedTurns, string reason)
+            : base("comms.dialogueEnded")
+        {
+            SessionId = sessionId;
+            PlayedTurns = playedTurns;
+            Reason = reason ?? string.Empty;
+        }
+        public long SessionId { get; private set; }
+        public int PlayedTurns { get; private set; }
+        public string Reason { get; private set; }
+    }
+
+    /// <summary>Published whenever a citizen's DGT point balance is updated or revoked.</summary>
+    public sealed class DgtPointsChangedEvent : EcoEventBase
+    {
+        public DgtPointsChangedEvent(string citizenDni, string citizenName, int pointsBefore, int pointsAfter, int delta, bool revokedNow, string citationNumber)
+            : base("citations.dgtPointsChanged")
+        {
+            CitizenDni = citizenDni ?? string.Empty;
+            CitizenName = citizenName ?? string.Empty;
+            PointsBefore = pointsBefore;
+            PointsAfter = pointsAfter;
+            Delta = delta;
+            RevokedNow = revokedNow;
+            CitationNumber = citationNumber ?? string.Empty;
+        }
+        public string CitizenDni { get; private set; }
+        public string CitizenName { get; private set; }
+        public int PointsBefore { get; private set; }
+        public int PointsAfter { get; private set; }
+        public int Delta { get; private set; }
+        public bool RevokedNow { get; private set; }
+        public string CitationNumber { get; private set; }
+    }
+
+    /// <summary>Published when an infraction or criminal offense triggers vehicle immobilization / tow request.</summary>
+    public sealed class VehicleImpoundRequestedEvent : EcoEventBase
+    {
+        public VehicleImpoundRequestedEvent(string plate, string model, string reason, string citationNumber, EcoVector3 position, string agency)
+            : base("citations.vehicleImpoundRequested")
+        {
+            Plate = plate ?? string.Empty;
+            Model = model ?? string.Empty;
+            Reason = reason ?? string.Empty;
+            CitationNumber = citationNumber ?? string.Empty;
+            Position = position;
+            Agency = agency ?? string.Empty;
+        }
+        public string Plate { get; private set; }
+        public string Model { get; private set; }
+        public string Reason { get; private set; }
+        public string CitationNumber { get; private set; }
+        public EcoVector3 Position { get; private set; }
+        public string Agency { get; private set; }
+    }
+
+    /// <summary>Published whenever an ambient AI patrol incident changes stage or spawns/closes.</summary>
+    public sealed class AmbientIncidentStateChangedEvent : EcoEventBase
+    {
+        public AmbientIncidentStateChangedEvent(long incidentId, string scenario, string agency, string zone, string stage, string vehicleModel, bool escalated, bool airSupport)
+            : base("ambient.incidentStateChanged")
+        {
+            IncidentId = incidentId;
+            Scenario = scenario ?? string.Empty;
+            Agency = agency ?? string.Empty;
+            Zone = zone ?? string.Empty;
+            Stage = stage ?? string.Empty;
+            VehicleModel = vehicleModel ?? string.Empty;
+            Escalated = escalated;
+            AirSupport = airSupport;
+        }
+        public long IncidentId { get; private set; }
+        public string Scenario { get; private set; }
+        public string Agency { get; private set; }
+        public string Zone { get; private set; }
+        public string Stage { get; private set; }
+        public string VehicleModel { get; private set; }
+        public bool Escalated { get; private set; }
+        public bool AirSupport { get; private set; }
+    }
+
+    /// <summary>Published when a detainee cell inspection or medical check is logged inside EcoStations.</summary>
+    public sealed class PrisonerCustodyCheckEvent : EcoEventBase
+    {
+        public PrisonerCustodyCheckEvent(string stationId, string agency, string checkResult, bool medicalRequested, bool lawyerRequested)
+            : base("stations.custodyCheck")
+        {
+            StationId = stationId ?? string.Empty;
+            Agency = agency ?? string.Empty;
+            CheckResult = checkResult ?? string.Empty;
+            MedicalRequested = medicalRequested;
+            LawyerRequested = lawyerRequested;
+        }
+        public string StationId { get; private set; }
+        public string Agency { get; private set; }
+        public string CheckResult { get; private set; }
+        public bool MedicalRequested { get; private set; }
+        public bool LawyerRequested { get; private set; }
+    }
+
+    /// <summary>Published when a police vehicle undergoes maintenance, wash, or tactical tinting in station garage.</summary>
+    public sealed class VehicleServicePerformedEvent : EcoEventBase
+    {
+        public VehicleServicePerformedEvent(string stationId, string mode, string vehicleModel, string summary)
+            : base("stations.vehicleServiced")
+        {
+            StationId = stationId ?? string.Empty;
+            Mode = mode ?? string.Empty;
+            VehicleModel = vehicleModel ?? string.Empty;
+            Summary = summary ?? string.Empty;
+        }
+        public string StationId { get; private set; }
+        public string Mode { get; private set; }
+        public string VehicleModel { get; private set; }
+        public string Summary { get; private set; }
+    }
+
+    /// <summary>Published when a patrol officer executes an internal department workflow action (ODAC, Archive, Locker, Armory).</summary>
+    public sealed class StationDepartmentActionEvent : EcoEventBase
+    {
+        public StationDepartmentActionEvent(string stationId, string department, string actionId, string detail)
+            : base("stations.departmentAction")
+        {
+            StationId = stationId ?? string.Empty;
+            Department = department ?? string.Empty;
+            ActionId = actionId ?? string.Empty;
+            Detail = detail ?? string.Empty;
+        }
+        public string StationId { get; private set; }
+        public string Department { get; private set; }
+        public string ActionId { get; private set; }
+        public string Detail { get; private set; }
+    }
+
+    /// <summary>Published periodically with patrol shift career points, rank, and fatigue telemetry.</summary>
+    public sealed class PolicePatrolTelemetryEvent : EcoEventBase
+    {
+        public PolicePatrolTelemetryEvent(string officerId, string rank, int careerPoints, double fatiguePercent, bool shiftActive)
+            : base("career.patrolTelemetry")
+        {
+            OfficerId = officerId ?? string.Empty;
+            Rank = rank ?? string.Empty;
+            CareerPoints = careerPoints;
+            FatiguePercent = fatiguePercent;
+            ShiftActive = shiftActive;
+        }
+        public string OfficerId { get; private set; }
+        public string Rank { get; private set; }
+        public int CareerPoints { get; private set; }
+        public double FatiguePercent { get; private set; }
+        public bool ShiftActive { get; private set; }
+    }
 }
