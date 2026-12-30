@@ -1,6 +1,19 @@
 # Historial completo de cambios (`CHANGELOG`)
 
-Registro técnico cronológico de **LSPDFR Español Realista · EcoSystem**, desde la creación inicial de la arquitectura modular hasta la versión **v6.0.0**.
+Registro técnico cronológico de **LSPDFR Español Realista · EcoSystem**, desde la creación inicial de la arquitectura modular hasta la versión **v6.0.1**.
+
+---
+
+## [v6.0.1] — Reparación EUPMenu (+), Metas de Flota, Rendimiento y Estabilidad
+
+### Corregido
+- **Crash de EUPMenu (`System.FormatException` en `GetConfigs()`)**: las 13 secciones nuevas `[ES ...]` de `Plugins\EUP\presetoutfits.ini` ahora incluyen `Parachute=0:0` (clave obligatoria `int:int`), se normalizan las cabeceras con tilde (`[ES CNP UIP Chaleco Tactico Male]`, `[ES CNP GEO Chaleco Tactico Male]`) y se sanea `Ear=0:0:1` → `0:0` en 6 secciones heredadas. Todas las ~764 secciones cumplen las 14 claves de prenda `^\d+:\d+$` + `Gender`/`Category`/`Category2`.
+- **Generador EUP reproducible (`build/eup_presets.py`)**: definición declarativa de los 29 presets `ESPANA`, regeneración idempotente, validación completa y staging a `.local/staging_eup/presetoutfits.ini`; integrado en `build/build_spanish_uniforms.py` y validado por `build/verify_lml_v4.py`.
+- **Flota española (`build/build_spanish_fleet.py`)**: `clone_vehicles_meta_item` escribe `diffuseTint` en el atributo `value` sin texto interior (adiós a `<diffuseTint value="0xAA0A0A0A">0x00FFFFFF</diffuseTint>`), todos los addons (`cnp*`, `pmm*`, `gc*`, `atgc*`, `gcheli`) llevan `audioNameHash` explícito (`POLICE`, `POLICE2`, `POLICET`, `PRANGER`, `POLMAV`) y los `vehicles.meta` addon incluyen `txdRelationships` (`vehicles_poltax_interior`, `vehicles_cav_interior`, `vehicles_flyer_interior` y cadenas a `vehshare`).
+- **`ES_Fleet_Lighting/data/vehicles.meta`**: restauradas las relaciones TXD de `police`, `police2`, `police3`, `police4`, `sheriff`, `c4stella` (`vehicles_poltax_interior`), `policeb` (`vehicles_chopperbk_interior`) y `fbi2` (`vehicles_cav_interior`) conservando RealisticCarDamage.
+- **PaletoSheriff_MLO**: mural `cs1_06_rsl_dr_policemural_0001...` ajustado de `512x260` a la dimensión estándar `512x256` en `build/build_spanish_stations_branding.py`.
+- **Estabilidad y rendimiento**: `EcoStations.OnLoad` baja de ~3 s al diferir `ON_ENTER_MP()` al primer tick en el hilo de juego (~350 ms); `EcoAmbientAI` registra los 4 callouts escalonados (1 por tick cada 250 ms) y escribe línea informativa `Log.Info` al completarlos; primer escaneo de `EcoStations` sin creación de entidades durante 2 ciclos; muestreo inicial de `EcoCam`, entorno de `EcoComms` y poda de `EcoTraffic` escalonados.
+- **Verificación y tests**: `build/verify_lml_v4.py` valida el esquema completo de `presetoutfits.ini`, ausencia de texto en `<diffuseTint>`, `audioNameHash` no vacío, `txdRelationships` y `RagePluginHook.ini`/`lspdfr.ini`; nueva suite `tests/EcoCore.Tests/EupFleetStabilityV601Tests.cs` (193/193).
 
 ---
 

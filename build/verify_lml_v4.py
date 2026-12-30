@@ -3,14 +3,19 @@ import argparse
 import configparser
 import json
 from pathlib import Path
+import re
 import struct
+import sys
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eup_presets import ES_PRESETS as EUP_ES_PRESETS, validate as validate_eup_presets  # noqa: E402
 from inspect_open_rpf import entries, read_binary
 
 
 def verify(gta):
     errors = []
+    _tint_inner_text = re.compile(r"<diffuseTint\b[^>]*>([^<]*)</diffuseTint>")
 
     def require(condition, message):
         if not condition:
@@ -231,6 +236,22 @@ def verify(gta):
         require(cp.get("Core", "RegionProfile", fallback="").strip() == "es",
                 "ecocore.ini RegionProfile debe ser es")
 
+    # Entorno RPH/LSPDFR estable (Fase 3 v6.0.1)
+    rph_ini = gta / "RagePluginHook.ini"
+    require(rph_ini.is_file(), "Falta RagePluginHook.ini")
+    if rph_ini.is_file():
+        _rph_txt = rph_ini.read_text(encoding="utf-8-sig", errors="replace")
+        _rph_match = re.search(r"(?m)^PluginTimeoutThreshold\s*=\s*(\d+)\s*$", _rph_txt)
+        require(_rph_match is not None and int(_rph_match.group(1)) >= 60000,
+                "RagePluginHook.ini PluginTimeoutThreshold debe ser 60000")
+    lspdfr_ini = gta / "lspdfr/lspdfr.ini"
+    require(lspdfr_ini.is_file(), "Falta lspdfr/lspdfr.ini")
+    if lspdfr_ini.is_file():
+        _ls_txt = lspdfr_ini.read_text(encoding="utf-8-sig", errors="replace")
+        require("Main.PreloadAllModels = false" in _ls_txt, "lspdfr.ini Main.PreloadAllModels debe ser false")
+        require("WorldEvents.MaxNumberOfEvents = 1" in _ls_txt, "lspdfr.ini WorldEvents.MaxNumberOfEvents debe ser 1")
+        require("Chase.MaxUnitsPerSuspect = 10" in _ls_txt, "lspdfr.ini Chase.MaxUnitsPerSuspect debe ser 10")
+
     agency = ET.parse(gta / "lspdfr/data/agency.xml").getroot()
     local = [l for a in agency.findall("Agency") if a.findtext("ScriptName") == "lspd"
              for l in a.findall("Loadout") if l.findtext("Name") == "Policía Local"]
@@ -401,6 +422,17 @@ def verify(gta):
         for mdl in ("police4", "policeb", "fbi2"):
             require(mdl in fv and fv[mdl].find("diffuseTint") is not None and fv[mdl].find("diffuseTint").get("value") == "0x00FFFFFF",
                     f"vehicles.meta {mdl} debe tener diffuseTint 0x00FFFFFF")
+        _fleet_txt = fleet_vm.read_text(encoding="utf-8-sig", errors="replace")
+        require(not any(m.group(1).strip() for m in _tint_inner_text.finditer(_fleet_txt)),
+                "ES_Fleet_Lighting vehicles.meta con texto dentro de <diffuseTint>")
+        _fleet_rels = {(i.findtext("child", "").strip().lower(), i.findtext("parent", "").strip().lower())
+                       for i in fv_root.findall("./txdRelationships/Item")}
+        for _mdl, _parent in (("police", "vehicles_poltax_interior"), ("police2", "vehicles_poltax_interior"),
+                              ("police3", "vehicles_poltax_interior"), ("police4", "vehicles_poltax_interior"),
+                              ("sheriff", "vehicles_poltax_interior"), ("c4stella", "vehicles_poltax_interior"),
+                              ("policeb", "vehicles_chopperbk_interior"), ("fbi2", "vehicles_cav_interior")):
+            require((_mdl, _parent) in _fleet_rels,
+                    f"ES_Fleet_Lighting vehicles.meta {_mdl} sin txdRelationships a {_parent}")
         cv_root = ET.parse(fleet_cv).getroot() if fleet_cv.is_file() else None
         if cv_root is not None:
             by_model = {it.findtext("modelName"): (it.find("sirenSettings").get("value") if it.find("sirenSettings") is not None else None)
@@ -437,15 +469,28 @@ def verify(gta):
             require("mp_f_freemode_01" not in t, f"{rel} conserva mp_f_freemode_01 sin uniforme")
 
     presets_ini = gta / "Plugins/EUP/presetoutfits.ini"
+    require(presets_ini.is_file(), "Falta Plugins/EUP/presetoutfits.ini")
     if presets_ini.is_file():
         ptxt = presets_ini.read_text(encoding="utf-8-sig", errors="replace")
         for name in ("[ES CNP Seguridad Ciudadana Male]", "[ES CNP Seguridad Ciudadana Female]",
                      "[ES Guardia Civil Seguridad Ciudadana Male]", "[ES Guardia Civil Trafico Male]",
-                     "[ES Policia Municipal Male]", "[ES SAMUR Female]", "[ES CNP GEO Male]", "[ES CNP UIP Male]"):
+                     "[ES Policia Municipal Male]", "[ES SAMUR Female]", "[ES CNP GEO Male]", "[ES CNP UIP Male]",
+                     "[ES CNP Cazadora Male]", "[ES CNP UIP Chaleco Tactico Male]", "[ES CNP GEO Chaleco Tactico Male]",
+                     "[ES Guardia Civil Cazadora Male]", "[ES Policia Municipal Polo Male]"):
             require(name in ptxt, f"Falta preset EUP español {name}")
         require("Category2=ESPANA" in ptxt, "presetoutfits debe usar Category2=ESPANA (sin mojibake)")
         require("Category2=Espa\u00f1a" not in ptxt and "Espa\u00c3\u00b1a" not in ptxt,
                 "presetoutfits contiene Category2 con mojibake")
+        # Esquema completo (~764 secciones): 14 prendas int:int (incluida Parachute) + Gender/Category/Category2.
+        _eup_errors = validate_eup_presets(ptxt)
+        require(not _eup_errors, "presetoutfits.ini esquema EUP invalido: " + "; ".join(_eup_errors[:6]))
+        _lines = ptxt.splitlines()
+        _n_parachute = sum(1 for _ln in _lines if _ln.startswith("Parachute="))
+        _n_sections = sum(1 for _ln in _lines if _ln.startswith("["))
+        require(_n_parachute >= _n_sections and _n_parachute >= 700,
+                f"presetoutfits tiene secciones sin Parachute= ({_n_parachute}/{_n_sections})")
+        _tint_headers = [ln for ln in ptxt.splitlines() if ln.startswith("[") and not ln.isascii()]
+        require(not _tint_headers, f"presetoutfits conserva cabeceras con tilde: {_tint_headers[:3]}")
 
     for rel, key, val in (("plugins/LSPDFR/CalloutInterface.ini", "CalloutMenuKey", "F3"),
                           ("plugins/LSPDFR/CalloutInterface.ini", "ForceCalloutKey", "F5")):
@@ -551,6 +596,54 @@ def verify(gta):
         require((gta / "lml" / _pkg).is_dir(), f"Falta carpeta LML {_pkg}")
     _awc = gta / "lml/ES_Sirenas_Espanolas/audio/vehicles.awc"
     require(_awc.is_file() and _awc.stat().st_size > 10_000_000, "Falta audio/vehicles.awc español en ES_Sirenas_Espanolas")
+
+    # Flota addon v6.0.1: diffuseTint sin texto interior, audioNameHash explicito y txdRelationships validos.
+    _addon_audio = {
+        "cnpleon": "POLICE", "cnpmondeo": "POLICE2", "cnpjumpyuip": "POLICET",
+        "pmmc4": "POLICE", "pmmaltea": "POLICE", "pmmjumpy": "POLICET", "pmmpathf": "PRANGER",
+        "gcaltea": "POLICE", "gcjumpy": "POLICET", "gcmondeo": "POLICE2",
+        "atgcleon": "POLICE", "atgcmond": "POLICE2", "atgcjumpy": "POLICET", "gcheli": "POLMAV",
+    }
+    _addon_txd = {
+        "cnpleon": "vehicles_poltax_interior", "cnpmondeo": "vehicles_poltax_interior",
+        "cnpjumpyuip": "vehicles_poltax_interior", "pmmc4": "vehicles_poltax_interior",
+        "pmmaltea": "vehicles_poltax_interior", "pmmjumpy": "vehicles_poltax_interior",
+        "pmmpathf": "vehicles_cav_interior", "gcaltea": "vehicles_poltax_interior",
+        "gcjumpy": "vehicles_poltax_interior", "gcmondeo": "vehicles_poltax_interior",
+        "atgcleon": "vehicles_poltax_interior", "atgcmond": "vehicles_poltax_interior",
+        "atgcjumpy": "vehicles_poltax_interior", "gcheli": "vehicles_flyer_interior",
+    }
+    for _pkg in ("ES_CNP_Flota_Addon", "ES_PMM_Flota_Addon", "ES_GC_Flota_Addon"):
+        _vp = lml / _pkg / "data/vehicles.meta"
+        require(_vp.is_file(), f"Falta vehicles.meta en {_pkg}")
+        if not _vp.is_file():
+            continue
+        _vtxt = _vp.read_text(encoding="utf-8-sig", errors="replace")
+        require(not any(m.group(1).strip() for m in _tint_inner_text.finditer(_vtxt)),
+                f"{_pkg}/vehicles.meta con texto dentro de <diffuseTint>")
+        _vroot = ET.fromstring(_vtxt)
+        _vitems = {(it.findtext("modelName") or "").strip().lower(): it for it in _vroot.findall("./InitDatas/Item")}
+        _vrels = {(i.findtext("child", "").strip().lower(), i.findtext("parent", "").strip().lower())
+                  for i in _vroot.findall("./txdRelationships/Item")}
+        for _mdl, _it in _vitems.items():
+            if not _mdl.startswith(("cnp", "pmm", "gc", "atgc")):
+                continue
+            _audio = (_it.findtext("audioNameHash") or "").strip()
+            require(bool(_audio), f"{_pkg} {_mdl} tiene <audioNameHash /> vacío")
+            if _mdl in _addon_audio:
+                require(_audio.upper() == _addon_audio[_mdl],
+                        f"{_pkg} {_mdl} audioNameHash={_audio!r} (esperado {_addon_audio[_mdl]})")
+            _tint = _it.find("diffuseTint")
+            if _tint is not None:
+                require((_tint.get("value") or "").lower() == "0x00ffffff",
+                        f"{_pkg} {_mdl} diffuseTint value={_tint.get('value')} (esperado 0x00FFFFFF)")
+                require(not (_tint.text or "").strip(), f"{_pkg} {_mdl} diffuseTint conserva texto interior")
+            if _mdl in _addon_txd:
+                require((_mdl, _addon_txd[_mdl]) in _vrels,
+                        f"{_pkg} {_mdl} sin txdRelationships a {_addon_txd[_mdl]}")
+        if any(mdl in _vitems for mdl in _addon_txd):
+            require("vehicles_poltax_interior" in {p for _, p in _vrels},
+                    f"{_pkg} sin cadena de diccionarios interiores en txdRelationships")
 
     for _els in (
         "CNPLEON.xml", "CNPMONDEO.xml", "CNPJUMPYUIP.xml",

@@ -55,6 +55,9 @@ namespace EcoCore.Resources.EcoStations
         private Station _nearStation;
         private Point _nearPoint;
         private DateTime _scan = DateTime.MinValue, _lastUse = DateTime.MinValue, _nextDoorUpdateUtc = DateTime.MinValue;
+        private bool _multiplayerMapsEnabled;
+        private DateTime _multiplayerMapsDueUtc = DateTime.MinValue;
+        private int _scanWarmup;
         private int _vehicle;
         private bool _available = true;
         private bool _hudShown;
@@ -71,8 +74,12 @@ namespace EcoCore.Resources.EcoStations
             _workflows.EnsureSchema();
             LoadContent();
             ApplyConfig();
-            IEcoStationInteriors interiors = LspdfrBridge.Current as IEcoStationInteriors;
-            if (interiors != null && _config.GetBool("enableMultiplayerMaps", true)) interiors.EnableMultiplayerMaps();
+            // ON_ENTER_MP es una llamada nativa: se difiere al primer tick en el hilo de juego (~350 ms)
+            // para no bloquear OnLoad ~3 s como ocurria al invocarla durante la carga.
+            _multiplayerMapsEnabled = false;
+            _multiplayerMapsDueUtc = DateTime.UtcNow.AddMilliseconds(350d);
+            _nextDoorUpdateUtc = DateTime.UtcNow.AddMilliseconds(800d);
+            _scanWarmup = 2;
             _config.Reloaded += OnConfigReloaded;
             _subscription = core.Events.Subscribe<ConsoleCommandEvent>(OnCommand);
             _dutySubscription = core.Events.Subscribe<PlayerOnDutyChangedEvent>(e => _onDuty = e.OnDuty);
@@ -110,7 +117,12 @@ namespace EcoCore.Resources.EcoStations
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)
         {
-            if (e != null && e.Succeeded) { ReleaseWorld(); ApplyConfig(); }
+            if (e != null && e.Succeeded)
+            {
+                ReleaseWorld(); ApplyConfig();
+                _multiplayerMapsEnabled = false;
+                _multiplayerMapsDueUtc = DateTime.UtcNow.AddMilliseconds(350d);
+            }
         }
 
         private void ApplyConfig()
@@ -249,6 +261,15 @@ namespace EcoCore.Resources.EcoStations
         public void OnTick()
         {
             if (!_enabled) return;
+            if (!_multiplayerMapsEnabled && DateTime.UtcNow >= _multiplayerMapsDueUtc)
+            {
+                _multiplayerMapsEnabled = true;
+                if (_config.GetBool("enableMultiplayerMaps", true))
+                {
+                    IEcoStationInteriors deferredInteriors = LspdfrBridge.Current as IEcoStationInteriors;
+                    if (deferredInteriors != null) deferredInteriors.EnableMultiplayerMaps();
+                }
+            }
             IEcoStationWorld frameWorld = LspdfrBridge.Current as IEcoStationWorld;
             if (_markers && frameWorld != null)
             {
@@ -277,7 +298,9 @@ namespace EcoCore.Resources.EcoStations
                 EcoVector3 player = game.GetPlayerPosition();
                 IEcoStationWorld world = LspdfrBridge.Current as IEcoStationWorld;
                 _doorBuffer.Clear();
-                bool created = (DateTime.UtcNow - _lastUse).TotalMilliseconds < 800;
+                // Los 2 primeros escaneos (~300 ms) no crean entidades: escalona blips/staff/vehiculos en ticks posteriores.
+                bool created = (DateTime.UtcNow - _lastUse).TotalMilliseconds < 800 || _scanWarmup > 0;
+                if (_scanWarmup > 0) _scanWarmup--;
                 if (world != null) foreach (Station s in _stations)
                 {
                     if (!s.Enabled || s.Points.Count == 0) continue;

@@ -129,6 +129,7 @@ namespace EcoCore.Resources.EcoComms
             _unloaded = false;
             EnsureSchema();
             ApplyConfig();
+            _nextEnvUtc = DateTime.UtcNow.AddMilliseconds(500d);
             LoadManifest();
             EnsureBankFallback();
             InitDialogueRunner();

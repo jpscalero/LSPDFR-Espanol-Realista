@@ -434,32 +434,262 @@ def write_install_xml(pkg_dir: Path, name: str, script_name: str, has_stream: bo
     (pkg_dir / "install.xml").write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
+ATTRIBUTE_META_KEYS = frozenset({"diffuseTint"})
+
+# Diccionario interior compartido que referencia cada addon segun su .yft donante.
+MODEL_TXD_PARENT = {
+    "cnpleon": "vehicles_poltax_interior",
+    "cnpmondeo": "vehicles_poltax_interior",
+    "cnpjumpyuip": "vehicles_poltax_interior",
+    "pmmc4": "vehicles_poltax_interior",
+    "pmmaltea": "vehicles_poltax_interior",
+    "pmmjumpy": "vehicles_poltax_interior",
+    "pmmpathf": "vehicles_cav_interior",
+    "gcaltea": "vehicles_poltax_interior",
+    "gcjumpy": "vehicles_poltax_interior",
+    "gcmondeo": "vehicles_poltax_interior",
+    "atgcleon": "vehicles_poltax_interior",
+    "atgcmond": "vehicles_poltax_interior",
+    "atgcjumpy": "vehicles_poltax_interior",
+    "gcheli": "vehicles_flyer_interior",
+}
+# Cadena padre->hijo de diccionarios compartidos (igual que el vehicles.meta vanilla).
+TXD_PARENT_CHAIN = {
+    "vehicles_poltax_interior": "vehshare",
+    "vehicles_cav_interior": "vehshare",
+    "vehicles_flyer_interior": "vehshare",
+    "vehicles_van_interior": "vehshare_truck",
+    "vehicles_chopperbk_interior": "vehshare",
+    "vehshare_truck": "vehshare",
+}
+# audioNameHash explicito: vacio obliga al juego a buscar un banco con el nombre del addon (sonido mudo).
+ADDON_MODELS_AUDIO = {
+    "cnpleon": "POLICE",
+    "cnpmondeo": "POLICE2",
+    "cnpjumpyuip": "POLICET",
+    "pmmc4": "POLICE",
+    "pmmaltea": "POLICE",
+    "pmmjumpy": "POLICET",
+    "pmmpathf": "PRANGER",
+    "gcaltea": "POLICE",
+    "gcjumpy": "POLICET",
+    "gcmondeo": "POLICE2",
+    "atgcleon": "POLICE",
+    "atgcmond": "POLICE2",
+    "atgcjumpy": "POLICET",
+    "gcheli": "POLMAV",
+}
+FLEET_LIGHTING_TXD = {
+    "police": "vehicles_poltax_interior",
+    "police2": "vehicles_poltax_interior",
+    "police3": "vehicles_poltax_interior",
+    "police4": "vehicles_poltax_interior",
+    "sheriff": "vehicles_poltax_interior",
+    "c4stella": "vehicles_poltax_interior",
+    "policeb": "vehicles_chopperbk_interior",
+    "fbi2": "vehicles_cav_interior",
+}
+
+
+def set_cloned_meta_field(el: ET.Element, key: str, value: str) -> None:
+    """Asigna un campo de vehicles.meta segun su tipo XML real en GTA V (texto o atributo value)."""
+    if key in ATTRIBUTE_META_KEYS or (el.get("value") is not None and not (el.text or "").strip()):
+        el.set("value", value)
+        el.text = None
+    else:
+        el.text = value
+
+
 def clone_vehicles_meta_item(base_meta: Path, donor_model: str, new_model: str, overrides: dict[str, str]) -> ET.Element:
+    merged = dict(overrides)
+    if new_model.lower() in ADDON_MODELS_AUDIO and not merged.get("audioNameHash"):
+        merged["audioNameHash"] = ADDON_MODELS_AUDIO[new_model.lower()]
     root = ET.parse(base_meta).getroot()
     for it in root.findall(".//InitDatas/Item"):
         if (it.findtext("modelName") or "").strip().lower() == donor_model.lower():
             cloned = ET.fromstring(ET.tostring(it, encoding="unicode"))
-            for k, v in [("modelName", new_model), ("txdName", new_model), ("gameName", new_model.upper())] + list(overrides.items()):
+            fields = [("modelName", new_model), ("txdName", new_model), ("gameName", new_model.upper())] + list(merged.items())
+            for k, v in fields:
                 el = cloned.find(k)
                 if el is None:
                     el = ET.SubElement(cloned, k)
-                el.text = v
+                set_cloned_meta_field(el, k, v)
             return cloned
     raise KeyError(f"Donor {donor_model} not found in {base_meta}")
 
 
-def make_meta_file(items: list[ET.Element], out_path: Path) -> None:
+def meta_txd_relationships(items: list[ET.Element]) -> list[tuple[str, str]]:
+    """Pares (hijo, padre) de txdRelationships para modelos addon y sus cadenas de diccionarios."""
+    result: list[tuple[str, str]] = []
+    seen = set()
+
+    def add(child: str, parent: str) -> None:
+        key = (child.lower(), parent.lower())
+        if key not in seen:
+            seen.add(key)
+            result.append((child, parent))
+
+    parents: list[str] = []
+    for item in items:
+        model = (item.findtext("modelName") or "").strip().lower()
+        parent = MODEL_TXD_PARENT.get(model)
+        if parent:
+            add(model, parent)
+            if parent not in parents:
+                parents.append(parent)
+    for parent in parents:
+        chain = TXD_PARENT_CHAIN.get(parent)
+        node = parent
+        while chain:
+            add(node, chain)
+            node, chain = chain, TXD_PARENT_CHAIN.get(chain)
+    return result
+
+
+def write_txd_relationships(root: ET.Element, relations: list[tuple[str, str]]) -> int:
+    rels = root.find("txdRelationships")
+    if rels is None:
+        rels = ET.SubElement(root, "txdRelationships")
+    for child in list(rels):
+        rels.remove(child)
+    for child, parent in relations:
+        item = ET.SubElement(rels, "Item")
+        ET.SubElement(item, "parent").text = parent
+        ET.SubElement(item, "child").text = child
+    return len(relations)
+
+
+def make_meta_file(items: list[ET.Element], out_path: Path, txd_relationships: list[tuple[str, str]] | None = None) -> None:
     root = ET.Element("CVehicleModelInfo__InitDataList")
     ET.SubElement(root, "residentTxd").text = "vehshare"
     ET.SubElement(root, "residentAnims")
     init = ET.SubElement(root, "InitDatas")
     for it in items:
         init.append(it)
+    relations = list(txd_relationships) if txd_relationships is not None else meta_txd_relationships(items)
     ET.SubElement(root, "txdRelationships")
+    write_txd_relationships(root, relations)
     tree = ET.ElementTree(root)
     ET.indent(tree, space="  ")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tree.write(out_path, encoding="utf-8", xml_declaration=True)
+
+
+def stage_fleet_lighting_meta() -> None:
+    """Stagea ES_Fleet_Lighting/data/vehicles.meta restaurando txdRelationships (interiores + RealisticCarDamage)."""
+    src = GTA / "lml/ES_Fleet_Lighting/data/vehicles.meta"
+    if not src.is_file():
+        print("ES_Fleet_Lighting/data/vehicles.meta no encontrado; se omite staging.")
+        return
+    root = ET.parse(src).getroot()
+    items = root.findall("./InitDatas/Item")
+    models = {(it.findtext("modelName") or "").strip().lower() for it in items}
+    relations: list[tuple[str, str]] = []
+    seen = set()
+
+    def add(child: str, parent: str) -> None:
+        key = (child.lower(), parent.lower())
+        if key not in seen:
+            seen.add(key)
+            relations.append((child, parent))
+
+    parents: list[str] = []
+    for model, parent in FLEET_LIGHTING_TXD.items():
+        if model not in models:
+            continue
+        add(model, parent)
+        if parent not in parents:
+            parents.append(parent)
+    for parent in parents:
+        chain = TXD_PARENT_CHAIN.get(parent)
+        node = parent
+        while chain:
+            add(node, chain)
+            node, chain = chain, TXD_PARENT_CHAIN.get(chain)
+    write_txd_relationships(root, relations)
+    for it in items:
+        tint = it.find("diffuseTint")
+        if tint is not None and tint.get("value") is not None:
+            tint.text = None
+    out = STAGING_LML / "ES_Fleet_Lighting/data/vehicles.meta"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tree = ET.ElementTree(root)
+    ET.indent(tree, space="  ")
+    tree.write(out, encoding="utf-8", xml_declaration=True)
+    install = GTA / "lml/ES_Fleet_Lighting/install.xml"
+    if install.is_file():
+        shutil.copy2(install, STAGING_LML / "ES_Fleet_Lighting/install.xml")
+    print(f"FLEET LIGHTING META STAGED OK: {len(relations)} txdRelationships")
+
+
+def selftest() -> int:
+    import tempfile
+
+    donor_xml = """<?xml version="1.0" encoding="utf-8"?>
+<CVehicleModelInfo__InitDataList>
+  <residentTxd>vehshare</residentTxd>
+  <InitDatas>
+    <Item>
+      <modelName>police4</modelName>
+      <txdName>police4</txdName>
+      <handlingId>POLICE</handlingId>
+      <gameName>POLICE4</gameName>
+      <audioNameHash />
+      <diffuseTint value="0xAA0A0A0A" />
+      <flags>FLAG_HAS_LIVERY</flags>
+    </Item>
+    <Item>
+      <modelName>police2</modelName>
+      <txdName>police2</txdName>
+      <handlingId>POLICE2</handlingId>
+      <gameName>POLICE2</gameName>
+      <audioNameHash />
+      <diffuseTint value="0x00FFFFFF" />
+      <flags>FLAG_LAW_ENFORCEMENT</flags>
+    </Item>
+    <Item>
+      <modelName>police3</modelName>
+      <txdName>police3</txdName>
+      <handlingId>POLICE3</handlingId>
+      <gameName>POLICE</gameName>
+      <audioNameHash />
+      <diffuseTint value="0x00FFFFFF" />
+      <flags>FLAG_LAW_ENFORCEMENT</flags>
+    </Item>
+  </InitDatas>
+  <txdRelationships />
+</CVehicleModelInfo__InitDataList>
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        td = Path(tmp)
+        base = td / "vehicles.meta"
+        base.write_text(donor_xml, encoding="utf-8")
+        altea = clone_vehicles_meta_item(base, "police4", "pmmaltea", {"diffuseTint": "0x00FFFFFF", "audioNameHash": "POLICE", "flags": "FLAG_LAW_ENFORCEMENT"})
+        tint = altea.find("diffuseTint")
+        assert tint is not None and tint.get("value") == "0x00FFFFFF" and not (tint.text or "").strip(), "diffuseTint debe ir en value y sin texto"
+        assert altea.findtext("audioNameHash") == "POLICE"
+        assert altea.findtext("flags") == "FLAG_LAW_ENFORCEMENT"
+        mondeo = clone_vehicles_meta_item(base, "police2", "cnpmondeo", {"diffuseTint": "0x00FFFFFF"})
+        assert mondeo.findtext("audioNameHash") == "POLICE2", "audioNameHash por defecto del addon"
+        jumpy = clone_vehicles_meta_item(base, "police3", "pmmjumpy", {})
+        assert jumpy.findtext("audioNameHash") == "POLICET"
+        assert jumpy.find("diffuseTint").get("value") == "0x00FFFFFF"
+        out = td / "out.meta"
+        make_meta_file([altea, mondeo, jumpy], out)
+        parsed = ET.parse(out).getroot()
+        rels = {(i.findtext("child"), i.findtext("parent")) for i in parsed.findall("./txdRelationships/Item")}
+        for pair in (("pmmaltea", "vehicles_poltax_interior"), ("cnpmondeo", "vehicles_poltax_interior"),
+                     ("pmmjumpy", "vehicles_poltax_interior"), ("vehicles_poltax_interior", "vehshare")):
+            assert pair in rels, pair
+        text = out.read_text(encoding="utf-8")
+        assert '<diffuseTint value="0x00FFFFFF">' not in text, "diffuseTint no debe conservar texto interior"
+        fleet = ET.fromstring("<CVehicleModelInfo__InitDataList><residentTxd>vehshare</residentTxd><InitDatas><Item><modelName>police</modelName></Item><Item><modelName>c4stella</modelName></Item><Item><modelName>policeb</modelName></Item><Item><modelName>fbi2</modelName></Item></InitDatas></CVehicleModelInfo__InitDataList>")
+        write_txd_relationships(fleet, [("c4stella", "vehicles_poltax_interior"), ("policeb", "vehicles_chopperbk_interior"), ("fbi2", "vehicles_cav_interior")])
+        assert len(fleet.findall("./txdRelationships/Item")) == 3
+    for model, audio in ADDON_MODELS_AUDIO.items():
+        assert audio and audio.isupper(), (model, audio)
+    print("SELFTEST OK: diffuseTint(value sin texto), audioNameHash explicito y txdRelationships validos")
+    return 0
 
 
 def make_carvariations_file(entries: list[tuple[str, list[int], int, int, int]], out_path: Path) -> None:
@@ -609,7 +839,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_PM_Mondeo/replace/police2.yft", pkg_cnp / "stream/cnpmondeo.yft")
     shutil.copy2(cnp_dir / "ES_PM_Mondeo/replace/police2_hi.yft", pkg_cnp / "stream/cnpmondeo_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_PM_Mondeo/replace/police2.ytd", pkg_cnp / "stream/cnpmondeo.ytd", {"fus_sign_1": (im_cnpmon1, "DXT5"), "fus_sign_2": (im_cnpmon2, "DXT5"), "fus_sign_3": (im_cnpmon1, "DXT5")}, tmp_dds)
-    cnp_vm_items.append(clone_vehicles_meta_item(vanilla_vm, "police2", "cnpmondeo", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    cnp_vm_items.append(clone_vehicles_meta_item(vanilla_vm, "police2", "cnpmondeo", {"audioNameHash": "POLICE2", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     cnp_cv_items.append(("cnpmondeo", [134, 141, 0, 156], 13, 13, 3))
     shutil.copy2(els_src / "POLICE2.xml", STAGING_ELS / "CNPMONDEO.xml")
 
@@ -620,7 +850,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_Jumpy/replace/police3_hi.yft", pkg_cnp / "stream/cnpjumpyuip_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3.ytd", pkg_cnp / "stream/cnpjumpyuip.ytd", {"rotulacion_sign_1": (im_uip, "DXT1"), "rotulacion_sign_2": (im_uip, "DXT1")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3+hi.ytd", pkg_cnp / "stream/cnpjumpyuip+hi.ytd", {"rotulacion_sign_1": (im_uip, "DXT1"), "rotulacion_sign_2": (im_uip, "DXT1")}, tmp_dds)
-    cnp_vm_items.append(clone_vehicles_meta_item(vanilla_vm, "police3", "cnpjumpyuip", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    cnp_vm_items.append(clone_vehicles_meta_item(vanilla_vm, "police3", "cnpjumpyuip", {"audioNameHash": "POLICET", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     cnp_cv_items.append(("cnpjumpyuip", [141, 141, 0, 156], 13, 13, 2))
     shutil.copy2(els_src / "POLICE3.xml", STAGING_ELS / "CNPJUMPYUIP.xml")
 
@@ -658,7 +888,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_C4/replace/police_hi.yft", pkg_pmm / "stream/pmmc4_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_C4/replace/police.ytd", pkg_pmm / "stream/pmmc4.ytd", {"rotulacion_sign_1": (im_pmmc4_1, "DXT5"), "rotulacion_sign_2": (im_pmmc4_2, "DXT5")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_C4/replace/police+hi.ytd", pkg_pmm / "stream/pmmc4+hi.ytd", {"rotulacion_sign_1": (im_pmmc4_1, "DXT5"), "rotulacion_sign_2": (im_pmmc4_2, "DXT5")}, tmp_dds)
-    pmm_vm.append(clone_vehicles_meta_item(vanilla_vm, "police", "pmmc4", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    pmm_vm.append(clone_vehicles_meta_item(vanilla_vm, "police", "pmmc4", {"audioNameHash": "POLICE", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     pmm_cv.append(("pmmc4", [134, 64, 0, 156], 13, 13, 2))
     shutil.copy2(els_src / "POLICE.xml", STAGING_ELS / "PMMC4.xml")
 
@@ -668,7 +898,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_Altea/replace/police4_hi.yft", pkg_pmm / "stream/pmmaltea_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Altea/replace/police4.ytd", pkg_pmm / "stream/pmmaltea.ytd", {"rotulacion_sign_1": (im_pmmalt, "DXT5")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Altea/replace/police4+hi.ytd", pkg_pmm / "stream/pmmaltea+hi.ytd", {"rotulacion_sign_1": (im_pmmalt, "DXT5")}, tmp_dds)
-    pmm_vm.append(clone_vehicles_meta_item(vanilla_vm, "police4", "pmmaltea", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    pmm_vm.append(clone_vehicles_meta_item(vanilla_vm, "police4", "pmmaltea", {"audioNameHash": "POLICE", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     pmm_cv.append(("pmmaltea", [134, 64, 0, 156], 13, 13, 1))
     shutil.copy2(els_src / "POLICE4.xml", STAGING_ELS / "PMMALTEA.xml")
 
@@ -678,7 +908,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_Jumpy/replace/police3_hi.yft", pkg_pmm / "stream/pmmjumpy_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3.ytd", pkg_pmm / "stream/pmmjumpy.ytd", {"rotulacion_sign_1": (im_pmmjmp, "DXT1"), "rotulacion_sign_2": (im_pmmjmp, "DXT1")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3+hi.ytd", pkg_pmm / "stream/pmmjumpy+hi.ytd", {"rotulacion_sign_1": (im_pmmjmp, "DXT1"), "rotulacion_sign_2": (im_pmmjmp, "DXT1")}, tmp_dds)
-    pmm_vm.append(clone_vehicles_meta_item(vanilla_vm, "police3", "pmmjumpy", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    pmm_vm.append(clone_vehicles_meta_item(vanilla_vm, "police3", "pmmjumpy", {"audioNameHash": "POLICET", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     pmm_cv.append(("pmmjumpy", [134, 64, 0, 156], 13, 13, 2))
     shutil.copy2(els_src / "POLICE3.xml", STAGING_ELS / "PMMJUMPY.xml")
 
@@ -716,7 +946,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_Altea/replace/police4_hi.yft", pkg_gc / "stream/gcaltea_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Altea/replace/police4.ytd", pkg_gc / "stream/gcaltea.ytd", {"rotulacion_sign_1": (im_gcalt, "DXT5")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Altea/replace/police4+hi.ytd", pkg_gc / "stream/gcaltea+hi.ytd", {"rotulacion_sign_1": (im_gcalt, "DXT5")}, tmp_dds)
-    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police4", "gcaltea", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police4", "gcaltea", {"audioNameHash": "POLICE", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     gc_cv.append(("gcaltea", [134, 53, 0, 156], 13, 13, 1))
     shutil.copy2(els_src / "POLICE4.xml", STAGING_ELS / "GCALTEA.xml")
 
@@ -726,7 +956,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_Jumpy/replace/police3_hi.yft", pkg_gc / "stream/gcjumpy_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3.ytd", pkg_gc / "stream/gcjumpy.ytd", {"rotulacion_sign_1": (im_gcjmp, "DXT1"), "rotulacion_sign_2": (im_gcjmp, "DXT1")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3+hi.ytd", pkg_gc / "stream/gcjumpy+hi.ytd", {"rotulacion_sign_1": (im_gcjmp, "DXT1"), "rotulacion_sign_2": (im_gcjmp, "DXT1")}, tmp_dds)
-    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police3", "gcjumpy", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police3", "gcjumpy", {"audioNameHash": "POLICET", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     gc_cv.append(("gcjumpy", [53, 134, 0, 156], 13, 13, 2))
     shutil.copy2(els_src / "POLICE3.xml", STAGING_ELS / "GCJUMPY.xml")
 
@@ -735,7 +965,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_PM_Mondeo/replace/police2.yft", pkg_gc / "stream/gcmondeo.yft")
     shutil.copy2(cnp_dir / "ES_PM_Mondeo/replace/police2_hi.yft", pkg_gc / "stream/gcmondeo_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_PM_Mondeo/replace/police2.ytd", pkg_gc / "stream/gcmondeo.ytd", {"fus_sign_1": (im_gcmon, "DXT5"), "fus_sign_2": (im_gcmon, "DXT5"), "fus_sign_3": (im_gcmon, "DXT5")}, tmp_dds)
-    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police2", "gcmondeo", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police2", "gcmondeo", {"audioNameHash": "POLICE2", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     gc_cv.append(("gcmondeo", [134, 53, 0, 156], 13, 13, 3))
     shutil.copy2(els_src / "POLICE2.xml", STAGING_ELS / "GCMONDEO.xml")
 
@@ -755,7 +985,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_PM_Mondeo/replace/police2.yft", pkg_gc / "stream/atgcmond.yft")
     shutil.copy2(cnp_dir / "ES_PM_Mondeo/replace/police2_hi.yft", pkg_gc / "stream/atgcmond_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_PM_Mondeo/replace/police2.ytd", pkg_gc / "stream/atgcmond.ytd", {"fus_sign_1": (im_atgc_m, "DXT5"), "fus_sign_2": (im_atgc_m, "DXT5"), "fus_sign_3": (im_atgc_m, "DXT5")}, tmp_dds)
-    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police2", "atgcmond", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police2", "atgcmond", {"audioNameHash": "POLICE2", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     gc_cv.append(("atgcmond", [88, 53, 0, 156], 13, 13, 3))
     shutil.copy2(els_src / "POLICE2.xml", STAGING_ELS / "ATGCMOND.xml")
 
@@ -765,7 +995,7 @@ def main() -> int:
     shutil.copy2(cnp_dir / "ES_CNP_Jumpy/replace/police3_hi.yft", pkg_gc / "stream/atgcjumpy_hi.yft")
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3.ytd", pkg_gc / "stream/atgcjumpy.ytd", {"rotulacion_sign_1": (im_atgc_j, "DXT1"), "rotulacion_sign_2": (im_atgc_j, "DXT1")}, tmp_dds)
     clone_ytd_with_textures(cnp_dir / "ES_CNP_Jumpy/replace/police3+hi.ytd", pkg_gc / "stream/atgcjumpy+hi.ytd", {"rotulacion_sign_1": (im_atgc_j, "DXT1"), "rotulacion_sign_2": (im_atgc_j, "DXT1")}, tmp_dds)
-    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police3", "atgcjumpy", {"diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
+    gc_vm.append(clone_vehicles_meta_item(vanilla_vm, "police3", "atgcjumpy", {"audioNameHash": "POLICET", "diffuseTint": "0x00FFFFFF", "flags": "FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE FLAG_HAS_LIVERY FLAG_EXTRAS_REQUIRE FLAG_NO_RESPRAY FLAG_DONT_SPAWN_IN_CARGEN"}))
     gc_cv.append(("atgcjumpy", [88, 53, 0, 156], 13, 13, 2))
     shutil.copy2(els_src / "POLICE3.xml", STAGING_ELS / "ATGCJUMPY.xml")
 
@@ -835,6 +1065,9 @@ def main() -> int:
     make_carvariations_file(gc_cv, pkg_gc / "data/carvariations.meta")
     write_install_xml(pkg_gc, "ES_GC_Flota_Addon", "es_gc_flota_addon", True, True)
 
+    # ES_Fleet_Lighting: mismo meta (RealisticCarDamage + c4stella) con txdRelationships restaurados.
+    stage_fleet_lighting_meta()
+
     # ------------------------------------------------------------------
     # 5. ES_Bomberos_Mapfre_Addon (firetruk, towtruck2)
     # ------------------------------------------------------------------
@@ -892,4 +1125,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--selftest" in sys.argv[1:]:
+        raise SystemExit(selftest())
     raise SystemExit(main())

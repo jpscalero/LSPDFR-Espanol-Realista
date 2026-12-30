@@ -67,6 +67,8 @@ namespace EcoCore.Resources.EcoCam
             _config = core.Config;
             core.Database.ExecuteScript(Schema);
             ApplyConfig();
+            // Escalonamiento inicial: no muestrear en el primer tick (JIT/nativas) sin retrasar la grabacion.
+            _lastSampleUtc = DateTime.UtcNow;
             _config.Reloaded += OnConfigReloaded;
             core.Events.Subscribe<UnitStatusChangedEvent>(OnUnitStatusChanged);
             core.Log.Info("EcoCam ready (camera " + _cameraId + ", pre-event buffer " + _preEventSeconds + " s).");

@@ -75,6 +75,7 @@ namespace EcoCore.Resources.EcoTraffic
             _config = core.Config;
             LoadContent();
             ApplyConfig();
+            _nextPrune = DateTime.UtcNow.AddSeconds(60d);
             _config.Reloaded += OnConfigReloaded;
             core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand);
             core.Events.Subscribe<CalloutStartedEvent>(OnCalloutStarted);

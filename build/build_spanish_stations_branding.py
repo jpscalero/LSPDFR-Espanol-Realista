@@ -276,7 +276,7 @@ def main() -> int:
     shutil.copy2(GTA / "lml/PaletoSheriff_MLO/content/dlc.rpf", pal_dst)
     shutil.copy2(GTA / "lml/PaletoSheriff_MLO/install.xml", STAGING_LML / "PaletoSheriff_MLO/install.xml")
 
-    pal_mural = build_paleto_mural((512, 260))
+    pal_mural = build_paleto_mural((512, 256))
     pal_patrol = Image.new("RGBA", (512, 256), (222, 224, 228, 255))
     draw_centered_text(ImageDraw.Draw(pal_patrol), 256, 95, "SOLO VEHÍCULOS", load_font(44), fill=(36, 40, 44, 255))
     draw_centered_text(ImageDraw.Draw(pal_patrol), 256, 165, "GUARDIA CIVIL · 062", load_font(42), fill=GC_GREEN)

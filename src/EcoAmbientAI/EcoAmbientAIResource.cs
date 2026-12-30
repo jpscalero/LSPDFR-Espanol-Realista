@@ -24,6 +24,9 @@ namespace EcoCore.Resources.EcoAmbientAI
         private bool _unloaded;
         private bool _calloutsRegistered;
         private DateTime _nextCalloutRetryUtc = DateTime.MinValue;
+        private Type[] _calloutRetryTypes;
+        private int _calloutRetryIndex;
+        private DateTime _nextCalloutStepUtc = DateTime.MinValue;
         private DateTime _nextAmbientCheckUtc = DateTime.MinValue;
         private DateTime _nextStandingUtc = DateTime.MinValue;
         private long _lastIncidentId;
@@ -46,6 +49,8 @@ namespace EcoCore.Resources.EcoAmbientAI
             ApplyConfig();
             _config.Reloaded += OnConfigReloaded;
             _subscriptions.Add(core.Events.Subscribe<ConsoleCommandEvent>(OnConsoleCommand));
+            _calloutRetryTypes = null;
+            _calloutRetryIndex = 0;
             RegisterCallouts();
             core.Log.Info("EcoAmbientAI ready (escenarios=6, callouts=4, attachKey=" + _settings.AttachKey + ", registrados=" + _calloutsRegistered + ").");
         }
@@ -63,6 +68,8 @@ namespace EcoCore.Resources.EcoAmbientAI
             }
             _coordinator.AbortAll();
             _lastIncidentId = 0;
+            _calloutRetryTypes = null;
+            _calloutRetryIndex = 0;
         }
 
         private void OnConfigReloaded(object sender, ConfigReloadedEventArgs e)
@@ -101,11 +108,7 @@ namespace EcoCore.Resources.EcoAmbientAI
             {
                 Stopwatch budget = Stopwatch.StartNew();
                 TickAttachKey();
-                if (!_calloutsRegistered && !_unloaded && DateTime.UtcNow >= _nextCalloutRetryUtc)
-                {
-                    _nextCalloutRetryUtc = DateTime.UtcNow.AddSeconds(5d);
-                    RegisterCallouts();
-                }
+                if (!_calloutsRegistered && !_unloaded) TickCalloutRetry();
                 DateTime now = DateTime.UtcNow;
                 if (now >= _nextAmbientCheckUtc)
                 {
@@ -419,6 +422,52 @@ GROUP BY agency, stage;
                 else EcoOutput.Print("Uso: eco ambient <status|start|abort|attach|standing>");
             }
             catch (Exception ex) { EcoOutput.Print("[EcoAmbientAI] error: " + ex.Message); }
+        }
+
+        /// <summary>
+        /// Reintenta registrar los 4 callouts escalonados (1 por tick cada 250 ms) para respetar el
+        /// presupuesto de 2 ms; al completar los 4 escribe una linea informativa en el log.
+        /// </summary>
+        private void TickCalloutRetry()
+        {
+            DateTime now = DateTime.UtcNow;
+            if (_calloutRetryTypes == null)
+            {
+                if (now < _nextCalloutRetryUtc) return;
+                try { _calloutRetryTypes = GetCalloutTypes(); }
+                catch (Exception ex)
+                {
+                    _nextCalloutRetryUtc = now.AddSeconds(5d);
+                    if (_core != null) _core.Log.Warn("EcoAmbientAI: callouts no disponibles aún: " + ex.Message);
+                    return;
+                }
+                _calloutRetryIndex = 0;
+                _nextCalloutStepUtc = now;
+            }
+            if (now < _nextCalloutStepUtc) return;
+            if (_calloutRetryIndex >= _calloutRetryTypes.Length) { MarkCalloutsRegistered(); return; }
+            Type type = _calloutRetryTypes[_calloutRetryIndex];
+            bool ok = false;
+            try { ok = LspdfrBridge.RegisterCallout(type); }
+            catch (Exception ex) { if (_core != null) _core.Log.Warn("EcoAmbientAI: no se pudo registrar " + type.Name + ": " + ex.Message); }
+            if (!ok)
+            {
+                _nextCalloutRetryUtc = now.AddSeconds(5d);
+                return;
+            }
+            _calloutRetryIndex++;
+            if (_calloutRetryIndex >= _calloutRetryTypes.Length) { MarkCalloutsRegistered(); return; }
+            _nextCalloutStepUtc = now.AddMilliseconds(250d);
+        }
+
+        private void MarkCalloutsRegistered()
+        {
+            bool wasRegistered = _calloutsRegistered;
+            _calloutsRegistered = true;
+            _calloutRetryTypes = null;
+            _calloutRetryIndex = 0;
+            if (!wasRegistered && _core != null)
+                _core.Log.Info("EcoAmbientAI: 4 callouts registrados en LSPDFR correctamente (reintento en tick).");
         }
 
         private void RegisterCallouts()

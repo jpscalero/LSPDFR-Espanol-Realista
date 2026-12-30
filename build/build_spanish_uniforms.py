@@ -14,6 +14,7 @@ if str(ROOT / "build") not in sys.path:
     sys.path.insert(0, str(ROOT / "build"))
 
 from dds_codec import save_dds  # noqa: E402
+from eup_presets import DEFAULT_INI as EUP_PRESETS_INI, generate as generate_eup_presets, validate as validate_eup_presets  # noqa: E402
 from es_gfx import (  # noqa: E402
     draw_battenberg,
     draw_centered_text,
@@ -28,6 +29,7 @@ GTA = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V")
 DOTNET = ROOT / ".local/codewalker_audit/dotnet/dotnet.exe"
 RPF_AUDIT = ROOT / "build/rpf_audit/bin/Release/net10.0/rpf_audit.dll"
 STAGING_LML = ROOT / ".local/staging_lml"
+STAGING_EUP = ROOT / ".local/staging_eup"
 BASE_PEDS = ROOT / ".local/base_extract/peds"
 UV_INSPECT = ROOT / ".local/uv_inspect"
 
@@ -519,6 +521,25 @@ def stage_eup_pack(tmp_dir: Path, previews: list[tuple[str, Image.Image]]) -> No
     (pkg / "install.xml").write_text(xml_eup, encoding="utf-8")
 
 
+def stage_eup_presets() -> None:
+    """Genera y valida Plugins/EUP/presetoutfits.ini (29 presets ESPANA, Parachute y claves int:int)."""
+    src = GTA / "Plugins/EUP/presetoutfits.ini"
+    if not src.is_file():
+        src = EUP_PRESETS_INI
+    if not src.is_file():
+        print("EUP presetoutfits.ini no encontrado; se omite staging.")
+        return
+    text = src.read_bytes().decode("utf-8-sig", errors="replace")
+    generated = generate_eup_presets(text)
+    errors = validate_eup_presets(generated)
+    if errors:
+        raise RuntimeError("presetoutfits.ini generado invalido: " + "; ".join(errors[:6]))
+    out = STAGING_EUP / "presetoutfits.ini"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(generated.encode("utf-8"))
+    print("EUP PRESETS STAGED OK:", out)
+
+
 def main() -> int:
     STAGING_LML.mkdir(parents=True, exist_ok=True)
     tmp_dir = ROOT / ".local/tmp_uniform_dds"
@@ -529,6 +550,7 @@ def main() -> int:
 
     stage_peds(tmp_dir, previews)
     stage_eup_pack(tmp_dir, previews)
+    stage_eup_presets()
 
     for i in range(0, len(previews), 6):
         ch = previews[i : i + 6]
